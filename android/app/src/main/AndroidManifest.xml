@@ -3,17 +3,22 @@
     <!-- flutter_local_notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Exact reminders. USE_EXACT_ALARM (API 33+) is auto-granted and is the
-         Play-sanctioned permission for apps where timed reminders are a core
-         feature. SCHEDULE_EXACT_ALARM covers API 31-32 (auto-granted there). -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
-    <!-- image_picker: photo library access -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <!-- image_picker: photo library access on Android 12 and below -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
-    <!-- image_picker: camera -->
-    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Exact reminders. SCHEDULE_EXACT_ALARM is user-grantable on API 33+ (and
+         needs no Google Play declaration). USE_EXACT_ALARM was removed: a task
+         planner is not an alarm-clock/calendar app and would be rejected for it.
+         Request the grant at runtime via flutter_local_notifications when the
+         user enables exact reminders. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Full-screen alarms (Reminders & Alarms feature). On Android 14+ this is
+         gated to alarm/calling apps; otherwise the alarm gracefully degrades to a
+         heads-up notification with the alarm sound. NOTE: shipping a true alarm
+         may require a Play Store policy justification. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <!-- image_picker uses the Android system Photo Picker (gallery) — no media
+         or storage runtime permission is required (Photo Picker is backported to
+         older devices via Google Play services). No CAMERA permission: capture
+         is not offered. -->
+
     <application
         android:label="Kaal - Focus &amp; Task Planner"
         android:name="${applicationName}"
@@ -35,6 +40,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Disable Flutter's automatic deep-link routing. The Supabase SDK
+                 (via app_links) consumes the OAuth callback deep link itself;
+                 if Flutter forwards it to go_router there is no matching route
+                 and the app crashes with "no routes for location". -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
