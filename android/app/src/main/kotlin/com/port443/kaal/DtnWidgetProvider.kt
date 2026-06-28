@@ -1,4 +1,4 @@
-package com.kaal.kaal_app
+package com.port443.kaal
 
 import android.appwidget.AppWidgetManager
 import android.content.Context

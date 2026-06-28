@@ -1,4 +1,4 @@
-package com.kaal.kaal_app
+package com.port443.kaal
 
 import io.flutter.embedding.android.FlutterActivity
 
