@@ -20,7 +20,7 @@
          is not offered. -->
 
     <application
-        android:label="Kaal - Focus &amp; Task Planner"
+        android:label="Kaal"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
