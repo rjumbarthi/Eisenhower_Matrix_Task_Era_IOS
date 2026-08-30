@@ -6,48 +6,139 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build-ios:
-    name: Build Kaal iOS
+    name: Build Kaal iOS IPA
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
+
+      # --------------------------------------------------
+      # 1. Checkout
+      # --------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Select public Xcode 26.6
+      # --------------------------------------------------
+      # 2. Select PUBLIC Xcode
+      # --------------------------------------------------
+      - name: Select Xcode 26.6
         run: |
           sudo xcode-select -s /Applications/Xcode_26.6.app
           xcodebuild -version
           xcodebuild -showsdks
 
+      # --------------------------------------------------
+      # 3. Flutter
+      # --------------------------------------------------
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Show Flutter version
+      - name: Flutter version
         run: |
           flutter --version
           dart --version
 
-      - name: Get Flutter dependencies
+      # --------------------------------------------------
+      # 4. Dependencies
+      # --------------------------------------------------
+      - name: Flutter pub get
         run: flutter pub get
 
-      - name: Flutter doctor
-        run: flutter doctor -v
-
-      - name: Build iOS without signing
-        run: |
-          flutter build ios \
-            --release \
-            --no-codesign
-
-      - name: Upload Kaal.app
-        uses: actions/upload-artifact@v6
+      # --------------------------------------------------
+      # 5. Import Apple Distribution certificate
+      # --------------------------------------------------
+      - name: Import Apple Distribution certificate
+        uses: apple-actions/import-codesign-certs@v7
         with:
-          name: Kaal-ios-app
-          path: build/ios/iphoneos/Runner.app
-          retention-days: 7
+          p12-file-base64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
+          p12-password: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
+
+      # --------------------------------------------------
+      # 6. Install provisioning profile
+      # --------------------------------------------------
+      - name: Install provisioning profile
+        env:
+          PROFILE_BASE64: ${{ secrets.APPSTORE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+
+          echo "$PROFILE_BASE64" | base64 --decode \
+            > "$HOME/Library/MobileDevice/Provisioning Profiles/Kaal_app_Provision_Profile.mobileprovision"
+
+          echo "Installed provisioning profile:"
+          security cms -D \
+            -i "$HOME/Library/MobileDevice/Provisioning Profiles/Kaal_app_Provision_Profile.mobileprovision" \
+            > /tmp/kaal-profile.plist
+
+          /usr/libexec/PlistBuddy \
+            -c "Print :Name" \
+            /tmp/kaal-profile.plist
+
+          /usr/libexec/PlistBuddy \
+            -c "Print :Entitlements:application-identifier" \
+            /tmp/kaal-profile.plist
+
+      # --------------------------------------------------
+      # 7. Verify signing identity
+      # --------------------------------------------------
+      - name: Verify Apple signing identity
+        run: |
+          security find-identity -v -p codesigning
+
+      # --------------------------------------------------
+      # 8. Verify ExportOptions
+      # --------------------------------------------------
+      - name: Verify ExportOptions.plist
+        run: |
+          plutil -lint ios/ExportOptions.plist
+          cat ios/ExportOptions.plist
+
+      # --------------------------------------------------
+      # 9. Build signed IPA
+      # --------------------------------------------------
+      - name: Build Kaal IPA
+        run: |
+          flutter build ipa \
+            --release \
+            --export-options-plist=ios/ExportOptions.plist
+
+      # --------------------------------------------------
+      # 10. Verify IPA
+      # --------------------------------------------------
+      - name: Verify IPA
+        run: |
+          echo "IPA files:"
+          find build/ios/ipa -type f -name "*.ipa" -print
+
+          echo "Archive:"
+          find build/ios/archive -maxdepth 2 -type d -name "*.xcarchive" -print
+
+      # --------------------------------------------------
+      # 11. Upload IPA
+      # --------------------------------------------------
+      - name: Upload Kaal IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kaal-iOS-IPA
+          path: build/ios/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      # --------------------------------------------------
+      # 12. Upload archive
+      # --------------------------------------------------
+      - name: Upload Xcode Archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kaal-iOS-Archive
+          path: build/ios/archive/*.xcarchive
+          if-no-files-found: error
+          retention-days: 14
