@@ -242,6 +242,27 @@ jobs:
         run: |
           set -e
 
+          echo "========================================"
+          echo "SIGNING IDENTITIES"
+          echo "========================================"
+
+          security find-identity \
+            -v \
+            -p codesigning
+
+          echo ""
+          echo "========================================"
+          echo "PROVISIONING PROFILES"
+          echo "========================================"
+
+          ls -la \
+            "$HOME/Library/MobileDevice/Provisioning Profiles/"
+
+          echo ""
+          echo "========================================"
+          echo "ARCHIVING KAAL"
+          echo "========================================"
+
           mkdir -p build/ios/archive
 
           xcodebuild \
@@ -252,9 +273,11 @@ jobs:
             -archivePath build/ios/archive/Runner.xcarchive \
             DEVELOPMENT_TEAM=3DNDH5L226 \
             CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
             PRODUCT_BUNDLE_IDENTIFIER=com.port443.kaal \
+            PROVISIONING_PROFILE_SPECIFIER="Kaal_AppStore_2026" \
             archive
-
+            
       # --------------------------------------------------
       # Export IPA
       # --------------------------------------------------
