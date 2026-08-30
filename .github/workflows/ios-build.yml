@@ -52,15 +52,55 @@ jobs:
       - name: Flutter pub get
         run: flutter pub get
 
-      # --------------------------------------------------
+            # --------------------------------------------------
       # 5. Import Apple Distribution certificate
       # --------------------------------------------------
       - name: Import Apple Distribution certificate
-        uses: apple-actions/import-codesign-certs@v7
-        with:
-          p12-file-base64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
-          p12-password: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
+        env:
+          P12_BASE64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
+        run: |
+          set -e
 
+          KEYCHAIN_PATH="$RUNNER_TEMP/kaal-signing.keychain-db"
+
+          echo "Creating temporary keychain..."
+          security create-keychain \
+            -p "$P12_PASSWORD" \
+            "$KEYCHAIN_PATH"
+
+          security set-keychain-settings \
+            -lut 21600 \
+            "$KEYCHAIN_PATH"
+
+          security unlock-keychain \
+            -p "$P12_PASSWORD" \
+            "$KEYCHAIN_PATH"
+
+          echo "Decoding P12..."
+          printf '%s' "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/Kaal_Distribution.p12"
+
+          echo "P12 file:"
+          ls -lh "$RUNNER_TEMP/Kaal_Distribution.p12"
+
+          echo "Importing certificate..."
+          security import \
+            "$RUNNER_TEMP/Kaal_Distribution.p12" \
+            -k "$KEYCHAIN_PATH" \
+            -P "$P12_PASSWORD" \
+            -T /usr/bin/codesign \
+            -T /usr/bin/security
+
+          echo "Setting keychain..."
+          security list-keychains -d user -s "$KEYCHAIN_PATH"
+
+          security default-keychain -s "$KEYCHAIN_PATH"
+
+          echo "Checking signing identities..."
+          security find-identity \
+            -v \
+            -p codesigning \
+            "$KEYCHAIN_PATH"
       # --------------------------------------------------
       # 6. Install provisioning profile
       # --------------------------------------------------
