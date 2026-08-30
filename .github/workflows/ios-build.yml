@@ -49,17 +49,17 @@ jobs:
         run: |
           flutter pub get
 
-      - name: Import Apple Distribution certificate
+            - name: Import Apple Distribution certificate
         env:
           P12_BASE64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
         run: |
-          set -e
+          set -euo pipefail
 
           KEYCHAIN_PATH="$RUNNER_TEMP/kaal-signing.keychain-db"
           P12_PATH="$RUNNER_TEMP/Kaal_Distribution.p12"
 
-          echo "Creating temporary keychain..."
+          echo "Creating keychain..."
 
           security create-keychain \
             -p "$P12_PASSWORD" \
@@ -75,15 +75,16 @@ jobs:
 
           echo "Decoding P12..."
 
-          printf '%s' "$P12_BASE64" | base64 --decode > "$P12_PATH"
+          printf '%s' "$P12_BASE64" \
+            | base64 --decode \
+            > "$P12_PATH"
 
           echo "P12 file size:"
           wc -c "$P12_PATH"
 
-          echo "Importing Apple Distribution certificate..."
+          echo "Importing P12..."
 
-          security import \
-            "$P12_PATH" \
+          security import "$P12_PATH" \
             -k "$KEYCHAIN_PATH" \
             -P "$P12_PASSWORD" \
             -T /usr/bin/codesign \
@@ -91,7 +92,7 @@ jobs:
             -T /usr/bin/productbuild \
             -T /usr/bin/productsign
 
-          echo "Configuring keychain..."
+          echo "Setting default keychain..."
 
           security list-keychains -d user -s "$KEYCHAIN_PATH"
 
@@ -101,13 +102,13 @@ jobs:
             -p "$P12_PASSWORD" \
             "$KEYCHAIN_PATH"
 
-          echo "Checking signing identities..."
+          echo "Installed signing identities:"
 
           security find-identity \
             -v \
             -p codesigning \
             "$KEYCHAIN_PATH"
-
+            
       - name: Install provisioning profile
         env:
           PROFILE_BASE64: ${{ secrets.APPSTORE_PROVISIONING_PROFILE_BASE64 }}
