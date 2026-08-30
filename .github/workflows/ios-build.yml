@@ -19,15 +19,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Select Xcode
+      - name: Select Xcode 26.6
         run: |
+          set -e
+
           echo "Available Xcode versions:"
           ls -d /Applications/Xcode*.app 2>/dev/null || true
 
           if [ -d "/Applications/Xcode_26.6.app" ]; then
             sudo xcode-select -s "/Applications/Xcode_26.6.app"
           else
-            echo "Xcode 26.6 not found. Using runner default Xcode."
+            echo "Xcode 26.6 not found."
+            exit 1
           fi
 
           echo "Selected Xcode:"
@@ -49,7 +52,11 @@ jobs:
         run: |
           flutter pub get
 
-      - name: Import Apple Distribution certificate
+      # --------------------------------------------------
+      # Apple Distribution Certificate
+      # --------------------------------------------------
+
+      - name: Install Apple Distribution certificate
         env:
           P12_BASE64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
@@ -57,9 +64,9 @@ jobs:
           set -euo pipefail
 
           KEYCHAIN_PATH="$RUNNER_TEMP/kaal-signing.keychain-db"
-          P12_PATH="$RUNNER_TEMP/Kaal_Distribution.p12"
+          P12_PATH="$RUNNER_TEMP/Kaal_Distribution_2026.p12"
 
-          echo "Creating keychain..."
+          echo "Creating temporary keychain..."
 
           security create-keychain \
             -p "$P12_PASSWORD" \
@@ -92,9 +99,11 @@ jobs:
             -T /usr/bin/productbuild \
             -T /usr/bin/productsign
 
-          echo "Setting default keychain..."
+          echo "Configuring keychain..."
 
-          security list-keychains -d user -s "$KEYCHAIN_PATH"
+          security list-keychains -d user -s \
+            "$KEYCHAIN_PATH" \
+            "$HOME/Library/Keychains/login.keychain-db"
 
           security default-keychain -s "$KEYCHAIN_PATH"
 
@@ -102,27 +111,32 @@ jobs:
             -p "$P12_PASSWORD" \
             "$KEYCHAIN_PATH"
 
-          echo "Installed signing identities:"
+          echo "Available code signing identities:"
 
           security find-identity \
             -v \
-            -p codesigning \
-            "$KEYCHAIN_PATH"
-            
+            -p codesigning
+
+      # --------------------------------------------------
+      # Provisioning Profile
+      # --------------------------------------------------
+
       - name: Install provisioning profile
         env:
           PROFILE_BASE64: ${{ secrets.APPSTORE_PROVISIONING_PROFILE_BASE64 }}
         run: |
-          set -e
+          set -euo pipefail
 
           PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
-          PROFILE_PATH="$PROFILE_DIR/Kaal_app_Provision_Profile.mobileprovision"
+          PROFILE_PATH="$PROFILE_DIR/Kaal_AppStore_2026.mobileprovision"
 
           mkdir -p "$PROFILE_DIR"
 
           echo "Decoding provisioning profile..."
 
-          printf '%s' "$PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+          printf '%s' "$PROFILE_BASE64" \
+            | base64 --decode \
+            > "$PROFILE_PATH"
 
           echo "Provisioning profile size:"
           wc -c "$PROFILE_PATH"
@@ -134,30 +148,68 @@ jobs:
             -i "$PROFILE_PATH" \
             > "$RUNNER_TEMP/kaal-profile.plist"
 
-          echo "Profile name:"
+          PROFILE_NAME=$(
+            /usr/libexec/PlistBuddy \
+              -c "Print :Name" \
+              "$RUNNER_TEMP/kaal-profile.plist"
+          )
 
-          /usr/libexec/PlistBuddy \
-            -c "Print :Name" \
-            "$RUNNER_TEMP/kaal-profile.plist"
+          APP_ID=$(
+            /usr/libexec/PlistBuddy \
+              -c "Print :Entitlements:application-identifier" \
+              "$RUNNER_TEMP/kaal-profile.plist"
+          )
 
-          echo "Application identifier:"
+          TEAM_ID=$(
+            /usr/libexec/PlistBuddy \
+              -c "Print :Entitlements:com.apple.developer.team-identifier" \
+              "$RUNNER_TEMP/kaal-profile.plist"
+          )
 
-          /usr/libexec/PlistBuddy \
-            -c "Print :Entitlements:application-identifier" \
-            "$RUNNER_TEMP/kaal-profile.plist"
+          echo "Profile name: $PROFILE_NAME"
+          echo "Application ID: $APP_ID"
+          echo "Team ID: $TEAM_ID"
 
-          echo "Team identifier:"
+          test "$PROFILE_NAME" = "Kaal_AppStore_2026"
+          test "$APP_ID" = "3DNDH5L226.com.port443.kaal"
+          test "$TEAM_ID" = "3DNDH5L226"
 
-          /usr/libexec/PlistBuddy \
-            -c "Print :Entitlements:com.apple.developer.team-identifier" \
-            "$RUNNER_TEMP/kaal-profile.plist"
+          echo "Provisioning profile validation successful."
+
+      # --------------------------------------------------
+      # Verify Signing
+      # --------------------------------------------------
+
+      - name: Verify Apple signing
+        run: |
+          set -e
+
+          echo "Code signing identities:"
+          security find-identity \
+            -v \
+            -p codesigning
+
+          echo ""
+          echo "Provisioning profiles:"
+          ls -la \
+            "$HOME/Library/MobileDevice/Provisioning Profiles/"
+
+      # --------------------------------------------------
+      # Verify Bundle ID
+      # --------------------------------------------------
 
       - name: Verify Bundle ID
         run: |
-          echo "Checking Runner Bundle ID..."
+          set -e
+
+          echo "Bundle identifiers in project:"
 
           grep -n "PRODUCT_BUNDLE_IDENTIFIER" \
             ios/Runner.xcodeproj/project.pbxproj
+
+      # --------------------------------------------------
+      # Verify ExportOptions
+      # --------------------------------------------------
 
       - name: Verify ExportOptions.plist
         run: |
@@ -170,36 +222,88 @@ jobs:
           echo "ExportOptions.plist:"
           cat ios/ExportOptions.plist
 
-      - name: Build Kaal IPA
+      # --------------------------------------------------
+      # Build Flutter iOS
+      # --------------------------------------------------
+
+      - name: Build Flutter iOS
         run: |
           set -e
 
-          flutter build ipa \
+          flutter build ios \
             --release \
-            --export-options-plist=ios/ExportOptions.plist
+            --no-codesign
+
+      # --------------------------------------------------
+      # Create Xcode Archive
+      # --------------------------------------------------
+
+      - name: Archive Kaal
+        run: |
+          set -e
+
+          mkdir -p build/ios/archive
+
+          xcodebuild \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/ios/archive/Runner.xcarchive \
+            DEVELOPMENT_TEAM=3DNDH5L226 \
+            CODE_SIGN_STYLE=Manual \
+            PRODUCT_BUNDLE_IDENTIFIER=com.port443.kaal \
+            archive
+
+      # --------------------------------------------------
+      # Export IPA
+      # --------------------------------------------------
+
+      - name: Export Kaal IPA
+        run: |
+          set -e
+
+          mkdir -p build/ios/ipa
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath build/ios/archive/Runner.xcarchive \
+            -exportPath build/ios/ipa \
+            -exportOptionsPlist ios/ExportOptions.plist
+
+      # --------------------------------------------------
+      # Verify IPA
+      # --------------------------------------------------
 
       - name: Verify IPA
         run: |
           set -e
 
-          echo "Searching for IPA..."
+          echo "Generated IPA files:"
 
-          find build/ios \
+          find build/ios/ipa \
             -type f \
             -name "*.ipa" \
             -print
 
-          IPA_COUNT=$(find build/ios/ipa \
-            -type f \
-            -name "*.ipa" \
-            2>/dev/null | wc -l | tr -d ' ')
+          IPA_COUNT=$(
+            find build/ios/ipa \
+              -type f \
+              -name "*.ipa" \
+              | wc -l \
+              | tr -d ' '
+          )
 
           if [ "$IPA_COUNT" -eq 0 ]; then
-            echo "ERROR: No IPA was generated."
+            echo "ERROR: No IPA generated."
             exit 1
           fi
 
           echo "IPA successfully generated."
+
+      # --------------------------------------------------
+      # Upload IPA
+      # --------------------------------------------------
 
       - name: Upload Kaal IPA
         uses: actions/upload-artifact@v6
@@ -208,6 +312,10 @@ jobs:
           path: build/ios/ipa/*.ipa
           if-no-files-found: error
           retention-days: 14
+
+      # --------------------------------------------------
+      # Upload Xcode Archive
+      # --------------------------------------------------
 
       - name: Upload Xcode Archive
         uses: actions/upload-artifact@v6
