@@ -125,7 +125,7 @@ jobs:
       # 11. Upload IPA
       # --------------------------------------------------
       - name: Upload Kaal IPA
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Kaal-iOS-IPA
           path: build/ios/ipa/*.ipa
@@ -136,7 +136,7 @@ jobs:
       # 12. Upload archive
       # --------------------------------------------------
       - name: Upload Xcode Archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Kaal-iOS-Archive
           path: build/ios/archive/*.xcarchive
