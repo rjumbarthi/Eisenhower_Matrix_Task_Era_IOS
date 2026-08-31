@@ -194,9 +194,27 @@ jobs:
 
       - name: Archive Kaal
         run: |
-          set -e
+          set -euo pipefail
 
           mkdir -p build/ios/archive
+
+          echo "=== Signing identities ==="
+          security find-identity -v -p codesigning
+
+          echo "=== Installed profiles ==="
+          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles/"
+
+          echo "=== Runner Release signing settings ==="
+
+          xcodebuild \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -showBuildSettings \
+            | grep -E \
+              'PRODUCT_BUNDLE_IDENTIFIER|DEVELOPMENT_TEAM|CODE_SIGN_STYLE|CODE_SIGN_IDENTITY|PROVISIONING_PROFILE'
+
+          echo "=== Archiving Runner ==="
 
           xcodebuild \
             -workspace ios/Runner.xcworkspace \
@@ -208,6 +226,7 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Apple Distribution" \
             PRODUCT_BUNDLE_IDENTIFIER=com.port443.kaal \
+            PROVISIONING_PROFILE_SPECIFIER="Kaal_AppStore_2026" \
             archive
 
       - name: Export Kaal IPA
