@@ -238,7 +238,7 @@ jobs:
       # Create Xcode Archive
       # --------------------------------------------------
 
-      - name: Archive Kaal
+            - name: Archive Kaal
         run: |
           set -e
 
@@ -275,7 +275,6 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Apple Distribution" \
             PRODUCT_BUNDLE_IDENTIFIER=com.port443.kaal \
-            PROVISIONING_PROFILE_SPECIFIER="Kaal_AppStore_2026" \
             archive
             
       # --------------------------------------------------
