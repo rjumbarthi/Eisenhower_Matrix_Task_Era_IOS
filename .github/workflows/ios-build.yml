@@ -217,16 +217,11 @@ jobs:
           echo "=== Archiving Runner ==="
 
           xcodebuild \
-            -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
+          -workspace ios/Runner.xcworkspace \
+          -scheme Runner \
             -configuration Release \
-            -sdk iphoneos \
-            -archivePath build/ios/archive/Runner.xcarchive \
-            DEVELOPMENT_TEAM=3DNDH5L226 \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            PRODUCT_BUNDLE_IDENTIFIER=com.port443.kaal \
-            PROVISIONING_PROFILE_SPECIFIER="Kaal_AppStore_2026" \
+           -sdk iphoneos \
+             -archivePath build/ios/archive/Runner.xcarchive \
             archive
 
       - name: Export Kaal IPA
