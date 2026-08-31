@@ -4,7 +4,7 @@
 <plist version="1.0">
 <dict>
     <key>method</key>
-    <string>app-store</string>
+    <string>app-store-connect</string>
 
     <key>signingStyle</key>
     <string>manual</string>
@@ -15,7 +15,16 @@
     <key>provisioningProfiles</key>
     <dict>
         <key>com.port443.kaal</key>
-        <string>Kaal_app_Provision_Profile</string>
+        <string>Kaal_AppStore_2026</string>
     </dict>
+
+    <key>destination</key>
+    <string>export</string>
+
+    <key>compileBitcode</key>
+    <false/>
+
+    <key>uploadSymbols</key>
+    <true/>
 </dict>
 </plist>
