@@ -22,18 +22,8 @@ jobs:
       - name: Select Xcode 26.6
         run: |
           set -e
-
-          echo "Available Xcode versions:"
-          ls -d /Applications/Xcode*.app 2>/dev/null || true
-
-          if [ -d "/Applications/Xcode_26.6.app" ]; then
-            sudo xcode-select -s "/Applications/Xcode_26.6.app"
-          else
-            echo "Xcode 26.6 not found."
-            exit 1
-          fi
-
-          echo "Selected Xcode:"
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          echo "Xcode:"
           xcode-select -p
           xcodebuild -version
 
@@ -51,10 +41,6 @@ jobs:
       - name: Flutter pub get
         run: |
           flutter pub get
-
-      # --------------------------------------------------
-      # Apple Distribution Certificate
-      # --------------------------------------------------
 
       - name: Install Apple Distribution certificate
         env:
@@ -86,7 +72,7 @@ jobs:
             | base64 --decode \
             > "$P12_PATH"
 
-          echo "P12 file size:"
+          echo "P12 size:"
           wc -c "$P12_PATH"
 
           echo "Importing P12..."
@@ -99,8 +85,6 @@ jobs:
             -T /usr/bin/productbuild \
             -T /usr/bin/productsign
 
-          echo "Configuring keychain..."
-
           security list-keychains -d user -s \
             "$KEYCHAIN_PATH" \
             "$HOME/Library/Keychains/login.keychain-db"
@@ -111,15 +95,11 @@ jobs:
             -p "$P12_PASSWORD" \
             "$KEYCHAIN_PATH"
 
-          echo "Available code signing identities:"
+          echo "Code signing identities:"
 
           security find-identity \
             -v \
             -p codesigning
-
-      # --------------------------------------------------
-      # Provisioning Profile
-      # --------------------------------------------------
 
       - name: Install provisioning profile
         env:
@@ -138,7 +118,7 @@ jobs:
             | base64 --decode \
             > "$PROFILE_PATH"
 
-          echo "Provisioning profile size:"
+          echo "Profile size:"
           wc -c "$PROFILE_PATH"
 
           echo "Validating provisioning profile..."
@@ -176,55 +156,33 @@ jobs:
 
           echo "Provisioning profile validation successful."
 
-      # --------------------------------------------------
-      # Verify Signing
-      # --------------------------------------------------
-
-      - name: Verify Apple signing
+      - name: Verify signing
         run: |
           set -e
 
-          echo "Code signing identities:"
-          security find-identity \
-            -v \
-            -p codesigning
+          echo "Signing identities:"
+          security find-identity -v -p codesigning
 
           echo ""
           echo "Provisioning profiles:"
-          ls -la \
-            "$HOME/Library/MobileDevice/Provisioning Profiles/"
-
-      # --------------------------------------------------
-      # Verify Bundle ID
-      # --------------------------------------------------
+          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles/"
 
       - name: Verify Bundle ID
         run: |
           set -e
 
-          echo "Bundle identifiers in project:"
-
           grep -n "PRODUCT_BUNDLE_IDENTIFIER" \
             ios/Runner.xcodeproj/project.pbxproj
-
-      # --------------------------------------------------
-      # Verify ExportOptions
-      # --------------------------------------------------
 
       - name: Verify ExportOptions.plist
         run: |
           set -e
 
           test -f ios/ExportOptions.plist
-
           plutil -lint ios/ExportOptions.plist
 
           echo "ExportOptions.plist:"
           cat ios/ExportOptions.plist
-
-      # --------------------------------------------------
-      # Build Flutter iOS
-      # --------------------------------------------------
 
       - name: Build Flutter iOS
         run: |
@@ -234,34 +192,9 @@ jobs:
             --release \
             --no-codesign
 
-      # --------------------------------------------------
-      # Create Xcode Archive
-      # --------------------------------------------------
-
-            - name: Archive Kaal
+      - name: Archive Kaal
         run: |
           set -e
-
-          echo "========================================"
-          echo "SIGNING IDENTITIES"
-          echo "========================================"
-
-          security find-identity \
-            -v \
-            -p codesigning
-
-          echo ""
-          echo "========================================"
-          echo "PROVISIONING PROFILES"
-          echo "========================================"
-
-          ls -la \
-            "$HOME/Library/MobileDevice/Provisioning Profiles/"
-
-          echo ""
-          echo "========================================"
-          echo "ARCHIVING KAAL"
-          echo "========================================"
 
           mkdir -p build/ios/archive
 
@@ -276,10 +209,6 @@ jobs:
             CODE_SIGN_IDENTITY="Apple Distribution" \
             PRODUCT_BUNDLE_IDENTIFIER=com.port443.kaal \
             archive
-            
-      # --------------------------------------------------
-      # Export IPA
-      # --------------------------------------------------
 
       - name: Export Kaal IPA
         run: |
@@ -292,10 +221,6 @@ jobs:
             -archivePath build/ios/archive/Runner.xcarchive \
             -exportPath build/ios/ipa \
             -exportOptionsPlist ios/ExportOptions.plist
-
-      # --------------------------------------------------
-      # Verify IPA
-      # --------------------------------------------------
 
       - name: Verify IPA
         run: |
@@ -323,10 +248,6 @@ jobs:
 
           echo "IPA successfully generated."
 
-      # --------------------------------------------------
-      # Upload IPA
-      # --------------------------------------------------
-
       - name: Upload Kaal IPA
         uses: actions/upload-artifact@v6
         with:
@@ -334,10 +255,6 @@ jobs:
           path: build/ios/ipa/*.ipa
           if-no-files-found: error
           retention-days: 14
-
-      # --------------------------------------------------
-      # Upload Xcode Archive
-      # --------------------------------------------------
 
       - name: Upload Xcode Archive
         uses: actions/upload-artifact@v6
