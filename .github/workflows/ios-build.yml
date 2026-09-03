@@ -271,13 +271,15 @@ jobs:
 
           echo "IPA successfully generated."
 
-      - name: Upload Kaal IPA
-        uses: actions/upload-artifact@v6
+      - name: Upload to TestFlight
+        uses: apple-actions/upload-testflight-build@v4
         with:
-          name: Kaal-iOS-IPA
-          path: build/ios/ipa/*.ipa
-          if-no-files-found: error
-          retention-days: 14
+          app-path: build/ios/ipa/kaal_app.ipa
+          issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          uses-non-exempt-encryption: false
+          wait-for-processing: true
 
       - name: Upload Xcode Archive
         uses: actions/upload-artifact@v6
