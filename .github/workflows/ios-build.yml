@@ -199,7 +199,7 @@ jobs:
           flutter build ios \
             --release \
             --no-codesign \
-            --build-number=20
+            --build-number=21
 
       - name: Archive Kaal
         run: |
