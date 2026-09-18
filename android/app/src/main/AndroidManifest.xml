@@ -117,11 +117,12 @@
             android:name="io.flutter.embedding.android.EnableImpeller"
             android:value="false" />
 
-        <!-- AdMob application ID. This is the Google TEST app ID — replace with
-             your real AdMob app ID before release (console.admob.com). -->
+        <!-- AdMob application ID. Real Kaal Android AdMob app id. Ad units
+             still use Google's test unit ids (AdsConfig.useTestAds) until
+             the 4 real ad unit ids are ready. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-9013964076288950~6809970405" />
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
