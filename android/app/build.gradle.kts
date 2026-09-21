@@ -51,11 +51,12 @@ android {
 
     buildTypes {
         release {
-            // Dart is AOT-compiled, so R8 only shrinks the (small) Java/Kotlin
-            // layer — and it was stripping WorkManager/Room classes used by
-            // home_widget, crashing on startup. Disable it for reliable releases.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 shrinks/obfuscates the Java/Kotlin layer (Play's DEX-optimization
+            // check). It once stripped WorkManager/Room classes used by
+            // home_widget and crashed startup — those are kept in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Use the real release keystore when key.properties is present,
             // otherwise fall back to debug signing (e.g. fresh checkout / CI).
             signingConfig = if (keystorePropertiesFile.exists()) {
