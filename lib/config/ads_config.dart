@@ -25,10 +25,13 @@ abstract final class AdsConfig {
   static const _testRewardedIos         = 'ca-app-pub-3940256099942544/1712485313';
 
   // ── Production IDs — REPLACE before going live ──────────────────────────────
+  // Android interstitial/rewarded still pending — useTestAds stays true until
+  // all four real ids are in (mixing real iOS + placeholder Android would
+  // ship broken ad loads on Android).
   static const _prodInterstitialAndroid = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
-  static const _prodInterstitialIos     = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
+  static const _prodInterstitialIos     = 'ca-app-pub-9013964076288950/7049993571';
   static const _prodRewardedAndroid     = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
-  static const _prodRewardedIos         = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
+  static const _prodRewardedIos         = 'ca-app-pub-9013964076288950/5899643566';
 
   static bool get _ios => Platform.isIOS;
 
