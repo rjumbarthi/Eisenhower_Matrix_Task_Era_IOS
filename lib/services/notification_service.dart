@@ -30,6 +30,39 @@ const kDtnSkip  = 'dtn_skip';
 const kDtnFocus = 'dtn_focus';
 const kDtnNotifId = 7000;
 
+// ── Check-in from notifications (Settings › Notifications › Quick Actions) ────
+const kHabitDone = 'habit_done';
+const _catDtn   = 'kaal_dtn';   // iOS category: Done / Skip / Focus
+const _catTask  = 'kaal_task';  // iOS category: Done
+const _catHabit = 'kaal_habit'; // iOS category: Done
+
+// Registered on every initialize() (main + background isolates) — iOS replaces
+// the category set on each call, so all inits must pass the same list.
+final _iosInit = DarwinInitializationSettings(
+  requestAlertPermission: false,
+  requestBadgePermission: false,
+  requestSoundPermission: false,
+  notificationCategories: [
+    DarwinNotificationCategory(_catDtn, actions: [
+      DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
+      DarwinNotificationAction.plain(kDtnSkip, '⏭ Skip'),
+      DarwinNotificationAction.plain(kDtnFocus, '▶ Focus',
+          options: {DarwinNotificationActionOption.foreground}),
+    ]),
+    DarwinNotificationCategory(_catTask, actions: [
+      DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
+    ]),
+    DarwinNotificationCategory(_catHabit, actions: [
+      DarwinNotificationAction.plain(kHabitDone, '✓ Done'),
+    ]),
+  ],
+);
+
+InitializationSettings get _initSettings => InitializationSettings(
+      android: const AndroidInitializationSettings('ic_stat_focus'),
+      iOS: _iosInit,
+    );
+
 // ── Reminder/Alarm notification action ids ────────────────────────────────────
 const kReminderSnooze   = 'rem_snooze';
 const kReminderDismiss  = 'rem_dismiss';
@@ -73,9 +106,18 @@ class DtnPendingAction {
   const DtnPendingAction(this.action, this.taskId);
 }
 
-/// SharedPreferences key holding DTN actions tapped while the app was in the
-/// background — entries are `done:<id>` / `skip:<id>`. Drained on next resume.
+/// SharedPreferences key holding notification actions tapped while the app was
+/// in the background — entries are `done:<taskId>` / `skip:<taskId>` /
+/// `habit:<habitId>`. Drained on next resume.
 const _kDtnQueueKey = 'kaal.dtn.pending';
+
+Future<void> _queueAction(String entry) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload(); // another isolate may have written since this one cached
+  final queue = prefs.getStringList(_kDtnQueueKey) ?? <String>[];
+  queue.add(entry);
+  await prefs.setStringList(_kDtnQueueKey, queue);
+}
 
 /// Background-isolate entry point for action buttons tapped while the app is
 /// backgrounded or terminated (all `showsUserInterface: false`). It runs in a
@@ -89,14 +131,25 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
   final action  = r.actionId;
   if (payload == null) return;
 
-  if (payload.startsWith('dtn:')) {
-    if (action != kDtnDone && action != kDtnSkip) return;
-    final id = int.tryParse(payload.substring(4));
+  if (payload.startsWith('habit:')) {
+    if (action != kHabitDone) return;
+    final id = int.tryParse(payload.substring(6));
     if (id == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final queue = prefs.getStringList(_kDtnQueueKey) ?? <String>[];
-    queue.add('${action == kDtnDone ? 'done' : 'skip'}:$id');
-    await prefs.setStringList(_kDtnQueueKey, queue);
+    await _queueAction('habit:$id');
+    try {
+      final plugin = FlutterLocalNotificationsPlugin();
+      await plugin.initialize(_initSettings);
+      if (r.id != null) await plugin.cancel(r.id!);
+    } catch (_) {/* best-effort */}
+    return;
+  }
+
+  // dtn:<id> = the ongoing DTN card; task:<id> = a due reminder with ✓ Done.
+  if (payload.startsWith('dtn:') || payload.startsWith('task:')) {
+    if (action != kDtnDone && action != kDtnSkip) return;
+    final id = int.tryParse(payload.substring(payload.indexOf(':') + 1));
+    if (id == null) return;
+    await _queueAction('${action == kDtnDone ? 'done' : 'skip'}:$id');
     // Dismiss the ongoing card right now so the tap has an immediate visible
     // effect. Without this, the card (ongoing + autoCancel:false) just sits
     // there unchanged and the action looks like it did nothing — it's only
@@ -104,12 +157,8 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
     // background isolate, so init a fresh plugin instance to cancel by id.
     try {
       final plugin = FlutterLocalNotificationsPlugin();
-      await plugin.initialize(const InitializationSettings(
-        android: AndroidInitializationSettings('ic_stat_focus'),
-        iOS: DarwinInitializationSettings(
-            requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
-      ));
-      await plugin.cancel(kDtnNotifId);
+      await plugin.initialize(_initSettings);
+      await plugin.cancel(r.id ?? kDtnNotifId);
     } catch (_) {/* best-effort — the app resync cancels/refreshes it anyway */}
     return;
   }
@@ -122,11 +171,7 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
       final isAlarm = (data['isAlarm'] as bool?) ?? false;
       tz_data.initializeTimeZones();
       final plugin = FlutterLocalNotificationsPlugin();
-      await plugin.initialize(const InitializationSettings(
-        android: AndroidInitializationSettings('ic_stat_focus'),
-        iOS: DarwinInitializationSettings(
-            requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
-      ));
+      await plugin.initialize(_initSettings);
       final when = tz.TZDateTime.now(tz.local).add(const Duration(minutes: kReminderSnoozeMin));
       await plugin.zonedSchedule(
         _snoozeNotifIdOf(id),
@@ -152,6 +197,7 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
 // 1100–1199  per-task due reminders  (1100 + taskId % 100)
 // 2000  habits daily 8am
 // 2001  habits streak at risk 9pm
+// 2100–2199  per-habit check-in with ✓ Done (2100 + habitId % 100)
 // 3000  goals weekly Friday check-in
 // 3001  weekly review Sunday reminder
 // 3100–3199  goal deadline 7-day  (3100 + goalId % 100)
@@ -204,9 +250,20 @@ class NotificationService {
   static void _routeResponse(NotificationResponse r) {
     final payload = r.payload;
     final action  = r.actionId;
-    if (payload != null && payload.startsWith('dtn:')) {
-      // payload = "dtn:<taskId>"
-      final id = int.tryParse(payload.substring(4));
+    if (payload != null && payload.startsWith('habit:')) {
+      final id = int.tryParse(payload.substring(6));
+      if (id != null && action == kHabitDone) {
+        if (r.id != null) instance._plugin.cancel(r.id!);
+        _queueAction('habit:$id').then((_) => onTapHandled?.call());
+      } else {
+        _pendingRoute = KaalRoutes.habits;
+        onTapHandled?.call();
+      }
+      return;
+    }
+    if (payload != null && (payload.startsWith('dtn:') || payload.startsWith('task:'))) {
+      // payload = "dtn:<taskId>" (DTN card) or "task:<taskId>" (due reminder)
+      final id = int.tryParse(payload.substring(payload.indexOf(':') + 1));
       if (id != null) {
         if (action == kDtnDone || action == kDtnSkip || action == kDtnFocus) {
           _pendingDtnAction = DtnPendingAction(action!, id);
@@ -245,18 +302,8 @@ class NotificationService {
     // White Focus-compass silhouette (notification small icons are monochrome).
     // NB: pass the bare resource name — the plugin does NOT resolve a
     // "@drawable/" prefix and would silently fall back to the launcher icon.
-    const androidSettings = AndroidInitializationSettings('ic_stat_focus');
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-
     await _plugin.initialize(
-      const InitializationSettings(
-        android: androidSettings,
-        iOS: iosSettings,
-      ),
+      _initSettings,
       onDidReceiveNotificationResponse: _routeResponse,
       // DTN Done/Skip tapped while backgrounded/terminated land here (separate
       // isolate) and are queued to prefs, so they apply without opening the app.
@@ -384,8 +431,12 @@ class NotificationService {
     required String title,
     required int quadrant,
     bool lockScreen = true,
+    bool actions = true,
   }) async {
     if (!_ready) return;
+    _dtnTaskId = taskId;
+    _dtnReshow = () => showDtnCard(taskId: taskId, title: title,
+        quadrant: quadrant, lockScreen: lockScreen, actions: actions);
     await _plugin.show(
       kDtnNotifId,
       '▶ Do The Next  ·  Q$quadrant',
@@ -404,7 +455,7 @@ class NotificationService {
           visibility: lockScreen
               ? NotificationVisibility.public
               : NotificationVisibility.secret,
-          actions: const [
+          actions: actions ? const [
             // Done/Skip run in the background isolate without opening the app: the
             // card is dismissed immediately for feedback, the action is queued, and
             // it's applied to the DB (and the next task's card shown) on next open.
@@ -412,17 +463,25 @@ class NotificationService {
             AndroidNotificationAction(kDtnSkip, '⏭ Skip', showsUserInterface: false),
             // Focus needs the UI — it opens the task to start a focus session.
             AndroidNotificationAction(kDtnFocus, '▶ Focus', showsUserInterface: true),
-          ],
+          ] : null,
         ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: false, presentBadge: false, presentSound: false),
+        iOS: DarwinNotificationDetails(
+          presentAlert: false, presentBadge: false, presentSound: false,
+          categoryIdentifier: actions ? _catDtn : null),
       ),
       payload: 'dtn:$taskId',
     );
   }
 
+  // Last DTN card shown — skipped by task due reminders (the card already covers
+  // that task) and re-shown after rescheduleAll's cancelAll().
+  int? _dtnTaskId;
+  Future<void> Function()? _dtnReshow;
+
   Future<void> cancelDtn() async {
     if (!_ready) return;
+    _dtnTaskId = null;
+    _dtnReshow = null;
     await _plugin.cancel(kDtnNotifId);
   }
 
@@ -444,16 +503,25 @@ class NotificationService {
 
   // ── Detail builders ───────────────────────────────────────────────────────
 
-  NotificationDetails _details(String channelId, {bool high = false}) =>
+  NotificationDetails _details(String channelId, {
+    bool high = false,
+    String? doneAction, // adds a ✓ Done button on Android
+    String? iosCategory, // the matching iOS action category
+  }) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
           channelId, channelId,
           importance: high ? Importance.high : Importance.defaultImportance,
           priority:   high ? Priority.high   : Priority.defaultPriority,
           icon: 'ic_stat_focus',
+          actions: doneAction == null ? null : [
+            AndroidNotificationAction(doneAction, '✓ Done',
+                showsUserInterface: false, cancelNotification: true),
+          ],
         ),
-        iOS: const DarwinNotificationDetails(
-            presentAlert: true, presentBadge: true, presentSound: true),
+        iOS: DarwinNotificationDetails(
+            presentAlert: true, presentBadge: true, presentSound: true,
+            categoryIdentifier: iosCategory),
       );
 
   // ── Time helpers ──────────────────────────────────────────────────────────
@@ -492,7 +560,7 @@ class NotificationService {
   }
 
   /// 1 hour before task due date (one-shot per task)
-  Future<void> scheduleTaskDueReminder(Task task) async {
+  Future<void> scheduleTaskDueReminder(Task task, {bool checkIn = false}) async {
     if (!_ready || task.dueDate == null) return;
     final remind = task.dueDate!.subtract(const Duration(hours: 1));
     if (!remind.isAfter(DateTime.now())) return;
@@ -501,7 +569,9 @@ class NotificationService {
       task.title, 'Due in 1 hour',
       tz.TZDateTime.from(remind, tz.local),
       _chTasks, high: true,
-      payload: '/tasks/taskdetail/${task.id}',
+      payload: checkIn ? 'task:${task.id}' : '/tasks/taskdetail/${task.id}',
+      doneAction: checkIn ? kDtnDone : null,
+      iosCategory: checkIn ? _catTask : null,
     );
   }
 
@@ -532,6 +602,27 @@ class NotificationService {
       DateTimeComponents.time,
       _chHabits,
       payload: KaalRoutes.habits,
+    );
+  }
+
+  /// Daily at the habit's scheduled time, with a ✓ Done button. Ids 2100–2199.
+  /// If it's already checked today, the first one fires tomorrow.
+  // ponytail: fires every day — weekday filters in frequencyLabel are free text;
+  // parse them if users ask for Mon/Wed/Fri-only alerts.
+  Future<void> scheduleHabitCheckIn(Habit h) async {
+    if (!_ready || h.scheduledTime == null) return;
+    var when = _nextDaily(h.scheduledTime! ~/ 60, h.scheduledTime! % 60);
+    final c = h.lastCheckedDate;
+    final now = DateTime.now();
+    final doneToday = c != null &&
+        c.year == now.year && c.month == now.month && c.day == now.day;
+    if (doneToday && when.day == now.day) when = when.add(const Duration(days: 1));
+    await _zonedRepeat(
+      2100 + (h.id % 100),
+      '${h.emoji} ${h.name}', 'Time for your habit — tap ✓ Done to check in',
+      when, DateTimeComponents.time, _chHabits,
+      payload: 'habit:${h.id}',
+      doneAction: kHabitDone, iosCategory: _catHabit,
     );
   }
 
@@ -697,6 +788,9 @@ class NotificationService {
 
     // Cancel stale alarms before rebuilding from current DB state.
     await _plugin.cancelAll();
+    await _dtnReshow?.call(); // cancelAll also removed the ongoing DTN card
+
+    final checkIn = notifToggles['notifCheckIn'] ?? false;
 
     final now      = DateTime.now();
     final today    = DateTime(now.year, now.month, now.day);
@@ -711,7 +805,9 @@ class NotificationService {
       await scheduleMorningBriefing(dueToday);
       await scheduleOverdueDigest(overdue);
       for (final t in tasks.where((t) => !t.isDone)) {
-        await scheduleTaskDueReminder(t);
+        // The DTN card already carries ✓ Done for its task — don't alert twice.
+        if (checkIn && t.id == _dtnTaskId) continue;
+        await scheduleTaskDueReminder(t, checkIn: checkIn);
       }
     }
 
@@ -719,6 +815,11 @@ class NotificationService {
     if (notifToggles['notifHabits'] ?? true) {
       await scheduleHabitMorningReminder(habits.length);
       await scheduleStreakAtRisk(habits.length);
+      if (checkIn) {
+        for (final h in habits) {
+          await scheduleHabitCheckIn(h);
+        }
+      }
     }
 
     // Goals
@@ -755,10 +856,12 @@ class NotificationService {
     String channelId, {
     bool high = false,
     String? payload,
+    String? doneAction,
+    String? iosCategory,
   }) =>
       _plugin.zonedSchedule(
         id, title, body, when,
-        _details(channelId, high: high),
+        _details(channelId, high: high, doneAction: doneAction, iosCategory: iosCategory),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
@@ -771,10 +874,12 @@ class NotificationService {
     String channelId, {
     bool high = false,
     String? payload,
+    String? doneAction,
+    String? iosCategory,
   }) =>
       _plugin.zonedSchedule(
         id, title, body, when,
-        _details(channelId, high: high),
+        _details(channelId, high: high, doneAction: doneAction, iosCategory: iosCategory),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,

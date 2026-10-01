@@ -1262,6 +1262,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _SwRow(settingKey: alerts[i].$1, label: alerts[i].$2, colors: colors),
             ],
           ]),
+          _SetSec('Quick Actions', colors),
+          _SetCard(colors: colors, children: [
+            _NotifSwRow(
+              settingKey: 'notifCheckIn',
+              label: 'Check in from notifications',
+              sub: '✓ Done on habit & task alerts and the Do The Next card · works on your watch',
+              colors: colors,
+              afterChange: _rescheduleAfterToggle,
+            ),
+          ]),
           _SetSec('Do The Next', colors),
           _SetCard(colors: colors, children: [
             _SwRow(settingKey: 'dtnNotif', label: 'Ongoing "Do The Next" card', colors: colors),

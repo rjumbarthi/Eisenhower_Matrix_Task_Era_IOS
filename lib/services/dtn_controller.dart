@@ -97,6 +97,17 @@ class _DtnControllerState extends ConsumerState<DtnController>
           await db.tasksDao.toggleDone(id, true);
         } else if (e.startsWith('skip:')) {
           ref.read(dtnSkipProvider.notifier).update((s) => {...s, id});
+        } else if (e.startsWith('habit:')) {
+          // Same as tapping the check on the Habits screen; no-op if already done.
+          final h = await db.habitsDao.getHabit(id);
+          final c = h?.lastCheckedDate;
+          final now = DateTime.now();
+          final doneToday = c != null &&
+              c.year == now.year && c.month == now.month && c.day == now.day;
+          if (h != null && !doneToday) {
+            await db.habitsDao.toggleCheckedToday(
+                id, true, (h.weeklyFilledCount + 1).clamp(0, 7));
+          }
         }
       }
     }
@@ -117,7 +128,12 @@ class _DtnControllerState extends ConsumerState<DtnController>
         title: task.title,
         quadrant: task.quadrant,
         lockScreen: ref.read(kaalSettingsProvider).sw('dtnLockScreen'),
+        actions: ref.read(kaalSettingsProvider).sw('notifCheckIn'),
       );
+      // This task's card already has ✓ Done — drop its separate due alert.
+      if (ref.read(kaalSettingsProvider).sw('notifCheckIn')) {
+        await svc.cancelTaskReminder(task.id);
+      }
       await DtnWidgetBridge.update(title: task.title, meta: 'Q${task.quadrant}');
     } else {
       await svc.cancelDtn();
@@ -131,6 +147,10 @@ class _DtnControllerState extends ConsumerState<DtnController>
     ref.listen<Task?>(dtnTaskProvider, (_, _) => _sync());
     ref.listen<bool>(
       kaalSettingsProvider.select((s) => s.sw('dtnNotif')),
+      (_, _) => _sync(),
+    );
+    ref.listen<bool>(
+      kaalSettingsProvider.select((s) => s.sw('notifCheckIn')),
       (_, _) => _sync(),
     );
     return widget.child;

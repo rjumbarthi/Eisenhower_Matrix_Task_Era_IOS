@@ -236,6 +236,7 @@ Future<void> _rescheduleNotifications(AppDatabase db, SharedPreferences prefs) a
       'notifCalendar': prefs.getBool('kaal.toggle.notifCalendar') ?? true,
       'notifInbox':    prefs.getBool('kaal.toggle.notifInbox')    ?? true,
       'notifFocus':    prefs.getBool('kaal.toggle.notifFocus')    ?? true,
+      'notifCheckIn':  prefs.getBool('kaal.toggle.notifCheckIn')  ?? false,
     };
     await NotificationService.instance.rescheduleAll(
       tasks: tasks, habits: habits, goals: goals, events: events,

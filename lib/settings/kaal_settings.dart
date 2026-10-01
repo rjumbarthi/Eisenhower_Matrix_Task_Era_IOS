@@ -46,6 +46,8 @@ class KaalSettingsState {
       'notifCalendar': true, 'notifInbox':  true, 'notifFocus':    true,
       // Do The Next ongoing notification (music-player-style lock-screen card)
       'dtnNotif':      true, 'dtnLockScreen': true,
+      // ✓ Done buttons on habit/task notifications (+ watch). Opt-in.
+      'notifCheckIn':  false,
     },
     this.theme = 2,
     this.accent = 0,
