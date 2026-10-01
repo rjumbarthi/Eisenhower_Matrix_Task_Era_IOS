@@ -38,10 +38,8 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   bool _saving = false;
   final _taskCtrl = TextEditingController();
 
-  static const _worldLangs = [
-    'English', '日本語', 'Deutsch', '한국어', 'Français',
-    '中文', 'Español', 'Português', 'Italiano', 'Nederlands', 'العربية',
-  ];
+  // Indices 1-10 (ja…ar) were dropped in 1.0.3; Indian group keeps offset 11.
+  static const _worldLangs = ['English'];
   static const _indiaLangs = [
     'हिन्दी', 'తెలుగు', 'தமிழ்', 'ಕನ್ನಡ',
     'മലയാളം', 'मराठी', 'ગુજરાતી', 'বাংলা',

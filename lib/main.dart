@@ -405,7 +405,8 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
         title: 'Kaal - Focus & Task Planner',
         debugShowCheckedModeBanner: false,
         locale: _kLocales[s.lang.clamp(0, _kLocales.length - 1)],
-        supportedLocales: _kLocales,
+        // ja…ar (1-10) are no longer offered; KaalSettings maps them back to English.
+        supportedLocales: [_kLocales[0], ..._kLocales.skip(11)],
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,

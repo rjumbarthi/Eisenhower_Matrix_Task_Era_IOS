@@ -160,7 +160,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       lineSpacing:    p.getInt(_K.lineSpacing)  ?? d.lineSpacing,
       layout:         p.getInt(_K.layout)       ?? d.layout,
       qnames:         p.getInt(_K.qnames)       ?? d.qnames,
-      lang:           p.getInt(_K.lang)         ?? d.lang,
+      lang:           _supportedLang(p.getInt(_K.lang) ?? d.lang),
     );
   }
 
@@ -229,7 +229,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
   }
 
   void setLang(int i) {
-    state = state.copyWith(lang: i);
+    state = state.copyWith(lang: _supportedLang(i));
     _persist(state);
   }
 
@@ -249,3 +249,7 @@ final kaalSettingsProvider =
     NotifierProvider<KaalSettingsNotifier, KaalSettingsState>(
   KaalSettingsNotifier.new,
 );
+
+/// English (0) or the Indian group (11-18). The world languages 1-10
+/// (ja, de, ko, fr, zh, es, pt, it, nl, ar) were dropped — fall back to English.
+int _supportedLang(int i) => (i >= 1 && i <= 10) ? 0 : i;
