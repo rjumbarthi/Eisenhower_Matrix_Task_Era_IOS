@@ -8,6 +8,8 @@ import '../data/providers/dtn_provider.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
 import '../settings/prefs_provider.dart';
+import '../data/repositories/focus_session_repository.dart';
+import 'dtn_timer.dart';
 import 'dtn_widget_bridge.dart';
 import 'notification_service.dart';
 
@@ -62,25 +64,40 @@ class _DtnControllerState extends ConsumerState<DtnController>
     }
   }
 
+  // Log the focused time (if any) and mark the task done — same as the Focus
+  // card's Done button.
+  Future<void> _completeTask(int taskId, int focusedSec) async {
+    final db = ref.read(appDatabaseProvider);
+    if (focusedSec > 0) {
+      final task = await db.tasksDao.getTask(taskId);
+      if (task != null) {
+        await ref.read(focusSessionRepositoryProvider).logSession(FocusSessionRecord(
+          taskId: taskId,
+          quadrant: task.quadrant,
+          startedAt: DateTime.now().subtract(Duration(seconds: focusedSec)),
+          durationSeconds: focusedSec,
+          completed: true,
+        ));
+      }
+    }
+    await db.tasksDao.toggleDone(taskId, true);
+  }
+
   // Apply a pending notification-button action and any deep-link route.
   Future<void> _consumePending() async {
-    // Foreground action (app was open when the button was tapped).
+    // Start/Pause taps from the notification change the timer in prefs.
+    await ref.read(dtnTimerProvider.notifier).reload();
+
+    // Foreground Done (app was open when the button was tapped).
     final action = NotificationService.consumePendingDtnAction();
-    if (action != null) {
-      final db = ref.read(appDatabaseProvider);
-      switch (action.action) {
-        case kDtnDone:
-          await db.tasksDao.toggleDone(action.taskId, true);
-          break;
-        case kDtnSkip:
-          ref.read(dtnSkipProvider.notifier)
-              .update((s) => {...s, action.taskId});
-          break;
-        case kDtnFocus:
-          // Open the task itself (where Start-focus lives), not just the dashboard.
-          widget.router.go('/tasks/taskdetail/${action.taskId}');
-          break;
+    if (action != null && action.action == kDtnDone) {
+      final timer = ref.read(dtnTimerProvider);
+      var secs = 0;
+      if (timer?.taskId == action.taskId) {
+        secs = timer!.elapsedAt(DateTime.now());
+        ref.read(dtnTimerProvider.notifier).clear();
       }
+      await _completeTask(action.taskId, secs);
     }
 
     // Background-queued Done/Skip taps — applied without the app having opened.
@@ -91,10 +108,13 @@ class _DtnControllerState extends ConsumerState<DtnController>
       for (final e in queued) {
         final sep = e.indexOf(':');
         if (sep < 0) continue;
-        final id = int.tryParse(e.substring(sep + 1));
+        final id = int.tryParse(e.substring(sep + 1).split(':').first);
         if (id == null) continue;
         if (e.startsWith('done:')) {
-          await db.tasksDao.toggleDone(id, true);
+          // done:<taskId>[:<focusedSeconds>]
+          final parts = e.split(':');
+          final secs = parts.length > 2 ? int.tryParse(parts[2]) ?? 0 : 0;
+          await _completeTask(id, secs);
         } else if (e.startsWith('skip:')) {
           ref.read(dtnSkipProvider.notifier).update((s) => {...s, id});
         } else if (e.startsWith('habit:')) {
@@ -123,10 +143,13 @@ class _DtnControllerState extends ConsumerState<DtnController>
     final task    = ref.read(dtnTaskProvider);
     final svc     = ref.read(notificationServiceProvider);
     if (enabled && task != null) {
+      final timer = ref.read(dtnTimerProvider);
       await svc.showDtnCard(
         taskId: task.id,
         title: task.title,
         quadrant: task.quadrant,
+        totalSec: dtnSessionMins(task.timeAllocatedMin, task.quadrant) * 60,
+        timer: timer?.taskId == task.id ? timer : null,
         lockScreen: ref.read(kaalSettingsProvider).sw('dtnLockScreen'),
         actions: ref.read(kaalSettingsProvider).sw('notifCheckIn'),
       );
@@ -153,6 +176,8 @@ class _DtnControllerState extends ConsumerState<DtnController>
       kaalSettingsProvider.select((s) => s.sw('notifCheckIn')),
       (_, _) => _sync(),
     );
+    // Start/Pause/Done on the Focus card → mirror on the notification.
+    ref.listen<DtnTimer?>(dtnTimerProvider, (_, _) => _sync());
     return widget.child;
   }
 }

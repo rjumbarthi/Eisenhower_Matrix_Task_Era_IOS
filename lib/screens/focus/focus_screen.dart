@@ -23,6 +23,7 @@ import '../../widgets/quadrant_card.dart';
 import '../../widgets/task_meta_row.dart';
 import '../../l10n/app_l10n.dart';
 import '../../data/repositories/focus_session_repository.dart';
+import '../../services/dtn_timer.dart';
 
 // SVG constants — stroke="white" so colorFilter drives the final color
 const _kStarSvg = '<svg width="16" height="16" viewBox="0 0 22 22" fill="none" '
@@ -254,15 +255,17 @@ class _DoThisNowCard extends ConsumerStatefulWidget {
 
 class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
   int  _i       = 0;
-  bool _started = false;
-  bool _paused  = false;
+  // The countdown itself lives in dtnTimerProvider (timestamps in prefs) so the
+  // DTN notification's Start/Pause/Done drive the same timer. This only repaints.
   Timer? _ticker;
-  int _total     = 0; // session length (seconds), from the task's allocated time
-  int _remaining = 0; // counts down to 0
-  int get _elapsed => _total - _remaining;
 
-  // Default minutes when a task has no allocated time (matches the focus modal).
-  static int _defaultMins(int q) => switch (q) { 1 => 25, 2 => 50, _ => 15 };
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && (ref.read(dtnTimerProvider)?.running ?? false)) setState(() {});
+    });
+  }
 
   @override
   void dispose() {
@@ -275,42 +278,25 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
 
   // Start the inline focus countdown on the card (one tap — no extra screens).
   void _start(Task task) {
-    final mins = task.timeAllocatedMin ?? _defaultMins(task.quadrant);
-    _ticker?.cancel();
-    setState(() {
-      _started = true;
-      _paused = false;
-      _total = mins * 60;
-      _remaining = _total;
-    });
+    ref.read(dtnTimerProvider.notifier).start(
+        task.id, dtnSessionMins(task.timeAllocatedMin, task.quadrant) * 60);
     // Mirror into the shared tracker so the Time Log shows this exact task.
     ref.read(timeTrackerProvider.notifier).startNew(task.title);
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_paused || !mounted) return;
-      if (_remaining > 1) {
-        setState(() => _remaining--);
-      } else {
-        setState(() => _remaining = 0);
-        _ticker?.cancel();
-      }
-    });
   }
 
   void _stopTimer() {
-    _ticker?.cancel();
-    _ticker = null;
+    ref.read(dtnTimerProvider.notifier).clear();
     ref.read(timeTrackerProvider.notifier).stop();
-    if (mounted) setState(() { _started = false; _paused = false; _total = 0; _remaining = 0; });
   }
 
   // Persist the elapsed time as a focus session so the weekly review captures it.
-  void _logSession(Task task) {
-    if (_elapsed <= 0) return;
+  void _logSession(Task task, int elapsed) {
+    if (elapsed <= 0) return;
     ref.read(focusSessionRepositoryProvider).logSession(FocusSessionRecord(
       taskId: task.id,
       quadrant: task.quadrant,
-      startedAt: DateTime.now().subtract(Duration(seconds: _elapsed)),
-      durationSeconds: _elapsed,
+      startedAt: DateTime.now().subtract(Duration(seconds: elapsed)),
+      durationSeconds: elapsed,
       completed: true,
     ));
   }
@@ -399,6 +385,13 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
     final idx = _i.clamp(0, tasks.length - 1);
     final t = tasks[idx];
     final th = _themeFor(t.quadrant);
+
+    final timer     = ref.watch(dtnTimerProvider);
+    final started   = timer != null && timer.taskId == t.id;
+    final paused    = started && !timer.running;
+    final now       = DateTime.now();
+    final remaining = started ? timer.remainingAt(now) : 0;
+    final elapsed   = started ? timer.elapsedAt(now) : 0;
 
     // "Q1 · Urgent · Overdue · Score 9.2 · 25 min"
     final metaParts = [th.label];
@@ -503,9 +496,9 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    _started ? _fmt(_remaining) : metaLine,
+                    started ? _fmt(remaining) : metaLine,
                     textAlign: TextAlign.center,
-                    style: _started
+                    style: started
                         ? TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 22,
@@ -532,15 +525,8 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                           colors: colors,
                           onTap: tasks.length > 1
                               ? () {
-                                  _ticker?.cancel();
-                                  ref.read(timeTrackerProvider.notifier).stop();
-                                  setState(() {
-                                    _i = (_i + 1) % tasks.length;
-                                    _started = false;
-                                    _paused = false;
-                                    _total = 0;
-                                    _remaining = 0;
-                                  });
+                                  if (started) _stopTimer();
+                                  setState(() => _i = (_i + 1) % tasks.length);
                                 }
                               : null,
                         ),
@@ -549,16 +535,22 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                       Expanded(
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
-                          child: _started
+                          child: started
                               ? Row(
                                   key: const ValueKey('active'),
                                   children: [
                                     Expanded(
                                       child: GestureDetector(
                                         onTap: () {
-                                          setState(() => _paused = !_paused);
+                                          final dtn = ref.read(dtnTimerProvider.notifier);
                                           final tracker = ref.read(timeTrackerProvider.notifier);
-                                          _paused ? tracker.pause() : tracker.resume();
+                                          if (paused) {
+                                            dtn.resume();
+                                            tracker.resume();
+                                          } else {
+                                            dtn.pause();
+                                            tracker.pause();
+                                          }
                                         },
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(vertical: 7),
@@ -568,7 +560,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                           ),
                                           alignment: Alignment.center,
                                           child: Text(
-                                            _paused ? AppL10n.of(context).resume : AppL10n.of(context).pauseLabel,
+                                            paused ? AppL10n.of(context).resume : AppL10n.of(context).pauseLabel,
                                             style: TextStyle(fontFamily: 'Inter', fontSize: KaalType.sm, fontWeight: FontWeight.w600, color: colors.ink2, height: 1),
                                           ),
                                         ),
@@ -578,7 +570,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                     Expanded(
                                       child: GestureDetector(
                                         onTap: () {
-                                          _logSession(t);
+                                          _logSession(t, elapsed);
                                           _markDone(t);
                                           _stopTimer();
                                         },

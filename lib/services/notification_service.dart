@@ -12,6 +12,7 @@ import '../data/database.dart';
 import '../data/reminder.dart';
 import '../routing/routes.dart';
 import '../util/platform_layout.dart';
+import 'dtn_timer.dart';
 
 // ── Android channel IDs ───────────────────────────────────────────────────────
 const _chTasks    = 'kaal_tasks';
@@ -25,14 +26,16 @@ const _chReminders = 'kaal_reminders';
 const _chAlarms    = 'kaal_alarms';
 
 // ── DTN notification action ids ───────────────────────────────────────────────
+const kDtnStart = 'dtn_start'; // also Resume when paused
+const kDtnPause = 'dtn_pause';
 const kDtnDone  = 'dtn_done';
-const kDtnSkip  = 'dtn_skip';
-const kDtnFocus = 'dtn_focus';
 const kDtnNotifId = 7000;
 
 // ── Check-in from notifications (Settings › Notifications › Quick Actions) ────
 const kHabitDone = 'habit_done';
-const _catDtn   = 'kaal_dtn';   // iOS category: Done / Skip / Focus
+const _catDtnIdle   = 'kaal_dtn_idle';   // iOS category: Start / Done
+const _catDtnRun    = 'kaal_dtn_run';    // iOS category: Pause / Done
+const _catDtnPaused = 'kaal_dtn_paused'; // iOS category: Resume / Done
 const _catTask  = 'kaal_task';  // iOS category: Done
 const _catHabit = 'kaal_habit'; // iOS category: Done
 
@@ -43,11 +46,17 @@ final _iosInit = DarwinInitializationSettings(
   requestBadgePermission: false,
   requestSoundPermission: false,
   notificationCategories: [
-    DarwinNotificationCategory(_catDtn, actions: [
+    DarwinNotificationCategory(_catDtnIdle, actions: [
+      DarwinNotificationAction.plain(kDtnStart, '▶ Start'),
       DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
-      DarwinNotificationAction.plain(kDtnSkip, '⏭ Skip'),
-      DarwinNotificationAction.plain(kDtnFocus, '▶ Focus',
-          options: {DarwinNotificationActionOption.foreground}),
+    ]),
+    DarwinNotificationCategory(_catDtnRun, actions: [
+      DarwinNotificationAction.plain(kDtnPause, '⏸ Pause'),
+      DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
+    ]),
+    DarwinNotificationCategory(_catDtnPaused, actions: [
+      DarwinNotificationAction.plain(kDtnStart, '▶ Resume'),
+      DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
     ]),
     DarwinNotificationCategory(_catTask, actions: [
       DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
@@ -62,6 +71,93 @@ InitializationSettings get _initSettings => InitializationSettings(
       android: const AndroidInitializationSettings('ic_stat_focus'),
       iOS: _iosInit,
     );
+
+// ── DTN card rendering (shared by the app and the background isolate) ────────
+
+/// What the DTN card shows — saved so the background isolate can redraw it
+/// after Start/Pause without the app running.
+const _kDtnCardKey = 'kaal.dtn.card';
+
+String _hhmm(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+String _mmss(int s) =>
+    '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
+
+Future<void> _postDtnCard(FlutterLocalNotificationsPlugin plugin,
+    Map<String, dynamic> card, DtnTimer? timer) async {
+  final q        = card['quadrant'] as int;
+  final actions  = card['actions'] as bool;
+  final endsAt   = timer?.endsAt; // non-null only while running
+  final running  = endsAt != null;
+  final paused   = timer != null && !running;
+  final now      = DateTime.now();
+  final heading  = running
+      ? '▶ Focusing · ends ${_hhmm(endsAt)}  ·  Q$q'
+      : paused
+          ? '⏸ Paused · ${_mmss(timer.remainingAt(now))} left  ·  Q$q'
+          : '▶ Do The Next  ·  Q$q';
+  final first = running ? kDtnPause : kDtnStart;
+  final firstLabel = running ? '⏸ Pause' : paused ? '▶ Resume' : '▶ Start';
+  await plugin.show(
+    kDtnNotifId,
+    heading,
+    card['title'] as String,
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        _chDtn, 'Do The Next',
+        icon: 'ic_stat_focus',
+        importance: Importance.low,
+        priority: Priority.low,
+        ongoing: true,
+        autoCancel: false,
+        onlyAlertOnce: true,
+        // Live countdown in the shade while running.
+        showWhen: running,
+        usesChronometer: running,
+        chronometerCountDown: running,
+        when: endsAt?.millisecondsSinceEpoch,
+        category: AndroidNotificationCategory.recommendation,
+        visibility: (card['lockScreen'] as bool)
+            ? NotificationVisibility.public
+            : NotificationVisibility.secret,
+        // All run in the background isolate — never opens the app.
+        actions: actions ? [
+          AndroidNotificationAction(first, firstLabel, showsUserInterface: false),
+          const AndroidNotificationAction(kDtnDone, '✓ Done', showsUserInterface: false),
+        ] : null,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: false, presentBadge: false, presentSound: false,
+        categoryIdentifier: !actions ? null
+            : running ? _catDtnRun : paused ? _catDtnPaused : _catDtnIdle),
+    ),
+    payload: 'dtn:${card['taskId']}',
+  );
+}
+
+/// Apply a DTN Start/Pause tap to the stored timer and redraw the card.
+Future<void> _applyDtnTimerButton(
+    FlutterLocalNotificationsPlugin plugin, String action, int taskId) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+  final raw = prefs.getString(_kDtnCardKey);
+  if (raw == null) return;
+  final card = jsonDecode(raw) as Map<String, dynamic>;
+  if (card['taskId'] != taskId) return; // stale card
+  final now = DateTime.now();
+  var timer = DtnTimer.read(prefs);
+  if (timer?.taskId != taskId) timer = null;
+  if (action == kDtnStart) {
+    timer = timer == null
+        ? DtnTimer.start(taskId, card['totalSec'] as int, now)
+        : timer.resumedAt(now);
+  } else if (action == kDtnPause) {
+    if (timer == null) return;
+    timer = timer.pausedAt(now);
+  }
+  await DtnTimer.write(prefs, timer);
+  await _postDtnCard(plugin, card, timer);
+}
 
 // ── Reminder/Alarm notification action ids ────────────────────────────────────
 const kReminderSnooze   = 'rem_snooze';
@@ -122,7 +218,8 @@ Future<void> _queueAction(String entry) async {
 /// Background-isolate entry point for action buttons tapped while the app is
 /// backgrounded or terminated (all `showsUserInterface: false`). It runs in a
 /// separate isolate with no access to the app's providers/DB.
-///  • DTN Done/Skip → queued to SharedPreferences; applied on next resume.
+///  • DTN Start/Pause → timer updated in prefs and the card redrawn right here.
+///  • DTN / task / habit Done → queued to SharedPreferences; applied on next open.
 ///  • Reminder/Alarm Snooze → re-armed +10 min directly from this isolate, so it
 ///    works even when the app is fully killed (never needs to open the app).
 @pragma('vm:entry-point')
@@ -146,10 +243,24 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
 
   // dtn:<id> = the ongoing DTN card; task:<id> = a due reminder with ✓ Done.
   if (payload.startsWith('dtn:') || payload.startsWith('task:')) {
-    if (action != kDtnDone && action != kDtnSkip) return;
     final id = int.tryParse(payload.substring(payload.indexOf(':') + 1));
     if (id == null) return;
-    await _queueAction('${action == kDtnDone ? 'done' : 'skip'}:$id');
+    if (action == kDtnStart || action == kDtnPause) {
+      try {
+        final plugin = FlutterLocalNotificationsPlugin();
+        await plugin.initialize(_initSettings);
+        await _applyDtnTimerButton(plugin, action!, id);
+      } catch (_) {/* best-effort — the app resyncs the card on open */}
+      return;
+    }
+    if (action != kDtnDone) return;
+    // done:<taskId>:<focusedSeconds> — the app logs the session and marks it done.
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final timer = DtnTimer.read(prefs);
+    final secs = timer?.taskId == id ? timer!.elapsedAt(DateTime.now()) : 0;
+    if (timer?.taskId == id) await DtnTimer.write(prefs, null);
+    await _queueAction('done:$id:$secs');
     // Dismiss the ongoing card right now so the tap has an immediate visible
     // effect. Without this, the card (ongoing + autoCancel:false) just sits
     // there unchanged and the action looks like it did nothing — it's only
@@ -265,7 +376,11 @@ class NotificationService {
       // payload = "dtn:<taskId>" (DTN card) or "task:<taskId>" (due reminder)
       final id = int.tryParse(payload.substring(payload.indexOf(':') + 1));
       if (id != null) {
-        if (action == kDtnDone || action == kDtnSkip || action == kDtnFocus) {
+        if (action == kDtnStart || action == kDtnPause) {
+          _applyDtnTimerButton(instance._plugin, action!, id)
+              .then((_) => onTapHandled?.call());
+          return;
+        } else if (action == kDtnDone) {
           _pendingDtnAction = DtnPendingAction(action!, id);
         } else {
           // Body tap → open the task this card is about, not the dashboard.
@@ -424,53 +539,33 @@ class NotificationService {
 
   // ── DTN "Do The Next" — ongoing, music-player-style card ───────────────────
 
-  /// Show/refresh the persistent DTN card for [task]. Appears on the lock
-  /// screen (visibility public) with Done / Skip / Focus actions.
+  /// Show/refresh the persistent DTN card. Appears on the lock screen
+  /// (visibility public) with Start·Pause·Resume / Done, mirroring the Focus card.
   Future<void> showDtnCard({
     required int taskId,
     required String title,
     required int quadrant,
+    required int totalSec,
+    DtnTimer? timer,
     bool lockScreen = true,
     bool actions = true,
   }) async {
     if (!_ready) return;
     _dtnTaskId = taskId;
-    _dtnReshow = () => showDtnCard(taskId: taskId, title: title,
-        quadrant: quadrant, lockScreen: lockScreen, actions: actions);
-    await _plugin.show(
-      kDtnNotifId,
-      '▶ Do The Next  ·  Q$quadrant',
-      title,
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          _chDtn, 'Do The Next',
-          icon: 'ic_stat_focus',
-          importance: Importance.low,
-          priority: Priority.low,
-          ongoing: true,
-          autoCancel: false,
-          onlyAlertOnce: true,
-          showWhen: false,
-          category: AndroidNotificationCategory.recommendation,
-          visibility: lockScreen
-              ? NotificationVisibility.public
-              : NotificationVisibility.secret,
-          actions: actions ? const [
-            // Done/Skip run in the background isolate without opening the app: the
-            // card is dismissed immediately for feedback, the action is queued, and
-            // it's applied to the DB (and the next task's card shown) on next open.
-            AndroidNotificationAction(kDtnDone, '✓ Done', showsUserInterface: false),
-            AndroidNotificationAction(kDtnSkip, '⏭ Skip', showsUserInterface: false),
-            // Focus needs the UI — it opens the task to start a focus session.
-            AndroidNotificationAction(kDtnFocus, '▶ Focus', showsUserInterface: true),
-          ] : null,
-        ),
-        iOS: DarwinNotificationDetails(
-          presentAlert: false, presentBadge: false, presentSound: false,
-          categoryIdentifier: actions ? _catDtn : null),
-      ),
-      payload: 'dtn:$taskId',
-    );
+    _dtnReshow = () async {
+      final prefs = await SharedPreferences.getInstance();
+      final t = DtnTimer.read(prefs);
+      await showDtnCard(taskId: taskId, title: title, quadrant: quadrant,
+          totalSec: totalSec, timer: t?.taskId == taskId ? t : null,
+          lockScreen: lockScreen, actions: actions);
+    };
+    final card = <String, dynamic>{
+      'taskId': taskId, 'title': title, 'quadrant': quadrant,
+      'totalSec': totalSec, 'lockScreen': lockScreen, 'actions': actions,
+    };
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kDtnCardKey, jsonEncode(card));
+    await _postDtnCard(_plugin, card, timer);
   }
 
   // Last DTN card shown — skipped by task due reminders (the card already covers
@@ -483,6 +578,8 @@ class NotificationService {
     _dtnTaskId = null;
     _dtnReshow = null;
     await _plugin.cancel(kDtnNotifId);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kDtnCardKey);
   }
 
   Future<void> requestPermission() async {

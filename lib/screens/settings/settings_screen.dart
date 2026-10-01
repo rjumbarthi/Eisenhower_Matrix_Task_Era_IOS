@@ -1267,7 +1267,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _NotifSwRow(
               settingKey: 'notifCheckIn',
               label: 'Check in from notifications',
-              sub: '✓ Done on habit & task alerts and the Do The Next card · works on your watch',
+              sub: '✓ Done on habit & task alerts · Start / Pause / Done on the Do The Next card · works on your watch',
               colors: colors,
               afterChange: _rescheduleAfterToggle,
             ),
