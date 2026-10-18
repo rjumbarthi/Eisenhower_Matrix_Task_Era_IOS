@@ -308,11 +308,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final settings     = ref.watch(kaalSettingsProvider);
     final notifier     = ref.read(kaalSettingsProvider.notifier);
     final integrations = ref.watch(integrationsProvider);
+    // Pro subscribers already know they're Pro — the section is just status
+    // at that point, not an upsell, so it moves to the end of the list.
+    // Free users still see it first, where the upgrade pitch belongs.
+    final isPro = ref.watch(isProProvider);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
-        _sgrpKaalPro(colors),
+        if (!isPro) _sgrpKaalPro(colors),
         _sgrpDisplay(colors, settings, notifier),
         _sgrpTabs(colors, settings, notifier),
         _sgrpTasks(colors, settings, notifier),
@@ -322,6 +326,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpSyncData(colors),
         _sgrpNotifications(colors, settings, notifier),
         _sgrpAboutLegal(colors),
+        if (isPro) _sgrpKaalPro(colors),
         const SizedBox(height: 12),
         Center(
           child: Text('Kaal · v1.0.0',
