@@ -88,3 +88,9 @@ flutter:
     - family: Fraunces
       fonts:
         - asset: assets/fonts/Fraunces-Variable.ttf
+    - family: CaveatBrush
+      fonts:
+        - asset: assets/fonts/CaveatBrush-Regular.ttf
+    - family: FingerPaint
+      fonts:
+        - asset: assets/fonts/FingerPaint-Regular.ttf
