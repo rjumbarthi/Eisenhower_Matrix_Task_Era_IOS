@@ -739,7 +739,7 @@ class _Flbl extends StatelessWidget {
   }
 }
 
-class _FinputField extends StatelessWidget {
+class _FinputField extends StatefulWidget {
   final TextEditingController controller;
   final String hint;
   final bool isPassword;
@@ -758,35 +758,52 @@ class _FinputField extends StatelessWidget {
   });
 
   @override
+  State<_FinputField> createState() => _FinputFieldState();
+}
+
+class _FinputFieldState extends State<_FinputField> {
+  bool _obscured = true;
+
+  @override
   Widget build(BuildContext context) {
     return TextField(
-      controller: controller,
-      obscureText: isPassword,
-      keyboardType: keyboardType,
-      readOnly: readOnly,
-      onChanged: onChanged,
-      style: TextStyle(fontFamily: 'Inter', fontSize: 14, color: colors.ink),
+      controller: widget.controller,
+      obscureText: widget.isPassword && _obscured,
+      keyboardType: widget.keyboardType,
+      readOnly: widget.readOnly,
+      onChanged: widget.onChanged,
+      style: TextStyle(fontFamily: 'Inter', fontSize: 14, color: widget.colors.ink),
       decoration: InputDecoration(
-        hintText: hint,
+        hintText: widget.hint,
         hintStyle: TextStyle(
           fontFamily: 'Inter',
           fontSize: 14,
-          color: colors.ink3,
+          color: widget.colors.ink3,
         ),
         filled: true,
-        fillColor: colors.surf,
+        fillColor: widget.colors.surf,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 11,
         ),
+        suffixIcon: widget.isPassword
+            ? IconButton(
+                icon: Icon(
+                  _obscured ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  size: 18,
+                  color: widget.colors.ink3,
+                ),
+                onPressed: () => setState(() => _obscured = !_obscured),
+              )
+            : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colors.bdr, width: 0.5),
+          borderSide: BorderSide(color: widget.colors.bdr, width: 0.5),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colors.bdr, width: 0.5),
+          borderSide: BorderSide(color: widget.colors.bdr, width: 0.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

@@ -348,18 +348,21 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
               .identify(Supabase.instance.client.auth.currentUser?.id ?? '');
           AnalyticsService.instance.capture('signed_in');
           final sync = ref.read(syncServiceProvider);
-          sync.syncAll().then((_) => sync.startRealtime());
           refreshProEntitlement(ref);
           // Safety net: when sign-in completes (e.g. the Google OAuth deep link
           // returns), make sure the user actually lands on Focus. Only redirect
           // from the auth screens — never yank the user out of onboarding or an
           // in-app flow (e.g. linking a calendar from Settings).
           final path = router.routerDelegate.currentConfiguration.uri.path;
-          if (path == KaalRoutes.quote ||
+          final fromAuthScreen = path == KaalRoutes.quote ||
               path == KaalRoutes.signin ||
-              path == KaalRoutes.signup) {
-            router.go(KaalRoutes.focus);
-          }
+              path == KaalRoutes.signup;
+          // Wait for the cloud pull before navigating, so the user never lands
+          // on a Focus screen that still looks empty while the pull is in flight.
+          sync.syncAll().then((_) {
+            sync.startRealtime();
+            if (fromAuthScreen) router.go(KaalRoutes.focus);
+          });
         }
         if (state.event == AuthChangeEvent.signedOut) {
           AnalyticsService.instance.capture('signed_out');
