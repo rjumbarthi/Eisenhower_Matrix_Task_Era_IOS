@@ -69,7 +69,7 @@ flutter install --release      # app should open with NO tasks/habits/notes
     `10_focus`, `2g_tasks_quad_q1`, `30_habits`, `40_calendar`, `60_notes`, `a0_paywall`),
     crop to a 9:16 frame.
 - Category **Productivity**; contact email; privacy policy
-  `https://jumbarthi.com/kaal/privacy`.
+  `https://port443.llc/kaal/privacy`.
 
 ---
 
@@ -96,7 +96,7 @@ Complete every section under **App content**:
 - [ ] **Permissions** — declare `SCHEDULE_EXACT_ALARM` + `USE_FULL_SCREEN_INTENT`
       with the justifications in the submission doc.
 - [ ] **Account deletion** — in-app (Profile → Edit profile → Delete account) **and**
-      web URL `https://jumbarthi.com/kaal/delete`.
+      web URL `https://port443.llc/kaal/delete`.
 - [ ] **App access** — give a test login, or point reviewers to "Skip — use local storage".
 
 ---
