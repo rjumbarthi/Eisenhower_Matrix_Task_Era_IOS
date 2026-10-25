@@ -39,15 +39,26 @@ class AuthService {
       _client.auth.signInWithPassword(email: email.trim(), password: password);
 
   Future<void> signUpWithEmail(String email, String password) =>
-      _client.auth.signUp(email: email.trim(), password: password);
+      _client.auth.signUp(
+        email: email.trim(),
+        password: password,
+        emailRedirectTo: _redirect('signup-callback'),
+      );
 
   Future<AuthResponse> signUpWithEmailResult(String email, String password) =>
-      _client.auth.signUp(email: email.trim(), password: password);
+      _client.auth.signUp(
+        email: email.trim(),
+        password: password,
+        emailRedirectTo: _redirect('signup-callback'),
+      );
 
   // ── Email OTP ──────────────────────────────────────────────────────────────
 
   Future<void> sendOtp(String email) =>
-      _client.auth.signInWithOtp(email: email.trim());
+      _client.auth.signInWithOtp(
+        email: email.trim(),
+        emailRedirectTo: _redirect('signup-callback'),
+      );
 
   Future<void> verifyOtp(String email, String token) =>
       _client.auth.verifyOTP(
