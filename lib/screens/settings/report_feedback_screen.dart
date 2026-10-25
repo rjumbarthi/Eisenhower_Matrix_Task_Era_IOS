@@ -11,7 +11,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/wallpaper_background.dart';
 
-const _supportEmail = 'kaal_support@jumbarthi.com';
+const _supportEmail = 'kaal_support@port443.llc';
 const _appVersion = 'v1.0.0';
 
 // Prepopulated tab → screen / sub-screen map so reporting is one-tap easy.

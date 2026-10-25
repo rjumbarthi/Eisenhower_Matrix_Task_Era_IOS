@@ -307,15 +307,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final settings     = ref.watch(kaalSettingsProvider);
     final notifier     = ref.read(kaalSettingsProvider.notifier);
     final integrations = ref.watch(integrationsProvider);
-    // Pro subscribers already know they're Pro — the section is just status
-    // at that point, not an upsell, so it moves to the end of the list.
-    // Free users still see it first, where the upgrade pitch belongs.
-    final isPro = ref.watch(isProProvider);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
-        if (!isPro) _sgrpKaalPro(colors),
+        _sgrpKaalPro(colors),
         _sgrpDisplay(colors, settings, notifier),
         _sgrpTabs(colors, settings, notifier),
         _sgrpTasks(colors, settings, notifier),
@@ -325,7 +321,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpSyncData(colors),
         _sgrpNotifications(colors, settings, notifier),
         _sgrpAboutLegal(colors),
-        if (isPro) _sgrpKaalPro(colors),
         const SizedBox(height: 12),
         Center(
           child: Text('Kaal · v1.0.0',
@@ -360,7 +355,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _AboutPara('Execution OS for high performers.', colors, strong: true),
                 _AboutPara('Kaal organises everything you do into Covey’s four quadrants — Do Now, Schedule, Delegate, Eliminate — so your time goes to what truly matters. Tasks, habits, goals, calendar and notes, in one focused place.', colors),
                 _AboutPara('VERSION  ·  Kaal v1.0.0', colors, strong: true),
-                _AboutPara('CONTACT  ·  kaal_support@jumbarthi.com', colors),
+                _AboutPara('CONTACT  ·  kaal_support@port443.llc', colors),
                 _AboutPara('Kaal is a product of Port443 LLC.', colors),
                 _AboutPara('© 2026 Port443 LLC. All rights reserved.', colors),
               ]),
