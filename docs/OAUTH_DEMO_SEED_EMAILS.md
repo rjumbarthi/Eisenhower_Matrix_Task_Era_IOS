@@ -1,7 +1,7 @@
 # OAuth Demo — Seed Emails for the Reviewer Inbox
 
-Send these **to** `kaal_support@jumbarthi.com` **from any other address** (e.g.
-`r@jumbarthi.com` or a Gmail account). Leave them **unread**.
+Send these **to** `kaal_support@port443.llc` **from any other address** (e.g.
+`r@port443.llc` or a Gmail account). Leave them **unread**.
 
 ## Why it must be done this way
 
@@ -141,6 +141,6 @@ suggestion with time slot 3 PM.*
 ## Also seed the Google **Calendar** (separate from these emails)
 
 The calendar demo reads real Google Calendar events, not email invites. In the
-`kaal_support@jumbarthi.com` Google Calendar, add **4–6 events over the next 7
+`kaal_support@port443.llc` Google Calendar, add **4–6 events over the next 7
 days, with two that overlap in time** so Kaal's conflict detection has something
 real to show.

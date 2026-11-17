@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/providers/auth_provider.dart';
+import '../theme/kaal_theme.dart';
 
 // Shared avatar colour palette — mirrors the picker in edit_profile_screen.dart.
 const kKaalAvatarColors = <Color>[
@@ -23,6 +24,7 @@ Widget buildKaalAvatarFace({
   required int? logoIdx,
   required String initials,
   required double size,
+  required String fontFamily,
 }) {
   final bgColor = kKaalAvatarColors[colorIdx.clamp(0, kKaalAvatarColors.length - 1)];
   // dart:io File is unavailable on web (image upload is gated off there too),
@@ -44,7 +46,7 @@ Widget buildKaalAvatarFace({
       width: size, height: size,
       decoration: const BoxDecoration(shape: BoxShape.circle),
       clipBehavior: Clip.antiAlias,
-      child: Image.asset('assets/logo/kaal_logo.png',
+      child: Image.asset('assets/logo/taskera_icon_glass.png',
           width: size, height: size, fit: BoxFit.cover),
     );
   }
@@ -61,7 +63,7 @@ Widget buildKaalAvatarFace({
     }
   } else {
     inner = Text(initials.isEmpty ? '?' : initials,
-        style: TextStyle(fontFamily: 'Inter', fontSize: size * 0.38,
+        style: TextStyle(fontFamily: fontFamily, fontSize: size * 0.38,
             fontWeight: FontWeight.w700, color: Colors.white, height: 1));
   }
 
@@ -100,6 +102,7 @@ class KaalAvatar extends ConsumerWidget {
       logoIdx:   logoIdx,
       initials:  _initials(name),
       size:      size,
+      fontFamily: KaalTheme.of(context).fontFamily,
     );
   }
 }

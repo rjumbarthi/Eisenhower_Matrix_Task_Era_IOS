@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,12 +10,44 @@ import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
+import '../../theme/kaal_theme.dart';
 
 // Screen: p-quote — Quote Splash
 //
 // Full-screen black (overrides the wallpaper — this is the only screen that does).
 // Tap anywhere or wait 3.2 s to advance to the correct next screen.
 // Progress bar animates linearly over 3.2 s.
+
+// Mirrors the prototype's `quotes` array (kaal-prototype.html) — one is picked
+// at random each time the splash shows, instead of a single fixed quote.
+class _SplashQuote {
+  final String main;
+  final String sub;
+  const _SplashQuote(this.main, this.sub);
+}
+
+const _quotes = <_SplashQuote>[
+  _SplashQuote(
+    '"Q1 tasks often exist because Q2 was ignored earlier."',
+    'Didn’t prepare → deadline panic\nDidn’t plan → now a crisis\nQ1 is often a consequence of poor Q2.',
+  ),
+  _SplashQuote(
+    '"If it’s urgent, it must be important." Wrong.',
+    'Urgency ≠ Importance.\nMost Q1 crises are neglected Q2 work in disguise.',
+  ),
+  _SplashQuote(
+    '"The goal isn’t to manage the fire. It’s to prevent it from starting."',
+    'If your day is full of Q1\nyou’ve been ignoring Q2.\nPrioritise what matters before it becomes urgent.',
+  ),
+  _SplashQuote(
+    '"Didn’t plan this week? Q1 will plan it for you."',
+    'Neglecting Q2 creates urgency everywhere.\nThe calendar fills with fire.\nAnd the important work never gets done.',
+  ),
+  _SplashQuote(
+    '"What would you do if you weren’t afraid?"',
+    'Most important work lives in Q2.\nNo deadline. No pressure. No one forcing you.\nJust you and the question: is this worth doing?',
+  ),
+];
 
 class QuoteSplashScreen extends ConsumerStatefulWidget {
   const QuoteSplashScreen({super.key});
@@ -25,6 +59,7 @@ class QuoteSplashScreen extends ConsumerStatefulWidget {
 class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _progress;
+  late final _SplashQuote _quote = _quotes[Random().nextInt(_quotes.length)];
 
   @override
   void initState() {
@@ -101,51 +136,51 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
                 decoration: const BoxDecoration(shape: BoxShape.circle),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset(
-                  'assets/logo/kaal_logo.png',
+                  'assets/logo/taskera_icon_glass.png',
                   fit: BoxFit.cover,
                 ),
               ),
 
               // ── "Kaal" wordmark ────────────────────────────────────────
               Text(
-                'Kaal',
+                'TaskEra',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Fraunces',
+                  fontFamily: KaalTheme.of(context).type.numberFontFamily,
                   fontVariations: const [FontVariation('wght', 500)],
                   fontSize: 19,
                   color: const Color(0xE0FFFFFF), // rgba(255,255,255,.88)
                   height: 1,
                 ),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
 
               // ── "FOCUS & TASK PLANNER" ─────────────────────────────────
-              const Text(
+              Text(
                 'FOCUS & TASK PLANNER',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
                   color: Color(0x33FFFFFF), // rgba(255,255,255,.20)
                   letterSpacing: 0.5,
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
 
               // ── "ON PRIORITIES" ────────────────────────────────────────
-              const Text(
+              Text(
                 'ON PRIORITIES',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
                   color: Color(0x2EFFFFFF), // rgba(255,255,255,.18)
                   letterSpacing: 0.7,
                 ),
               ),
-              const SizedBox(height: 11),
+              SizedBox(height: 11),
 
               // ── Accent underline ───────────────────────────────────────
               Container(
@@ -156,15 +191,15 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
 
               // ── Quote main ─────────────────────────────────────────────
               // font-variation-settings:"opsz" 72,"SOFT" 50 from CSS
-              const Text(
-                '"Didn\'t plan this week? Q1 will plan it for you."',
+              Text(
+                _quote.main,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Fraunces',
+                  fontFamily: KaalTheme.of(context).type.numberFontFamily,
                   fontVariations: [
                     FontVariation('wght', 500),
                     FontVariation('opsz', 72),
@@ -176,22 +211,20 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
                   letterSpacing: -0.3,
                 ),
               ),
-              const SizedBox(height: 9),
+              SizedBox(height: 9),
 
               // ── Quote subtitle ─────────────────────────────────────────
-              const Text(
-                'Neglecting Q2 creates urgency everywhere.\n'
-                'The calendar fills with fire.\n'
-                'And the important work never gets done.',
+              Text(
+                _quote.sub,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13,
                   color: Color(0x5CFFFFFF), // rgba(255,255,255,.36)
                   height: 1.6,
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
 
               // ── Progress bar ───────────────────────────────────────────
               // 170×2 px, track rgba(255,255,255,.10), fill accent, animates
@@ -218,14 +251,14 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
 
               // ── "Opening app…" ─────────────────────────────────────────
-              const Text(
+              Text(
                 'Opening app…',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
                   color: Color(0x1FFFFFFF), // rgba(255,255,255,.12)
                   letterSpacing: 0.3,

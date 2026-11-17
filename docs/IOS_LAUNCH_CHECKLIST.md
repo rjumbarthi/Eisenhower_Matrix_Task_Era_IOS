@@ -6,8 +6,8 @@ only you can do with your logins.
 
 - **Bundle ID:** `com.port443.kaal`
 - **Team / Developer:** Port443 LLC (your active Apple Developer account)
-- **Privacy policy URL:** https://jumbarthi.com/kaal
-- **Support email:** kaal_support@jumbarthi.com
+- **Privacy policy URL:** https://port443.llc/kaal
+- **Support email:** kaal_support@port443.llc
 
 ---
 
@@ -65,7 +65,7 @@ only you can do with your logins.
 18. [ ] Fill **App Privacy** ("nutrition labels") — must match your data-safety
         declarations (Personal info, Financial info from IAP, etc.).
 19. [ ] Upload screenshots (6.7" + 6.5" + iPad if you ship iPad), description,
-        keywords, support URL, privacy URL `https://jumbarthi.com/kaal`.
+        keywords, support URL, privacy URL `https://port443.llc/kaal`.
 
 ## Phase 6 — Build & submit (on Mac)
 

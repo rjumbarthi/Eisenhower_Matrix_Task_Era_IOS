@@ -93,7 +93,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                     Text(
                       'Upcoming',
                       style: TextStyle(
-                        fontFamily: 'Fraunces',
+                        fontFamily: KaalTheme.of(context).type.numberFontFamily,
                         fontVariations: [FontVariation('wght', 600)],
                         fontSize: 19,
                         letterSpacing: -0.5,
@@ -104,7 +104,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                     Text(
                       'Next 7 days · $totalCount scheduled${undatedCount > 0 ? ' · $undatedCount undated' : ''}',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
                         color: colors.ink3,
                         height: 1.2,
@@ -146,7 +146,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                       Text(
                         d.day,
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
                           color: sel ? Colors.white : colors.ink3,
@@ -156,7 +156,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                       Text(
                         d.date,
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: sel ? Colors.white : colors.ink,
@@ -167,11 +167,11 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                         Text(
                           '${d.tasks.length}',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 9,
                             color: sel
                                 ? Colors.white.withAlpha(0xCC)
-                                : KaalColors.acc2,
+                                : colors.textOrPlain(KaalColors.acc2),
                             height: 1.1,
                           ),
                         ),
@@ -191,7 +191,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                   child: Text(
                     'No tasks for this day',
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
                       color: colors.ink3,
                     ),
@@ -251,17 +251,17 @@ class _UpTaskRow extends ConsumerWidget {
                   Text(
                     task.title,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: qc,
+                      color: colors.textOrPlain(qc),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     timeLabel,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 11,
                       color: isOverdue
                           ? const Color(0xFFFF6B6B)
@@ -281,11 +281,11 @@ class _UpTaskRow extends ConsumerWidget {
                 ),
                 child: Text(
                   task.priority!,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
+                  style: TextStyle(
+                    fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFFF6B6B),
+                    color: colors.textOrPlain(const Color(0xFFFF6B6B)),
                   ),
                 ),
               ),

@@ -3,8 +3,8 @@
 App facts (reuse everywhere):
 - **App name:** Kaal — Focus & Task Planner
 - **Android package:** `com.kaal.kaal_app` · **min SDK 28**
-- **Support email:** kaal_support@jumbarthi.com · **Address:** Hyderabad, India
-- **URLs:** Privacy `https://jumbarthi.com/kaal/privacy` · Terms `…/terms` · Support `…/support` · Account/Data deletion `…/delete`
+- **Support email:** kaal_support@port443.llc · **Address:** Hyderabad, India
+- **URLs:** Privacy `https://port443.llc/kaal/privacy` · Terms `…/terms` · Support `…/support` · Account/Data deletion `…/delete`
 - **Auth:** email/OTP + Google, Apple, Microsoft (or skip → local-only) · backend Supabase
 - **Sensitive bits:** notifications, exact alarms + full-screen alarm, Google Calendar (read-only), Kaal Pro subscription. Gmail sync & photo upload are **disabled ("coming soon")**.
 
@@ -26,8 +26,8 @@ App facts (reuse everywhere):
 
 **Store listing & setup**
 - [ ] Store listing (name, descriptions, graphics, category Productivity)
-- [ ] Contact details: email kaal_support@jumbarthi.com, website jumbarthi.com/kaal
-- [ ] **Privacy policy URL** → `https://jumbarthi.com/kaal/privacy`
+- [ ] Contact details: email kaal_support@port443.llc, website port443.llc/kaal
+- [ ] **Privacy policy URL** → `https://port443.llc/kaal/privacy`
 
 **App content (Policy → App content)**
 - [ ] **App access:** app is usable without an account (Skip → local storage). Provide reviewers a test account anyway, or note "no login required — tap Skip on sign-in."
@@ -39,14 +39,14 @@ App facts (reuse everywhere):
 - [ ] **News app:** No. **COVID/contact-tracing:** No.
 
 **Sensitive / declared permissions** ⚠️ (these can trigger review)
-- [ ] **Account deletion URL** (App content → Data deletion) → `https://jumbarthi.com/kaal/delete` *(required — Play Data Deletion policy)*
+- [ ] **Account deletion URL** (App content → Data deletion) → `https://port443.llc/kaal/delete` *(required — Play Data Deletion policy)*
 - [ ] **Exact alarm** (`SCHEDULE_EXACT_ALARM`): used for reminders/alarms. Be ready to justify in the alarm/permissions declaration; it's user-grantable so usually OK.
 - [ ] **Full-screen intent** (`USE_FULL_SCREEN_INTENT`, Android 14+): justify in the declaration as "user-set full-screen alarms." ⚠️ A task planner *may* get pushback — if so, fall back to non-full-screen alarms (heads-up + sound).
 - [ ] **`RECEIVE_BOOT_COMPLETED`** — declared for re-arming alarms after reboot (fine).
 - [ ] **No** foreground-service, location, SMS, call-log, or "all files" permissions (confirm none crept in).
 
 **Google OAuth (because of Google Calendar)**
-- [ ] Google Calendar uses a **sensitive** scope (`calendar.events.readonly`). Complete **OAuth consent screen** setup + verification in Google Cloud Console (logo, app domain jumbarthi.com, privacy/terms links, scopes justification). *(No CASA needed — that's only for the disabled Gmail `gmail.readonly` restricted scope.)*
+- [ ] Google Calendar uses a **sensitive** scope (`calendar.events.readonly`). Complete **OAuth consent screen** setup + verification in Google Cloud Console (logo, app domain port443.llc, privacy/terms links, scopes justification). *(No CASA needed — that's only for the disabled Gmail `gmail.readonly` restricted scope.)*
 - [ ] OAuth consent links must point to the live privacy/terms URLs (now live ✅).
 
 **Monetization**
@@ -61,8 +61,8 @@ App facts (reuse everywhere):
 ## Apple App Store Connect
 
 **App information**
-- [ ] Privacy Policy URL → `https://jumbarthi.com/kaal/privacy`
-- [ ] Support URL → `https://jumbarthi.com/kaal/support`
+- [ ] Privacy Policy URL → `https://port443.llc/kaal/privacy`
+- [ ] Support URL → `https://port443.llc/kaal/support`
 - [ ] Category: Productivity · Age rating questionnaire
 
 **App Privacy (nutrition labels)** — see data section below
@@ -103,7 +103,7 @@ Kaal works **fully offline with no account**; the below applies **only when the 
 Cross-cutting answers:
 - [ ] **Data encrypted in transit:** Yes (TLS).
 - [ ] **Data encrypted at rest:** Yes (Supabase / device).
-- [ ] **Users can request deletion:** Yes → `https://jumbarthi.com/kaal/delete` and in-app.
+- [ ] **Users can request deletion:** Yes → `https://port443.llc/kaal/delete` and in-app.
 - [ ] **Selling data:** No. **Sharing with third parties:** Only processors (cloud hosting/auth) under contract.
 - [ ] **Tracking (Apple ATT):** No tracking → no ATT prompt required.
 - [ ] **Ads:** None.

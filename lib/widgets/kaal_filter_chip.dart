@@ -33,10 +33,10 @@ class KaalFilterChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 9,
             fontWeight: FontWeight.w600,
-            color: active ? KaalColors.acc2 : colors.ink3,
+            color: active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
           ),
         ),
       ),

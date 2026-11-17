@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/kaal_shape.dart';
+import '../theme/kaal_theme.dart';
 
 /// Tiny metadata badge — "Q1 · Overdue", schedule tags, etc.
 class KaalPill extends StatelessWidget {
@@ -25,7 +26,7 @@ class KaalPill extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: KaalTheme.of(context).fontFamily,
           fontSize: 9,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.2,

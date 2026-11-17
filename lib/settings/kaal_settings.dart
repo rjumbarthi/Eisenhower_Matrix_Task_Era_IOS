@@ -1,8 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/analytics_service.dart';
 import '../widgets/wallpaper_background.dart';
 import 'prefs_provider.dart';
+
+/// Flattens a settings snapshot into PostHog person properties — shared by
+/// the launch-time capture (main.dart) and every in-session change
+/// (KaalSettingsNotifier._persist) so both stay in sync automatically.
+/// Only setting *choices* (indices/booleans/counts) go out, never user
+/// content — e.g. customLabels is a count, not the label text.
+Map<String, dynamic> settingsAnalyticsProps(KaalSettingsState s) => {
+      'theme': s.theme,
+      'accent': s.accent,
+      'font': s.font,
+      'numberFont': s.numberFont,
+      'fontSize': s.fontSize,
+      'lineSpacing': s.lineSpacing,
+      'layout': s.layout,
+      'qnames': s.qnames,
+      'lang': s.lang,
+      'wallpaperIndex': s.wallpaperIndex,
+      'customLabelsCount': s.customLabels.length,
+      for (final e in s.toggles.entries) 'toggle_${e.key}': e.value,
+    };
 
 class KaalSettingsState {
   final int wallpaperIndex;
@@ -16,11 +37,15 @@ class KaalSettingsState {
   final int theme;
   final int accent;
   final int font;
+  final int numberFont;
   final int fontSize;
   final int lineSpacing;
   final int layout;
   final int qnames;
   final int lang;
+  // User-created task labels (beyond the fixed work/personal/health/finance/
+  // learning presets in edit_task_screen.dart), added via the "+ New" chip.
+  final List<String> customLabels;
 
   // Sensible per-theme brightness defaults: dark stays heavily dimmed, glass
   // medium, light barely washed so the wallpaper reads bright and airy.
@@ -35,9 +60,8 @@ class KaalSettingsState {
     this.dimGlass = defaultDimGlass,
     this.toggles = const {
       'scoreRec':    true, 'quoteSplash': true, 'eodReflect':   true,
-      // habits/calendar/notes/inbox default OFF — auto-unlock by install age (see main.dart)
-      'habits':      false, 'calendar':   false, 'notes':        false, 'inbox':      false,
-      'listsGrid':   true,
+      'habits':      true, 'calendar':   true, 'notes':        true, 'inbox':      true,
+      'listsGrid':   true, 'quadColors': true,
       'focusPeak':   true, 'focusBrain':  true,
       'calSync':     true, 'gmailSync':   true, 'suggestTasks':  true, 'messages':   true,
       'cloudSync':   true, 'q1Alert':     true, 'q2Nudge':       true, 'reminders':  true,
@@ -46,15 +70,25 @@ class KaalSettingsState {
       'notifCalendar': true, 'notifInbox':  true, 'notifFocus':    true,
       // Do The Next ongoing notification (music-player-style lock-screen card)
       'dtnNotif':      true, 'dtnLockScreen': true,
+      // Check off a task or habit right from its notification (also reaches a
+      // paired Apple Watch / Wear OS via notification mirroring). Default OFF —
+      // opt-in, since it changes what buttons appear on existing notifications.
+      'notifQuickActions': false,
+      // Forces accent/success/muted text to the theme's plain ink color
+      // (black on light, white on dark) instead of accent tints — see
+      // KaalThemeData.fromMode.
+      'plainText': false,
     },
-    this.theme = 2,
+    this.theme = 3, // System — follows OS light/dark
     this.accent = 0,
     this.font = 0,
+    this.numberFont = 0,
     this.fontSize = 1,
     this.lineSpacing = 1,
     this.layout = 0,
     this.qnames = 0,
     this.lang = 0,
+    this.customLabels = const [],
   });
 
   bool sw(String key) => toggles[key] ?? true;
@@ -82,15 +116,16 @@ class KaalSettingsState {
     wallpaperIndex: wallpaperIndex,
     dimDark: dimDark, dimLight: dimLight, dimGlass: dimGlass,
     toggles: {...toggles, key: value},
-    theme: theme, accent: accent, font: font,
+    theme: theme, accent: accent, font: font, numberFont: numberFont,
     fontSize: fontSize, lineSpacing: lineSpacing,
-    layout: layout, qnames: qnames, lang: lang,
+    layout: layout, qnames: qnames, lang: lang, customLabels: customLabels,
   );
 
   KaalSettingsState copyWith({
     int? wallpaperIndex, double? dimDark, double? dimLight, double? dimGlass,
-    int? theme, int? accent, int? font,
+    int? theme, int? accent, int? font, int? numberFont,
     int? fontSize, int? lineSpacing, int? layout, int? qnames, int? lang,
+    List<String>? customLabels,
   }) => KaalSettingsState(
     wallpaperIndex: wallpaperIndex ?? this.wallpaperIndex,
     dimDark:  dimDark  ?? this.dimDark,
@@ -100,11 +135,13 @@ class KaalSettingsState {
     theme: theme ?? this.theme,
     accent: accent ?? this.accent,
     font: font ?? this.font,
+    numberFont: numberFont ?? this.numberFont,
     fontSize: fontSize ?? this.fontSize,
     lineSpacing: lineSpacing ?? this.lineSpacing,
     layout: layout ?? this.layout,
     qnames: qnames ?? this.qnames,
     lang: lang ?? this.lang,
+    customLabels: customLabels ?? this.customLabels,
   );
 }
 
@@ -119,11 +156,13 @@ class _K {
   static const theme        = 'kaal.theme';
   static const accent      = 'kaal.accent';
   static const font        = 'kaal.font';
+  static const numberFont  = 'kaal.numberFont';
   static const fontSize    = 'kaal.fontSize';
   static const lineSpacing = 'kaal.lineSpacing';
   static const layout      = 'kaal.layout';
   static const qnames      = 'kaal.qnames';
   static const lang        = 'kaal.lang';
+  static const customLabels = 'kaal.customLabels';
   static String toggle(String k) => 'kaal.toggle.$k';
 }
 
@@ -156,11 +195,13 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       theme:          p.getInt(_K.theme)        ?? d.theme,
       accent:         p.getInt(_K.accent)       ?? d.accent,
       font:           p.getInt(_K.font)         ?? d.font,
+      numberFont:     p.getInt(_K.numberFont)   ?? d.numberFont,
       fontSize:       p.getInt(_K.fontSize)     ?? d.fontSize,
       lineSpacing:    p.getInt(_K.lineSpacing)  ?? d.lineSpacing,
       layout:         p.getInt(_K.layout)       ?? d.layout,
       qnames:         p.getInt(_K.qnames)       ?? d.qnames,
       lang:           p.getInt(_K.lang)         ?? d.lang,
+      customLabels:   p.getStringList(_K.customLabels) ?? d.customLabels,
     );
   }
 
@@ -173,14 +214,20 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       ..setInt(_K.theme,           s.theme)
       ..setInt(_K.accent,      s.accent)
       ..setInt(_K.font,        s.font)
+      ..setInt(_K.numberFont,  s.numberFont)
       ..setInt(_K.fontSize,    s.fontSize)
       ..setInt(_K.lineSpacing, s.lineSpacing)
       ..setInt(_K.layout,      s.layout)
       ..setInt(_K.qnames,      s.qnames)
-      ..setInt(_K.lang,        s.lang);
+      ..setInt(_K.lang,        s.lang)
+      ..setStringList(_K.customLabels, s.customLabels);
     for (final e in s.toggles.entries) {
       _p.setBool(_K.toggle(e.key), e.value);
     }
+    // Debounced so a slider drag or rapid toggling sends one snapshot, not
+    // one request per tick; respects the analytics opt-out via capture()'s
+    // own _enabled gate.
+    AnalyticsService.instance.captureSettingsSnapshot(settingsAnalyticsProps(s));
   }
 
   void toggle(String key, bool value) {
@@ -203,8 +250,22 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
     _persist(state);
   }
 
+  // Adds a user-typed label (trimmed, lowercased) to the reusable set offered
+  // in the task editor's label picker. No-ops on blank/duplicate input.
+  void addCustomLabel(String name) {
+    final n = name.trim().toLowerCase();
+    if (n.isEmpty || state.customLabels.contains(n)) return;
+    state = state.copyWith(customLabels: [...state.customLabels, n]);
+    _persist(state);
+  }
+
   void setFont(int i) {
     state = state.copyWith(font: i);
+    _persist(state);
+  }
+
+  void setNumberFont(int i) {
+    state = state.copyWith(numberFont: i);
     _persist(state);
   }
 

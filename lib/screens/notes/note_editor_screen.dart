@@ -23,13 +23,19 @@ import '../../widgets/goal_link_pickers.dart';
 
 class NoteEditorScreen extends ConsumerStatefulWidget {
   final String? noteId;
-  const NoteEditorScreen({super.key, this.noteId});
+  // Set only when embedded in a dual-pane right side (see DualPaneLayout) —
+  // replaces the normal router pop so "back"/"save"/"delete" clears the pane
+  // selection instead of popping the app's real navigation stack.
+  final VoidCallback? onClose;
+  const NoteEditorScreen({super.key, this.noteId, this.onClose});
 
   @override
   ConsumerState<NoteEditorScreen> createState() => _NoteEditorScreenState();
 }
 
 class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
+  void _close() => widget.onClose != null ? widget.onClose!() : context.pop();
+
   final _titleCtrl = TextEditingController();
 
   // Block-document state. `_seed` is the immutable document the BlockEditor is
@@ -77,26 +83,27 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final messenger = ScaffoldMessenger.of(context);
     if (body.isEmpty) {
       messenger.showSnackBar(
-          const SnackBar(content: Text('Write a note first to scan it')));
+          SnackBar(content: Text('Write a note first to scan it')));
       return;
     }
     if (!(await ref.read(aiUnlockedProvider.future))) {
       messenger.showSnackBar(SnackBar(
-        content: const Text(
-            'AI is a Kaal Pro feature — upgrade, or add your own key in Settings',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white)),
+        content: Text(
+            'AI is a TaskEra Pro feature — upgrade, or add your own key in Settings',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
           label: 'Upgrade',
-          textColor: KaalColors.acc2,
+          // Fixed-dark snackbar — never colors.textOrPlain here.
+          textColor: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2,
           onPressed: () => context.push(KaalRoutes.paywall),
         ),
       ));
       return;
     }
-    messenger.showSnackBar(const SnackBar(content: Text('✦ Scanning note…')));
+    messenger.showSnackBar(SnackBar(content: Text('✦ Scanning note…')));
     try {
       final summary = await ref.read(aiServiceProvider).summarizeNote(body);
       if (!mounted) return;
@@ -159,7 +166,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       await dao.setTaskLinks(newId, _linkedTaskIds);
       ref.logActivity('Note "$title" created', type: 'note');
     }
-    if (mounted) context.pop();
+    if (mounted) _close();
   }
 
   int        _quadIdx   = 1; // Q2
@@ -199,12 +206,12 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
           padding: const EdgeInsets.fromLTRB(8, 8, 12, 6),
           child: Row(
             children: [
-              AddBackButton(onTap: () => context.pop()),
-              const SizedBox(width: 8),
+              AddBackButton(onTap: _close),
+              SizedBox(width: 8),
               Expanded(
                 child: Text(
                   _isEdit ? 'Edit note' : 'New note',
-                  style: TextStyle(fontFamily: 'Fraunces', fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1),
                 ),
               ),
               GestureDetector(
@@ -212,7 +219,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
                   decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
-                  child: Text(AppL10n.of(context).save, style: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                  child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
                 ),
               ),
             ],
@@ -232,10 +239,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                       child: TextField(
                         controller: _titleCtrl,
                         inputFormatters: maxLen(kMaxTitle),
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 15, color: colors.ink, height: 1.3),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink, height: 1.3),
                         decoration: InputDecoration(
                           hintText: '"Product Roadmap thoughts"',
-                          hintStyle: TextStyle(fontFamily: 'Inter', fontSize: 15, color: colors.ink3),
+                          hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3),
                           filled: false,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(width: 0.5, color: colors.bdr)),
                           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(width: 0.5, color: colors.bdr)),
@@ -245,11 +252,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     // Camera btn
                     GestureDetector(
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Photo capture coming soon'))),
+                          SnackBar(content: Text('Photo capture coming soon'))),
                       child: Container(
                         width: 30, height: 30,
                         decoration: BoxDecoration(
@@ -260,18 +267,18 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         child: Icon(Icons.camera_alt_rounded, size: 14, color: colors.successFg),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6),
                     // Mic btn
                     GestureDetector(
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Voice notes coming soon'))),
+                          SnackBar(content: Text('Voice notes coming soon'))),
                       child: Container(
                         width: 30, height: 30,
                         decoration: const BoxDecoration(
                           color: Color(0x1AFF453A),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.mic_rounded, size: 14, color: Color(0xFFFF6B6B)),
+                        child: Icon(Icons.mic_rounded, size: 14, color: Color(0xFFFF6B6B)),
                       ),
                     ),
                   ],
@@ -349,10 +356,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         Expanded(
                           child: Text(
                             "Type '/' for blocks · '#', '-', '[]' shortcuts",
-                            style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink3),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8),
                         GestureDetector(
                           onTap: _aiScan,
                           child: Container(
@@ -361,12 +368,12 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                               borderRadius: BorderRadius.circular(5),
                               border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
                             ),
-                            child: const Text('✦ AI scan', style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: KaalColors.acc2)),
+                            child: Text('✦ AI scan', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.textOrPlain(KaalColors.acc2))),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     Container(
                       constraints: const BoxConstraints(minHeight: 160),
                       decoration: BoxDecoration(
@@ -375,7 +382,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                       ),
                       padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
                       child: _seed == null
-                          ? const Padding(
+                          ? Padding(
                               padding: EdgeInsets.symmetric(vertical: 40),
                               child: Center(child: SizedBox(
                                   width: 18, height: 18,
@@ -411,7 +418,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 7),
+                      SizedBox(height: 7),
                     ],
                     GestureDetector(
                       onTap: () => _openTaskPicker(colors),
@@ -425,8 +432,8 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         ),
                         child: Text(
                           linkedTasks.isEmpty ? '+ Link tasks' : '+ Edit linked tasks',
-                          style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
-                              fontWeight: FontWeight.w600, color: KaalColors.acc2, height: 1),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                              fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1),
                         ),
                       ),
                     ),
@@ -440,19 +447,19 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(AppL10n.of(context).pinToTop, style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: colors.ink2)),
+                    Text(AppL10n.of(context).pinToTop, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2)),
                     _Toggle(value: _pinned, onChanged: (v) => setState(() => _pinned = v)),
                   ],
                 ),
               ),
               if (_isEdit) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 GestureDetector(
                   onTap: () async {
                     final confirmed = await kaalConfirmDelete(context);
                     if (confirmed && context.mounted) {
                       await ref.read(appDatabaseProvider).notesDao.deleteNote(_parsedId!);
-                      if (context.mounted) context.pop();
+                      if (context.mounted) _close();
                     }
                   },
                   child: Container(
@@ -463,7 +470,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                       border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                     ),
                     alignment: Alignment.center,
-                    child: Text(AppL10n.of(context).deleteNote, style: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFFF453A), height: 1)),
+                    child: Text(AppL10n.of(context).deleteNote, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFFF453A), height: 1)),
                   ),
                 ),
               ],
@@ -491,8 +498,8 @@ class _FormRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label.toUpperCase(), style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4, height: 1)),
-          const SizedBox(height: 7),
+          Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4, height: 1)),
+          SizedBox(height: 7),
           child,
         ],
       ),
@@ -518,7 +525,7 @@ class _Chip extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(width: 0.5, color: selected ? KaalColors.acc : colors.bdr),
         ),
-        child: Text(label, style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w500,
+        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
           color: selected ? Colors.white : colors.ink2, height: 1)),
       ),
     );
@@ -549,10 +556,10 @@ class _LinkedTaskChip extends StatelessWidget {
         children: [
           Flexible(
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w500,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
                     color: colors.ink, height: 1)),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
           GestureDetector(
             onTap: onRemove,
             behavior: HitTestBehavior.opaque,
@@ -583,7 +590,7 @@ class _ColorChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(width: 0.5, color: selected ? activeColor.withAlpha(0x80) : colors.bdr),
         ),
-        child: Text(label, style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w500,
+        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
           color: selected ? activeColor : colors.ink2, height: 1)),
       ),
     );

@@ -724,6 +724,7 @@ class _SyncPill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = KaalTheme.of(context).colors;
     final signedIn = ref.watch(isSignedInProvider);
     final color  = signedIn ? KaalColors.success : const Color(0xFF8E8E93);
     final bgColor = signedIn ? const Color(0x1F7FBA00) : const Color(0x1A8E8E93);
@@ -750,8 +751,8 @@ class _SyncPill extends ConsumerWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Inter', fontSize: 11,
-              fontWeight: FontWeight.w600, color: color, height: 1,
+              fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+              fontWeight: FontWeight.w600, color: colors.textOrPlain(color), height: 1,
             ),
           ),
         ],

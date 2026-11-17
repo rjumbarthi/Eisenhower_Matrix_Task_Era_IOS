@@ -121,7 +121,8 @@ class ListsDaoManager {
 }
 
 mixin _$DatabasesDaoMixin on DatabaseAccessor<AppDatabase> {
-  $KaalDatabasesTable get kaalDatabases => attachedDatabase.kaalDatabases;
+  $KaalDatabasesTable get kaalDatabases =>
+      attachedDatabase.kaalDatabases;
   $DbPropertiesTable get dbProperties => attachedDatabase.dbProperties;
   $DbRowsTable get dbRows => attachedDatabase.dbRows;
   DatabasesDaoManager get managers => DatabasesDaoManager(this);
@@ -131,7 +132,10 @@ class DatabasesDaoManager {
   final _$DatabasesDaoMixin _db;
   DatabasesDaoManager(this._db);
   $$KaalDatabasesTableTableManager get kaalDatabases =>
-      $$KaalDatabasesTableTableManager(_db.attachedDatabase, _db.kaalDatabases);
+      $$KaalDatabasesTableTableManager(
+        _db.attachedDatabase,
+        _db.kaalDatabases,
+      );
   $$DbPropertiesTableTableManager get dbProperties =>
       $$DbPropertiesTableTableManager(_db.attachedDatabase, _db.dbProperties);
   $$DbRowsTableTableManager get dbRows =>
@@ -8658,7 +8662,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
-  late final $KaalDatabasesTable kaalDatabases = $KaalDatabasesTable(this);
+  late final $KaalDatabasesTable kaalDatabases = $KaalDatabasesTable(
+    this,
+  );
   late final $DbPropertiesTable dbProperties = $DbPropertiesTable(this);
   late final $DbRowsTable dbRows = $DbRowsTable(this);
   late final TasksDao tasksDao = TasksDao(this as AppDatabase);
@@ -14382,7 +14388,8 @@ typedef $$KaalDatabasesTableUpdateCompanionBuilder =
     });
 
 final class $$KaalDatabasesTableReferences
-    extends BaseReferences<_$AppDatabase, $KaalDatabasesTable, KaalDatabase> {
+    extends
+        BaseReferences<_$AppDatabase, $KaalDatabasesTable, KaalDatabase> {
   $$KaalDatabasesTableReferences(
     super.$_db,
     super.$_table,
@@ -14654,8 +14661,10 @@ class $$KaalDatabasesTableTableManager
           KaalDatabase,
           PrefetchHooks Function({bool dbPropertiesRefs, bool dbRowsRefs})
         > {
-  $$KaalDatabasesTableTableManager(_$AppDatabase db, $KaalDatabasesTable table)
-    : super(
+  $$KaalDatabasesTableTableManager(
+    _$AppDatabase db,
+    $KaalDatabasesTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -15140,8 +15149,9 @@ final class $$DbRowsTableReferences
     extends BaseReferences<_$AppDatabase, $DbRowsTable, DbRow> {
   $$DbRowsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $KaalDatabasesTable _databaseIdTable(_$AppDatabase db) =>
-      db.kaalDatabases.createAlias('db_rows__database_id__kaal_databases__id');
+  static $KaalDatabasesTable _databaseIdTable(_$AppDatabase db) => db
+      .kaalDatabases
+      .createAlias('db_rows__database_id__kaal_databases__id');
 
   $$KaalDatabasesTableProcessedTableManager get databaseId {
     final $_column = $_itemColumn<int>('database_id')!;

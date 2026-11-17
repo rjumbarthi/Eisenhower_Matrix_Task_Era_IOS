@@ -81,7 +81,7 @@ workflows:
       # Optional: email yourself the build result + artifacts.
       # email:
       #   recipients:
-      #     - r@jumbarthi.com
+      #     - r@port443.llc
       #   notify:
       #     success: true
       #     failure: true

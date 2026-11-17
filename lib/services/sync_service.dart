@@ -113,7 +113,7 @@ class SyncService {
     }
     ch.subscribe((status, [error]) {
       if (kDebugMode) {
-        debugPrint('[Kaal sync] realtime $status'
+        debugPrint('[TaskEra sync] realtime $status'
             '${error != null ? ' · error=$error' : ''}');
       }
     });
@@ -130,7 +130,7 @@ class SyncService {
     try {
       if (kDebugMode) {
         final id = payload.newRecord['id'] ?? payload.oldRecord['id'];
-        debugPrint('[Kaal sync] $table ${payload.eventType.name} id=$id');
+        debugPrint('[TaskEra sync] $table ${payload.eventType.name} id=$id');
       }
       if (payload.eventType == PostgresChangeEvent.delete) {
         final id = payload.oldRecord['id'];
@@ -173,6 +173,7 @@ class SyncService {
   // `labels` column is added and the app restarts.
   bool _tasksHaveLabels = true;
   bool _habitsHaveNotes = true;
+  bool _habitsHaveScheduledTime = true;
   bool _goalsHaveNotes  = true;
 
   Future<void> _pushTasks() async {
@@ -261,7 +262,7 @@ class SyncService {
     final all = await _db.habitsDao.watchAll().first;
     if (all.isEmpty) return;
 
-    Map<String, dynamic> row(Habit h, {required bool withNotes}) => {
+    Map<String, dynamic> row(Habit h, {required bool withNotes, required bool withScheduledTime}) => {
           'id'                 : h.id,
           'user_id'            : _uid,
           'emoji'              : h.emoji,
@@ -275,21 +276,30 @@ class SyncService {
           'weekly_filled_count': h.weeklyFilledCount,
           'sub_label'          : h.subLabel,
           if (withNotes) 'notes': h.notes,
+          if (withScheduledTime) 'scheduled_time': h.scheduledTime,
         };
 
-    Future<void> push(bool withNotes) => _client.from('habits').upsert(
-          all.map((h) => row(h, withNotes: withNotes)).toList(),
+    Future<void> push() => _client.from('habits').upsert(
+          all.map((h) => row(h,
+              withNotes: _habitsHaveNotes, withScheduledTime: _habitsHaveScheduledTime)).toList(),
           onConflict: 'id',
         );
 
-    try {
-      await push(_habitsHaveNotes);
-    } on PostgrestException catch (e) {
-      if (_habitsHaveNotes && _isMissingColumn(e, 'notes')) {
-        _habitsHaveNotes = false;
-        await push(false);
-      } else {
-        rethrow;
+    // Up to 2 retries: one per optional column that might not exist yet
+    // (migration not applied) — drop whichever one the server complains
+    // about and retry so the rest of the habit data still syncs.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        await push();
+        return;
+      } on PostgrestException catch (e) {
+        if (_habitsHaveNotes && _isMissingColumn(e, 'notes')) {
+          _habitsHaveNotes = false;
+        } else if (_habitsHaveScheduledTime && _isMissingColumn(e, 'scheduled_time')) {
+          _habitsHaveScheduledTime = false;
+        } else {
+          rethrow;
+        }
       }
     }
   }
@@ -300,6 +310,7 @@ class SyncService {
         name: Value(r['name'] as String),
         frequencyLabel: Value(r['frequency_label'] as String),
         durationMinutes: Value(r['duration_minutes'] as int?),
+        scheduledTime: Value(r['scheduled_time'] as int?),
         quadrant: Value((r['quadrant'] as int?) ?? 2),
         streakLabel: Value(r['streak_label'] as String),
         streakColorValue: Value(r['streak_color_value'] as int),
