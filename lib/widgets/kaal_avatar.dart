@@ -46,7 +46,7 @@ Widget buildKaalAvatarFace({
       width: size, height: size,
       decoration: const BoxDecoration(shape: BoxShape.circle),
       clipBehavior: Clip.antiAlias,
-      child: Image.asset('assets/logo/kaal_logo.png',
+      child: Image.asset('assets/logo/taskera_icon_glass.png',
           width: size, height: size, fit: BoxFit.cover),
     );
   }

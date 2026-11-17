@@ -232,12 +232,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         decoration: const BoxDecoration(shape: BoxShape.circle),
                         clipBehavior: Clip.antiAlias,
                         child: Image.asset(
-                          'assets/logo/kaal_logo.png',
+                          'assets/logo/taskera_icon_glass.png',
                           fit: BoxFit.cover,
                         ),
                       ),
                       Text(
-                        'Kaal',
+                        'TaskEra',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).type.numberFontFamily,

@@ -308,7 +308,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                 // Kaal AI insight — on-demand, real LLM
                 AiInsightCard(
                   input: aiInput,
-                  hint: 'Reflect on my week with Kaal AI',
+                  hint: 'Reflect on my week with TaskEra AI',
                   margin: EdgeInsets.zero,
                 ),
                 SizedBox(height: 10),

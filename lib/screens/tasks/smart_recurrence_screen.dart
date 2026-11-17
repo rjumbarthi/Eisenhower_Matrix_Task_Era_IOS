@@ -461,7 +461,7 @@ class _Empty extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: colors.ink2)),
           const SizedBox(height: 4),
-          Text('Create a few habits and Kaal will suggest smarter frequencies as you log them.',
+          Text('Create a few habits and TaskEra will suggest smarter frequencies as you log them.',
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
         ],

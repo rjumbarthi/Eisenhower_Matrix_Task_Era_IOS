@@ -279,7 +279,7 @@ class _EmptyState extends StatelessWidget {
           SizedBox(height: 6),
           Text(
             completions == 0
-                ? 'Complete a few tasks and Kaal will learn when you do your best work — your peak focus windows, best days and patterns appear here.'
+                ? 'Complete a few tasks and TaskEra will learn when you do your best work — your peak focus windows, best days and patterns appear here.'
                 : 'You\'ve logged $completions ${completions == 1 ? 'completion' : 'completions'}. A handful more and your peak focus windows will appear here.',
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,

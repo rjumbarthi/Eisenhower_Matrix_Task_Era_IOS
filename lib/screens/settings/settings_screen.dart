@@ -137,7 +137,7 @@ final _intProductivity = [
       const Color(0xFF1A1A1A), _icoNotion, _IntStatus.connect),
   _IntService('Todoist', 'Import existing tasks · two-way sync',
       const Color(0xFFDB4035), _icoTodoist, _IntStatus.connect),
-  _IntService('Apple Reminders', 'Sync iOS reminders as Kaal tasks',
+  _IntService('Apple Reminders', 'Sync iOS reminders as TaskEra tasks',
       const Color(0xE6FF453A), _icoApple, _IntStatus.connect),
 ];
 
@@ -159,7 +159,7 @@ final _intWork = [
 final _intCalEmail = [
   _IntService('Google Calendar', 'Events → tasks · read-only',
       const Color(0xFF4285F4), _icoGCal, _IntStatus.connected),
-  _IntService('Gmail', 'Emails parsed on-device · Kaal suggestions',
+  _IntService('Gmail', 'Emails parsed on-device · TaskEra suggestions',
       const Color(0xFFEA4335), _icoGmail, _IntStatus.active),
   _IntService('Outlook / Hotmail', 'Calendar & email · corporate SSO',
       const Color(0xFF0078D4), _icoOutlook, _IntStatus.comingSoon),
@@ -332,7 +332,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         if (isPro) _sgrpKaalPro(colors),
         SizedBox(height: 12),
         Center(
-          child: Text('Kaal · ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
+          child: Text('TaskEra · ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
         ),
       ],
@@ -356,16 +356,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _SetSec('About Kaal', colors),
+          _SetSec('About TaskEra', colors),
           _SetCard(colors: colors, children: [
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _AboutPara('Execution OS for high performers.', colors, strong: true),
-                _AboutPara('Kaal organises everything you do into Covey’s four quadrants — Do Now, Schedule, Delegate, Eliminate — so your time goes to what truly matters. Tasks, habits, goals, calendar and notes, in one focused place.', colors),
-                _AboutPara('VERSION  ·  Kaal ${ref.watch(appVersionProvider).valueOrNull ?? ''}', colors, strong: true),
-                _AboutPara('CONTACT  ·  kaal_support@port443.llc', colors),
-                _AboutPara('Kaal is a product of Port443 LLC.', colors),
+                _AboutPara('TaskEra organises everything you do into Covey’s four quadrants — Do Now, Schedule, Delegate, Eliminate — so your time goes to what truly matters. Tasks, habits, goals, calendar and notes, in one focused place.', colors),
+                _AboutPara('VERSION  ·  TaskEra ${ref.watch(appVersionProvider).valueOrNull ?? ''}', colors, strong: true),
+                _AboutPara('CONTACT  ·  taskera_support@port443.llc', colors),
+                _AboutPara('TaskEra is a product of Port443 LLC.', colors),
                 _AboutPara('© 2026 Port443 LLC. All rights reserved.', colors),
               ]),
             ),
@@ -380,7 +380,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _AboutPara('GETTING AROUND', colors, strong: true),
                 _AboutPara('• Long-press (or right-click) any row for quick actions.\n• Pull down on Inbox or Calendar to refresh.\n• Tap a task for its score, time, subtasks and to start a focus session.', colors),
                 _AboutPara('INBOX', colors, strong: true),
-                _AboutPara('• Open an email — Kaal reads it on your device and suggests tasks, habits, invites and notes to add in one tap. No AI or server is involved; your email content never leaves your device. (Gmail sync is coming in a later release.)', colors),
+                _AboutPara('• Open an email — TaskEra reads it on your device and suggests tasks, habits, invites and notes to add in one tap. No AI or server is involved; your email content never leaves your device. (Gmail sync is coming in a later release.)', colors),
                 _AboutPara('YOUR PROFILE', colors, strong: true),
                 _AboutPara('• Stats, streaks, achievements and the weekly review update live as you work.', colors),
               ]),
@@ -439,7 +439,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         child: Center(child: SvgPicture.string(_svgStarFill, width: 12, height: 12)),
       ),
-      titleWidget: Text('Kaal Pro',
+      titleWidget: Text('TaskEra Pro',
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
               color: colors.textOrPlain(KaalColors.acc2), height: 1)),
       // "✦ PRO" badge only for actual subscribers; free users see "Upgrade".
@@ -490,7 +490,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SizedBox(height: 8),
                 Row(
                   children: [
-                    Text('✦ Kaal Pro',
+                    Text('✦ TaskEra Pro',
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                     const Spacer(),
@@ -555,7 +555,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         );
     return [
       Row(children: [
-        Text('✦ Kaal Pro — active',
+        Text('✦ TaskEra Pro — active',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                 color: colors.textOrPlain(KaalColors.acc2), height: 1.3)),
         const Spacer(),
@@ -969,7 +969,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w600, color: Colors.white)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Enter your secret API key (sk-…). It powers all of Kaal’s AI.',
+          Text('Enter your secret API key (sk-…). It powers all of TaskEra’s AI.',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: colors.labelMuted)),
           SizedBox(height: 12),
@@ -1034,7 +1034,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w600, color: Colors.white)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Enter your secret API key (sk-ant-…). It powers all of Kaal’s AI.',
+          Text('Enter your secret API key (sk-ant-…). It powers all of TaskEra’s AI.',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: colors.labelMuted)),
           SizedBox(height: 12),
@@ -1958,7 +1958,7 @@ class _IntHowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const steps = [
-      'Connect your work tool — Kaal reads tasks/issues assigned to you',
+      'Connect your work tool — TaskEra reads tasks/issues assigned to you',
       'AI scores each item and suggests Q1/Q2/Q3/Q4 based on deadline + importance',
       'You confirm — task lands in the right quadrant with full context from source',
     ];

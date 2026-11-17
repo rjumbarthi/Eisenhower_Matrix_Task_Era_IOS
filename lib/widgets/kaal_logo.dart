@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-// Kaal logo mark. File: assets/logo/kaal_logo.png (PNG, not SVG) —
-// Kaal's own brand mark.
+// Kaal logo mark. File: assets/logo/taskera_icon_glass.png (PNG, not SVG) —
+// the same glossy glass four-square icon used as the app's launcher icon.
 //
 // Usage:
 //   KaalLogo(size: 90)           — Quote Splash (large, centered)
@@ -18,7 +18,7 @@ class KaalLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/logo/kaal_logo.png',
+      'assets/logo/taskera_icon_glass.png',
       width: size,
       height: size,
       fit: BoxFit.contain,

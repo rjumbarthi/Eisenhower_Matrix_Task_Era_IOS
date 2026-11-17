@@ -32,7 +32,7 @@ class _SvgLogo    extends _Logo { final String path; const _SvgLogo(this.path); 
 class _EmojiLogo  extends _Logo { final String emoji; const _EmojiLogo(this.emoji); }
 
 const _kLogos = <_Logo>[
-  _AssetLogo('assets/logo/kaal_logo.png'),
+  _AssetLogo('assets/logo/taskera_icon_glass.png'),
   _SvgLogo('assets/icons/focus_nav.svg'),
   _EmojiLogo('🎯'),
   _EmojiLogo('🔥'),

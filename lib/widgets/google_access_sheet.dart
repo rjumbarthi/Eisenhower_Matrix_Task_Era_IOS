@@ -84,7 +84,7 @@ class _GoogleAccessSheet extends StatelessWidget {
               Text(info.title,
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 21, color: colors.ink)),
               SizedBox(height: 4),
-              Text('Kaal is asking Google for one read-only permission.',
+              Text('TaskEra is asking Google for one read-only permission.',
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
               SizedBox(height: 14),
               // Permission Google will display
@@ -115,7 +115,7 @@ class _GoogleAccessSheet extends StatelessWidget {
               _Block(label: 'WHAT KAAL NEVER DOES', items: info.never, icon: Icons.close_rounded, color: const Color(0xFFFF6B6B), colors: colors),
               SizedBox(height: 12),
               Text(
-                'Kaal\'s use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. '
+                'TaskEra\'s use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. '
                 'You can disconnect at any time in Settings → Integrations.',
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4),
               ),

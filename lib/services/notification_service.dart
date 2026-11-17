@@ -58,6 +58,7 @@ const kHabitSkip    = 'habit_skip';
 // two pre-registered categories per notification, not relabeling one.
 const _catDtnIdle    = 'dtn_idle_category';
 const _catDtnRunning = 'dtn_running_category';
+const _catDtnPaused  = 'dtn_paused_category';
 const _catReminder   = 'reminder_category';
 const _catHabit      = 'habit_category';
 const _catTaskDue    = 'taskdue_category';
@@ -220,9 +221,10 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
         ));
         await plugin.show(
           kDtnNotifId,
-          nowRunning ? '⏱ Focusing  ·  Q$quadrant' : '▶ Do The Next  ·  Q$quadrant',
+          nowRunning ? '⏱ Focusing  ·  Q$quadrant' : '⏸ Paused  ·  Q$quadrant',
           title,
-          NotificationService._dtnDetails(running: nowRunning, lockScreen: true),
+          NotificationService._dtnDetails(
+              running: nowRunning, paused: !nowRunning, lockScreen: true),
           payload: payload,
         );
       } catch (_) {/* best-effort */}
@@ -483,6 +485,10 @@ class NotificationService {
           DarwinNotificationAction.plain(kDtnPause, '⏸ Pause'),
           DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
         ]),
+        DarwinNotificationCategory(_catDtnPaused, actions: [
+          DarwinNotificationAction.plain(kDtnStart, '▶ Resume'),
+          DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
+        ]),
         DarwinNotificationCategory(_catReminder, actions: [
           DarwinNotificationAction.plain(kReminderSnooze, 'Snooze 10m'),
           DarwinNotificationAction.plain(kReminderDismiss, 'Dismiss',
@@ -630,6 +636,7 @@ class NotificationService {
   static NotificationDetails _dtnDetails({
     required bool running,
     required bool lockScreen,
+    bool paused = false,
   }) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
@@ -648,16 +655,16 @@ class NotificationService {
           // Both run in the background isolate without opening the app, so
           // pausing/starting from a locked phone or a paired watch never pops
           // the app open — same expectation as a media player's controls.
-          actions: [
+          actions: <AndroidNotificationAction>[
             running
                 ? const AndroidNotificationAction(kDtnPause, '⏸ Pause', showsUserInterface: false)
-                : const AndroidNotificationAction(kDtnStart, '▶ Start', showsUserInterface: false),
+                : AndroidNotificationAction(kDtnStart, paused ? '▶ Resume' : '▶ Start', showsUserInterface: false),
             const AndroidNotificationAction(kDtnDone, '✓ Done', showsUserInterface: false),
           ],
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: false, presentBadge: false, presentSound: false,
-          categoryIdentifier: running ? _catDtnRunning : _catDtnIdle,
+          categoryIdentifier: running ? _catDtnRunning : (paused ? _catDtnPaused : _catDtnIdle),
         ),
       );
 
@@ -669,14 +676,17 @@ class NotificationService {
     required int quadrant,
     required int durationSec,
     bool running = false,
+    bool paused = false,
     bool lockScreen = true,
   }) async {
     if (!_ready) return;
     await _plugin.show(
       kDtnNotifId,
-      running ? '⏱ Focusing  ·  Q$quadrant' : '▶ Do The Next  ·  Q$quadrant',
+      running
+          ? '⏱ Focusing  ·  Q$quadrant'
+          : paused ? '⏸ Paused  ·  Q$quadrant' : '▶ Do The Next  ·  Q$quadrant',
       title,
-      _dtnDetails(running: running, lockScreen: lockScreen),
+      _dtnDetails(running: running, paused: paused, lockScreen: lockScreen),
       payload:
           'dtn:${jsonEncode({'id': taskId, 'title': title, 'quadrant': quadrant, 'durationSec': durationSec})}',
     );
@@ -940,7 +950,7 @@ class NotificationService {
     await _zonedRepeat(
       5000,
       '✦ $actionCount inbox ${actionCount == 1 ? 'action' : 'actions'} to review',
-      'Kaal AI found items that need your decision',
+      'TaskEra AI found items that need your decision',
       _nextDaily(8, 30),
       DateTimeComponents.time,
       _chInbox,

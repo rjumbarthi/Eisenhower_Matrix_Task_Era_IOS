@@ -45,7 +45,7 @@ void main() async {
     try {
       await windowManager.ensureInitialized();
       await windowManager.setMinimumSize(const Size(400, 700));
-      await windowManager.setTitle('Kaal - Focus & Task Planner');
+      await windowManager.setTitle('TaskEra - Focus & Task Planner');
     } catch (_) {
       // hot restart — window_manager channel not re-registered on Windows
     }
@@ -190,7 +190,7 @@ Future<AppDatabase> _openDatabase() async {
     await db.customSelect('PRAGMA user_version').get();
     return db;
   } catch (e) {
-    debugPrint('[Kaal] DB open failed ($e) — wiping dev database and recreating');
+    debugPrint('[TaskEra] DB open failed ($e) — wiping dev database and recreating');
     await deleteDatabaseFile();
     return AppDatabase();
   }
@@ -407,7 +407,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     return KaalTheme(
       data: themeData,
       child: MaterialApp.router(
-        title: 'Kaal - Focus & Task Planner',
+        title: 'TaskEra - Focus & Task Planner',
         debugShowCheckedModeBanner: false,
         locale: _kLocales[s.lang.clamp(0, _kLocales.length - 1)],
         supportedLocales: _kLocales,

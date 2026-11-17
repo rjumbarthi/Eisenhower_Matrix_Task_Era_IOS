@@ -101,7 +101,7 @@ class QuadScreen extends ConsumerWidget {
                 decoration: BoxDecoration(
                     color: KaalColors.accBg,
                     borderRadius: BorderRadius.circular(6)),
-                child: Text('✦ Kaal AI',
+                child: Text('✦ TaskEra AI',
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 9,

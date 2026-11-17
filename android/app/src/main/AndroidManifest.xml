@@ -21,7 +21,7 @@
          is not offered. -->
 
     <application
-        android:label="Kaal"
+        android:label="TaskEra"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

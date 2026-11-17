@@ -82,7 +82,7 @@ class _HeroSection extends StatelessWidget {
                 fontVariations: const [FontVariation('wght', 700)],
                 color: colors.ink, height: 1.2)),
         SizedBox(height: 6),
-        Text('Invite a friend. When they subscribe to Kaal Pro, you both get\n1 month free.',
+        Text('Invite a friend. When they subscribe to TaskEra Pro, you both get\n1 month free.',
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: colors.ink3, height: 1.5)),
@@ -107,7 +107,7 @@ class _ReferralLinkCardState extends State<_ReferralLinkCard> {
 
   void _copy() {
     if (widget.code == null) return;
-    Clipboard.setData(ClipboardData(text: 'kaal.app/join/${widget.code}'));
+    Clipboard.setData(ClipboardData(text: 'taskera.app/join/${widget.code}'));
     setState(() => _copied = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _copied = false);
@@ -138,7 +138,7 @@ class _ReferralLinkCardState extends State<_ReferralLinkCard> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                  widget.code != null ? 'kaal.app/join/${widget.code}' : 'Sign in to get your link',
+                  widget.code != null ? 'taskera.app/join/${widget.code}' : 'Sign in to get your link',
                   style: TextStyle(fontFamily: 'ui-monospace, monospace',
                       fontSize: 12, color: widget.code != null ? c.textOrPlain(KaalColors.acc2) : c.ink3, height: 1)),
             ),
@@ -171,8 +171,8 @@ class _ShareButtons extends StatelessWidget {
   const _ShareButtons({required this.colors, this.code});
 
   String get _invite => code != null
-      ? 'Join me on Kaal — https://kaal.app/join/$code'
-      : 'Join me on Kaal — https://kaal.app';
+      ? 'Join me on TaskEra — https://taskera.app/join/$code'
+      : 'Join me on TaskEra — https://taskera.app';
 
   // Open the target app with the invite prefilled; fall back to copying the
   // link if the app/scheme isn't available (e.g. WhatsApp not installed).

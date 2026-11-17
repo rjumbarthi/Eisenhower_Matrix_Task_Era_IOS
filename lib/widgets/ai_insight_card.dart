@@ -33,7 +33,7 @@ class AiInsightCard extends ConsumerStatefulWidget {
   const AiInsightCard({
     super.key,
     required this.input,
-    this.hint = 'Get a Kaal AI insight on this',
+    this.hint = 'Get a TaskEra AI insight on this',
     this.margin,
     this.showProBadge = false,
   });
@@ -148,7 +148,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Unlock AI insights with Kaal Pro',
+              Text('Unlock AI insights with TaskEra Pro',
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w600,
                       color: colors.ink, height: 1.3)),

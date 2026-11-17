@@ -172,7 +172,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         backgroundColor: Colors.transparent,
         body: Column(children: [
           KaalTopBar(
-            title: 'Kaal Pro',
+            title: 'TaskEra Pro',
             leading: AddBackButton(
                 onTap: mandatory ? () => context.go(KaalRoutes.signin) : leave),
           ),
@@ -285,7 +285,7 @@ class _HeroSection extends StatelessWidget {
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 28,
               color: colors.ink, height: 1.2)),
       SizedBox(height: 8),
-      Text('Kaal Pro',
+      Text('TaskEra Pro',
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 24,
               fontVariations: const [FontVariation('wght', 700)],
               color: colors.ink, height: 1.2)),
@@ -501,7 +501,7 @@ class _PriceHero extends StatelessWidget {
       final message = switch (loadState) {
         _LoadState.notFound => 'This plan isn’t available in your store region right now.',
         _LoadState.storeUnavailable => 'The App Store / Play Store isn’t reachable right now.',
-        _LoadState.unsupported => 'Subscribe from the Kaal mobile app to see pricing.',
+        _LoadState.unsupported => 'Subscribe from the TaskEra mobile app to see pricing.',
         _LoadState.error => errorMessage ?? 'Couldn’t load pricing.',
         _ => 'Couldn’t load pricing.',
       };
@@ -827,7 +827,7 @@ class _ReferralNudge extends StatelessWidget {
         border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: Column(children: [
-        Text("Know someone who'd love Kaal?",
+        Text("Know someone who'd love TaskEra?",
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: colors.ink3, height: 1.4)),

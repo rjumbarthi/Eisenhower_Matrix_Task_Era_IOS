@@ -88,7 +88,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(AppL10n.of(context).calendarSync, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
-                    Text('One-way · Google Calendar → Kaal (read-only)', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
+                    Text('One-way · Google Calendar → TaskEra (read-only)', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),

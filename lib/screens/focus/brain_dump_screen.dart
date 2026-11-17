@@ -103,7 +103,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
   void _showAiUpgrade() {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(
-          'AI is a Kaal Pro feature — upgrade, or add your own key in Settings',
+          'AI is a TaskEra Pro feature — upgrade, or add your own key in Settings',
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
       backgroundColor: const Color(0xFF1C1C1E),
       behavior: SnackBarBehavior.floating,
@@ -179,7 +179,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                     border: Border.all(width: 0.5, color: const Color(0x33BF5AF2)),
                   ),
                   child: Text(
-                    '✦ Type anything on your mind. Kaal AI will sort each item into the right quadrant — and suggest tasks, checklists & goals if it detects a plan.',
+                    '✦ Type anything on your mind. TaskEra AI will sort each item into the right quadrant — and suggest tasks, checklists & goals if it detects a plan.',
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
@@ -357,7 +357,7 @@ class _SuggestionsPanel extends StatelessWidget {
           child: Row(children: [
             Text('✦ ', style: TextStyle(color: colors.textOrPlain(const Color(0xFFBF5AF2)), fontSize: 13)),
             Expanded(
-              child: Text('Kaal detected: $ctx',
+              child: Text('TaskEra detected: $ctx',
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                       color: colors.textOrPlain(const Color(0xFFBF5AF2)), height: 1.3)),

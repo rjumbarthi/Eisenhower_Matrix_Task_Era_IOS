@@ -89,7 +89,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     if (!(await ref.read(aiUnlockedProvider.future))) {
       messenger.showSnackBar(SnackBar(
         content: Text(
-            'AI is a Kaal Pro feature — upgrade, or add your own key in Settings',
+            'AI is a TaskEra Pro feature — upgrade, or add your own key in Settings',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         behavior: SnackBarBehavior.floating,

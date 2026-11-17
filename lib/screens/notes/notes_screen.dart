@@ -152,7 +152,7 @@ class NotesScreen extends ConsumerWidget {
                       final t = BlockDocument.plainTextOf(n.body).replaceAll('\n', ' ');
                       return '- ${n.title}: ${t.length > 160 ? t.substring(0, 160) : t}';
                     }).join('\n')}',
-              hint: 'See what Kaal AI notices across your notes',
+              hint: 'See what TaskEra AI notices across your notes',
               showProBadge: true,
             ),
             const SizedBox(height: 8),

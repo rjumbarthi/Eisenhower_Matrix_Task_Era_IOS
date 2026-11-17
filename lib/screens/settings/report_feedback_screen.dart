@@ -12,7 +12,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/wallpaper_background.dart';
 
-const _supportEmail = 'kaal_support@port443.llc';
+const _supportEmail = 'taskera_support@port443.llc';
 
 // Prepopulated tab → screen / sub-screen map so reporting is one-tap easy.
 const _areas = <String, List<String>>{
@@ -49,7 +49,7 @@ const _areas = <String, List<String>>{
   ],
   'Inbox': [
     'Emails / Gmail',
-    'Kaal suggestions',
+    'TaskEra suggestions',
     'Integrations',
     'Add task',
   ],
@@ -141,9 +141,9 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
 
     // 2) Fallback: open the email app prefilled to the developers.
     if (!stored) {
-      final subject = Uri.encodeComponent('[Kaal $type] $_where');
+      final subject = Uri.encodeComponent('[TaskEra $type] $_where');
       final body = Uri.encodeComponent(
-        '$desc\n\n—\nWhere: $_where\nFrom: $email\nApp: Kaal $_appVersion',
+        '$desc\n\n—\nWhere: $_where\nFrom: $email\nApp: TaskEra $_appVersion',
       );
       final mailto = Uri.parse(
         'mailto:$_supportEmail?subject=$subject&body=$body',
@@ -156,7 +156,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
         // 3) Last resort: copy a ready-to-send report to the clipboard.
         await Clipboard.setData(
           ClipboardData(
-            text: '[Kaal $type] $_where\n\n$desc\n\nSend to: $_supportEmail',
+            text: '[TaskEra $type] $_where\n\n$desc\n\nSend to: $_supportEmail',
           ),
         );
         if (mounted) setState(() => _sending = false);
@@ -311,7 +311,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                         ),
                         const SizedBox(height: 7),
                         Text(
-                          'Sent to the Kaal team with “$_where” · your email · app ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
+                          'Sent to the TaskEra team with “$_where” · your email · app ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 10,

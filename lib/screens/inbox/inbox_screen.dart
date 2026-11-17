@@ -1136,7 +1136,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                       fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                 ),
                 SizedBox(width: 6),
-                Text('Suggested — add to Kaal', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                Text('Suggested — add to TaskEra', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     fontWeight: FontWeight.w600, color: colors.ink3)),
               ],
             ),

@@ -69,7 +69,7 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
     messenger.hideCurrentSnackBar();
     final controller = messenger.showSnackBar(SnackBar(
       content: Text(
-        '🧠 Brain Dump ↓  empty your head — Kaal AI sorts it into tasks & goals',
+        '🧠 Brain Dump ↓  empty your head — TaskEra AI sorts it into tasks & goals',
         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white),
       ),
       backgroundColor: const Color(0xFF1C1C1E),

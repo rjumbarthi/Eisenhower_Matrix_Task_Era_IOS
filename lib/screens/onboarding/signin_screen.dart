@@ -265,12 +265,12 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         decoration: const BoxDecoration(shape: BoxShape.circle),
                         clipBehavior: Clip.antiAlias,
                         child: Image.asset(
-                          'assets/logo/kaal_logo.png',
+                          'assets/logo/taskera_icon_glass.png',
                           fit: BoxFit.cover,
                         ),
                       ),
                       Text(
-                        'Kaal',
+                        'TaskEra',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).type.numberFontFamily,
@@ -648,7 +648,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                 ),
                                 const TextSpan(text: '. Sign in for free cloud sync. '),
                                 TextSpan(
-                                  text: 'Skip (local storage) requires a Kaal Pro subscription.',
+                                  text: 'Skip (local storage) requires a TaskEra Pro subscription.',
                                   style: TextStyle(color: colors.textOrPlain(KaalColors.acc2), fontWeight: FontWeight.w600),
                                 ),
                               ],

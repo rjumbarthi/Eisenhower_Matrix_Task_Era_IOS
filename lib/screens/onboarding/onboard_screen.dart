@@ -151,7 +151,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
       children: [
         // ── Header ────────────────────────────────────────────────────────
         Text(
-          'Welcome to Kaal',
+          'Welcome to TaskEra',
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
             fontVariations: const [FontVariation('wght', 700)],
@@ -174,7 +174,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
         SizedBox(height: 22),
 
         // ── Who are you ───────────────────────────────────────────────────
-        _SectionHeader('Who are you?', colors, sub: 'Kaal adapts to your workflow'),
+        _SectionHeader('Who are you?', colors, sub: 'TaskEra adapts to your workflow'),
         SizedBox(height: 10),
         for (var i = 0; i < _roleOpts.length; i++) ...[
           if (i > 0) SizedBox(height: 6),
@@ -349,7 +349,7 @@ class _ActionBar extends StatelessWidget {
               child: saving
                   ? SizedBox(width: 18, height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text('Start using Kaal →', style: TextStyle(
+                  : Text('Start using TaskEra →', style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),

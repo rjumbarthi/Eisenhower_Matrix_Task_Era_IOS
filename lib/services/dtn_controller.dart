@@ -129,6 +129,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
         quadrant: task.quadrant,
         durationSec: durationSec,
         running: pomo.taskId == task.id && pomo.running,
+        paused: pomo.taskId == task.id && !pomo.running && pomo.elapsedSecAtPause > 0,
         lockScreen: ref.read(kaalSettingsProvider).sw('dtnLockScreen'),
       );
       await DtnWidgetBridge.update(title: task.title, meta: 'Q${task.quadrant}');
