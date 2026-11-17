@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_motion.dart';
 import '../theme/kaal_shape.dart';
+import '../theme/kaal_theme.dart';
 
 enum KaalQuadrant { q1, q2, q3, q4 }
 
@@ -89,6 +90,7 @@ class _QuadrantCardState extends State<QuadrantCard> {
   @override
   Widget build(BuildContext context) {
     final q = widget.quadrant;
+    final colors = KaalTheme.of(context).colors;
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -131,7 +133,7 @@ class _QuadrantCardState extends State<QuadrantCard> {
                             borderRadius: KaalShape.sgrpIcon,
                           ),
                           alignment: Alignment.center,
-                          child: Text(widget.icon, style: const TextStyle(fontSize: 14)),
+                          child: Text(widget.icon, style: TextStyle(fontSize: 14)),
                         ),
                         const SizedBox(width: 7),
                         Expanded(
@@ -139,8 +141,8 @@ class _QuadrantCardState extends State<QuadrantCard> {
                             padding: const EdgeInsets.only(top: 4, right: 33),
                             child: Text(
                               widget.title,
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
+                              style: TextStyle(
+                                fontFamily: KaalTheme.of(context).fontFamily,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.2,
@@ -159,7 +161,7 @@ class _QuadrantCardState extends State<QuadrantCard> {
                         child: Text(
                           widget.meta!,
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             color: q == KaalQuadrant.q4
@@ -181,10 +183,10 @@ class _QuadrantCardState extends State<QuadrantCard> {
                         child: Text(
                           widget.badgeText!,
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: _badgeFg(q),
+                            color: colors.textOrPlain(_badgeFg(q)),
                             height: 1,
                           ),
                         ),
@@ -229,8 +231,8 @@ class _QuadrantCardState extends State<QuadrantCard> {
                       const Spacer(),
                     Text(
                       '${widget.count}',
-                      style: const TextStyle(
-                        fontFamily: 'Fraunces',
+                      style: TextStyle(
+                        fontFamily: KaalTheme.of(context).type.numberFontFamily,
                         fontVariations: [FontVariation('wght', 700)],
                         fontSize: 8,
                         color: Color(0xD9000000),

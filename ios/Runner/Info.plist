@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Kaal</string>
+	<string>TaskEra</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -17,13 +17,13 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Port443 LLC. All rights reserved.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Kaal uses the microphone for voice capture of notes and tasks.</string>
+	<string>TaskEra uses the microphone for voice capture of notes and tasks.</string>
 	<!-- Required by AdMob / Google Mobile Ads (IDFA + App Tracking Transparency).
 	     Apple rejects ad-supported apps that link ATT without this string. Also
 	     required for AppTrackingTransparency.requestTrackingAuthorization() in
 	     AdService.init() to behave correctly instead of crashing/misbehaving. -->
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Allow tracking so Kaal can show you more relevant ads. Kaal works fully either way, and your data is never sold.</string>
+	<string>Allow tracking so TaskEra can show you more relevant ads. TaskEra works fully either way, and your data is never sold.</string>
 	<!-- Export-compliance: Kaal only uses standard, exempt encryption (HTTPS/TLS).
 	     Declaring this here skips the App Store Connect encryption question on every
 	     upload. Set to true only if you add non-exempt/custom cryptography. -->

@@ -35,7 +35,7 @@ TIMELINE=[
  ("May","Native Android in Kotlin · 3 iterations","Committed to native Android — three rebuilds in Android Studio (KFTP_CC, KFTP, Kaal), ~6–7k Kotlin lines each, ~20k lines of native exploration total."),
  ("May","The prototype","A 14,011-line single-file HTML/CSS/JS prototype + 100-screen reference pack — locking the exact visuals &amp; interactions as the source of truth."),
  ("Jun","The Flutter pivot","Rather than maintain separate Kotlin + Swift codebases, pivoted to Flutter — one codebase now targets Android, iOS, Web &amp; Windows. Grew to 45,966 Dart LOC."),
- ("Jun","Site &amp; release","Marketing site on jumbarthi.com, privacy/terms, Supabase keep-alive CI, first signed release AAB — then the polish pass."),
+ ("Jun","Site &amp; release","Marketing site on port443.llc, privacy/terms, Supabase keep-alive CI, first signed release AAB — then the polish pass."),
 ]
 
 SHIPPED=[

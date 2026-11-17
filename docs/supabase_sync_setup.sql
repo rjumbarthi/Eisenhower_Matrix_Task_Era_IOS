@@ -37,7 +37,7 @@ alter table public.calendar_events  replica identity full;
 
 -- ── Web OAuth (do this in the Dashboard UI, not SQL) ─────────────────────────
 -- Authentication → URL Configuration:
---   • Site URL: your deployed web origin (e.g. https://app.jumbarthi.com)
+--   • Site URL: your deployed web origin (e.g. https://app.port443.llc)
 --   • Redirect URLs: add the same web origin (and any preview/staging origins).
 -- The app sends redirectTo = the page origin on web automatically; Supabase
 -- only honours origins that appear in this allow-list.

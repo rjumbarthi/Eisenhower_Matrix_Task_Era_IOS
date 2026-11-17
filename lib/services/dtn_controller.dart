@@ -5,11 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../data/database.dart' show Task;
 import '../data/providers/database_provider.dart';
 import '../data/providers/dtn_provider.dart';
+import '../data/providers/pomodoro_provider.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
 import '../settings/prefs_provider.dart';
-import '../data/repositories/focus_session_repository.dart';
-import 'dtn_timer.dart';
 import 'dtn_widget_bridge.dart';
 import 'notification_service.dart';
 
@@ -64,43 +63,35 @@ class _DtnControllerState extends ConsumerState<DtnController>
     }
   }
 
-  // Log the focused time (if any) and mark the task done — same as the Focus
-  // card's Done button.
-  Future<void> _completeTask(int taskId, int focusedSec) async {
-    final db = ref.read(appDatabaseProvider);
-    if (focusedSec > 0) {
-      final task = await db.tasksDao.getTask(taskId);
-      if (task != null) {
-        await ref.read(focusSessionRepositoryProvider).logSession(FocusSessionRecord(
-          taskId: taskId,
-          quadrant: task.quadrant,
-          startedAt: DateTime.now().subtract(Duration(seconds: focusedSec)),
-          durationSeconds: focusedSec,
-          completed: true,
-        ));
-      }
-    }
-    await db.tasksDao.toggleDone(taskId, true);
-  }
-
   // Apply a pending notification-button action and any deep-link route.
   Future<void> _consumePending() async {
-    // Start/Pause taps from the notification change the timer in prefs.
-    await ref.read(dtnTimerProvider.notifier).reload();
+    // Pick up any Start/Pause the background isolate applied directly to disk
+    // while the app was closed — the live provider's in-memory state would
+    // otherwise be stale until this runs.
+    ref.read(pomodoroProvider.notifier).refreshFromDisk();
 
-    // Foreground Done (app was open when the button was tapped).
+    // Foreground action (app was open when the button was tapped).
     final action = NotificationService.consumePendingDtnAction();
-    if (action != null && action.action == kDtnDone) {
-      final timer = ref.read(dtnTimerProvider);
-      var secs = 0;
-      if (timer?.taskId == action.taskId) {
-        secs = timer!.elapsedAt(DateTime.now());
-        ref.read(dtnTimerProvider.notifier).clear();
+    if (action != null) {
+      final db = ref.read(appDatabaseProvider);
+      switch (action.action) {
+        case kDtnDone:
+          await db.tasksDao.toggleDone(action.taskId, true);
+          if (ref.read(pomodoroProvider).taskId == action.taskId) {
+            ref.read(pomodoroProvider.notifier).reset();
+          }
+          break;
+        case kDtnStart:
+          ref.read(pomodoroProvider.notifier)
+              .start(action.taskId, action.durationSec);
+          break;
+        case kDtnPause:
+          ref.read(pomodoroProvider.notifier).pause();
+          break;
       }
-      await _completeTask(action.taskId, secs);
     }
 
-    // Background-queued Done/Skip taps — applied without the app having opened.
+    // Background-queued Done taps — applied without the app having opened.
     final queued = await NotificationService.consumeDtnQueue(
         ref.read(sharedPreferencesProvider));
     if (queued.isNotEmpty) {
@@ -108,25 +99,12 @@ class _DtnControllerState extends ConsumerState<DtnController>
       for (final e in queued) {
         final sep = e.indexOf(':');
         if (sep < 0) continue;
-        final id = int.tryParse(e.substring(sep + 1).split(':').first);
+        final id = int.tryParse(e.substring(sep + 1));
         if (id == null) continue;
         if (e.startsWith('done:')) {
-          // done:<taskId>[:<focusedSeconds>]
-          final parts = e.split(':');
-          final secs = parts.length > 2 ? int.tryParse(parts[2]) ?? 0 : 0;
-          await _completeTask(id, secs);
-        } else if (e.startsWith('skip:')) {
-          ref.read(dtnSkipProvider.notifier).update((s) => {...s, id});
-        } else if (e.startsWith('habit:')) {
-          // Same as tapping the check on the Habits screen; no-op if already done.
-          final h = await db.habitsDao.getHabit(id);
-          final c = h?.lastCheckedDate;
-          final now = DateTime.now();
-          final doneToday = c != null &&
-              c.year == now.year && c.month == now.month && c.day == now.day;
-          if (h != null && !doneToday) {
-            await db.habitsDao.toggleCheckedToday(
-                id, true, (h.weeklyFilledCount + 1).clamp(0, 7));
+          await db.tasksDao.toggleDone(id, true);
+          if (ref.read(pomodoroProvider).taskId == id) {
+            ref.read(pomodoroProvider.notifier).reset();
           }
         }
       }
@@ -143,20 +121,17 @@ class _DtnControllerState extends ConsumerState<DtnController>
     final task    = ref.read(dtnTaskProvider);
     final svc     = ref.read(notificationServiceProvider);
     if (enabled && task != null) {
-      final timer = ref.read(dtnTimerProvider);
+      final pomo = ref.read(pomodoroProvider);
+      final durationSec = (task.timeAllocatedMin ?? 25) * 60;
       await svc.showDtnCard(
         taskId: task.id,
         title: task.title,
         quadrant: task.quadrant,
-        totalSec: dtnSessionMins(task.timeAllocatedMin, task.quadrant) * 60,
-        timer: timer?.taskId == task.id ? timer : null,
+        durationSec: durationSec,
+        running: pomo.taskId == task.id && pomo.running,
+        paused: pomo.taskId == task.id && !pomo.running && pomo.elapsedSecAtPause > 0,
         lockScreen: ref.read(kaalSettingsProvider).sw('dtnLockScreen'),
-        actions: ref.read(kaalSettingsProvider).sw('notifCheckIn'),
       );
-      // This task's card already has ✓ Done — drop its separate due alert.
-      if (ref.read(kaalSettingsProvider).sw('notifCheckIn')) {
-        await svc.cancelTaskReminder(task.id);
-      }
       await DtnWidgetBridge.update(title: task.title, meta: 'Q${task.quadrant}');
     } else {
       await svc.cancelDtn();
@@ -166,18 +141,22 @@ class _DtnControllerState extends ConsumerState<DtnController>
 
   @override
   Widget build(BuildContext context) {
-    // Refresh the card whenever the top task changes or the setting flips.
+    // Refresh the card whenever the top task changes, the setting flips, or
+    // the Pomodoro session's running state changes (so the Start/Pause button
+    // on the card stays in sync with what the Timer screen is doing).
     ref.listen<Task?>(dtnTaskProvider, (_, _) => _sync());
     ref.listen<bool>(
       kaalSettingsProvider.select((s) => s.sw('dtnNotif')),
       (_, _) => _sync(),
     );
-    ref.listen<bool>(
-      kaalSettingsProvider.select((s) => s.sw('notifCheckIn')),
+    // select, not a bare listen — pomodoroProvider.touch() emits a new state
+    // every second while running (to drive the Timer screen's countdown); the
+    // DTN card only needs to refresh when (taskId, running) actually changes,
+    // not every second, or this would re-post the notification every second.
+    ref.listen<(int, bool)>(
+      pomodoroProvider.select((s) => (s.taskId, s.running)),
       (_, _) => _sync(),
     );
-    // Start/Pause/Done on the Focus card → mirror on the notification.
-    ref.listen<DtnTimer?>(dtnTimerProvider, (_, _) => _sync());
     return widget.child;
   }
 }

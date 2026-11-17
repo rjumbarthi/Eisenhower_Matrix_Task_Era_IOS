@@ -33,11 +33,16 @@ class KaalThemeData {
 
   factory KaalThemeData.fromMode(
     KaalThemeMode mode, {
-    Color  accent        = const Color(0xFF0A84FF),
-    Color  accent2       = const Color(0xFF409CFF),
-    Color  accentBg      = const Color(0x1F0A84FF),
-    String fontFamily    = 'Inter',
-    double fontSizeScale = 1.0,
+    Color  accent           = const Color(0xFF0A84FF),
+    Color  accent2          = const Color(0xFF409CFF),
+    Color  accentBg         = const Color(0x1F0A84FF),
+    String fontFamily       = 'Inter',
+    String numberFontFamily = 'Fraunces',
+    double fontSizeScale    = 1.0,
+    // Settings → Display → "Plain text": drop every accent/success/muted text
+    // tint in favor of the theme's own ink color (black on light, white on
+    // dark/glass) — so no text anywhere reads as colored.
+    bool plainText = false,
   }) {
     final base = switch (mode) {
       KaalThemeMode.glass => KaalColors.glass,
@@ -46,15 +51,19 @@ class KaalThemeData {
     };
     final colors = KaalColors(
       bg: base.bg, appBg: base.appBg,
-      surf: base.surf, surf3: base.surf3,
+      surf: base.surf, surf2: base.surf2, surf3: base.surf3, bdr0: base.bdr0,
       ink: base.ink, ink2: base.ink2, ink3: base.ink3, ink4: base.ink4,
       bdr: base.bdr, bdr2: base.bdr2,
-      successFg: base.successFg, labelMuted: base.labelMuted,
-      accent: accent, accent2: accent2, accentBg: accentBg,
+      successFg:  plainText ? base.ink  : base.successFg,
+      labelMuted: plainText ? base.ink3 : base.labelMuted,
+      accent:   plainText ? base.ink  : accent,
+      accent2:  plainText ? base.ink2 : accent2,
+      accentBg: plainText ? Colors.transparent : accentBg,
+      plainText: plainText,
     );
     return KaalThemeData(
       colors: colors,
-      type:   const KaalType(),
+      type:   KaalType(fontFamily: fontFamily, numberFontFamily: numberFontFamily),
       shape:  const KaalShape(),
       motion: const KaalMotion(),
       mode:   mode,
@@ -81,8 +90,9 @@ class KaalTheme extends InheritedWidget {
 
   @override
   bool updateShouldNotify(KaalTheme oldWidget) =>
-      data.mode           != oldWidget.data.mode ||
-      data.colors.accent  != oldWidget.data.colors.accent ||
-      data.fontFamily     != oldWidget.data.fontFamily ||
-      data.fontSizeScale  != oldWidget.data.fontSizeScale;
+      data.mode              != oldWidget.data.mode ||
+      data.colors.accent     != oldWidget.data.colors.accent ||
+      data.fontFamily        != oldWidget.data.fontFamily ||
+      data.type.numberFontFamily != oldWidget.data.type.numberFontFamily ||
+      data.fontSizeScale     != oldWidget.data.fontSizeScale;
 }

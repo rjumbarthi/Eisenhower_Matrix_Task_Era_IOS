@@ -63,7 +63,7 @@ content that only exists in the body. Without that, Google will conclude
 ## Recording setup
 
 - **Device:** real Android device (not an emulator), screen-recorded
-- **Account:** `kaal_support@jumbarthi.com`
+- **Account:** `kaal_support@port443.llc`
 - **Seed the account first** — this matters:
   - **5–10 unread emails** in the Gmail inbox. At least two must contain a clear
     actionable request *in the body*, not in the subject. Example body text:

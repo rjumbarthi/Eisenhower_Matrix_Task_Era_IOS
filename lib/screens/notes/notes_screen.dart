@@ -15,6 +15,9 @@ import '../../services/activity_log_service.dart';
 import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/dual_pane.dart';
+import '../../data/providers/dual_pane_provider.dart';
+import 'note_editor_screen.dart';
 
 // Source chips for notes that live on a task / habit / goal rather than the
 // notes table. Tapping such a card opens the source item, not the note editor.
@@ -129,7 +132,8 @@ class NotesScreen extends ConsumerWidget {
       }
     }
 
-    return Stack(
+    final sel = ref.watch(notePaneProvider);
+    final content = Stack(
       children: [
         RefreshIndicator(
           color: KaalColors.acc,
@@ -148,7 +152,8 @@ class NotesScreen extends ConsumerWidget {
                       final t = BlockDocument.plainTextOf(n.body).replaceAll('\n', ' ');
                       return '- ${n.title}: ${t.length > 160 ? t.substring(0, 160) : t}';
                     }).join('\n')}',
-              hint: 'See what Kaal AI notices across your notes',
+              hint: 'See what TaskEra AI notices across your notes',
+              showProBadge: true,
             ),
             const SizedBox(height: 8),
             GestureDetector(
@@ -168,9 +173,9 @@ class NotesScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Databases',
-                            style: TextStyle(fontFamily: 'Inter', fontSize: 14.5, fontWeight: FontWeight.w600, color: colors.ink)),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14.5, fontWeight: FontWeight.w600, color: colors.ink)),
                         Text('Tables, boards & lists — Notion-style',
-                            style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: colors.ink3)),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
                       ],
                     ),
                   ),
@@ -211,7 +216,13 @@ class NotesScreen extends ConsumerWidget {
           right: 16,
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
           child: GestureDetector(
-            onTap: () => context.push(KaalRoutes.notesEditor),
+            onTap: () {
+              if (DualPane.isActive(context)) {
+                ref.read(notePaneProvider.notifier).state = const PaneSelection.create();
+              } else {
+                context.push(KaalRoutes.notesEditor);
+              }
+            },
             child: Container(
               width: 42,
               height: 42,
@@ -225,6 +236,17 @@ class NotesScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+
+    return DualPaneLayout(
+      left: content,
+      right: sel.active
+          ? NoteEditorScreen(
+              noteId: sel.id,
+              onClose: () => ref.read(notePaneProvider.notifier).state = PaneSelection.none,
+            )
+          : null,
+      emptyRight: (_) => DualPaneEmpty(label: 'Select a note', color: colors.ink3),
     );
   }
 }
@@ -241,7 +263,7 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       label.toUpperCase(),
       style: TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: KaalTheme.of(context).fontFamily,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.5,
@@ -269,7 +291,14 @@ class _NoteCard extends ConsumerWidget {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => _NoteMenuSheet(note: note, dao: dao, colors: colors,
-        onEdit: () { Navigator.pop(sheetCtx); context.push('${KaalRoutes.notesEditor}/${note.id}'); },
+        onEdit: () {
+          Navigator.pop(sheetCtx);
+          if (DualPane.isActive(context)) {
+            ref.read(notePaneProvider.notifier).state = PaneSelection.item(note.id.toString());
+          } else {
+            context.push('${KaalRoutes.notesEditor}/${note.id}');
+          }
+        },
         onLog: (msg) => logNotifier.add(msg, type: 'note'),
       ),
     );
@@ -279,7 +308,15 @@ class _NoteCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isLinked = note.route != null;
     return GestureDetector(
-      onTap: () => context.push(note.route ?? '${KaalRoutes.notesEditor}/${note.id}'),
+      onTap: () {
+        if (isLinked) {
+          context.push(note.route!);
+        } else if (DualPane.isActive(context)) {
+          ref.read(notePaneProvider.notifier).state = PaneSelection.item(note.id.toString());
+        } else {
+          context.push('${KaalRoutes.notesEditor}/${note.id}');
+        }
+      },
       onLongPress: isLinked ? null : () => _showMenu(context, ref),
       onSecondaryTap: isLinked ? null : () => _showMenu(context, ref),
       child: Container(
@@ -302,7 +339,7 @@ class _NoteCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     note.title,
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink, height: 1),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink, height: 1),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -311,18 +348,18 @@ class _NoteCard extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.fromLTRB(5, 1.5, 5, 1.5),
                     decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(4)),
-                    child: Text(note.aiLabel!, style: const TextStyle(fontFamily: 'Inter', fontSize: 9, color: KaalColors.acc2, height: 1)),
+                    child: Text(note.aiLabel!, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                   ),
                 ],
                 const SizedBox(width: 6),
-                Text(note.time, style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink3, height: 1)),
+                Text(note.time, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
               ],
             ),
             const SizedBox(height: 5),
             // Preview body (2-line clamp)
             Text(
               note.preview,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink3, height: 1.5),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.5),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -372,7 +409,8 @@ class _NoteMenuSheet extends StatelessWidget {
           Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2))),
           Text(note.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink, height: 1)),
+              // Fixed-dark sheet — never colors.ink (near-black on light theme).
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
           const SizedBox(height: 14),
           _MenuItem(icon: Icons.edit_rounded, label: 'Edit note', colors: colors, onTap: onEdit),
           _MenuItem(
@@ -413,7 +451,8 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = textColor ?? colors.ink2;
+    // Fixed-dark sheet (_NoteMenuSheet) — never colors.ink2 here.
+    final color = textColor ?? const Color(0xCCFFFFFF);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -424,7 +463,7 @@ class _MenuItem extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: color),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(fontFamily: 'Inter', fontSize: 14, color: color, height: 1)),
+            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: color, height: 1)),
           ],
         ),
       ),
@@ -441,7 +480,7 @@ class _TagChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(5, 2, 5, 2),
       decoration: BoxDecoration(color: tag.bg, borderRadius: BorderRadius.circular(4)),
-      child: Text(tag.label, style: TextStyle(fontFamily: 'Inter', fontSize: 9, color: tag.fg, height: 1)),
+      child: Text(tag.label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: tag.fg, height: 1)),
     );
   }
 }

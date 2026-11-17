@@ -5,14 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/providers/app_version_provider.dart';
 import '../../settings/kaal_settings.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/wallpaper_background.dart';
 
-const _supportEmail = 'kaal_support@port443.llc';
-const _appVersion = 'v1.0.0';
+const _supportEmail = 'taskera_support@port443.llc';
 
 // Prepopulated tab → screen / sub-screen map so reporting is one-tap easy.
 const _areas = <String, List<String>>{
@@ -49,7 +49,7 @@ const _areas = <String, List<String>>{
   ],
   'Inbox': [
     'Emails / Gmail',
-    'Kaal suggestions',
+    'TaskEra suggestions',
     'Integrations',
     'Add task',
   ],
@@ -85,6 +85,7 @@ class ReportFeedbackScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
+  String get _appVersion => ref.read(appVersionProvider).valueOrNull ?? '';
   bool _isBug = true;
   String _tab = _areas.keys.first;
   String? _screen;
@@ -105,8 +106,8 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
       SnackBar(
         content: Text(
           m,
-          style: const TextStyle(
-            fontFamily: 'Inter',
+          style: TextStyle(
+            fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 13,
             color: Colors.white,
           ),
@@ -140,9 +141,9 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
 
     // 2) Fallback: open the email app prefilled to the developers.
     if (!stored) {
-      final subject = Uri.encodeComponent('[Kaal $type] $_where');
+      final subject = Uri.encodeComponent('[TaskEra $type] $_where');
       final body = Uri.encodeComponent(
-        '$desc\n\n—\nWhere: $_where\nFrom: $email\nApp: Kaal $_appVersion',
+        '$desc\n\n—\nWhere: $_where\nFrom: $email\nApp: TaskEra $_appVersion',
       );
       final mailto = Uri.parse(
         'mailto:$_supportEmail?subject=$subject&body=$body',
@@ -155,7 +156,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
         // 3) Last resort: copy a ready-to-send report to the clipboard.
         await Clipboard.setData(
           ClipboardData(
-            text: '[Kaal $type] $_where\n\n$desc\n\nSend to: $_supportEmail',
+            text: '[TaskEra $type] $_where\n\n$desc\n\nSend to: $_supportEmail',
           ),
         );
         if (mounted) setState(() => _sending = false);
@@ -197,7 +198,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                         child: Text(
                           'Report · Request',
                           style: TextStyle(
-                            fontFamily: 'Fraunces',
+                            fontFamily: KaalTheme.of(context).type.numberFontFamily,
                             fontVariations: const [FontVariation('wght', 600)],
                             fontSize: 19,
                             letterSpacing: -0.5,
@@ -288,7 +289,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                             minLines: 4,
                             maxLines: 8,
                             style: TextStyle(
-                              fontFamily: 'Inter',
+                              fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: 13,
                               color: colors.ink,
                               height: 1.5,
@@ -298,7 +299,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                                   ? 'Steps to reproduce, what you expected vs. what you saw…'
                                   : 'What would help you, and why?',
                               hintStyle: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: KaalTheme.of(context).fontFamily,
                                 fontSize: 13,
                                 color: colors.ink3,
                                 height: 1.5,
@@ -310,9 +311,9 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                         ),
                         const SizedBox(height: 7),
                         Text(
-                          'Sent to the Kaal team with “$_where” · your email · app $_appVersion',
+                          'Sent to the TaskEra team with “$_where” · your email · app ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 10,
                             color: colors.ink3,
                             height: 1.4,
@@ -342,8 +343,8 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                                     _isBug
                                         ? 'Send bug report'
                                         : 'Send feature request',
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
+                                    style: TextStyle(
+                                      fontFamily: KaalTheme.of(context).fontFamily,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,
@@ -368,7 +369,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
     child: Text(
       t,
       style: TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: KaalTheme.of(context).fontFamily,
         fontSize: 10,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.5,
@@ -398,10 +399,10 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: KaalTheme.of(context).fontFamily,
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: on ? KaalColors.acc2 : colors.ink2,
+          color: on ? colors.textOrPlain(KaalColors.acc2) : colors.ink2,
         ),
       ),
     ),
@@ -423,10 +424,10 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 12,
               fontWeight: on ? FontWeight.w600 : FontWeight.w400,
-              color: on ? KaalColors.acc2 : colors.ink2,
+              color: on ? colors.textOrPlain(KaalColors.acc2) : colors.ink2,
               height: 1,
             ),
           ),

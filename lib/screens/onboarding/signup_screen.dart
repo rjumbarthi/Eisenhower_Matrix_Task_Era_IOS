@@ -232,34 +232,34 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         decoration: const BoxDecoration(shape: BoxShape.circle),
                         clipBehavior: Clip.antiAlias,
                         child: Image.asset(
-                          'assets/logo/kaal_logo.png',
+                          'assets/logo/taskera_icon_glass.png',
                           fit: BoxFit.cover,
                         ),
                       ),
                       Text(
-                        'Kaal',
+                        'TaskEra',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontFamily: 'Fraunces',
+                          fontFamily: KaalTheme.of(context).type.numberFontFamily,
                           fontVariations: const [FontVariation('wght', 500)],
                           fontSize: 26,
                           color: colors.ink,
                           height: 1,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4),
                       Text(
                         'Create your account',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 12,
                           color: colors.ink2,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
 
                   // ── EMAIL ─────────────────────────────────────────────────
                   _Flbl('EMAIL', colors),
@@ -270,7 +270,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                     keyboardType: TextInputType.emailAddress,
                     colors: colors,
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
 
                   // ── PASSWORD / OTP ────────────────────────────────────────
                   if (_otpMode) ...[
@@ -283,7 +283,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       colors: colors,
                       onChanged: (_) => setState(() {}),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     Row(
                       children: [
                         GestureDetector(
@@ -293,7 +293,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                             child: Text(
                               resendLabel(),
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: KaalTheme.of(context).fontFamily,
                                 fontSize: 12,
                                 color: otpOnCooldown
                                     ? KaalColors.acc.withAlpha(0x80)
@@ -312,7 +312,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       isPassword: true,
                       colors: colors,
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     _Flbl('CONFIRM PASSWORD', colors),
                     _FinputField(
                       controller: _confirm,
@@ -320,7 +320,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       isPassword: true,
                       colors: colors,
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     // Already have account link
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -335,17 +335,17 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                 Text(
                                   'Have an account? ',
                                   style: TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: KaalTheme.of(context).fontFamily,
                                     fontSize: 12,
                                     color: colors.ink2,
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   'Sign in',
                                   style: TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: KaalTheme.of(context).fontFamily,
                                     fontSize: 12,
-                                    color: KaalColors.acc,
+                                    color: colors.textOrPlain(KaalColors.acc),
                                   ),
                                 ),
                               ],
@@ -355,20 +355,20 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       ],
                     ),
                   ],
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
 
                   // ── Error message ─────────────────────────────────────────
                   if (_error != null) ...[
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       _error!,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: TextStyle(
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 12,
                         color: Color(0xFFFF453A),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                   ],
 
                   // ── Primary action button(s) ──────────────────────────────
@@ -384,17 +384,17 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('✓ Account created!',
-                            style: TextStyle(fontFamily: 'Inter', fontSize: 14,
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                                 fontWeight: FontWeight.w700, color: colors.successFg)),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Text(
                             'Check your email to verify your account. Once confirmed, sign in with your credentials.',
-                            style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: colors.ink2),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink2),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     GestureDetector(
                       onTap: () => context.go(KaalRoutes.signin),
                       child: Container(
@@ -404,8 +404,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                           color: KaalColors.acc,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text('Go to Sign In',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 14,
+                        child: Text('Go to Sign In',
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                               fontWeight: FontWeight.w600, color: Colors.white)),
                       ),
                     ),
@@ -422,11 +422,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: _loading
-                            ? const SizedBox(width: 16, height: 16,
+                            ? SizedBox(width: 16, height: 16,
                                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                            : const Text(
+                            : Text(
                                 'Verify & Create Account',
-                                style: TextStyle(fontFamily: 'Inter', fontSize: 14,
+                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                                     fontWeight: FontWeight.w600, color: Colors.white),
                               ),
                       ),
@@ -446,17 +446,17 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: _loading
-                                  ? const SizedBox(width: 16, height: 16,
+                                  ? SizedBox(width: 16, height: 16,
                                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                  : const Text(
+                                  : Text(
                                       'Create Account',
-                                      style: TextStyle(fontFamily: 'Inter', fontSize: 14,
+                                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                                           fontWeight: FontWeight.w600, color: Colors.white),
                                     ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8),
                         Expanded(
                           child: GestureDetector(
                             onTap: _loading ? null : _sendOtp,
@@ -473,15 +473,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                   color: KaalColors.acc.withValues(alpha: 0.5),
                                 ),
                               ),
-                              child: const FittedBox(
+                              child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   'Sign up with email OTP',
                                   style: TextStyle(
-                                    fontFamily: 'Inter',
+                                    fontFamily: KaalTheme.of(context).fontFamily,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    color: KaalColors.acc,
+                                    color: colors.textOrPlain(KaalColors.acc),
                                   ),
                                 ),
                               ),
@@ -490,7 +490,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         ),
                       ],
                     ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
 
                   // ── "or continue with" ────────────────────────────────────
                   Row(
@@ -503,7 +503,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         child: Text(
                           'or continue with',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 11,
                             color: colors.ink3,
                           ),
@@ -514,7 +514,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
 
                   // ── Google | Apple ────────────────────────────────────────
                   Row(
@@ -532,7 +532,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                   : _googleSignUp,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6),
                       Expanded(
                         child: _SocialBtn(
                           label: 'Apple',
@@ -549,7 +549,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 5),
+                  SizedBox(height: 5),
 
                   // ── Microsoft (full width) ────────────────────────────────
                   _SocialBtn(
@@ -561,7 +561,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         ? _microsoftSignUp
                         : () => _comingSoon(context, 'Microsoft sign-in'),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
 
                   // ── Info card ─────────────────────────────────────────────
                   Container(
@@ -578,23 +578,23 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SvgPicture.string(_kLockSvg, width: 18, height: 18),
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8),
                         Expanded(
                           child: Text.rich(
                             TextSpan(
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: KaalTheme.of(context).fontFamily,
                                 fontSize: 11,
                                 color: colors.ink2,
                                 height: 1.5,
                               ),
-                              children: const [
-                                TextSpan(text: 'Your data saves '),
+                              children: [
+                                const TextSpan(text: 'Your data saves '),
                                 TextSpan(
                                   text: 'locally on this device',
-                                  style: TextStyle(color: KaalColors.acc),
+                                  style: TextStyle(color: colors.textOrPlain(KaalColors.acc)),
                                 ),
-                                TextSpan(text: '. Create an account for cloud sync across devices.'),
+                                const TextSpan(text: '. Create an account for cloud sync across devices.'),
                               ],
                             ),
                           ),
@@ -602,7 +602,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
 
                   // ── Terms & Privacy — required consent checkbox ───────────
                   GestureDetector(
@@ -619,36 +619,36 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                             borderRadius: BorderRadius.circular(5),
                             border: Border.all(width: 1.2, color: _accepted ? KaalColors.acc : colors.ink3),
                           ),
-                          child: _accepted ? const Icon(Icons.check_rounded, size: 13, color: Colors.white) : null,
+                          child: _accepted ? Icon(Icons.check_rounded, size: 13, color: Colors.white) : null,
                         ),
-                        const SizedBox(width: 9),
+                        SizedBox(width: 9),
                         Expanded(
                           child: Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text('I agree to the ',
-                                  style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink2, height: 1.45)),
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                               GestureDetector(
                                 onTap: () => context.push(KaalRoutes.legal),
-                                child: const Text('Terms of Service',
-                                    style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: KaalColors.acc, height: 1.45)),
+                                child: Text('Terms of Service',
+                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
                               ),
                               Text(' and ',
-                                  style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink2, height: 1.45)),
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                               GestureDetector(
                                 onTap: () => context.push('${KaalRoutes.legal}?tab=privacy'),
-                                child: const Text('Privacy Policy',
-                                    style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: KaalColors.acc, height: 1.45)),
+                                child: Text('Privacy Policy',
+                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
                               ),
                               Text('.',
-                                  style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink2, height: 1.45)),
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                             ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
 
                   // ── Back to sign in ───────────────────────────────────────
                   Center(
@@ -659,7 +659,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         child: Text(
                           '← Back to sign in',
                           style: TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 12,
                             color: colors.ink2,
                           ),
@@ -691,7 +691,7 @@ class _Flbl extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: KaalTheme.of(context).fontFamily,
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.5,
@@ -732,11 +732,11 @@ class _FinputFieldState extends State<_FinputField> {
       obscureText: widget.isPassword && _obscured,
       keyboardType: widget.keyboardType,
       onChanged: widget.onChanged,
-      style: TextStyle(fontFamily: 'Inter', fontSize: 14, color: widget.colors.ink),
+      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: widget.colors.ink),
       decoration: InputDecoration(
         hintText: widget.hint,
         hintStyle: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: KaalTheme.of(context).fontFamily,
           fontSize: 14,
           color: widget.colors.ink3,
         ),
@@ -778,7 +778,7 @@ class _FinputFieldState extends State<_FinputField> {
 void _comingSoon(BuildContext context, String what) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     content: Text('$what — coming soon',
-        style: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white)),
+        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
     backgroundColor: const Color(0xFF1C1C1E),
     behavior: SnackBarBehavior.floating,
     duration: const Duration(seconds: 2),
@@ -816,11 +816,11 @@ class _SocialBtn extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(width: 18, height: 18, child: icon),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: colors.ink,

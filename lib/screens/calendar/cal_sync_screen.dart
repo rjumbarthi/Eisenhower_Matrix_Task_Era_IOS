@@ -6,6 +6,7 @@ import '../../data/providers/feature_flags_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/google_access_sheet.dart';
 import '../../l10n/app_l10n.dart';
 
 class CalSyncScreen extends ConsumerStatefulWidget {
@@ -16,7 +17,6 @@ class CalSyncScreen extends ConsumerStatefulWidget {
 }
 
 class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
-  int  _syncDir      = 0; // 0=Both, 1=Push, 2=Pull
   bool _prepTasks    = true;
   bool _conflictDet  = true;
   bool _connected    = false;
@@ -42,6 +42,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
       ));
       return;
     }
+    if (!await confirmGoogleAccess(context, GoogleAccess.calendar) || !mounted) return;
     setState(() => _connecting = true);
     try {
       final ok = await ref.read(integrationsProvider.notifier).connectGoogleCalendar();
@@ -68,8 +69,6 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
     if (mounted) setState(() => _connected = false);
   }
 
-  static const _syncDirs = ['Both ways', 'Tasks → Cal only', 'Cal → Tasks only'];
-
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
@@ -88,8 +87,8 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(AppL10n.of(context).calendarSync, style: TextStyle(fontFamily: 'Fraunces', fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
-                    Text('Two-way · Google Calendar', style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink3, height: 1.2)),
+                    Text(AppL10n.of(context).calendarSync, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
+                    Text('One-way · Google Calendar → TaskEra (read-only)', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),
@@ -127,10 +126,10 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Google Calendar', style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
+                              Text('Google Calendar', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                               Text(
                                 _connected ? '● Connected · Syncs every 15 min · 5 min in-app' : '○ Not connected',
-                                style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                                     color: _connected ? colors.successFg : colors.ink3)),
                             ],
                           ),
@@ -141,7 +140,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
                               decoration: BoxDecoration(color: const Color(0x1AFF453A), borderRadius: BorderRadius.circular(6)),
-                              child: Text(AppL10n.of(context).disconnect, style: const TextStyle(fontFamily: 'Inter', fontSize: 11, color: Color(0xFFFF6B6B))),
+                              child: Text(AppL10n.of(context).disconnect, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(const Color(0xFFFF6B6B)))),
                             ),
                           ),
                       ],
@@ -150,8 +149,6 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          _CountCell(value: '0', label: 'Tasks → Calendar', valueColor: colors.ink),
-                          const SizedBox(width: 8),
                           _CountCell(value: '0',  label: 'Events → Tasks',   valueColor: KaalColors.acc2),
                         ],
                       ),
@@ -167,7 +164,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                               ? const SizedBox(width: 14, height: 14,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                               : Text(AppL10n.of(context).connectGoogleCal,
-                                  style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                         ),
                       ),
                     ],
@@ -178,7 +175,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
               // Event → task suggestions — only when connected; no fake previews.
               if (_connected) ...[
                 Text(AppL10n.of(context).eventsToTaskSugg.toUpperCase(),
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
@@ -189,13 +186,13 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                     border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
                   ),
                   child: Text('Synced events will appear here after your next sync.',
-                      style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: colors.ink3, height: 1.4)),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
                 ),
                 const SizedBox(height: 14),
               ],
               // Sync settings
               Text(AppL10n.of(context).syncSettings.toUpperCase(),
-                style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
@@ -207,40 +204,6 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Sync direction segmented
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 11),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(AppL10n.of(context).syncDirection, style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: colors.ink2)),
-                          const SizedBox(height: 7),
-                          Row(
-                            children: [
-                              for (int i = 0; i < _syncDirs.length; i++) ...[
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: () => setState(() => _syncDir = i),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 7),
-                                      decoration: BoxDecoration(
-                                        color: _syncDir == i ? const Color(0x1A0A84FF) : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(7),
-                                        border: Border.all(width: 0.5, color: _syncDir == i ? const Color(0x330A84FF) : colors.bdr),
-                                      ),
-                                      child: Text(_syncDirs[i], textAlign: TextAlign.center,
-                                        style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w500,
-                                          color: _syncDir == i ? KaalColors.acc2 : colors.ink3, height: 1)),
-                                    ),
-                                  ),
-                                ),
-                                if (i < _syncDirs.length - 1) const SizedBox(width: 5),
-                              ],
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
                     _SettingRow(label: 'Suggest prep tasks from events', value: _prepTasks,
                       onChanged: (v) => setState(() => _prepTasks = v), colors: colors),
                     _SettingRow(label: 'Conflict detection', value: _conflictDet,
@@ -274,9 +237,9 @@ class _CountCell extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(value, style: TextStyle(fontFamily: 'Fraunces', fontSize: 18, fontWeight: FontWeight.w700, color: valueColor, height: 1)),
+            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
             const SizedBox(height: 2),
-            Text(label, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 9, color: colors.labelMuted)),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted)),
           ],
         ),
       ),
@@ -302,7 +265,7 @@ class _SettingRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(label, style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: colors.ink2))),
+          Expanded(child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2))),
           _Toggle(value: value, onChanged: onChanged),
         ],
       ),

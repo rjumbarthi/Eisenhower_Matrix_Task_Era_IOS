@@ -12,6 +12,9 @@ import '../../widgets/add_back_button.dart';
 import '../../widgets/goal_meta_label.dart';
 import '../../widgets/goal_link_pickers.dart';
 import '../../l10n/app_l10n.dart';
+import '../../widgets/dual_pane.dart';
+import '../../data/providers/dual_pane_provider.dart';
+import 'goal_detail_screen.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -94,7 +97,8 @@ class GoalsScreen extends ConsumerWidget {
       }
     }
 
-    return Stack(
+    final sel = ref.watch(goalPaneProvider);
+    final content = Stack(
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,7 +121,7 @@ class GoalsScreen extends ConsumerWidget {
                       child: Text(
                         '"Goals without Q2 tasks are just wishes. Map every goal to at least one scheduled action."',
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 13,
                           color: colors.successFg,
                           height: 1.6,
@@ -132,7 +136,14 @@ class GoalsScreen extends ConsumerWidget {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GestureDetector(
-                          onTap: () => context.push('/focus/goals/${row.id}'),
+                          onTap: () {
+                            if (DualPane.isActive(context)) {
+                              ref.read(goalPaneProvider.notifier).state =
+                                  PaneSelection.item(row.id.toString());
+                            } else {
+                              context.push('/focus/goals/${row.id}');
+                            }
+                          },
                           child: _GoalCard(goal: g, goalId: row.id, colors: colors),
                         ),
                       );
@@ -165,7 +176,7 @@ class GoalsScreen extends ConsumerWidget {
                               Text(
                                 'Add a new goal (max 5)',
                                 style: TextStyle(
-                                  fontFamily: 'Inter',
+                                  fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 14,
                                   color: colors.ink3,
                                 ),
@@ -202,6 +213,17 @@ class GoalsScreen extends ConsumerWidget {
         ),
       ],
     );
+
+    return DualPaneLayout(
+      left: content,
+      right: sel.active
+          ? GoalDetailScreen(
+              goalId: sel.id ?? '',
+              onClose: () => ref.read(goalPaneProvider.notifier).state = PaneSelection.none,
+            )
+          : null,
+      emptyRight: (_) => DualPaneEmpty(label: 'Select a goal', color: colors.ink3),
+    );
   }
 }
 
@@ -226,7 +248,7 @@ class _SubHeader extends StatelessWidget {
               Text(
                 'Goals',
                 style: TextStyle(
-                  fontFamily: 'Fraunces',
+                  fontFamily: KaalTheme.of(context).type.numberFontFamily,
                   fontVariations: [FontVariation('wght', 600)],
                   fontSize: 19,
                   letterSpacing: -0.5,
@@ -237,7 +259,7 @@ class _SubHeader extends StatelessWidget {
               Text(
                 subtitle,
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 12,
                   color: colors.ink3,
                   height: 1.3,
@@ -312,7 +334,7 @@ class _GoalCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: Text(goal.emoji, style: const TextStyle(fontSize: 18)),
+                child: Text(goal.emoji, style: TextStyle(fontSize: 18)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -321,11 +343,11 @@ class _GoalCard extends ConsumerWidget {
                   children: [
                     Text(
                       goal.title,
-                      style: const TextStyle(
-                        fontFamily: 'Fraunces',
+                      style: TextStyle(
+                        fontFamily: KaalTheme.of(context).type.numberFontFamily,
                         fontVariations: [FontVariation('wght', 600)],
                         fontSize: 14,
-                        color: Color(0xFFF2F2F7),
+                        color: colors.ink,
                         height: 1.3,
                       ),
                     ),
@@ -333,7 +355,7 @@ class _GoalCard extends ConsumerWidget {
                     Text(
                       goal.sub,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 12,
                         color: colors.ink3,
                         height: 1.3,
@@ -346,10 +368,10 @@ class _GoalCard extends ConsumerWidget {
               Text(
                 '${(goal.pct * 100).round()}%',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: goal.pctColor,
+                  color: colors.textOrPlain(goal.pctColor),
                 ),
               ),
               const SizedBox(width: 4),
@@ -386,7 +408,7 @@ class _GoalCard extends ConsumerWidget {
             goalId: goalId,
             isHabit: goal.linkType == _LinkType.habit,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,
               fontWeight: FontWeight.w400,
               color: colors.ink3,
@@ -409,7 +431,7 @@ class _GoalCard extends ConsumerWidget {
                     child: Text(
                       '+$hidden more',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
                         color: colors.ink3,
                       ),
@@ -513,10 +535,10 @@ class _LinkBtn extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: fg,
+            color: KaalTheme.of(context).colors.textOrPlain(fg),
           ),
         ),
       ),
@@ -557,9 +579,9 @@ class _LinkedRow extends StatelessWidget {
             child: Text(
               item.title,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 13,
-                color: item.done ? colors.ink3 : item.color,
+                color: item.done ? colors.ink3 : colors.textOrPlain(item.color),
                 decoration: item.done ? TextDecoration.lineThrough : null,
                 decorationColor: colors.ink3,
                 height: 1.3,
@@ -571,9 +593,9 @@ class _LinkedRow extends StatelessWidget {
             Text(
               item.badge!,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 11,
-                color: item.badgeColor,
+                color: colors.textOrPlain(item.badgeColor!),
                 height: 1.3,
               ),
             ),

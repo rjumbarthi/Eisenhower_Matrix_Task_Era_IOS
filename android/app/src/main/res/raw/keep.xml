@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking (isShrinkResources) can't see resources referenced only by
+     string name at runtime. flutter_local_notifications resolves 'ic_stat_focus'
+     via getIdentifier(), so R8 deleted it and scheduling threw `invalid_icon`. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_focus,@mipmap/ic_stat_focus" />

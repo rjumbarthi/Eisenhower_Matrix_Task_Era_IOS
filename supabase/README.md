@@ -43,7 +43,7 @@ supabase db push             # applies any un-applied migrations
 
 ## Web OAuth (Dashboard, not SQL)
 Authentication → URL Configuration:
-- **Site URL**: deployed web origin (e.g. `https://app.jumbarthi.com`)
+- **Site URL**: deployed web origin (e.g. `https://app.port443.llc`)
 - **Redirect URLs**: add that origin (+ any staging origins).
 
 The app sends `redirectTo = page origin` on web automatically; Supabase only

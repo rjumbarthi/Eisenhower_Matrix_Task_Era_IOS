@@ -18,10 +18,10 @@ matching console screen. Generated assets live in `/playstore`.
 | App name | `Kaal — Focus & Task Planner` |
 | Developer name | `Port443 LLC` |
 | Category | Productivity |
-| Email | `r@jumbarthi.com` |
-| Privacy policy | `https://jumbarthi.com/kaal/privacy` |
-| Support URL | `https://jumbarthi.com/kaal/support` |
-| Delete-account URL | `https://jumbarthi.com/kaal/delete` |
+| Email | `r@port443.llc` |
+| Privacy policy | `https://port443.llc/kaal/privacy` |
+| Support URL | `https://port443.llc/kaal/support` |
+| Delete-account URL | `https://port443.llc/kaal/delete` |
 
 ### Short description (≤80 chars)
 ```
@@ -116,7 +116,7 @@ yet (generic link has no `user_id`), so keep Play IAP as the primary path on And
 
 - **Data sold:** No
 - **Encrypted in transit:** Yes
-- **Account deletion available:** Yes → `https://jumbarthi.com/kaal/delete`
+- **Account deletion available:** Yes → `https://port443.llc/kaal/delete`
 - ⚠️ **Disclose:** note/task text is sent to the AI provider (Anthropic/OpenAI, or the user's
   own key) when AI features are used.
 

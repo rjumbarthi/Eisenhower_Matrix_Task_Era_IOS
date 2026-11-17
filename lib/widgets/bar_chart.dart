@@ -54,7 +54,7 @@ class KaalBarChart extends StatelessWidget {
                   Text(
                     bars[i].label!,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 9,
                       color: colors.ink3,
                     ),
