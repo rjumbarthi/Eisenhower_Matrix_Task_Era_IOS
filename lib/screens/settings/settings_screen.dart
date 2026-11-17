@@ -7,8 +7,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../data/providers/app_version_provider.dart';
 import '../../data/providers/announcements_provider.dart';
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/dtn_provider.dart';
 import '../../data/providers/feature_flags_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/integrations_provider.dart';
@@ -20,6 +22,7 @@ import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
+import '../../widgets/google_access_sheet.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -154,7 +157,7 @@ final _intWork = [
 ];
 
 final _intCalEmail = [
-  _IntService('Google Calendar', 'Events → tasks · two-way deadline sync',
+  _IntService('Google Calendar', 'Events → tasks · read-only',
       const Color(0xFF4285F4), _icoGCal, _IntStatus.connected),
   _IntService('Gmail', 'Emails parsed on-device · Kaal suggestions',
       const Color(0xFFEA4335), _icoGmail, _IntStatus.active),
@@ -206,7 +209,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$feature — coming soon',
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
@@ -242,7 +245,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
       messenger.showSnackBar(SnackBar(
         content: Text('Exported to ${file.path}',
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: Colors.white)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
@@ -250,7 +253,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (e) {
       messenger.showSnackBar(SnackBar(
         content: Text('Export failed: $e',
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: Colors.white)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: Colors.white)),
         backgroundColor: const Color(0xFFFF453A),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
@@ -270,6 +273,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await NotificationService.instance.rescheduleAll(
         tasks: tasks, habits: habits, goals: goals, events: events,
         notifToggles: s.toggles,
+        dtnTaskId: ref.read(dtnTaskProvider)?.id,
       );
     } catch (_) {}
   }
@@ -291,7 +295,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ..showSnackBar(SnackBar(
         content: Text(
           '$name theme on · adjust wallpaper brightness below to suit',
-          style: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white),
         ),
         backgroundColor: const Color(0xFF1C1C1E),
         behavior: SnackBarBehavior.floating,
@@ -307,11 +311,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final settings     = ref.watch(kaalSettingsProvider);
     final notifier     = ref.read(kaalSettingsProvider.notifier);
     final integrations = ref.watch(integrationsProvider);
+    // Pro subscribers already know they're Pro — the section is just status
+    // at that point, not an upsell, so it moves to the end of the list.
+    // Free users still see it first, where the upgrade pitch belongs.
+    final isPro = ref.watch(isProProvider);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
-        _sgrpKaalPro(colors),
+        if (!isPro) _sgrpKaalPro(colors),
         _sgrpDisplay(colors, settings, notifier),
         _sgrpTabs(colors, settings, notifier),
         _sgrpTasks(colors, settings, notifier),
@@ -321,10 +329,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpSyncData(colors),
         _sgrpNotifications(colors, settings, notifier),
         _sgrpAboutLegal(colors),
-        const SizedBox(height: 12),
+        if (isPro) _sgrpKaalPro(colors),
+        SizedBox(height: 12),
         Center(
-          child: Text('Kaal · v1.0.0',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink3)),
+          child: Text('Kaal · ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
         ),
       ],
     );
@@ -354,7 +363,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _AboutPara('Execution OS for high performers.', colors, strong: true),
                 _AboutPara('Kaal organises everything you do into Covey’s four quadrants — Do Now, Schedule, Delegate, Eliminate — so your time goes to what truly matters. Tasks, habits, goals, calendar and notes, in one focused place.', colors),
-                _AboutPara('VERSION  ·  Kaal v1.0.0', colors, strong: true),
+                _AboutPara('VERSION  ·  Kaal ${ref.watch(appVersionProvider).valueOrNull ?? ''}', colors, strong: true),
                 _AboutPara('CONTACT  ·  kaal_support@port443.llc', colors),
                 _AboutPara('Kaal is a product of Port443 LLC.', colors),
                 _AboutPara('© 2026 Port443 LLC. All rights reserved.', colors),
@@ -430,9 +439,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         child: Center(child: SvgPicture.string(_svgStarFill, width: 12, height: 12)),
       ),
-      titleWidget: const Text('Kaal Pro',
-          style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600,
-              color: KaalColors.acc2, height: 1)),
+      titleWidget: Text('Kaal Pro',
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
+              color: colors.textOrPlain(KaalColors.acc2), height: 1)),
       // "✦ PRO" badge only for actual subscribers; free users see "Upgrade".
       badge: isPro
           ? Container(
@@ -441,8 +450,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 gradient: const LinearGradient(colors: [Color(0xFF5856D6), KaalColors.acc]),
                 borderRadius: BorderRadius.circular(5),
               ),
-              child: const Text('✦ PRO',
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 9, fontWeight: FontWeight.w700,
+              child: Text('✦ PRO',
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                       color: Colors.white, height: 1)),
             )
           : Container(
@@ -451,9 +460,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(width: 0.5, color: KaalColors.acc2),
               ),
-              child: const Text('Upgrade',
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 9, fontWeight: FontWeight.w700,
-                      color: KaalColors.acc2, height: 1)),
+              child: Text('Upgrade',
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
+                      color: colors.textOrPlain(KaalColors.acc2), height: 1)),
             ),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -466,40 +475,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ? _proActiveChildren(context, colors)
                   : [
                 Text(AppL10n.of(context).freePlan,
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w700,
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                         color: colors.ink, height: 1.3)),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 for (final s in ['✓ Tasks, Habits, Calendar, Notes',
                   '✓ AI with your own OpenAI / Claude key',
                   '✓ Basic widgets'])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(s, style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink3, height: 1.4)),
+                    child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4)),
                   ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Row(
                   children: [
-                    const Text('✦ Kaal Pro',
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w700,
-                            color: KaalColors.acc2, height: 1)),
+                    Text('✦ Kaal Pro',
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
+                            color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                     const Spacer(),
                     Text('Monthly or annual',
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w600,
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w600,
                             color: colors.ink3, height: 1)),
                   ],
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 for (final s in ['✦ Unlimited AI features', '✦ Home screen widget',
                   '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes',
                   '✦ Gmail deep sync'])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(s, style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+                    child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                         color: colors.ink2, height: 1.4)),
                   ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 GestureDetector(
                   onTap: () => context.push(KaalRoutes.paywall),
                   child: Container(
@@ -510,11 +519,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     alignment: Alignment.center,
                     child: Text(AppL10n.of(context).upgrade,
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w700,
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                             color: Colors.white, height: 1)),
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 GestureDetector(
                   onTap: () => context.push(KaalRoutes.referral),
                   child: Container(
@@ -524,9 +533,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         border: Border.all(width: 0.5, color: colors.bdr0),
                         borderRadius: BorderRadius.circular(11)),
                     alignment: Alignment.center,
-                    child: const Text('🎁 Invite → both get 1 month free',
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600,
-                            color: KaalColors.acc2, height: 1)),
+                    child: Text('🎁 Invite → both get 1 month free',
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600,
+                            color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                   ),
                 ),
               ],
@@ -542,23 +551,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   List<Widget> _proActiveChildren(BuildContext context, KaalColors colors) {
     Widget feature(String s) => Padding(
           padding: const EdgeInsets.only(bottom: 3),
-          child: Text(s, style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink2, height: 1.4)),
+          child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.4)),
         );
     return [
       Row(children: [
-        const Text('✦ Kaal Pro — active',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w700,
-                color: KaalColors.acc2, height: 1.3)),
+        Text('✦ Kaal Pro — active',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
+                color: colors.textOrPlain(KaalColors.acc2), height: 1.3)),
         const Spacer(),
         Text('Thanks for your support',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w600,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w600,
                 color: colors.successFg, height: 1)),
       ]),
-      const SizedBox(height: 8),
+      SizedBox(height: 8),
       for (final s in ['✦ Unlimited AI features', '✦ Home screen widget',
         '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes', '✦ Gmail deep sync'])
         feature(s),
-      const SizedBox(height: 10),
+      SizedBox(height: 10),
       GestureDetector(
         onTap: _managePlaySubscription,
         child: Container(
@@ -568,12 +577,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             borderRadius: BorderRadius.circular(11),
           ),
           alignment: Alignment.center,
-          child: const Text('Manage subscription',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w700,
+          child: Text('Manage subscription',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                   color: Colors.white, height: 1)),
         ),
       ),
-      const SizedBox(height: 6),
+      SizedBox(height: 6),
       GestureDetector(
         onTap: _restorePurchase,
         child: Container(
@@ -583,9 +592,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               border: Border.all(width: 0.5, color: colors.bdr0),
               borderRadius: BorderRadius.circular(11)),
           alignment: Alignment.center,
-          child: const Text('Restore purchase',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600,
-                  color: KaalColors.acc2, height: 1)),
+          child: Text('Restore purchase',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600,
+                  color: colors.textOrPlain(KaalColors.acc2), height: 1)),
         ),
       ),
     ];
@@ -603,7 +612,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not open subscription settings.')));
+            SnackBar(content: Text('Could not open subscription settings.')));
       }
     }
   }
@@ -613,23 +622,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(purchaseServiceProvider).restore();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Checking for past purchases…')));
+            SnackBar(content: Text('Checking for past purchases…')));
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Restore failed. Please try again.')));
+            SnackBar(content: Text('Restore failed. Please try again.')));
       }
     }
   }
 
   Widget _sgrpDisplay(KaalColors colors, KaalSettingsState s, KaalSettingsNotifier n) {
     const themes      = ['🌙 Dark', '☀️ Light', '🪟 Glass', '📱 System'];
-    const fonts       = ['System', 'Serif', 'Rounded', 'Mono'];
+    const fonts       = ['System', 'Serif', 'Rounded', 'Mono', 'Caveat Brush', 'Finger Paint'];
+    const numberFonts = ['Serif', 'Sans', 'Caveat Brush', 'Finger Paint'];
     const fontSizes   = ['Sm', 'Md', 'Lg', 'XL'];
     const lineSpacings = ['Compact', 'Normal', 'Relaxed'];
     const accents     = [Color(0xFF0A84FF), Color(0xFF7FBA00), Color(0xFFFF6B00),
-      Color(0xFFBF5AF2), Color(0xFFFF2D55), Color(0xFF00BCD4)];
+      Color(0xFFBF5AF2), Color(0xFFFF2D55), Color(0xFF00BCD4), Color(0xFF155EEF)];
     // Labels match KaalSettingsState._wallpapers order exactly (6 entries)
     const wpLabels = ['Ocean', 'Aurora', 'Beach', 'Night Sky', 'Tree'];
 
@@ -666,8 +676,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(AppL10n.of(context).accentColour,
-                      style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: colors.ink2, height: 1)),
-                  const SizedBox(height: 10),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1)),
+                  SizedBox(height: 10),
                   Row(
                     children: [
                       for (int i = 0; i < accents.length; i++)
@@ -692,12 +702,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ]),
               ),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+              _VtRow(
+                label: 'Text style',
+                options: const ['Colored text', 'Plain text'],
+                selected: s.sw('plainText') ? 1 : 0,
+                colors: colors,
+                onTap: (i) => n.toggle('plainText', i == 1),
+              ),
+              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               SizedBox(
                 height: 108,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => SizedBox(width: 8),
                   itemCount: wpLabels.length,
                   itemBuilder: (context, i) {
                     final sel = s.wallpaperIndex == i;
@@ -720,13 +738,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          SizedBox(height: 5),
                           Text(wpLabels[i],
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Inter', fontSize: 9,
+                                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                                 fontWeight: sel ? FontWeight.w600 : FontWeight.w400,
                                 color: sel ? Colors.white : colors.ink3,
                                 height: 1,
@@ -740,8 +758,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ]),
             _SetSec(AppL10n.of(context).typography, colors),
             _SetCard(colors: colors, children: [
-              _VtRow(label: AppL10n.of(context).fontStyle, options: fonts, selected: s.font, colors: colors,
-                  onTap: n.setFont),
+              // 6 options with long names ("Caveat Brush", "Finger Paint") would
+              // overflow a single _VtRow (equal-width Expanded cells) — split
+              // into two balanced rows of 3 instead.
+              _VtRow(label: AppL10n.of(context).fontStyle, options: fonts.sublist(0, 3),
+                  selected: s.font < 3 ? s.font : -1, colors: colors, onTap: n.setFont),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(children: [
+                  for (int i = 3; i < fonts.length; i++)
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => n.setFont(i),
+                        child: Container(
+                          margin: EdgeInsets.only(right: i < fonts.length - 1 ? 3 : 0, bottom: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          decoration: BoxDecoration(
+                            color: s.font == i ? KaalColors.accBg : colors.surf2,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(width: 0.5,
+                                color: s.font == i ? const Color(0x4D0A84FF) : colors.bdr0),
+                          ),
+                          child: Text(fonts[i], textAlign: TextAlign.center,
+                              // Match _VtRow's size/weight exactly (10/w500) —
+                              // this row previously used 12/w600, making these
+                              // three buttons look bold and oversized next to
+                              // System/Serif/Rounded above.
+                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                                  fontWeight: FontWeight.w500,
+                                  color: s.font == i ? colors.textOrPlain(KaalColors.acc2) : colors.ink3)),
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+              _VtRow(label: AppL10n.of(context).numberFontStyle, options: numberFonts, selected: s.numberFont, colors: colors,
+                  onTap: n.setNumberFont),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               _VtRow(label: AppL10n.of(context).fontSizeLabel, options: fontSizes, selected: s.fontSize, colors: colors,
                   onTap: n.setFontSize),
@@ -776,6 +829,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _VtRow(label: AppL10n.of(context).quadrantNames, options: qnames, selected: s.qnames, colors: colors,
                 onTap: n.setQnames),
+            Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+            _SwRow(settingKey: 'quadColors', label: AppL10n.of(context).quadBgColors, colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _SwRow(settingKey: 'listsGrid', label: AppL10n.of(context).showMyChecklists, colors: colors),
           ]),
@@ -910,22 +965,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('OpenAI API key',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 15,
+        title: Text('OpenAI API key',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w600, color: Colors.white)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('Enter your secret API key (sk-…). It powers all of Kaal’s AI.',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: colors.labelMuted)),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           TextField(
             autofocus: true,
             onChanged: (v) => key = v,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 13,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: Colors.white),
             decoration: InputDecoration(
               hintText: 'sk-…',
-              hintStyle: const TextStyle(color: Color(0x40FFFFFF)),
+              hintStyle: TextStyle(color: Color(0x40FFFFFF)),
               filled: true,
               fillColor: colors.bdr0,
               border: OutlineInputBorder(
@@ -941,13 +996,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Cancel',
-                style: TextStyle(fontFamily: 'Inter', color: colors.labelMuted)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: colors.labelMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text('Connect',
-                style: TextStyle(fontFamily: 'Inter',
-                    color: KaalColors.acc2, fontWeight: FontWeight.w600)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                    // Fixed-dark dialog — never colors.textOrPlain (resolves to
+                    // near-black ink on light theme and disappears here).
+                    color: colors.plainText ? Colors.white : KaalColors.acc2, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -956,7 +1013,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final ok =
           await ref.read(integrationsProvider.notifier).connectOpenAi(key.trim());
       if (mounted && !ok) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Invalid API key — check and try again'),
           duration: Duration(seconds: 2),
         ));
@@ -973,21 +1030,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Claude (Anthropic) API key',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 15,
+        title: Text('Claude (Anthropic) API key',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w600, color: Colors.white)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('Enter your secret API key (sk-ant-…). It powers all of Kaal’s AI.',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: colors.labelMuted)),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           TextField(
             autofocus: true,
             onChanged: (v) => key = v,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white),
             decoration: InputDecoration(
               hintText: 'sk-ant-…',
-              hintStyle: const TextStyle(color: Color(0x40FFFFFF)),
+              hintStyle: TextStyle(color: Color(0x40FFFFFF)),
               filled: true,
               fillColor: colors.bdr0,
               border: OutlineInputBorder(
@@ -1002,13 +1059,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Cancel',
-                style: TextStyle(fontFamily: 'Inter', color: colors.labelMuted)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: colors.labelMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text('Connect',
-                style: TextStyle(fontFamily: 'Inter',
-                    color: KaalColors.acc2, fontWeight: FontWeight.w600)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                    // Fixed-dark dialog — never colors.textOrPlain here either.
+                    color: colors.plainText ? Colors.white : KaalColors.acc2, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -1017,7 +1075,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final ok =
           await ref.read(integrationsProvider.notifier).connectAnthropic(key.trim());
       if (mounted && !ok) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Invalid API key — check and try again'),
           duration: Duration(seconds: 2),
         ));
@@ -1040,10 +1098,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 } else {
                   final ok = await connect();
                   if (mounted && !ok) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(
                           'Could not connect — credentials not configured or connection cancelled',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                               color: Colors.white)),
                       backgroundColor: Color(0xFF1C1C1E),
                       duration: Duration(seconds: 2),
@@ -1115,9 +1173,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ]);
     final calEmailTaps = gateT(cKeys, cNames, <VoidCallback?>[
       tap(integrations.googleCalendarConnected,
-          notifier.disconnectCalendar, notifier.connectGoogleCalendar),
+          notifier.disconnectCalendar,
+          () async => await confirmGoogleAccess(context, GoogleAccess.calendar) &&
+              await notifier.connectGoogleCalendar()),
       tap(integrations.gmailConnected,
-          notifier.disconnectGmail,    notifier.connectGmail),
+          notifier.disconnectGmail,
+          () async => await confirmGoogleAccess(context, GoogleAccess.gmail) &&
+              await notifier.connectGmail()),
       () => _comingSoon(context, 'Outlook / Hotmail'),
       () => _comingSoon(context, 'iCloud Mail'),
     ]);
@@ -1158,19 +1220,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _IntStatusPill(colors: colors),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           _IntSection(label: 'Productivity', services: _intProductivity, colors: colors,
               onTaps: productivityTaps, liveStatuses: productivityStatuses),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _IntSection(label: 'Work & Corporate', services: _intWork, colors: colors,
               onTaps: workTaps, liveStatuses: workStatuses),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _IntSection(label: 'Calendar & Email', services: _intCalEmail, colors: colors,
               onTaps: calEmailTaps, liveStatuses: calEmailStatuses),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _IntSection(label: 'AI Assistants', services: _intAi, colors: colors,
               onTaps: aiTaps, liveStatuses: aiStatuses),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _IntHowCard(colors: colors),
         ]),
       ),
@@ -1262,21 +1324,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _SwRow(settingKey: alerts[i].$1, label: alerts[i].$2, colors: colors),
             ],
           ]),
-          _SetSec('Quick Actions', colors),
-          _SetCard(colors: colors, children: [
-            _NotifSwRow(
-              settingKey: 'notifCheckIn',
-              label: 'Check in from notifications',
-              sub: '✓ Done on habit & task alerts · Start / Pause / Done on the Do The Next card · works on your watch',
-              colors: colors,
-              afterChange: _rescheduleAfterToggle,
-            ),
-          ]),
           _SetSec('Do The Next', colors),
           _SetCard(colors: colors, children: [
             _SwRow(settingKey: 'dtnNotif', label: 'Ongoing "Do The Next" card', colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _SwRow(settingKey: 'dtnLockScreen', label: 'Show on lock screen', colors: colors),
+          ]),
+          _SetSec('Quick Actions', colors),
+          _SetCard(colors: colors, children: [
+            _NotifSwRow(
+              settingKey: 'notifQuickActions',
+              label: 'Check off from notifications',
+              sub: 'Mark done / check in right from the notification — also works from a paired Apple Watch or Wear OS',
+              colors: colors,
+              afterChange: _rescheduleAfterToggle,
+            ),
           ]),
         ]),
       ),
@@ -1337,17 +1399,17 @@ class _Sgrp extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             child: Row(children: [
               ico,
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: titleWidget ?? Text(title ?? '',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                         fontWeight: FontWeight.w600, color: colors.ink, height: 1)),
               ),
-              if (badge != null) ...[badge!, const SizedBox(width: 6)],
+              if (badge != null) ...[badge!, SizedBox(width: 6)],
               AnimatedRotation(
                 turns: isOpen ? 0.25 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: Text('›', style: TextStyle(fontFamily: 'Inter', fontSize: 18,
+                child: Text('›', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18,
                     color: colors.ink3, height: 1)),
               ),
             ]),
@@ -1377,7 +1439,7 @@ class _SetSec extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 6, 0, 4),
       child: Text(label.toUpperCase(),
-          style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
               fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.5, height: 1)),
     );
   }
@@ -1416,7 +1478,7 @@ class _AboutPara extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: Text(text,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
                 letterSpacing: strong ? 0.3 : 0,
                 color: strong ? colors.ink2 : colors.ink3, height: 1.6)),
@@ -1436,7 +1498,7 @@ class _SwRow extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
       child: Row(children: [
         Expanded(child: Text(label,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: colors.ink, height: 1))),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
         _Sw(
           value: value,
           onChanged: (v) => ref.read(kaalSettingsProvider.notifier).toggle(settingKey, v),
@@ -1466,15 +1528,15 @@ class _NotifSwRow extends ConsumerWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     color: colors.ink, height: 1)),
-            const SizedBox(height: 3),
+            SizedBox(height: 3),
             Text(sub,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.ink3, height: 1.3)),
           ]),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         _Sw(
           value: value,
           onChanged: (v) {
@@ -1505,12 +1567,12 @@ class _NavRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
         child: Row(children: [
           Expanded(child: Text(label,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: colors.ink, height: 1))),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
           Text(right,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: rightColor, height: 1)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: rightColor, height: 1)),
           if (right != '›') ...[
-            const SizedBox(width: 4),
-            Text('›', style: TextStyle(fontFamily: 'Inter', fontSize: 14, color: colors.ink3, height: 1)),
+            SizedBox(width: 4),
+            Text('›', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3, height: 1)),
           ],
         ]),
       ),
@@ -1535,7 +1597,7 @@ class _VtRow extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 7),
           child: Text(label,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: colors.ink2, height: 1)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1)),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1559,8 +1621,8 @@ class _VtRow extends StatelessWidget {
                       child: Text(options[i],
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w500,
-                            color: selected == i ? KaalColors.acc2 : colors.ink3,
+                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w500,
+                            color: selected == i ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
                             height: 1,
                           )),
                     ),
@@ -1585,15 +1647,10 @@ class _LangRow extends StatefulWidget {
 }
 
 class _LangRowState extends State<_LangRow> {
-  bool _indiaOpen = false;
-
-  // Indices 1-10 (ja…ar) were dropped in 1.0.3; Indian group keeps offset 11.
-  static const _worldLangs = ['English'];
-  static const _indiaLangs = [
-    'हिन्दी', 'తెలుగు', 'தமிழ்', 'ಕನ್ನಡ',
-    'മലയാളം', 'मराठी', 'ગુજરાતી', 'বাংলা',
+  static const _worldLangs = [
+    'English', '日本語', 'Deutsch', '한국어', 'Français',
+    '中文', 'Español', 'Português', 'Italiano', 'Nederlands', 'العربية',
   ];
-  static const _indiaOffset = 11;
 
   Widget _chip(int idx, String label) {
     final sel = widget.selected == idx;
@@ -1608,7 +1665,7 @@ class _LangRowState extends State<_LangRow> {
               color: sel ? const Color(0x4D0A84FF) : widget.colors.bdr0),
         ),
         child: Text(label, style: TextStyle(
-          fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w500,
+          fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w500,
           color: sel ? KaalColors.acc2 : widget.colors.ink3,
           height: 1,
         )),
@@ -1618,59 +1675,12 @@ class _LangRowState extends State<_LangRow> {
 
   @override
   Widget build(BuildContext context) {
-    final indiaSelected = widget.selected >= _indiaOffset;
-    if (indiaSelected && !_indiaOpen) _indiaOpen = true;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Wrap(
+        spacing: 4, runSpacing: 4,
         children: [
-          Wrap(
-            spacing: 4, runSpacing: 4,
-            children: [
-              for (int i = 0; i < _worldLangs.length; i++) _chip(i, _worldLangs[i]),
-            ],
-          ),
-          const SizedBox(height: 6),
-          GestureDetector(
-            onTap: () => setState(() => _indiaOpen = !_indiaOpen),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
-                decoration: BoxDecoration(
-                  color: indiaSelected ? KaalColors.accBg : widget.colors.surf2,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(width: 0.5,
-                      color: indiaSelected ? const Color(0x4D0A84FF) : widget.colors.bdr0),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('🇮🇳  Indian Languages', style: TextStyle(
-                      fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w500,
-                      color: indiaSelected ? KaalColors.acc2 : widget.colors.ink3,
-                      height: 1,
-                    )),
-                    const SizedBox(width: 4),
-                    Icon(_indiaOpen ? Icons.expand_less : Icons.expand_more,
-                        size: 13,
-                        color: indiaSelected ? KaalColors.acc2 : widget.colors.ink3),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (_indiaOpen) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 4, runSpacing: 4,
-              children: [
-                for (int i = 0; i < _indiaLangs.length; i++)
-                  _chip(_indiaOffset + i, _indiaLangs[i]),
-              ],
-            ),
-          ],
+          for (int i = 0; i < _worldLangs.length; i++) _chip(i, _worldLangs[i]),
         ],
       ),
     );
@@ -1686,7 +1696,7 @@ class _WpThumb extends StatelessWidget {
   // Order matches KaalSettingsState._wallpapers exactly
   static const _paths = [
     'assets/wallpapers/OCEAN.jpg',          // 0 ocean
-    'assets/wallpapers/AURORA3 - Copy.JPG', // 1 aurora3
+    'assets/wallpapers/AURORA.JPG',         // 1 aurora3
     'assets/wallpapers/BEACH.JPG',          // 2 beach
     'assets/wallpapers/NightSky.JPG',       // 3 nightSky
     'assets/wallpapers/tree.jpg',           // 4 tree
@@ -1719,9 +1729,9 @@ class _DimSliderRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(AppL10n.of(context).brightness,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                   color: colors.ink, height: 1)),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Row(
             children: [
               Text('☀', style: TextStyle(fontSize: 13, color: colors.ink2)),
@@ -1788,13 +1798,13 @@ class _IntStatusPill extends ConsumerWidget {
                 child: CircularProgressIndicator(
                     strokeWidth: 2, color: colors.successFg))
             : Icon(Icons.check_rounded, color: colors.successFg, size: 18),
-        const SizedBox(width: 8),
+        SizedBox(width: 8),
         Text('$count integration${count == 1 ? '' : 's'} active',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w600, color: colors.successFg, height: 1)),
         const Spacer(),
         Text(count == 0 ? 'None connected' : 'Syncing',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: colors.ink3, height: 1)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1)),
       ]),
     );
   }
@@ -1815,7 +1825,7 @@ class _IntSection extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.only(bottom: 6, left: 2),
         child: Text(label.toUpperCase(),
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 fontWeight: FontWeight.w700, letterSpacing: 0.5,
                 color: colors.ink3, height: 1)),
       ),
@@ -1886,19 +1896,19 @@ class _IntServiceRow extends StatelessWidget {
             ),
             child: Center(child: SvgPicture.string(service.iconSvg, width: 14, height: 14)),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(service.name,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                       color: isHighlighted ? KaalColors.acc2 : colors.ink, height: 1)),
-              const SizedBox(height: 3),
+              SizedBox(height: 3),
               Text(service.sub,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                       color: colors.ink3, height: 1.3)),
             ]),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           _IntStatusBadge(status: effectiveStatus, colors: colors),
         ]),
       ),
@@ -1921,7 +1931,7 @@ class _IntStatusBadge extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(status == _IntStatus.connected ? 'Connected' : 'Active',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                 fontWeight: FontWeight.w600, color: colors.successFg, height: 1)),
       );
     }
@@ -1932,12 +1942,12 @@ class _IntStatusBadge extends StatelessWidget {
           color: colors.surf2,
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text('Soon', style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+        child: Text('Soon', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
             fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
       );
     }
     return Text('${AppL10n.of(context).connect} ›',
-        style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: colors.ink3, height: 1));
+        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1));
   }
 }
 
@@ -1961,26 +1971,26 @@ class _IntHowCard extends StatelessWidget {
         border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('✦ How integrations work',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+        Text('✦ How integrations work',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                 fontWeight: FontWeight.w700, letterSpacing: 0.4,
-                color: KaalColors.acc2, height: 1)),
-        const SizedBox(height: 10),
+                color: colors.textOrPlain(KaalColors.acc2), height: 1)),
+        SizedBox(height: 10),
         for (int i = 0; i < steps.length; i++) ...[
-          if (i > 0) const SizedBox(height: 8),
+          if (i > 0) SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               width: 16, height: 16,
               decoration: const BoxDecoration(color: KaalColors.acc, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: Text('${i + 1}',
-                  style: const TextStyle(fontFamily: 'Inter', fontSize: 9,
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                       fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Expanded(
               child: Text(steps[i],
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                       color: colors.ink2, height: 1.5)),
             ),
           ]),

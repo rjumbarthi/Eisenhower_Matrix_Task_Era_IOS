@@ -36,8 +36,8 @@ class WidgetPreviewScreen extends ConsumerWidget {
                   ),
                   borderRadius: BorderRadius.circular(5),
                 ),
-                child: const Text('PRO',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+                child: Text('PRO',
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                         fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
               ),
             ],
@@ -47,103 +47,103 @@ class WidgetPreviewScreen extends ConsumerWidget {
               padding: EdgeInsets.fromLTRB(12, 0, 12, safeBot + 24),
               children: [
                 _ProGateBanner(colors: colors),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _PreviewNote(colors: colors),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Active Focus · Home + Lock', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _ActiveFocusHomeWidget(),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _ActiveFocusLockWidget(),
                 ]),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Top Task · Small', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _TopTaskSmall(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Habit Streak · Small', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _HabitStreakSmall(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Focus Timer · Small', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _FocusTimerSmall(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Today Tasks · Medium', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _TodayTasksMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Goals Progress · Medium', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _GoalsProgressMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Quad Summary · Medium', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _QuadSummaryMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Daily Quote · Medium', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _DailyQuoteMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Active Focus · Large', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _ActiveFocusLarge(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Today Command · Large', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _TodayCommandLarge(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Today Card · Large', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _TodayCardLarge(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Today Card · Lock Screen', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _TodayCardLock(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Do This Now · Large', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _DoThisNowLarge(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Do This Now · Lock Screen', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _DoThisNowLock(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Next Event · Small', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _NextEventSmall(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel("Today's Schedule · Medium", colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _TodaysScheduleMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Habit Check · Small', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _HabitCheckSmall(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Habits Today · Medium', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _HabitsTodayMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Last Note · Small', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _LastNoteSmall(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Recent Notes · Medium', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _RecentNotesMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Inbox · Small', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _InboxSmall(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Inbox · Medium', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _InboxMedium(),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _SectionLabel('Lock Screen · Inline', colors),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _LockScreenInline(),
               ],
             ),
@@ -164,7 +164,7 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(text.toUpperCase(),
-        style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
             fontWeight: FontWeight.w700, letterSpacing: 0.5,
             color: colors.ink3, height: 1));
   }
@@ -190,19 +190,19 @@ class _ProGateBanner extends StatelessWidget {
         border: Border.all(width: 0.5, color: const Color(0x4D5856D6)),
       ),
       child: Row(children: [
-        const Text('📱', style: TextStyle(fontSize: 18)),
-        const SizedBox(width: 9),
+        Text('📱', style: TextStyle(fontSize: 18)),
+        SizedBox(width: 9),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(AppL10n.of(context).homeWidgetsPro,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w700, color: KaalColors.acc2, height: 1.2)),
             Text(AppL10n.of(context).upgradeForWidgets,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                     color: colors.ink3, height: 1.3)),
           ]),
         ),
-        const SizedBox(width: 9),
+        SizedBox(width: 9),
         Container(
           padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
           decoration: BoxDecoration(
@@ -213,7 +213,7 @@ class _ProGateBanner extends StatelessWidget {
             borderRadius: BorderRadius.circular(7),
           ),
           child: Text(AppL10n.of(context).upgrade,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
         ),
       ]),
@@ -234,7 +234,7 @@ class _PreviewNote extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text('Preview only. Add Kaal widgets to iOS home screen after upgrading.',
-          style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
               color: colors.ink3, height: 1.4)),
     );
   }
@@ -249,6 +249,7 @@ class _PreviewNote extends StatelessWidget {
 class _ActiveFocusHomeWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       width: 170, height: 130,
       padding: const EdgeInsets.all(12),
@@ -262,11 +263,11 @@ class _ActiveFocusHomeWidget extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 13),
-          const SizedBox(width: 5),
-          const Text('KAAL LIVE',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-                  fontWeight: FontWeight.w700, color: Color(0xFF409CFF), height: 1)),
+          Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 13),
+          SizedBox(width: 5),
+          Text('KAAL LIVE',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                  fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF409CFF), height: 1)),
           const Spacer(),
           Container(
             padding: const EdgeInsets.fromLTRB(5, 1, 5, 1),
@@ -274,18 +275,18 @@ class _ActiveFocusHomeWidget extends StatelessWidget {
               color: const Color(0x21127000),
               borderRadius: BorderRadius.circular(5),
             ),
-            child: const Text('HABIT',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-                    fontWeight: FontWeight.w700, color: Color(0xFF9FCD44), height: 1)),
+            child: Text('HABIT',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                    fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
           ),
         ]),
-        const SizedBox(height: 7),
-        const Text('Gym workout',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+        SizedBox(height: 7),
+        Text('Gym workout',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w700, color: Colors.white, height: 1.25)),
-        const SizedBox(height: 2),
-        const Text('Habit · In progress',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+        SizedBox(height: 2),
+        Text('Habit · In progress',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                 color: Color(0x85FFFFFF), height: 1.25)),
         const Spacer(),
         ClipRRect(
@@ -297,9 +298,9 @@ class _ActiveFocusHomeWidget extends StatelessWidget {
             valueColor: AlwaysStoppedAnimation(Color(0xFF0A84FF)),
           ),
         ),
-        const SizedBox(height: 4),
-        const Text('35:00',
-            style: TextStyle(fontFamily: 'Fraunces', fontSize: 13,
+        SizedBox(height: 4),
+        Text('35:00',
+            style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 13,
                 fontVariations: [FontVariation('wght', 700)],
                 color: Colors.white, height: 1)),
       ]),
@@ -325,23 +326,23 @@ class _ActiveFocusLockWidget extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(width: 2, color: const Color(0x590A84FF)),
             ),
-            child: const Center(
+            child: Center(
               child: SizedBox(width: 7, height: 7,
                   child: DecoratedBox(
                     decoration: BoxDecoration(color: Color(0xFF0A84FF), shape: BoxShape.circle),
                   )),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Gym workout',
+              Text('Gym workout',
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                       fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
-              const Text('35:00 · In progress',
+              Text('35:00 · In progress',
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                       color: Color(0x80FFFFFF), height: 1.3)),
             ]),
           ),
@@ -378,27 +379,27 @@ class _TopTaskSmall extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: Color(0xFF3D8BFF), shape: BoxShape.circle))),
           ),
-          const SizedBox(width: 5),
-          const Text('Kaal',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          SizedBox(width: 5),
+          Text('Kaal',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
         ]),
-        const SizedBox(height: 4),
-        const Text('Top task today',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 11,
+        SizedBox(height: 4),
+        Text('Top task today',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                 color: Color(0x80FFFFFF), height: 1.3)),
-        const SizedBox(height: 4),
-        const Expanded(
+        SizedBox(height: 4),
+        Expanded(
           child: Text('Assignment submission',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                   fontWeight: FontWeight.w500, color: Colors.white, height: 1.3)),
         ),
         Row(children: [
           Container(width: 5, height: 5,
               decoration: const BoxDecoration(color: KaalColors.q1, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          const Text('Q1 · Score 9.2',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          SizedBox(width: 4),
+          Text('Q1 · Score 9.2',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x73FFFFFF), height: 1)),
         ]),
       ]),
@@ -409,6 +410,7 @@ class _TopTaskSmall extends StatelessWidget {
 class _HabitStreakSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       width: 130, height: 130,
       padding: const EdgeInsets.all(12),
@@ -424,33 +426,33 @@ class _HabitStreakSmall extends StatelessWidget {
         Row(children: [
           Container(width: 8, height: 8,
               decoration: const BoxDecoration(color: Color(0xFFBF5AF2), shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          const Text('Habits',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w600, color: Color(0xFFBF5AF2), height: 1)),
+          SizedBox(width: 4),
+          Text('Habits',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : Color(0xFFBF5AF2), height: 1)),
         ]),
-        const SizedBox(height: 6),
-        const Text('14🔥',
-            style: TextStyle(fontFamily: 'Fraunces', fontSize: 24,
+        SizedBox(height: 6),
+        Text('14🔥',
+            style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 24,
                 fontVariations: [FontVariation('wght', 700)],
                 color: Colors.white, height: 1)),
-        const Text('streak · 3/4 today',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+        Text('streak · 3/4 today',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x73FFFFFF), height: 1.3)),
         const Spacer(),
         Row(children: [
           Expanded(child: Container(height: 4,
               decoration: BoxDecoration(color: const Color(0xFFBF5AF2),
                   borderRadius: BorderRadius.circular(2)))),
-          const SizedBox(width: 2),
+          SizedBox(width: 2),
           Expanded(child: Container(height: 4,
               decoration: BoxDecoration(color: const Color(0xFFBF5AF2),
                   borderRadius: BorderRadius.circular(2)))),
-          const SizedBox(width: 2),
+          SizedBox(width: 2),
           Expanded(child: Container(height: 4,
               decoration: BoxDecoration(color: const Color(0xFFBF5AF2),
                   borderRadius: BorderRadius.circular(2)))),
-          const SizedBox(width: 2),
+          SizedBox(width: 2),
           Expanded(child: Container(height: 4,
               decoration: BoxDecoration(color: const Color(0x26FFFFFF),
                   borderRadius: BorderRadius.circular(2)))),
@@ -481,18 +483,18 @@ class _FocusTimerSmall extends StatelessWidget {
             width: 60, height: 60,
             child: CustomPaint(
               painter: _CircularTimerPainter(progress: 0.75),
-              child: const Center(
+              child: Center(
                 child: Text('23:41',
-                    style: TextStyle(fontFamily: 'Fraunces', fontSize: 12,
+                    style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 12,
                         fontVariations: [FontVariation('wght', 700)],
                         color: Colors.white, height: 1)),
               ),
             ),
           ),
-          const SizedBox(height: 4),
-          const Text('Chapter 4 study',
+          SizedBox(height: 4),
+          Text('Chapter 4 study',
               textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x80FFFFFF), height: 1.3)),
         ],
       ),
@@ -547,21 +549,21 @@ class _TodayTasksMedium extends StatelessWidget {
       ),
       child: Column(children: [
         Row(children: [
-          const Text('Today · 6 tasks',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          Text('Today · 6 tasks',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
           const Spacer(),
-          const Text('Tue 29',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          Text('Tue 29',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: Color(0x4DFFFFFF), height: 1)),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         _TaskLine(dot: KaalColors.q1, text: 'Assignment submission', badge: 'P1',
             badgeBg: const Color(0x24FF453A), badgeFg: const Color(0xFFFF8080)),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         _TaskLine(dot: KaalColors.q2, text: 'Study for exam — Chapter 4', badge: 'P2',
             badgeBg: const Color(0x24FF9500), badgeFg: const Color(0xFFFF9500)),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Opacity(
           opacity: 0.6,
           child: _TaskLine(dot: KaalColors.q2, text: 'Morning journaling', badge: 'P3',
@@ -583,6 +585,7 @@ class _TaskLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Row(children: [
       Container(width: 10, height: 10,
         decoration: BoxDecoration(
@@ -590,20 +593,20 @@ class _TaskLine extends StatelessWidget {
           border: Border.all(width: 1.5, color: dot),
         ),
       ),
-      const SizedBox(width: 6),
+      SizedBox(width: 6),
       Expanded(
         child: Text(text,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: Colors.white, height: 1.2)),
       ),
-      const SizedBox(width: 4),
+      SizedBox(width: 4),
       Container(
         padding: const EdgeInsets.fromLTRB(4, 1, 4, 1),
         decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(3)),
         child: Text(badge,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-                color: badgeFg, height: 1)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                color: plainText ? Colors.white : badgeFg, height: 1)),
       ),
     ]);
   }
@@ -612,6 +615,7 @@ class _TaskLine extends StatelessWidget {
 class _GoalsProgressMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -626,18 +630,18 @@ class _GoalsProgressMedium extends StatelessWidget {
         Row(children: [
           Container(width: 8, height: 8,
               decoration: const BoxDecoration(color: KaalColors.q2, shape: BoxShape.circle)),
-          const SizedBox(width: 5),
-          const Text('Goals · April',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Color(0xFF9FCD44), height: 1)),
+          SizedBox(width: 5),
+          Text('Goals · April',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
         ]),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         _GoalBar(label: 'Launch MVP', percent: 0.60,
             pctColor: const Color(0xFF9FCD44), barColor: KaalColors.q2),
-        const SizedBox(height: 7),
+        SizedBox(height: 7),
         _GoalBar(label: 'Exercise habit', percent: 0.43,
             pctColor: const Color(0xFFBF5AF2), barColor: const Color(0xFFBF5AF2)),
-        const SizedBox(height: 7),
+        SizedBox(height: 7),
         _GoalBar(label: 'Read 12 books', percent: 0.25,
             pctColor: const Color(0xFF409CFF), barColor: const Color(0xFF409CFF)),
       ]),
@@ -655,16 +659,17 @@ class _GoalBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Column(children: [
       Row(children: [
         Expanded(child: Text(label,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: Colors.white, height: 1.2))),
         Text('${(percent * 100).round()}%',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-                fontWeight: FontWeight.w700, color: pctColor, height: 1)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                fontWeight: FontWeight.w700, color: plainText ? Colors.white : pctColor, height: 1)),
       ]),
-      const SizedBox(height: 3),
+      SizedBox(height: 3),
       ClipRRect(
         borderRadius: BorderRadius.circular(2),
         child: LinearProgressIndicator(
@@ -693,30 +698,30 @@ class _QuadSummaryMedium extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text("Today's quads",
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          Text("Today's quads",
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
           const Spacer(),
-          const Text('Tue 29',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Text('Tue 29',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x4DFFFFFF), height: 1)),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Row(children: [
           Expanded(child: _QuadMiniCell(label: 'Q1 Do Now', count: '2',
               bg: const Color(0x26F25022), border: const Color(0x4DF25022),
               labelColor: KaalColors.q1)),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           Expanded(child: _QuadMiniCell(label: 'Q2 Schedule', count: '6',
               bg: const Color(0x1F7FBA00), border: const Color(0x407FBA00),
               labelColor: KaalColors.q2)),
         ]),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Row(children: [
           Expanded(child: _QuadMiniCell(label: 'Q3 Delegate', count: '4',
               bg: const Color(0x1A00A4EF), border: const Color(0x3300A4EF),
               labelColor: KaalColors.q3)),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           Expanded(child: _QuadMiniCell(label: 'Q4 Eliminate', count: '2',
               bg: const Color(0x1AFFB900), border: const Color(0x33FFB900),
               labelColor: KaalColors.q4)),
@@ -737,6 +742,7 @@ class _QuadMiniCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
       decoration: BoxDecoration(
@@ -746,11 +752,11 @@ class _QuadMiniCell extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label.toUpperCase(),
-            style: TextStyle(fontFamily: 'Inter', fontSize: 8,
-                fontWeight: FontWeight.w700, color: labelColor,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+                fontWeight: FontWeight.w700, color: plainText ? Colors.white : labelColor,
                 letterSpacing: 0.3, height: 1)),
         Text(count,
-            style: const TextStyle(fontFamily: 'Fraunces', fontSize: 18,
+            style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18,
                 fontVariations: [FontVariation('wght', 600)],
                 color: Colors.white, height: 1.1)),
       ]),
@@ -772,19 +778,19 @@ class _DailyQuoteMedium extends StatelessWidget {
         border: Border.all(width: 0.5, color: const Color(0x33BF5AF2)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('"',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 20,
+        Text('"',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 20,
                 color: Color(0x99BF5AF2), height: 1)),
-        const SizedBox(height: 6),
-        const Text(
+        SizedBox(height: 6),
+        Text(
           'What is important is seldom urgent and what is urgent is seldom important.',
-          style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
               fontStyle: FontStyle.italic,
               color: Color(0xCCFFFFFF), height: 1.55),
         ),
-        const SizedBox(height: 8),
-        const Text('— Dwight D. Eisenhower',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+        SizedBox(height: 8),
+        Text('— Dwight D. Eisenhower',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                 color: Color(0x4DFFFFFF), height: 1)),
       ]),
     );
@@ -796,6 +802,7 @@ class _DailyQuoteMedium extends StatelessWidget {
 class _ActiveFocusLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       height: 245,
       padding: const EdgeInsets.all(16),
@@ -809,12 +816,12 @@ class _ActiveFocusLarge extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 17),
-          const SizedBox(width: 7),
-          const Text('KAAL LIVE',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 17),
+          SizedBox(width: 7),
+          Text('KAAL LIVE',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w800, letterSpacing: 0.6,
-                  color: Color(0xFF409CFF), height: 1)),
+                  color: plainText ? Colors.white : Color(0xFF409CFF), height: 1)),
           const Spacer(),
           Container(
             padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
@@ -822,50 +829,50 @@ class _ActiveFocusLarge extends StatelessWidget {
               color: const Color(0x24127000),
               borderRadius: BorderRadius.circular(7),
             ),
-            child: const Text('HABIT',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                    fontWeight: FontWeight.w700, color: Color(0xFF9FCD44), height: 1)),
+            child: Text('HABIT',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                    fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
           ),
         ]),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Expanded(
           child: Row(children: [
             SizedBox(
               width: 112, height: 112,
               child: CustomPaint(
                 painter: _CircularTimerPainter(progress: 0.32),
-                child: const Center(
+                child: Center(
                   child: Text('35:00',
-                      style: TextStyle(fontFamily: 'Fraunces', fontSize: 20,
+                      style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 20,
                           fontVariations: [FontVariation('wght', 700)],
                           color: Colors.white, height: 1)),
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Gym workout',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 22,
+                Text('Gym workout',
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 22,
                         fontWeight: FontWeight.w700, color: Colors.white, height: 1.16)),
-                const SizedBox(height: 6),
-                const Text('Habit · In progress',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+                SizedBox(height: 6),
+                Text('Habit · In progress',
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                         color: Color(0x8CFFFFFF), height: 1.35)),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Row(children: [
                   Expanded(child: Container(height: 5,
                       decoration: BoxDecoration(color: const Color(0xFF0A84FF),
                           borderRadius: BorderRadius.circular(3)))),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Expanded(child: Container(height: 5,
                       decoration: BoxDecoration(color: const Color(0xFF0A84FF),
                           borderRadius: BorderRadius.circular(3)))),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Expanded(child: Container(height: 5,
                       decoration: BoxDecoration(color: const Color(0x24FFFFFF),
                           borderRadius: BorderRadius.circular(3)))),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Expanded(child: Container(height: 5,
                       decoration: BoxDecoration(color: const Color(0x24FFFFFF),
                           borderRadius: BorderRadius.circular(3)))),
@@ -874,9 +881,9 @@ class _ActiveFocusLarge extends StatelessWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 8),
-        const Text('Shows the running habit/task outside the app.',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+        SizedBox(height: 8),
+        Text('Shows the running habit/task outside the app.',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                 color: Color(0x73FFFFFF), height: 1.3)),
       ]),
     );
@@ -886,6 +893,7 @@ class _ActiveFocusLarge extends StatelessWidget {
 class _TodayCommandLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       height: 245,
       padding: const EdgeInsets.all(16),
@@ -899,16 +907,16 @@ class _TodayCommandLarge extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(
+          Expanded(
             child: Text('Today · 11 tasks',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
           ),
-          const Text('25% done',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w700, color: Color(0xFF9FCD44), height: 1)),
+          Text('25% done',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(3),
           child: const LinearProgressIndicator(
@@ -917,23 +925,23 @@ class _TodayCommandLarge extends StatelessWidget {
             valueColor: AlwaysStoppedAnimation(Color(0xFF9FCD44)),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Row(children: [
           Expanded(child: _CommandQuadCell(
             label: 'Q1 DO NOW', count: '2', sub: '1 overdue',
             bg: const Color(0x29F25022), border: const Color(0x59F25022),
             color: KaalColors.q1,
           )),
-          const SizedBox(width: 7),
+          SizedBox(width: 7),
           Expanded(child: _CommandQuadCell(
             label: 'Q2 FOCUS', count: '6', sub: '3 scheduled',
             bg: const Color(0x247FBA00), border: const Color(0x4D7FBA00),
             color: const Color(0xFF9FCD44),
           )),
         ]),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         _LargeLine(dot: KaalColors.q1, text: 'Submit assignment before deadline'),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Opacity(opacity: 0.72,
             child: _LargeLine(dot: KaalColors.q2, text: 'Study for exam - Chapter 4')),
       ]),
@@ -949,6 +957,7 @@ class _CommandQuadCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -958,14 +967,14 @@ class _CommandQuadCell extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-                fontWeight: FontWeight.w800, color: color, height: 1)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                fontWeight: FontWeight.w800, color: plainText ? Colors.white : color, height: 1)),
         Text(count,
-            style: const TextStyle(fontFamily: 'Fraunces', fontSize: 28,
+            style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 28,
                 fontVariations: [FontVariation('wght', 700)],
                 color: Colors.white, height: 1.1)),
         Text(sub,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 10,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                 color: Color(0x80FFFFFF), height: 1)),
       ]),
     );
@@ -984,10 +993,10 @@ class _LargeLine extends StatelessWidget {
         decoration: BoxDecoration(shape: BoxShape.circle,
             border: Border.all(width: 1.5, color: dot)),
       ),
-      const SizedBox(width: 7),
+      SizedBox(width: 7),
       Expanded(child: Text(text,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
               color: Colors.white, height: 1.2))),
     ]);
   }
@@ -996,6 +1005,7 @@ class _LargeLine extends StatelessWidget {
 class _TodayCardLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       height: 245,
       padding: const EdgeInsets.all(16),
@@ -1009,16 +1019,16 @@ class _TodayCardLarge extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text('Today',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+          Text('Today',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                   fontWeight: FontWeight.w800, color: Colors.white,
                   letterSpacing: -0.2, height: 1)),
           const Spacer(),
-          const Text('Wed 13',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Text('Wed 13',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x4DFFFFFF), height: 1)),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(2),
           child: const LinearProgressIndicator(
@@ -1027,31 +1037,31 @@ class _TodayCardLarge extends StatelessWidget {
             valueColor: AlwaysStoppedAnimation(Color(0xFF9FCD44)),
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Row(children: [
-          const Text('3 of 11 done',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Text('3 of 11 done',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x66FFFFFF), height: 1)),
           const Spacer(),
-          const Text('25%',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w700, color: Color(0xFF9FCD44), height: 1)),
+          Text('25%',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
         ]),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         _TodayCardLine(dot: KaalColors.q1, text: 'Submit assignment before deadline',
             badge: 'Q1', badgeBg: const Color(0x24FF453A), badgeFg: const Color(0xFFFF8080)),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Opacity(opacity: 0.75, child: _TodayCardLine(dot: KaalColors.q2,
             text: 'Study for exam — Chapter 4',
             badge: 'Q2', badgeBg: const Color(0x247FBA00), badgeFg: const Color(0xFF9FCD44))),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Opacity(opacity: 0.45, child: _TodayCardLine(
             dot: const Color(0x33FFFFFF),
             text: 'Reply to Priya re: launch',
             badge: 'Q3', badgeBg: Colors.transparent, badgeFg: const Color(0x4DFFFFFF))),
         const Spacer(),
-        const Text('+8 more · Kaal',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+        Text('+8 more · Kaal',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                 color: Color(0x33FFFFFF), height: 1)),
       ]),
     );
@@ -1067,20 +1077,21 @@ class _TodayCardLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Row(children: [
       Container(width: 9, height: 9,
           decoration: BoxDecoration(shape: BoxShape.circle,
               border: Border.all(width: 1.5, color: dot))),
-      const SizedBox(width: 7),
+      SizedBox(width: 7),
       Expanded(child: Text(text, overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
               color: Colors.white, height: 1.2))),
-      const SizedBox(width: 4),
+      SizedBox(width: 4),
       Container(
         padding: const EdgeInsets.fromLTRB(5, 1, 5, 1),
         decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(3)),
-        child: Text(badge, style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-            color: badgeFg, height: 1)),
+        child: Text(badge, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+            color: plainText ? Colors.white : badgeFg, height: 1)),
       ),
     ]);
   }
@@ -1089,6 +1100,7 @@ class _TodayCardLine extends StatelessWidget {
 class _TodayCardLock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       padding: const EdgeInsets.fromLTRB(13, 10, 13, 10),
       decoration: BoxDecoration(
@@ -1104,22 +1116,22 @@ class _TodayCardLock extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(width: 0.5, color: const Color(0x4D7FBA00)),
           ),
-          child: const Icon(Icons.check_box_rounded, color: Color(0xFF9FCD44), size: 14),
+          child: Icon(Icons.check_box_rounded, color: Color(0xFF9FCD44), size: 14),
         ),
-        const SizedBox(width: 9),
-        const Expanded(
+        SizedBox(width: 9),
+        Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Today · 3 of 11 done',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
             Text('Next: Submit assignment · Q1 · Kaal',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                     color: Color(0x73FFFFFF), height: 1.3)),
           ]),
         ),
-        const Text('25%',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                fontWeight: FontWeight.w700, color: Color(0xFF9FCD44), height: 1)),
+        Text('25%',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
       ]),
     );
   }
@@ -1128,6 +1140,7 @@ class _TodayCardLock extends StatelessWidget {
 class _DoThisNowLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       height: 245,
       padding: const EdgeInsets.all(16),
@@ -1141,12 +1154,12 @@ class _DoThisNowLarge extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.play_arrow_rounded, color: KaalColors.q1, size: 13),
-          const SizedBox(width: 6),
-          const Text('DO THIS NOW',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Icon(Icons.play_arrow_rounded, color: KaalColors.q1, size: 13),
+          SizedBox(width: 6),
+          Text('DO THIS NOW',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w800, letterSpacing: 0.6,
-                  color: KaalColors.q1, height: 1)),
+                  color: plainText ? Colors.white : KaalColors.q1, height: 1)),
           const Spacer(),
           Container(
             padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
@@ -1154,26 +1167,26 @@ class _DoThisNowLarge extends StatelessWidget {
               color: const Color(0x24F25022),
               borderRadius: BorderRadius.circular(6),
             ),
-            child: const Text('Q1 · URGENT',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-                    fontWeight: FontWeight.w700, color: KaalColors.q1, height: 1)),
+            child: Text('Q1 · URGENT',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                    fontWeight: FontWeight.w700, color: plainText ? Colors.white : KaalColors.q1, height: 1)),
           ),
         ]),
         const Spacer(),
-        const Text('Submit assignment before deadline',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 21,
+        Text('Submit assignment before deadline',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 21,
                 fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Row(children: [
           Container(width: 7, height: 7,
               decoration: const BoxDecoration(
                   color: Color(0xFFFF453A), shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          const Text('Overdue · AI Score 9.2',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          SizedBox(width: 6),
+          Text('Overdue · AI Score 9.2',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: Color(0x8CFFFFFF), height: 1)),
         ]),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         ClipRRect(
           borderRadius: BorderRadius.circular(2),
           child: const LinearProgressIndicator(
@@ -1182,14 +1195,14 @@ class _DoThisNowLarge extends StatelessWidget {
             valueColor: AlwaysStoppedAnimation(KaalColors.q1),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Row(children: [
-          const Text('Tap to start · Skip →',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Text('Tap to start · Skip →',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x59FFFFFF), height: 1)),
           const Spacer(),
-          const Text('Kaal',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Text('Kaal',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w700, color: Color(0x4DFFFFFF), height: 1)),
         ]),
       ]),
@@ -1215,17 +1228,17 @@ class _DoThisNowLock extends StatelessWidget {
             border: Border.fromBorderSide(BorderSide(
                 color: Color(0x66F25022), width: 0.5)),
           ),
-          child: const Icon(Icons.play_arrow_rounded, color: KaalColors.q1, size: 12),
+          child: Icon(Icons.play_arrow_rounded, color: KaalColors.q1, size: 12),
         ),
-        const SizedBox(width: 9),
-        const Expanded(
+        SizedBox(width: 9),
+        Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Submit assignment before deadline',
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
             Text('Q1 · Urgent · Score 9.2 · Kaal',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                     color: Color(0x73FFFFFF), height: 1.3)),
           ]),
         ),
@@ -1237,6 +1250,7 @@ class _DoThisNowLock extends StatelessWidget {
 class _NextEventSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       width: 130, height: 130,
       padding: const EdgeInsets.all(12),
@@ -1252,22 +1266,22 @@ class _NextEventSmall extends StatelessWidget {
         Row(children: [
           Container(width: 7, height: 7,
               decoration: const BoxDecoration(color: KaalColors.q3, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          const Text('Calendar',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w600, color: KaalColors.q3, height: 1)),
+          SizedBox(width: 4),
+          Text('Calendar',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.q3, height: 1)),
         ]),
         const Spacer(),
-        const Text('Next · 11:00 AM',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+        Text('Next · 11:00 AM',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x73FFFFFF), height: 1.3)),
-        const SizedBox(height: 3),
-        const Text('Q2 planning review',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+        SizedBox(height: 3),
+        Text('Q2 planning review',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 fontWeight: FontWeight.w600, color: Colors.white, height: 1.3)),
-        const SizedBox(height: 4),
-        const Text('30 min · 6 people',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+        SizedBox(height: 4),
+        Text('30 min · 6 people',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x59FFFFFF), height: 1)),
       ]),
     );
@@ -1289,22 +1303,22 @@ class _TodaysScheduleMedium extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(child: Text('Today · 3 events',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          Expanded(child: Text('Today · 3 events',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
-          const Text('Tue 29',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          Text('Tue 29',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x4DFFFFFF), height: 1)),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         _ScheduleLine(time: '9 AM', label: 'Team standup',
             bg: const Color(0x2600A4EF), border: const Color(0x4D00A4EF),
             labelColor: KaalColors.q3),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         _ScheduleLine(time: '11 AM', label: 'Q2 planning review · Invite',
             bg: const Color(0x1A7FBA00), border: const Color(0x407FBA00),
             labelColor: const Color(0xFF9FCD44)),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         _ScheduleLine(time: '2 PM', label: 'Design sync',
             bg: const Color(0x0FFFFFFF), border: Colors.transparent,
             labelColor: const Color(0x99FFFFFF)),
@@ -1321,11 +1335,12 @@ class _ScheduleLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Row(children: [
       SizedBox(
         width: 36,
         child: Text(time,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 9,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x66FFFFFF), height: 1)),
       ),
       Expanded(
@@ -1338,8 +1353,8 @@ class _ScheduleLine extends StatelessWidget {
                 : Border.all(width: 0.5, color: border),
           ),
           child: Text(label, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w600, color: labelColor, height: 1.2)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : labelColor, height: 1.2)),
         ),
       ),
     ]);
@@ -1349,6 +1364,7 @@ class _ScheduleLine extends StatelessWidget {
 class _HabitCheckSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       width: 130, height: 130,
       padding: const EdgeInsets.all(12),
@@ -1364,20 +1380,20 @@ class _HabitCheckSmall extends StatelessWidget {
         Row(children: [
           Container(width: 7, height: 7,
               decoration: const BoxDecoration(color: Color(0xFFBF5AF2), shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          const Text('Habits',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w600, color: Color(0xFFBF5AF2), height: 1)),
+          SizedBox(width: 4),
+          Text('Habits',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : Color(0xFFBF5AF2), height: 1)),
         ]),
-        const SizedBox(height: 4),
-        const Text('Today · 1 of 4 done',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+        SizedBox(height: 4),
+        Text('Today · 1 of 4 done',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x73FFFFFF), height: 1)),
         const Spacer(),
         _HabitCheckLine(done: true, label: 'Morning journal'),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         _HabitCheckLine(done: false, label: 'Gym workout'),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         _HabitCheckLine(done: false, label: 'Read 30 min'),
       ]),
     );
@@ -1399,11 +1415,11 @@ class _HabitCheckLine extends StatelessWidget {
           shape: BoxShape.circle,
           border: done ? null : Border.all(width: 1.5, color: const Color(0x33FFFFFF)),
         ),
-        child: done ? const Icon(Icons.check, color: Colors.white, size: 7) : null,
+        child: done ? Icon(Icons.check, color: Colors.white, size: 7) : null,
       ),
-      const SizedBox(width: 5),
+      SizedBox(width: 5),
       Text(label,
-          style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
               color: done ? const Color(0xB3FFFFFF) : const Color(0x59FFFFFF),
               height: 1)),
     ]);
@@ -1413,6 +1429,7 @@ class _HabitCheckLine extends StatelessWidget {
 class _HabitsTodayMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1425,14 +1442,14 @@ class _HabitsTodayMedium extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(child: Text('Habits · 1 of 4',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          Expanded(child: Text('Habits · 1 of 4',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
-          const Text('14🔥',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w700, color: Color(0xFFBF5AF2), height: 1)),
+          Text('14🔥',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFFBF5AF2), height: 1)),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(2),
           child: const LinearProgressIndicator(
@@ -1441,13 +1458,13 @@ class _HabitsTodayMedium extends StatelessWidget {
             valueColor: AlwaysStoppedAnimation(Color(0xFFBF5AF2)),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         _HabitMediumLine(done: true, label: 'Morning journaling'),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         _HabitMediumLine(done: false, label: 'Gym workout'),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         _HabitMediumLine(done: false, label: 'Read 30 min'),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         _HabitMediumLine(done: false, label: 'Cold shower'),
       ]),
     );
@@ -1469,11 +1486,11 @@ class _HabitMediumLine extends StatelessWidget {
           shape: BoxShape.circle,
           border: done ? null : Border.all(width: 1.5, color: const Color(0x33FFFFFF)),
         ),
-        child: done ? const Icon(Icons.check, color: Colors.white, size: 8) : null,
+        child: done ? Icon(Icons.check, color: Colors.white, size: 8) : null,
       ),
-      const SizedBox(width: 7),
+      SizedBox(width: 7),
       Text(label,
-          style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
               color: done ? Colors.white : const Color(0x73FFFFFF), height: 1.2)),
     ]);
   }
@@ -1482,6 +1499,7 @@ class _HabitMediumLine extends StatelessWidget {
 class _LastNoteSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       width: 130, height: 130,
       padding: const EdgeInsets.all(12),
@@ -1497,19 +1515,19 @@ class _LastNoteSmall extends StatelessWidget {
         Row(children: [
           Container(width: 7, height: 7,
               decoration: const BoxDecoration(color: KaalColors.q4, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          const Text('Notes',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w600, color: KaalColors.q4, height: 1)),
+          SizedBox(width: 4),
+          Text('Notes',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.q4, height: 1)),
         ]),
-        const SizedBox(height: 8),
-        const Expanded(
+        SizedBox(height: 8),
+        Expanded(
           child: Text('MVP launch plan v2',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1.3)),
         ),
-        const Text('Updated today',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+        Text('Updated today',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x59FFFFFF), height: 1)),
       ]),
     );
@@ -1519,6 +1537,7 @@ class _LastNoteSmall extends StatelessWidget {
 class _RecentNotesMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1531,14 +1550,14 @@ class _RecentNotesMedium extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(child: Text('Notes · 3 recent',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          Expanded(child: Text('Notes · 3 recent',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
-          const Text('Kaal',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  color: Color(0x99FFB900), height: 1)),
+          Text('Kaal',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  color: plainText ? Colors.white : Color(0x99FFB900), height: 1)),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
           decoration: BoxDecoration(
@@ -1547,17 +1566,17 @@ class _RecentNotesMedium extends StatelessWidget {
             border: Border.all(width: 0.5, color: const Color(0x26FFB900)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('MVP launch plan v2',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+            Text('MVP launch plan v2',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w500, color: Colors.white, height: 1.2)),
-            const Text('Updated today',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+            Text('Updated today',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                     color: Color(0x40FFFFFF), height: 1.3)),
           ]),
         ),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         _NoteRow(title: 'Q2 goals review', time: 'Yesterday'),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         _NoteRow(title: 'Investor meeting notes', time: '2d ago'),
       ]),
     );
@@ -1578,10 +1597,10 @@ class _NoteRow extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: Color(0xB3FFFFFF), height: 1.2)),
         Text(time,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 9,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x40FFFFFF), height: 1.3)),
       ]),
     );
@@ -1591,6 +1610,7 @@ class _NoteRow extends StatelessWidget {
 class _InboxSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       width: 130, height: 130,
       padding: const EdgeInsets.all(12),
@@ -1606,23 +1626,23 @@ class _InboxSmall extends StatelessWidget {
         Row(children: [
           Container(width: 7, height: 7,
               decoration: const BoxDecoration(color: KaalColors.acc, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          const Text('Inbox',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                  fontWeight: FontWeight.w600, color: KaalColors.acc, height: 1)),
+          SizedBox(width: 4),
+          Text('Inbox',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.acc, height: 1)),
         ]),
-        const SizedBox(height: 6),
-        const Text('3',
-            style: TextStyle(fontFamily: 'Fraunces', fontSize: 28,
+        SizedBox(height: 6),
+        Text('3',
+            style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 28,
                 fontVariations: [FontVariation('wght', 700)],
                 color: Colors.white, height: 1)),
-        const Text('items need action',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+        Text('items need action',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: Color(0x73FFFFFF), height: 1.3)),
         const Spacer(),
-        const Text('Review →',
-            style: TextStyle(fontFamily: 'Inter', fontSize: 10,
-                fontWeight: FontWeight.w600, color: KaalColors.acc, height: 1)),
+        Text('Review →',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.acc, height: 1)),
       ]),
     );
   }
@@ -1631,6 +1651,7 @@ class _InboxSmall extends StatelessWidget {
 class _InboxMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final plainText = KaalTheme.of(context).colors.plainText;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1643,8 +1664,8 @@ class _InboxMedium extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(child: Text('Inbox · 3 items',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+          Expanded(child: Text('Inbox · 3 items',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
           Container(
             padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
@@ -1652,17 +1673,17 @@ class _InboxMedium extends StatelessWidget {
               color: const Color(0x330A84FF),
               borderRadius: BorderRadius.circular(5),
             ),
-            child: const Text('New',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 9,
-                    fontWeight: FontWeight.w700, color: KaalColors.acc, height: 1)),
+            child: Text('New',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                    fontWeight: FontWeight.w700, color: plainText ? Colors.white : KaalColors.acc, height: 1)),
           ),
         ]),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         _InboxItem(dot: KaalColors.q1, title: 'Assignment deadline email', sub: 'Add as Q1 task?'),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         Opacity(opacity: 0.8,
             child: _InboxItem(dot: KaalColors.q2, title: 'Team standup moved', sub: 'Reschedule?')),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         Opacity(opacity: 0.8,
             child: _InboxItem(dot: const Color(0xFFBF5AF2),
                 title: 'Client feedback received', sub: 'Create task?')),
@@ -1681,14 +1702,14 @@ class _InboxItem extends StatelessWidget {
     return Row(children: [
       Container(width: 7, height: 7,
           decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
-      const SizedBox(width: 7),
+      SizedBox(width: 7),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
-              style: const TextStyle(fontFamily: 'Inter', fontSize: 12,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: Colors.white, height: 1.2)),
           Text(sub,
-              style: const TextStyle(fontFamily: 'Inter', fontSize: 10,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   color: Color(0x66FFFFFF), height: 1.3)),
         ]),
       ),
@@ -1710,25 +1731,25 @@ class _LockScreenInline extends StatelessWidget {
         Row(children: [
           Container(width: 6, height: 6,
               decoration: const BoxDecoration(color: KaalColors.q1, shape: BoxShape.circle)),
-          const SizedBox(width: 3),
+          SizedBox(width: 3),
           Container(width: 6, height: 6,
               decoration: const BoxDecoration(color: KaalColors.q2, shape: BoxShape.circle)),
-          const SizedBox(width: 3),
+          SizedBox(width: 3),
           Container(width: 6, height: 6,
               decoration: const BoxDecoration(color: KaalColors.q3, shape: BoxShape.circle)),
-          const SizedBox(width: 3),
+          SizedBox(width: 3),
           Container(width: 6, height: 6,
               decoration: const BoxDecoration(
                   color: Color(0x33FFFFFF), shape: BoxShape.circle)),
         ]),
-        const SizedBox(width: 8),
-        const Expanded(
+        SizedBox(width: 8),
+        Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('2 Q1 · 4 Q2 active',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 12,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w500, color: Colors.white, height: 1.2)),
             Text('Kaal · 14🔥 streak',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                     color: Color(0x73FFFFFF), height: 1.3)),
           ]),
         ),

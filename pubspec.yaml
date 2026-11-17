@@ -5,7 +5,7 @@ publish_to: 'none'
 # Play Store release. Format: semantic+versionCode.
 # Bump the +N (versionCode) on EVERY upload — Play rejects a build whose
 # versionCode it has already seen. versionName (1.0.0) can stay across builds.
-version: 1.0.3+30
+version: 1.0.4+31
 
 environment:
   sdk: ^3.12.0
@@ -44,6 +44,7 @@ dependencies:
   home_widget: ^0.6.0              # home-screen / lock-screen DTN widget (Android + iOS)
   google_mobile_ads: ^9.0.0        # AdMob — interstitial + rewarded ads for free-plan users (Android/iOS only)
   app_tracking_transparency: ^2.0.6+1  # iOS ATT prompt (Guideline 5.1.1) — must precede ad SDK init
+  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_test:
@@ -88,9 +89,9 @@ flutter:
     - family: Fraunces
       fonts:
         - asset: assets/fonts/Fraunces-Variable.ttf
-    - family: CaveatBrush
+    - family: Caveat Brush
       fonts:
         - asset: assets/fonts/CaveatBrush-Regular.ttf
-    - family: FingerPaint
+    - family: Finger Paint
       fonts:
         - asset: assets/fonts/FingerPaint-Regular.ttf

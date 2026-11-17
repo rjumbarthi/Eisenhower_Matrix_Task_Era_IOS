@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- flutter_local_notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -9,11 +10,11 @@
          Request the grant at runtime via flutter_local_notifications when the
          user enables exact reminders. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <!-- Full-screen alarms (Reminders & Alarms feature). On Android 14+ this is
-         gated to alarm/calling apps; otherwise the alarm gracefully degrades to a
-         heads-up notification with the alarm sound. NOTE: shipping a true alarm
-         may require a Play Store policy justification. -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <!-- USE_FULL_SCREEN_INTENT is NOT used: Google Play rejected it (Android 14+
+         restricts it to alarm-clock/calling apps). Alarms are heads-up
+         notifications with the alarm sound instead. tools:node="remove" also
+         strips it if any plugin manifest tries to merge it in. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove"/>
     <!-- image_picker uses the Android system Photo Picker (gallery) — no media
          or storage runtime permission is required (Photo Picker is backported to
          older devices via Google Play services). No CAMERA permission: capture

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:drift/drift.dart' show Value;
 import '../../data/database.dart' show Task, TasksCompanion;
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/pomodoro_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../theme/kaal_colors.dart';
@@ -49,44 +50,55 @@ class PomodoroScreen extends ConsumerStatefulWidget {
 }
 
 class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
+  // The timer's own truth (running/elapsed/which task) lives in
+  // pomodoroProvider — persisted to SharedPreferences so it survives the app
+  // being backgrounded or killed, which is what lets Start/Pause work from a
+  // notification or a paired Apple Watch / Wear OS. Everything here is just
+  // queue/duration-picker UI state.
   int _mins        = 25;
   int _activeIndex = 0;
-  bool _running    = false;
   bool _userPicked = false; // user manually chose a task → stop auto-selecting
   int _activeTaskId = -1;   // id of the task currently shown (for saving duration)
   int _loadedTaskId = -2;   // last task whose saved duration we loaded into _mins
-  late int _secondsLeft;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _secondsLeft = _mins * 60;
-  }
+  Timer? _tickTimer;        // local 1s repaint tick while running; not the source of truth
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _tickTimer?.cancel();
     super.dispose();
   }
 
-  String get _timerLabel {
-    final m = _secondsLeft ~/ 60;
-    final s = _secondsLeft % 60;
+  // Starts/stops the local repaint tick to match the persisted running state.
+  // Idempotent — safe to call every build in addition to the ref.listen below.
+  void _ensureTicker(bool running) {
+    if (running && _tickTimer == null) {
+      _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        final pomo = ref.read(pomodoroProvider);
+        if (pomo.secondsLeftAt(DateTime.now()) <= 0) {
+          ref.read(pomodoroProvider.notifier).pause();
+        }
+        ref.read(pomodoroProvider.notifier).touch();
+      });
+    } else if (!running && _tickTimer != null) {
+      _tickTimer?.cancel();
+      _tickTimer = null;
+    }
+  }
+
+  String _timerLabelFor(int secondsLeft) {
+    final m = secondsLeft ~/ 60;
+    final s = secondsLeft % 60;
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  double get _progress =>
-      _mins > 0 ? 1.0 - (_secondsLeft / (_mins * 60)) : 0.0;
-
   void _selectTask(int i) {
-    _timer?.cancel();
-    _timer = null;
+    // Only changes which task is shown/edited here — does NOT touch a
+    // session already running for some other task (e.g. started from the
+    // DTN notification/watch), which should keep running untouched.
     setState(() {
       _userPicked  = true;
       _activeIndex = i;
       _loadedTaskId = -2; // force build to load the new task's saved duration
-      _running     = false;
     });
   }
 
@@ -113,13 +125,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   }
 
   void _onMinsChanged(int m) {
-    _timer?.cancel();
-    _timer = null;
-    setState(() {
-      _mins        = m;
-      _secondsLeft = m * 60;
-      _running     = false;
-    });
+    setState(() => _mins = m);
     // Persist the chosen duration to the active task so it sticks next time.
     if (_activeTaskId >= 0) {
       ref.read(appDatabaseProvider).tasksDao.updateTask(
@@ -127,36 +133,25 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             TasksCompanion(timeAllocatedMin: Value(m)),
           );
     }
-  }
-
-  void _startPause() {
-    if (_running) {
-      _timer?.cancel();
-      _timer = null;
-      setState(() => _running = false);
-    } else {
-      if (_secondsLeft == 0) _secondsLeft = _mins * 60;
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (_secondsLeft > 0) {
-          setState(() => _secondsLeft--);
-        } else {
-          _timer?.cancel();
-          _timer = null;
-          setState(() => _running = false);
-        }
-      });
-      setState(() => _running = true);
+    // If this task has an idle (not running) session on record, drop it so
+    // the idle countdown reflects the newly chosen duration immediately.
+    final pomo = ref.read(pomodoroProvider);
+    if (pomo.taskId == _activeTaskId && !pomo.running) {
+      ref.read(pomodoroProvider.notifier).reset();
     }
   }
 
-  void _reset() {
-    _timer?.cancel();
-    _timer = null;
-    setState(() {
-      _secondsLeft = _mins * 60;
-      _running     = false;
-    });
+  void _startPause() {
+    final pomo = ref.read(pomodoroProvider);
+    final notifier = ref.read(pomodoroProvider.notifier);
+    if (pomo.taskId == _activeTaskId && pomo.running) {
+      notifier.pause();
+    } else {
+      notifier.start(_activeTaskId, _mins * 60);
+    }
   }
+
+  void _reset() => ref.read(pomodoroProvider.notifier).reset();
 
   // Finish the session: mark the active task done and reset the timer.
   void _complete() {
@@ -175,28 +170,55 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final colors = KaalTheme.of(context).colors;
     final rawTasks = ref.watch(allTasksProvider).valueOrNull ?? [];
     final queue = _buildQueue(rawTasks);
-    // Default the active task to the one currently being tracked (e.g. started
-    // from the Focus DTN card) so the Timer opens on it — until the user picks
-    // another from the queue.
+    final pomo = ref.watch(pomodoroProvider);
+
+    // Only re-sync queue selection / the tick timer when running actually
+    // flips, not on the per-second touch() the ticker itself triggers.
+    ref.listen<bool>(
+      pomodoroProvider.select((s) => s.running),
+      (_, running) => _ensureTicker(running),
+    );
+
+    // Default the active task to whichever one the persisted session is
+    // actually tracking (e.g. started from the DTN notification/watch), then
+    // the one currently being tracked in-app — until the user picks another
+    // from the queue.
     var idx = _activeIndex;
     if (!_userPicked) {
-      final tracked = ref.watch(timeTrackerProvider).taskTitle;
-      if (tracked != null) {
-        final ti = queue.indexWhere((q) => q.title == tracked);
-        if (ti >= 0) idx = ti;
+      if (pomo.taskId >= 0) {
+        final pi = queue.indexWhere((q) => q.id == pomo.taskId);
+        if (pi >= 0) idx = pi;
+      } else {
+        final tracked = ref.watch(timeTrackerProvider).taskTitle;
+        if (tracked != null) {
+          final ti = queue.indexWhere((q) => q.title == tracked);
+          if (ti >= 0) idx = ti;
+        }
       }
     }
     final safeIndex = queue.isEmpty ? 0 : idx.clamp(0, queue.length - 1);
     final activeTask = queue.isEmpty ? _kEmptyTask : queue[safeIndex];
+    _activeTaskId = activeTask.id;
+
+    final running = pomo.taskId == activeTask.id && pomo.running;
 
     // When the active task changes (selection or auto-select), load its saved
-    // duration so the custom timer persists per task. Skip while a timer runs.
-    _activeTaskId = activeTask.id;
-    if (activeTask.id >= 0 && activeTask.id != _loadedTaskId && !_running) {
+    // duration so the custom timer persists per task. Skip while it's running.
+    if (activeTask.id >= 0 && activeTask.id != _loadedTaskId && !running) {
       _loadedTaskId = activeTask.id;
       _mins = activeTask.mins;
-      _secondsLeft = _mins * 60;
     }
+
+    final durationSec = _mins * 60;
+    final secondsLeft = pomo.taskId == activeTask.id
+        ? pomo.secondsLeftAt(DateTime.now())
+        : durationSec;
+    final progress = durationSec > 0 ? 1.0 - (secondsLeft / durationSec) : 0.0;
+
+    // Covers the very first build after navigating here while a session
+    // (started elsewhere) is already running — the listen above only catches
+    // it flipping afterwards.
+    _ensureTicker(pomo.running);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,15 +234,15 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   activeTask: activeTask,
                   mins: _mins,
                   colors: colors,
-                  timerLabel: _timerLabel,
-                  progress: _progress,
-                  running: _running,
+                  timerLabel: _timerLabelFor(secondsLeft),
+                  progress: progress,
+                  running: running,
                   onMinsChanged: _onMinsChanged,
                   onStartPause: _startPause,
                   onReset: _reset,
                   onComplete: _complete,
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 _QueueSection(
                   items: queue,
                   activeIndex: safeIndex,
@@ -228,11 +250,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   onSelect: _selectTask,
                 ),
                 // Time log embedded at the bottom of the timer screen.
-                const SizedBox(height: 22),
+                SizedBox(height: 22),
                 Text('TIME LOG',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700,
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
                         letterSpacing: 0.5, color: colors.ink3, height: 1)),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 const TimeTrackContent(),
               ],
             ),
@@ -250,20 +272,21 @@ class _TimerSubHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = KaalTheme.of(context).colors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 12, 6),
       child: Row(
         children: [
           AddBackButton(onTap: () => context.pop()),
-          const SizedBox(width: 2),
-          const Text(
+          SizedBox(width: 2),
+          Text(
             'Timer',
             style: TextStyle(
-              fontFamily: 'Fraunces',
+              fontFamily: KaalTheme.of(context).type.numberFontFamily,
               fontVariations: [FontVariation('wght', 600)],
               fontSize: 19,
               letterSpacing: -0.5,
-              color: Color(0xFFF2F2F7),
+              color: colors.ink,
               height: 1.1,
             ),
           ),
@@ -321,7 +344,7 @@ class _ActiveCard extends StatelessWidget {
                 child: Icon(Icons.access_time_outlined,
                     size: 14, color: KaalColors.acc2),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +352,7 @@ class _ActiveCard extends StatelessWidget {
                     Text(
                       'Now focusing',
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.3,
@@ -337,11 +360,11 @@ class _ActiveCard extends StatelessWidget {
                         height: 1.3,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       activeTask.title,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: colors.ink,
@@ -349,11 +372,11 @@ class _ActiveCard extends StatelessWidget {
                       ),
                     ),
                     if (activeTask.meta.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         activeTask.meta,
                         style: TextStyle(
-                          fontFamily: 'Inter',
+                          fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 11,
                           color: colors.ink3,
                           height: 1.3,
@@ -366,22 +389,22 @@ class _ActiveCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
 
           // Timer
           Text(
             timerLabel,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Fraunces',
+            style: TextStyle(
+              fontFamily: KaalTheme.of(context).type.numberFontFamily,
               fontVariations: [FontVariation('wght', 300)],
               fontSize: 58,
-              color: Color(0xFFF2F2F7),
+              color: colors.ink,
               height: 1,
             ),
           ),
 
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
 
           // Progress bar
           ClipRRect(
@@ -397,23 +420,23 @@ class _ActiveCard extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
 
           // Duration pills
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _DurationPill(label: '15m', value: 15, selected: mins, onTap: onMinsChanged),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _DurationPill(label: '25m', value: 25, selected: mins, onTap: onMinsChanged),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _DurationPill(label: '45m', value: 45, selected: mins, onTap: onMinsChanged),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _CustomDurationPill(selected: mins, onTap: onMinsChanged),
             ],
           ),
 
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
 
           // Action buttons
           Row(
@@ -430,8 +453,8 @@ class _ActiveCard extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       running ? 'PAUSE' : 'START FOCUS',
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
+                      style: TextStyle(
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -441,9 +464,9 @@ class _ActiveCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _IconCircleBtn(icon: Icons.check_rounded, color: colors.successFg, onTap: onComplete),
-              const SizedBox(width: 6),
+              SizedBox(width: 6),
               _IconCircleBtn(icon: Icons.close_rounded, color: KaalColors.warn, onTap: onReset),
             ],
           ),
@@ -489,10 +512,10 @@ class _DurationPill extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: _active ? KaalColors.acc2 : colors.ink3,
+            color: _active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
           ),
         ),
       ),
@@ -539,10 +562,10 @@ class _CustomDurationPill extends StatelessWidget {
         child: Text(
           _label,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: _active ? KaalColors.acc2 : colors.ink3,
+            color: _active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
           ),
         ),
       ),
@@ -628,11 +651,11 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           Text(
             'CUSTOM DURATION',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -640,24 +663,24 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
               height: 1,
             ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           // Stepper + editable value
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _StepBtn(icon: Icons.remove_rounded, onTap: _dec, enabled: _value > 5),
-              const SizedBox(width: 16),
+              SizedBox(width: 16),
               IntrinsicWidth(
                 child: TextField(
                   controller: _ctrl,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
                   onChanged: _onTextChanged,
-                  style: const TextStyle(
-                    fontFamily: 'Fraunces',
+                  style: TextStyle(
+                    fontFamily: KaalTheme.of(context).type.numberFontFamily,
                     fontVariations: [FontVariation('wght', 300)],
                     fontSize: 52,
-                    color: Color(0xFFF2F2F7),
+                    color: colors.ink,
                     height: 1,
                   ),
                   decoration: const InputDecoration(
@@ -670,26 +693,26 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
               Text(
                 ' min',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 14,
                   color: colors.ink3,
                 ),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: 16),
               _StepBtn(icon: Icons.add_rounded, onTap: _inc, enabled: _value < 180),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             '1 – 180 min',
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,
               color: colors.ink3,
               height: 1,
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           // Set button
           GestureDetector(
             onTap: _set,
@@ -700,10 +723,10 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                 borderRadius: BorderRadius.circular(10),
               ),
               alignment: Alignment.center,
-              child: const Text(
+              child: Text(
                 'Set Duration',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -801,7 +824,7 @@ class _QueueSection extends StatelessWidget {
             Text(
               'Queue',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: colors.ink,
@@ -811,7 +834,7 @@ class _QueueSection extends StatelessWidget {
             Text(
               '${items.length} tasks',
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: colors.ink3,
@@ -819,7 +842,7 @@ class _QueueSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
 
         // Rows
         ...items.asMap().entries.map((e) {
@@ -839,11 +862,11 @@ class _QueueSection extends StatelessWidget {
           );
         }),
 
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Text(
           'Ready for deep focus.',
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 12,
             fontStyle: FontStyle.italic,
             color: colors.ink3,
@@ -885,7 +908,7 @@ class _QueueRow extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             // Title + meta
             Expanded(
               child: Column(
@@ -895,17 +918,17 @@ class _QueueRow extends StatelessWidget {
                   Text(
                     task.title,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: isActive ? task.color : colors.ink,
+                      color: isActive ? colors.textOrPlain(task.color) : colors.ink,
                       height: 1.3,
                     ),
                   ),
                   Text(
                     task.meta,
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 11,
                       color: colors.ink3,
                       height: 1.3,
@@ -914,7 +937,7 @@ class _QueueRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             // Duration pill
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -931,10 +954,10 @@ class _QueueRow extends StatelessWidget {
               child: Text(
                 '${task.mins}m',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: isActive ? task.color : colors.ink3,
+                  color: isActive ? colors.textOrPlain(task.color) : colors.ink3,
                 ),
               ),
             ),

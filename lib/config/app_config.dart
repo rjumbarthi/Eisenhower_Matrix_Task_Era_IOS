@@ -8,7 +8,8 @@ class AppConfig {
   AppConfig._();
 
   // ── Supabase ─────────────────────────────────────────────────────────────
-  // Dashboard → Project Settings → API
+  // Kaal's data lives in the `public` schema. TaskEra shares this Supabase
+  // project but is isolated in its own `taskera` schema (auth.users is shared).
   static const supabaseUrl     = 'https://dutlcoxtxmnqektttffg.supabase.co';
   static const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1dGxjb3h0eG1ucWVrdHR0ZmZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMTk2MzcsImV4cCI6MjA5NTc5NTYzN30.zWEkDSfSH8IS8IuhTx7f3bzoRkwo9FnILvOk2aGmxoM';
 
@@ -38,14 +39,19 @@ class AppConfig {
   static String get proAnnualProductId =>
       (!kIsWeb && Platform.isIOS) ? proAnnualProductIdIOS : _proAnnualProductIdAndroid;
 
+  // Kaal and TaskEra share one Supabase project, so validate-purchase (which
+  // verifies receipts against Apple/Google) can't tell which app's bundle ID
+  // to check from a single global secret alone — sent explicitly per request
+  // instead. Same reverse-DNS id on both stores.
+  static const bundleId = 'com.port443.kaal';
+
   // Razorpay payment LINK (razorpay.me/... or a generated Payment Link). Opened
   // in an external browser for a UPI checkout on your website — kept OUTSIDE the
   // in-app purchase flow to stay within Play/Apple policy. Empty = not set up.
   static const razorpayUpiLink = 'https://razorpay.me/@Kaal_App';
 
   // ── Google OAuth ──────────────────────────────────────────────────────────
-  // Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client IDs
-  // Create one client per platform type (Web, Android, iOS).
+  // Kaal's Google Cloud project (657874499735), registered to com.port443.kaal.
   static const googleClientIdWeb     = '657874499735-qmbr8p3uhi0kppu4q0vg4a99cs7c19n9.apps.googleusercontent.com';
   static const googleClientIdIos     = '657874499735-v5ocrfin2as18hgu3lv3ba726vdggsmp.apps.googleusercontent.com';
   static const googleClientIdAndroid = '657874499735-3qf3r8malkpfduv72gmqjhncvfudhaq9.apps.googleusercontent.com';

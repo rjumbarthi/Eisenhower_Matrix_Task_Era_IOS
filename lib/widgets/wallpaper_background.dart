@@ -22,7 +22,7 @@ class WallpaperBackground extends StatelessWidget {
 
   String? get _assetPath => switch (wallpaper) {
         KaalWallpaper.none     => null,
-        KaalWallpaper.aurora3  => 'assets/wallpapers/AURORA3 - Copy.JPG',
+        KaalWallpaper.aurora3  => 'assets/wallpapers/AURORA.JPG',
         KaalWallpaper.beach    => 'assets/wallpapers/BEACH.JPG',
         KaalWallpaper.nightSky => 'assets/wallpapers/NightSky.JPG',
         KaalWallpaper.ocean    => 'assets/wallpapers/OCEAN.jpg',

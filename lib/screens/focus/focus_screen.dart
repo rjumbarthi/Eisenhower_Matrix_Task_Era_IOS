@@ -23,7 +23,6 @@ import '../../widgets/quadrant_card.dart';
 import '../../widgets/task_meta_row.dart';
 import '../../l10n/app_l10n.dart';
 import '../../data/repositories/focus_session_repository.dart';
-import '../../services/dtn_timer.dart';
 
 // SVG constants — stroke="white" so colorFilter drives the final color
 const _kStarSvg = '<svg width="16" height="16" viewBox="0 0 22 22" fill="none" '
@@ -69,9 +68,9 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     final controller = messenger.showSnackBar(SnackBar(
-      content: const Text(
+      content: Text(
         '🧠 Brain Dump ↓  empty your head — Kaal AI sorts it into tasks & goals',
-        style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white),
+        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white),
       ),
       backgroundColor: const Color(0xFF1C1C1E),
       behavior: SnackBarBehavior.floating,
@@ -105,15 +104,15 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const _GoalsStrip(),
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           const TaskMetaRow(),
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           const _DoThisNowCard(),
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           const _QuadGrid(),
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           utilGrid,
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           const _ProgressCard(),
         ],
       ),
@@ -151,21 +150,21 @@ class _GoalsStrip extends ConsumerWidget {
                 children: [
                   Text(
                     AppL10n.of(context).goals.toUpperCase(),
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                         fontWeight: FontWeight.w700, letterSpacing: 0.5,
                         color: colors.ink3, height: 1),
                   ),
                   const Spacer(),
                   Text(
                     '${goals.length} ${AppL10n.of(context).active.toLowerCase()}  ›',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 9,
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                         color: colors.ink3, height: 1),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           // Goal columns — each taps to that goal's detail
           if (shown.isEmpty)
             GestureDetector(
@@ -175,7 +174,7 @@ class _GoalsStrip extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Text(
                   AppL10n.of(context).noGoalsTapAdd,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: colors.ink3),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
                 ),
               ),
             )
@@ -223,17 +222,17 @@ class _GoalCol extends StatelessWidget {
         Text(
           pct,
           style: TextStyle(
-            fontFamily: 'Fraunces',
+            fontFamily: KaalTheme.of(context).type.numberFontFamily,
             fontVariations: const [FontVariation('wght', 700)],
             fontSize: 16,
-            color: color,
+            color: colors.textOrPlain(color),
             height: 1,
           ),
         ),
-        const SizedBox(height: 3),
+        SizedBox(height: 3),
         Text(
           label,
-          style: TextStyle(fontFamily: 'Inter', fontSize: 10,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
               color: colors.ink3, height: 1.2),
           textAlign: TextAlign.center,
           maxLines: 1,
@@ -255,17 +254,15 @@ class _DoThisNowCard extends ConsumerStatefulWidget {
 
 class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
   int  _i       = 0;
-  // The countdown itself lives in dtnTimerProvider (timestamps in prefs) so the
-  // DTN notification's Start/Pause/Done drive the same timer. This only repaints.
+  bool _started = false;
+  bool _paused  = false;
   Timer? _ticker;
+  int _total     = 0; // session length (seconds), from the task's allocated time
+  int _remaining = 0; // counts down to 0
+  int get _elapsed => _total - _remaining;
 
-  @override
-  void initState() {
-    super.initState();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && (ref.read(dtnTimerProvider)?.running ?? false)) setState(() {});
-    });
-  }
+  // Default minutes when a task has no allocated time (matches the focus modal).
+  static int _defaultMins(int q) => switch (q) { 1 => 25, 2 => 50, _ => 15 };
 
   @override
   void dispose() {
@@ -278,25 +275,42 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
 
   // Start the inline focus countdown on the card (one tap — no extra screens).
   void _start(Task task) {
-    ref.read(dtnTimerProvider.notifier).start(
-        task.id, dtnSessionMins(task.timeAllocatedMin, task.quadrant) * 60);
+    final mins = task.timeAllocatedMin ?? _defaultMins(task.quadrant);
+    _ticker?.cancel();
+    setState(() {
+      _started = true;
+      _paused = false;
+      _total = mins * 60;
+      _remaining = _total;
+    });
     // Mirror into the shared tracker so the Time Log shows this exact task.
     ref.read(timeTrackerProvider.notifier).startNew(task.title);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_paused || !mounted) return;
+      if (_remaining > 1) {
+        setState(() => _remaining--);
+      } else {
+        setState(() => _remaining = 0);
+        _ticker?.cancel();
+      }
+    });
   }
 
   void _stopTimer() {
-    ref.read(dtnTimerProvider.notifier).clear();
+    _ticker?.cancel();
+    _ticker = null;
     ref.read(timeTrackerProvider.notifier).stop();
+    if (mounted) setState(() { _started = false; _paused = false; _total = 0; _remaining = 0; });
   }
 
   // Persist the elapsed time as a focus session so the weekly review captures it.
-  void _logSession(Task task, int elapsed) {
-    if (elapsed <= 0) return;
+  void _logSession(Task task) {
+    if (_elapsed <= 0) return;
     ref.read(focusSessionRepositoryProvider).logSession(FocusSessionRecord(
       taskId: task.id,
       quadrant: task.quadrant,
-      startedAt: DateTime.now().subtract(Duration(seconds: elapsed)),
-      durationSeconds: elapsed,
+      startedAt: DateTime.now().subtract(Duration(seconds: _elapsed)),
+      durationSeconds: _elapsed,
       completed: true,
     ));
   }
@@ -309,7 +323,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
     final controller = messenger.showSnackBar(SnackBar(
       content: Text(
         '✓  ${task.title}',
-        style: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white),
+        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white),
         overflow: TextOverflow.ellipsis,
       ),
       backgroundColor: const Color(0xFF1C1C1E),
@@ -319,7 +333,8 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
       duration: const Duration(milliseconds: 2000),
       action: SnackBarAction(
         label: AppL10n.of(context).undo,
-        textColor: KaalColors.acc2,
+        // Fixed-dark snackbar — never colors.textOrPlain here.
+        textColor: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2,
         onPressed: () {
           ref.read(appDatabaseProvider).tasksDao.toggleDone(task.id, false);
         },
@@ -386,13 +401,6 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
     final t = tasks[idx];
     final th = _themeFor(t.quadrant);
 
-    final timer     = ref.watch(dtnTimerProvider);
-    final started   = timer != null && timer.taskId == t.id;
-    final paused    = started && !timer.running;
-    final now       = DateTime.now();
-    final remaining = started ? timer.remainingAt(now) : 0;
-    final elapsed   = started ? timer.elapsedAt(now) : 0;
-
     // "Q1 · Urgent · Overdue · Score 9.2 · 25 min"
     final metaParts = [th.label];
     if (t.isOverdue) metaParts.add(AppL10n.of(context).overdue);
@@ -435,11 +443,11 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                       AppL10n.of(context).doThisNow,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: KaalType.xl,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.45,
-                        color: th.color,
+                        color: colors.textOrPlain(th.color),
                         height: 1,
                       ),
                     ),
@@ -477,7 +485,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                       t.title,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: KaalType.lg,
                         fontWeight: FontWeight.w600,
                         color: colors.ink,
@@ -496,26 +504,26 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    started ? _fmt(remaining) : metaLine,
+                    _started ? _fmt(_remaining) : metaLine,
                     textAlign: TextAlign.center,
-                    style: started
+                    style: _started
                         ? TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
-                            color: th.color,
+                            color: colors.textOrPlain(th.color),
                             height: 1,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           )
                         : TextStyle(
-                            fontFamily: 'Inter',
+                            fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: KaalType.sm,
                             fontWeight: FontWeight.w500,
-                            color: th.color,
+                            color: colors.textOrPlain(th.color),
                             height: 1,
                           ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Row(
                     children: [
                       SizedBox(
@@ -525,32 +533,33 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                           colors: colors,
                           onTap: tasks.length > 1
                               ? () {
-                                  if (started) _stopTimer();
-                                  setState(() => _i = (_i + 1) % tasks.length);
+                                  _ticker?.cancel();
+                                  ref.read(timeTrackerProvider.notifier).stop();
+                                  setState(() {
+                                    _i = (_i + 1) % tasks.length;
+                                    _started = false;
+                                    _paused = false;
+                                    _total = 0;
+                                    _remaining = 0;
+                                  });
                                 }
                               : null,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6),
                       Expanded(
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
-                          child: started
+                          child: _started
                               ? Row(
                                   key: const ValueKey('active'),
                                   children: [
                                     Expanded(
                                       child: GestureDetector(
                                         onTap: () {
-                                          final dtn = ref.read(dtnTimerProvider.notifier);
+                                          setState(() => _paused = !_paused);
                                           final tracker = ref.read(timeTrackerProvider.notifier);
-                                          if (paused) {
-                                            dtn.resume();
-                                            tracker.resume();
-                                          } else {
-                                            dtn.pause();
-                                            tracker.pause();
-                                          }
+                                          _paused ? tracker.pause() : tracker.resume();
                                         },
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(vertical: 7),
@@ -560,17 +569,17 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                           ),
                                           alignment: Alignment.center,
                                           child: Text(
-                                            paused ? AppL10n.of(context).resume : AppL10n.of(context).pauseLabel,
-                                            style: TextStyle(fontFamily: 'Inter', fontSize: KaalType.sm, fontWeight: FontWeight.w600, color: colors.ink2, height: 1),
+                                            _paused ? AppL10n.of(context).resume : AppL10n.of(context).pauseLabel,
+                                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: KaalType.sm, fontWeight: FontWeight.w600, color: colors.ink2, height: 1),
                                           ),
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 5),
+                                    SizedBox(width: 5),
                                     Expanded(
                                       child: GestureDetector(
                                         onTap: () {
-                                          _logSession(t, elapsed);
+                                          _logSession(t);
                                           _markDone(t);
                                           _stopTimer();
                                         },
@@ -583,7 +592,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                           ),
                                           alignment: Alignment.center,
                                           child: Text(AppL10n.of(context).done,
-                                              style: TextStyle(fontFamily: 'Inter', fontSize: KaalType.sm, fontWeight: FontWeight.w700, color: colors.successFg, height: 1)),
+                                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: KaalType.sm, fontWeight: FontWeight.w700, color: colors.successFg, height: 1)),
                                         ),
                                       ),
                                     ),
@@ -602,13 +611,13 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                     alignment: Alignment.center,
                                     child: Text(
                                       AppL10n.of(context).startNow,
-                                      style: TextStyle(fontFamily: 'Inter', fontSize: KaalType.sm, fontWeight: FontWeight.w700, color: th.color, height: 1),
+                                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: KaalType.sm, fontWeight: FontWeight.w700, color: colors.textOrPlain(th.color), height: 1),
                                     ),
                                   ),
                                 ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6),
                       SizedBox(
                         width: 82,
                         child: _DtnSideBtn(
@@ -651,7 +660,7 @@ class _DtnSideBtn extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: colors.ink2,
@@ -683,7 +692,7 @@ class _DtnEmpty extends StatelessWidget {
           Text(
             AppL10n.of(context).doThisNow,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 17,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -691,11 +700,11 @@ class _DtnEmpty extends StatelessWidget {
               height: 1,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             AppL10n.of(context).noTasksDueToday,
             style: TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 15,
               color: colors.ink3,
               height: 1.35,
@@ -719,6 +728,14 @@ class _QuadGrid extends ConsumerWidget {
     final q3 = ref.watch(quadrantTasksProvider(3)).valueOrNull ?? [];
     final q4 = ref.watch(quadrantTasksProvider(4)).valueOrNull ?? [];
     final done = ref.watch(doneTasksProvider).valueOrNull ?? [];
+    final settings = ref.watch(kaalSettingsProvider);
+    final useCovey = settings.qnames == 0;
+    final quadColorsOn = settings.sw('quadColors');
+    final l = AppL10n.of(context);
+    final action1 = useCovey ? l.doNow : l.urgent;
+    final action2 = useCovey ? l.scheduleLabel : l.important;
+    final action3 = l.delegate;
+    final action4 = useCovey ? l.eliminate : l.drop;
 
     double prog(List<Task> active, int quad) {
       final d = done.where((t) => t.quadrant == quad).length;
@@ -740,36 +757,40 @@ class _QuadGrid extends ConsumerWidget {
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: _FocusQuadCard(
-              quadrant: KaalQuadrant.q1, action: AppL10n.of(context).doNow, emoji: '⚡',
+              quadrant: KaalQuadrant.q1, action: action1, emoji: '⚡',
               count: q1.length, overdue: q1Overdue, today: dueToday(q1),
               progressFraction: prog(q1, 1),
               minHeight: 96,
+              coloredStyle: quadColorsOn,
               onTap: () => context.push('/tasks/quad/q1'),
             )),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Expanded(child: _FocusQuadCard(
-              quadrant: KaalQuadrant.q2, action: AppL10n.of(context).scheduleLabel, emoji: '🎯',
+              quadrant: KaalQuadrant.q2, action: action2, emoji: '🎯',
               count: q2.length, today: dueToday(q2),
               progressFraction: prog(q2, 2),
               minHeight: 96,
+              coloredStyle: quadColorsOn,
               onTap: () => context.push('/tasks/quad/q2'),
             )),
           ]),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: _FocusQuadCard(
-              quadrant: KaalQuadrant.q3, action: AppL10n.of(context).delegate, emoji: '🤝',
+              quadrant: KaalQuadrant.q3, action: action3, emoji: '🤝',
               count: q3.length, today: dueToday(q3),
               progressFraction: prog(q3, 3),
+              coloredStyle: quadColorsOn,
               onTap: () => context.push('/tasks/quad/q3'),
             )),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Expanded(child: _FocusQuadCard(
-              quadrant: KaalQuadrant.q4, action: AppL10n.of(context).eliminate, emoji: '🗑',
+              quadrant: KaalQuadrant.q4, action: action4, emoji: '🗑',
               count: q4.length,
               progressFraction: prog(q4, 4),
+              coloredStyle: quadColorsOn,
               onTap: () => context.push('/tasks/quad/q4'),
             )),
           ]),
@@ -795,6 +816,7 @@ class _FocusQuadCard extends StatefulWidget {
   final int today;
   final double progressFraction;
   final double minHeight;
+  final bool coloredStyle;
   final VoidCallback? onTap;
 
   const _FocusQuadCard({
@@ -806,6 +828,7 @@ class _FocusQuadCard extends StatefulWidget {
     this.today = 0,
     required this.progressFraction,
     this.minHeight = 82,
+    this.coloredStyle = true,
     this.onTap,
   });
 
@@ -819,6 +842,19 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
   @override
   Widget build(BuildContext context) {
     final q = widget.quadrant;
+    // coloredStyle (Settings → Tasks → Quad background colors) swaps the bold
+    // per-quad gradient card for a neutral card — matching the rest of this
+    // screen's cards — with the quad's accent color carried by the name text
+    // and progress fill instead of the whole background.
+    final flat = widget.coloredStyle;
+    final colors = KaalTheme.of(context).colors;
+
+    final accentColor = switch (q) {
+      KaalQuadrant.q1 => KaalColors.q1,
+      KaalQuadrant.q2 => KaalColors.q2,
+      KaalQuadrant.q3 => KaalColors.q3,
+      KaalQuadrant.q4 => KaalColors.q4,
+    };
 
     final gradientColors = switch (q) {
       KaalQuadrant.q1 => const [Color(0xB89B1600), Color(0xFFF25022)],
@@ -860,11 +896,14 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
           clipBehavior: Clip.antiAlias,
           constraints: BoxConstraints(minHeight: widget.minHeight),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: gradientColors,
-            ),
+            color: flat ? Colors.transparent : null,
+            gradient: flat
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: gradientColors,
+                  ),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(width: 0.5, color: q.borderColor),
           ),
@@ -881,9 +920,9 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
                       child: Text(widget.emoji,
-                          style: const TextStyle(fontSize: 20, height: 1)),
+                          style: TextStyle(fontSize: 20, height: 1)),
                     ),
-                    const SizedBox(width: 7),
+                    SizedBox(width: 7),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -891,22 +930,22 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
                         children: [
                           Text(
                             '$qNum · ${widget.action}',
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
+                            style: TextStyle(
+                              fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: KaalType.md,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xE6000000),
+                              color: flat ? colors.textOrPlain(accentColor) : const Color(0xE6000000),
                               height: 1,
                             ),
                           ),
-                          const SizedBox(height: 5),
+                          SizedBox(height: 5),
                           Text(
                             metaText,
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
+                            style: TextStyle(
+                              fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: KaalType.sm,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xCC000000),
+                              color: flat ? colors.ink3 : const Color(0xCC000000),
                               height: 1.2,
                             ),
                           ),
@@ -926,22 +965,22 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
                     if (chipLabel != null)
                       Text(
                         chipLabel,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
+                        style: TextStyle(
+                          fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: KaalType.sm,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xCC000000),
+                          color: flat ? colors.ink3 : const Color(0xCC000000),
                           height: 1,
                         ),
                       ),
                     const Spacer(),
                     Text(
                       '${widget.count}',
-                      style: const TextStyle(
-                        fontFamily: 'Fraunces',
-                        fontVariations: [FontVariation('wght', 700)],
+                      style: TextStyle(
+                        fontFamily: KaalTheme.of(context).type.numberFontFamily,
+                        fontVariations: const [FontVariation('wght', 700)],
                         fontSize: KaalType.md,
-                        color: Color(0xD9000000),
+                        color: flat ? colors.ink : const Color(0xD9000000),
                         height: 1,
                       ),
                     ),
@@ -960,20 +999,20 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
                           height: 3,
                           child: Stack(
                             children: [
-                              Container(color: const Color(0x26000000)),
+                              Container(color: flat ? colors.bdr2 : const Color(0x26000000)),
                               FractionallySizedBox(
                                 alignment: Alignment.centerLeft,
                                 widthFactor: widget.progressFraction
                                     .clamp(0.0, 1.0),
-                                child:
-                                    Container(color: const Color(0x73000000)),
+                                child: Container(
+                                    color: flat ? accentColor : const Color(0x73000000)),
                               ),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 40),
+                    SizedBox(width: 40),
                   ],
                 ),
               ),
@@ -1006,7 +1045,7 @@ class _UtilGrid extends StatelessWidget {
           compact: true,
           onTap: () => context.go(KaalRoutes.predictive),
         ))),
-        if (showPeak && showBrain) const SizedBox(width: 6),
+        if (showPeak && showBrain) SizedBox(width: 6),
         if (showBrain) Expanded(child: Builder(builder: (context) => _UtilCard(
           emoji: '🧠', label: AppL10n.of(context).brainDump, meta: AppL10n.of(context).dumpSortLater,
           accentColor: const Color(0xFFBF5AF2),
@@ -1091,9 +1130,9 @@ class _UtilCardState extends State<_UtilCard> {
                             borderRadius: KaalShape.sgrpIcon,
                           ),
                           alignment: Alignment.center,
-                          child: Text(widget.emoji, style: const TextStyle(fontSize: 14)),
+                          child: Text(widget.emoji, style: TextStyle(fontSize: 14)),
                         ),
-                        const SizedBox(width: 7),
+                        SizedBox(width: 7),
                         Expanded(
                           child: Padding(
                             padding: EdgeInsets.only(
@@ -1102,7 +1141,7 @@ class _UtilCardState extends State<_UtilCard> {
                             child: Text(
                               widget.label,
                               style: TextStyle(
-                                fontFamily: 'Inter',
+                                fontFamily: KaalTheme.of(context).fontFamily,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.2,
@@ -1119,7 +1158,7 @@ class _UtilCardState extends State<_UtilCard> {
                     Text(
                       widget.meta,
                       style: TextStyle(
-                        fontFamily: 'Inter',
+                        fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
                         color: colors.ink3,
                         height: 1.2,
@@ -1175,7 +1214,7 @@ class _ProgressCard extends ConsumerWidget {
               Text(
                 l.todaysProgress.toUpperCase(),
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
@@ -1187,7 +1226,7 @@ class _ProgressCard extends ConsumerWidget {
                 child: Text(
                   '$doneToday / $total ${l.tasks.toLowerCase()}',
                   style: TextStyle(
-                    fontFamily: 'Inter',
+                    fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: colors.ink,
@@ -1199,7 +1238,7 @@ class _ProgressCard extends ConsumerWidget {
               Text(
                 '${(pct * 100).round()}%',
                 style: TextStyle(
-                  fontFamily: 'Inter',
+                  fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: colors.successFg,
@@ -1208,7 +1247,7 @@ class _ProgressCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(2),
             child: SizedBox(

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
-// Kaal logo mark. File: assets/logo/kaal_logo.png (PNG, not SVG).
+// Kaal logo mark. File: assets/logo/kaal_logo.png (PNG, not SVG) —
+// Kaal's own brand mark.
 //
 // Usage:
 //   KaalLogo(size: 90)           — Quote Splash (large, centered)
 //   KaalLogo(size: 56)           — Sign In screen
 //   KaalLogo(size: 36)           — Profile page header
 //
-// If a vector version (kaal_logo.svg) is added later, swap Image.asset for
-// SvgPicture.asset and remove the BoxFit constraint.
+// If a vector version is added later, swap Image.asset for SvgPicture.asset
+// and remove the BoxFit constraint.
 class KaalLogo extends StatelessWidget {
   final double size;
 

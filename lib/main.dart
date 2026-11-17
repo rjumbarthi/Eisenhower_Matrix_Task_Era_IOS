@@ -19,6 +19,7 @@ import 'data/reminder.dart';
 import 'data/db_connection.dart' show deleteDatabaseFile;
 import 'data/seed_data.dart';
 import 'data/providers/database_provider.dart';
+import 'data/providers/dtn_provider.dart' show sortDtn;
 import 'routing/app_router.dart';
 import 'routing/routes.dart';
 import 'settings/app_launch_prefs.dart';
@@ -94,7 +95,6 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   await AppLaunchPrefs.recordInstallDate(prefs);
-  _applyTabUnlocks(prefs);
 
   // One-time cleanup: earlier builds seeded demo data. The app now ships empty
   // (kSeedDemoData=false), but an app UPDATE keeps the old database — so a device
@@ -196,20 +196,6 @@ Future<AppDatabase> _openDatabase() async {
   }
 }
 
-// Auto-unlock timed tabs based on days since install.
-// Only sets a key if the user has never touched it (getBool == null).
-// Thresholds: habits=7d, calendar=10d, notes=14d, inbox=14d.
-void _applyTabUnlocks(SharedPreferences prefs) {
-  final days = AppLaunchPrefs.daysSinceInstall(prefs);
-  const thresholds = {'habits': 7, 'calendar': 10, 'notes': 14, 'inbox': 14};
-  for (final entry in thresholds.entries) {
-    final key = 'kaal.toggle.${entry.key}';
-    if (prefs.getBool(key) == null && days >= entry.value) {
-      prefs.setBool(key, true);
-    }
-  }
-}
-
 Future<void> _rescheduleReminders(SharedPreferences prefs) async {
   try {
     final raw = prefs.getStringList('kaal.reminders') ?? const [];
@@ -236,11 +222,19 @@ Future<void> _rescheduleNotifications(AppDatabase db, SharedPreferences prefs) a
       'notifCalendar': prefs.getBool('kaal.toggle.notifCalendar') ?? true,
       'notifInbox':    prefs.getBool('kaal.toggle.notifInbox')    ?? true,
       'notifFocus':    prefs.getBool('kaal.toggle.notifFocus')    ?? true,
-      'notifCheckIn':  prefs.getBool('kaal.toggle.notifCheckIn')  ?? false,
+      'notifQuickActions': prefs.getBool('kaal.toggle.notifQuickActions') ?? false,
     };
+    // No Riverpod ref here (this runs before the widget tree exists) — derive
+    // the current DTN task the same way dtnTaskProvider does, so its own due
+    // reminder isn't double-scheduled alongside the DTN card.
+    final useScore = prefs.getBool('kaal.toggle.scoreRec') ?? true;
+    final dtnCandidates = tasks.where((t) => !t.isDone && t.quadrant <= 3).toList();
+    final dtnSorted = sortDtn(dtnCandidates, useScore: useScore);
+    final dtnTaskId = dtnSorted.isEmpty ? null : dtnSorted.first.id;
     await NotificationService.instance.rescheduleAll(
       tasks: tasks, habits: habits, goals: goals, events: events,
       notifToggles: toggles,
+      dtnTaskId: dtnTaskId,
     );
   } catch (_) {
     // Non-fatal — notifications degrade gracefully if DB read fails at launch.
@@ -271,14 +265,12 @@ String _computeInitialLocation(SharedPreferences prefs) {
   return KaalRoutes.quote;
 }
 
-// Matches AppStrings index order (0-18)
+// Matches AppStrings index order (0-10). Global build — no Indian-language
+// group (see Kaal for that; Kaal targets the global market).
 const _kLocales = [
   Locale('en'), Locale('ja'), Locale('de'), Locale('ko'),
   Locale('fr'), Locale('zh'), Locale('es'), Locale('pt'),
   Locale('it'), Locale('nl'), Locale('ar'),
-  // Indian group (11-18)
-  Locale('hi'), Locale('te'), Locale('ta'), Locale('kn'),
-  Locale('ml'), Locale('mr'), Locale('gu'), Locale('bn'),
 ];
 
 // Ordered to match settings screen accent picker
@@ -289,10 +281,14 @@ const _kAccents = [
   (Color(0xFFBF5AF2), Color(0xFFCF7BFF), Color(0x1FBF5AF2)), // purple
   (Color(0xFFFF2D55), Color(0xFFFF6578), Color(0x1FFF2D55)), // red
   (Color(0xFF00BCD4), Color(0xFF4DD0E1), Color(0x1F00BCD4)), // cyan
+  (Color(0xFF155EEF), Color(0xFF168BFF), Color(0x1F155EEF)), // cobalt (glass theme)
 ];
 
-const _kFontFamilies  = ['Inter', 'Fraunces', 'Inter', 'Inter'];
+const _kFontFamilies  = ['Inter', 'Fraunces', 'Inter', 'Inter', 'Caveat Brush', 'Finger Paint'];
 const _kFontSizeScales = [0.85, 1.0, 1.15, 1.3];
+// Numbers font (stat counts, streaks, timer digits) — picked independently
+// of the general UI font above.
+const _kNumberFontFamilies = ['Fraunces', 'Inter', 'Caveat Brush', 'Finger Paint'];
 
 class KaalApp extends ConsumerStatefulWidget {
   final GoRouter router;
@@ -307,11 +303,13 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Product analytics — honor the opt-out, log the launch, then auto-track
-    // every screen view + back-navigation through the router.
+    // Product analytics — honor the opt-out, log the launch, then snapshot
+    // settings (only actually sent if changed or stale — see AnalyticsService).
     AnalyticsService.instance.setEnabled(ref.read(kaalSettingsProvider).sw('analytics'));
     AnalyticsService.instance.capture('app_open');
-    AnalyticsService.instance.attachToRouter(widget.router);
+    AnalyticsService.instance.captureSettingsSnapshot(
+        settingsAnalyticsProps(ref.read(kaalSettingsProvider)),
+        immediate: true);
     // Pull the server Pro entitlement (Razorpay webhook / store validators) when
     // a session was restored on launch.
     refreshProEntitlement(ref);
@@ -394,13 +392,16 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     };
     final ac  = _kAccents[s.accent.clamp(0, _kAccents.length - 1)];
     final fam = _kFontFamilies[s.font.clamp(0, _kFontFamilies.length - 1)];
+    final numFam = _kNumberFontFamilies[s.numberFont.clamp(0, _kNumberFontFamilies.length - 1)];
     final scale = _kFontSizeScales[s.fontSize.clamp(0, _kFontSizeScales.length - 1)];
 
     final themeData = KaalThemeData.fromMode(
       themeMode,
       accent: ac.$1, accent2: ac.$2, accentBg: ac.$3,
       fontFamily: fam,
+      numberFontFamily: numFam,
       fontSizeScale: scale,
+      plainText: s.sw('plainText'),
     );
 
     return KaalTheme(
@@ -409,8 +410,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
         title: 'Kaal - Focus & Task Planner',
         debugShowCheckedModeBanner: false,
         locale: _kLocales[s.lang.clamp(0, _kLocales.length - 1)],
-        // ja…ar (1-10) are no longer offered; KaalSettings maps them back to English.
-        supportedLocales: [_kLocales[0], ..._kLocales.skip(11)],
+        supportedLocales: _kLocales,
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
