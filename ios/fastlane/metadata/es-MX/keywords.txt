@@ -1,0 +1,1 @@
+pendientes,lista,rutina,calendario,pomodoro,temporizador,prioridad,metas,productividad,organizador

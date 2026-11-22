@@ -20,6 +20,8 @@ class KaalThemeData {
   final KaalThemeMode mode;
   final String fontFamily;
   final double fontSizeScale;
+  // Settings → Display → "Frosted glass": cards blur the wallpaper behind them.
+  final bool glassBlur;
 
   const KaalThemeData({
     required this.colors,
@@ -29,6 +31,7 @@ class KaalThemeData {
     required this.mode,
     this.fontFamily    = 'Inter',
     this.fontSizeScale = 1.0,
+    this.glassBlur     = true,
   });
 
   factory KaalThemeData.fromMode(
@@ -43,19 +46,35 @@ class KaalThemeData {
     // tint in favor of the theme's own ink color (black on light, white on
     // dark/glass) — so no text anywhere reads as colored.
     bool plainText = false,
+    // Settings → Display → "Glass opacity" (0..1, 0.5 = designed default).
+    double glassOpacity = 0.5,
+    // Settings → Display → "High-contrast text".
+    bool contrastText = false,
+    bool glassBlur = true,
   }) {
     final base = switch (mode) {
       KaalThemeMode.glass => KaalColors.glass,
       KaalThemeMode.dark  => KaalColors.dark,
       KaalThemeMode.light => KaalColors.light,
     };
+    final isLight = mode == KaalThemeMode.light;
+    // Below 0.5 fades the surface toward fully clear; above 0.5 blends it
+    // toward a solid backing (deep tint on dark/glass, white on light) so
+    // text gets a steadier background over busy wallpapers.
+    final solid = isLight ? const Color(0xF2FFFFFF) : const Color(0xCC111118);
+    Color op(Color c) => glassOpacity <= 0.5
+        ? c.withValues(alpha: c.a * glassOpacity * 2)
+        : Color.lerp(c, solid, (glassOpacity - 0.5) * 2)!;
     final colors = KaalColors(
       bg: base.bg, appBg: base.appBg,
-      surf: base.surf, surf2: base.surf2, surf3: base.surf3, bdr0: base.bdr0,
-      ink: base.ink, ink2: base.ink2, ink3: base.ink3, ink4: base.ink4,
+      surf: op(base.surf), surf2: base.surf2, surf3: op(base.surf3), bdr0: base.bdr0,
+      ink: base.ink,
+      ink2: contrastText ? base.ink : base.ink2,
+      ink3: contrastText ? base.ink2 : base.ink3,
+      ink4: contrastText ? base.ink2 : base.ink4,
       bdr: base.bdr, bdr2: base.bdr2,
       successFg:  plainText ? base.ink  : base.successFg,
-      labelMuted: plainText ? base.ink3 : base.labelMuted,
+      labelMuted: contrastText ? base.ink2 : plainText ? base.ink3 : base.labelMuted,
       accent:   plainText ? base.ink  : accent,
       accent2:  plainText ? base.ink2 : accent2,
       accentBg: plainText ? Colors.transparent : accentBg,
@@ -69,6 +88,7 @@ class KaalThemeData {
       mode:   mode,
       fontFamily:    fontFamily,
       fontSizeScale: fontSizeScale,
+      glassBlur:     glassBlur,
     );
   }
 }
@@ -94,5 +114,9 @@ class KaalTheme extends InheritedWidget {
       data.colors.accent     != oldWidget.data.colors.accent ||
       data.fontFamily        != oldWidget.data.fontFamily ||
       data.type.numberFontFamily != oldWidget.data.type.numberFontFamily ||
-      data.fontSizeScale     != oldWidget.data.fontSizeScale;
+      data.fontSizeScale     != oldWidget.data.fontSizeScale ||
+      data.glassBlur         != oldWidget.data.glassBlur ||
+      data.colors.surf       != oldWidget.data.colors.surf ||
+      data.colors.ink3       != oldWidget.data.colors.ink3 ||
+      data.colors.plainText  != oldWidget.data.colors.plainText;
 }

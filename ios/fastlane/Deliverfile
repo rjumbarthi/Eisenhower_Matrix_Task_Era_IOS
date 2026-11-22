@@ -1,0 +1,6 @@
+# Upload App Store metadata only (no binary, no screenshots):
+#   cd ios && fastlane deliver --api_key_path /path/to/asc_key.json
+app_identifier "com.port443.kaal"
+skip_binary_upload true
+skip_screenshots true
+force true # skip the HTML preview confirmation

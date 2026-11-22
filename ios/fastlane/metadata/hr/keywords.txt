@@ -1,0 +1,1 @@
+zadaci,popis,rutina,kalendar,pomodoro,mjerač,prioritet,ciljevi,produktivnost,planer,organizator

@@ -53,8 +53,8 @@ account in Google Cloud → grant it **Financial data / View** access in Play Co
 **Identity**
 - Name: **Kaal — Focus & Task Planner**
 - Developer: **Port443 LLC** · Category: **Productivity** · Content rating: **13+** (age gate)
-- Privacy policy URL: `https://port443.llc/kaal/privacy`
-- Support: `https://port443.llc/kaal/support` · Delete account: `https://port443.llc/kaal/delete`
+- Privacy policy URL: `https://apps.port443.llc/kaal/privacy`
+- Support: `https://apps.port443.llc/kaal/support` · Delete account: `https://apps.port443.llc/kaal/delete`
 
 **Short description** (Play, ≤80 chars)
 > Plan, focus & execute with Covey's 4 quadrants — tasks, habits, goals & AI.

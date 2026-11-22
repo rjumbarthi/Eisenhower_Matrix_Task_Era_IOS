@@ -117,9 +117,9 @@ table(["Field", "Value"], [
     ("Package name (Application ID)", "com.port443.kaal"),
     ("App category", "Productivity"),
     ("Default language", "English (United States)"),
-    ("Privacy policy URL", "https://port443.llc/kaal/privacy"),
-    ("Support URL", "https://port443.llc/kaal/support"),
-    ("Account-deletion URL", "https://port443.llc/kaal/delete"),
+    ("Privacy policy URL", "https://apps.port443.llc/kaal/privacy"),
+    ("Support URL", "https://apps.port443.llc/kaal/support"),
+    ("Account-deletion URL", "https://apps.port443.llc/kaal/delete"),
     ("Support email", "kaal_support@port443.llc"),
     ("Monthly subscription ID", "kaal_pro_monthly"),
     ("Annual subscription ID", "kaal_pro_annual"),
@@ -237,7 +237,7 @@ body("Where: Grow → Store presence → Store settings.")
 bullets([
     "App category: Productivity.",
     "Tags: pick relevant ones (productivity, planner, to-do, habits).",
-    "Store listing contact details: email kaal_support@port443.llc, website https://port443.llc/kaal, optional phone.",
+    "Store listing contact details: email kaal_support@port443.llc, website https://apps.port443.llc/kaal, optional phone.",
     "External marketing: leave default unless you run Google Ads.",
 ])
 
@@ -293,7 +293,7 @@ h1("6. App content (policy declarations)")
 body("Where: Policy → App content. Complete EVERY item — each shows a green check when done. Estimated time: 45–60 minutes.")
 
 h2("6.1  Privacy policy")
-field("Privacy policy URL", "https://port443.llc/kaal/privacy")
+field("Privacy policy URL", "https://apps.port443.llc/kaal/privacy")
 
 h2("6.2  App access")
 bullets([
@@ -336,7 +336,7 @@ table(["Data type", "Collected", "Linked to user", "Purpose"], [
 body("Then answer the policy questions:", bold=True)
 bullets([
     "Is all collected data encrypted in transit? → Yes.",
-    "Do you provide a way for users to request data deletion? → Yes (in-app + https://port443.llc/kaal/delete).",
+    "Do you provide a way for users to request data deletion? → Yes (in-app + https://apps.port443.llc/kaal/delete).",
     "Is any data SOLD or shared with third parties? → Not sold. Shared only with service providers (cloud hosting, analytics, ad network) to run the app.",
     "Disclose AI processing: text submitted to AI features is sent to the AI provider (Anthropic/OpenAI) to generate the result.",
 ])
@@ -356,7 +356,7 @@ h2("6.8  Other declarations")
 bullets([
     "Government apps: No.  Financial features: No.  Health: No.  News app: No.  COVID-19 contact tracing: No.",
     "Advertising ID: declare it IS used (matches the AdMob ads + Data Safety).",
-    "Data deletion: provide the in-app path (Profile → Edit profile → Delete account) AND the URL https://port443.llc/kaal/delete.",
+    "Data deletion: provide the in-app path (Profile → Edit profile → Delete account) AND the URL https://apps.port443.llc/kaal/delete.",
 ])
 
 pagebreak()

@@ -23,6 +23,7 @@ import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
 import '../../widgets/google_access_sheet.dart';
+import '../../widgets/support_chat_panel.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -38,7 +39,8 @@ const _svgLink    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none"
 const _svgSync    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 0 1 3.51 13"/></svg>';
 const _svgBell    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
 const _svgTabs    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="3" width="18" height="16" rx="2"/><path d="M2 9h18M7 9v10"/></svg>';
-const _svgInfo    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="9"/><path d="M11 10v5M11 7h.01"/></svg>';
+const _svgChat    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>';
+const _svgInfo    ='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="9"/><path d="M11 10v5M11 7h.01"/></svg>';
 
 // ── Integration service icon SVGs ─────────────────────────────────────────────
 
@@ -329,6 +331,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpSyncData(colors),
         _sgrpNotifications(colors, settings, notifier),
         _sgrpAboutLegal(colors),
+        _sgrpMessageTeam(colors),
         if (isPro) _sgrpKaalPro(colors),
         SizedBox(height: 12),
         Center(
@@ -420,6 +423,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ]),
         ]),
       ),
+    );
+  }
+
+  // Message the team — one-way chat, expands inline (replies go to email).
+  Widget _sgrpMessageTeam(KaalColors colors) {
+    return _Sgrp(
+      isOpen: _open == 10,
+      onToggle: () => _toggle(10),
+      iconBg: const Color(0x1F0A84FF),
+      iconSvg: _svgChat,
+      iconColor: KaalColors.acc2,
+      title: 'Message the team',
+      body: const SupportChatPanel(),
     );
   }
 
@@ -671,6 +687,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   }),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               _DimSliderRow(value: s.wallpaperDim, colors: colors, onChanged: n.setWallpaperDim),
+              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+              _DimSliderRow(
+                label: 'Glass opacity',
+                lowGlyph: '○', highGlyph: '◼',
+                value: s.glassOpacity, colors: colors, onChanged: n.setGlassOpacity,
+              ),
+              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+              _VtRow(
+                label: 'Glass effect',
+                options: const ['Clear', 'Frosted'],
+                selected: s.sw('glassBlur') ? 1 : 0,
+                colors: colors,
+                onTap: (i) => n.toggle('glassBlur', i == 1),
+              ),
+              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+              _VtRow(
+                label: 'Text contrast',
+                options: const ['Standard', 'High'],
+                selected: s.sw('contrastText') ? 1 : 0,
+                colors: colors,
+                onTap: (i) => n.toggle('contrastText', i == 1),
+              ),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -1719,7 +1757,10 @@ class _DimSliderRow extends StatelessWidget {
   final double value;
   final KaalColors colors;
   final ValueChanged<double> onChanged;
-  const _DimSliderRow({required this.value, required this.colors, required this.onChanged});
+  final String? label; // defaults to the localized "Brightness"
+  final String lowGlyph, highGlyph;
+  const _DimSliderRow({required this.value, required this.colors, required this.onChanged,
+      this.label, this.lowGlyph = '☀', this.highGlyph = '●'});
 
   @override
   Widget build(BuildContext context) {
@@ -1728,13 +1769,13 @@ class _DimSliderRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppL10n.of(context).brightness,
+          Text(label ?? AppL10n.of(context).brightness,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                   color: colors.ink, height: 1)),
           SizedBox(height: 8),
           Row(
             children: [
-              Text('☀', style: TextStyle(fontSize: 13, color: colors.ink2)),
+              Text(lowGlyph, style: TextStyle(fontSize: 13, color: colors.ink2)),
               Expanded(
                 child: SliderTheme(
                   data: SliderThemeData(
@@ -1754,7 +1795,7 @@ class _DimSliderRow extends StatelessWidget {
                   ),
                 ),
               ),
-              Text('●', style: TextStyle(fontSize: 10, color: colors.ink2)),
+              Text(highGlyph, style: TextStyle(fontSize: 10, color: colors.ink2)),
             ],
           ),
         ],

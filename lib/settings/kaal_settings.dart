@@ -21,6 +21,7 @@ Map<String, dynamic> settingsAnalyticsProps(KaalSettingsState s) => {
       'qnames': s.qnames,
       'lang': s.lang,
       'wallpaperIndex': s.wallpaperIndex,
+      'glassOpacity': s.glassOpacity,
       'customLabelsCount': s.customLabels.length,
       for (final e in s.toggles.entries) 'toggle_${e.key}': e.value,
     };
@@ -33,6 +34,9 @@ class KaalSettingsState {
   final double dimDark;
   final double dimLight;
   final double dimGlass;
+  // Card/surface opacity, 0..1. 0.5 = the designed default; lower = more
+  // see-through, higher = more solid backing behind text.
+  final double glassOpacity;
   final Map<String, bool> toggles;
   final int theme;
   final int accent;
@@ -58,6 +62,7 @@ class KaalSettingsState {
     this.dimDark  = defaultDimDark,
     this.dimLight = defaultDimLight,
     this.dimGlass = defaultDimGlass,
+    this.glassOpacity = 0.5,
     this.toggles = const {
       'scoreRec':    true, 'quoteSplash': true, 'eodReflect':   true,
       'habits':      true, 'calendar':   true, 'notes':        true, 'inbox':      true,
@@ -78,6 +83,11 @@ class KaalSettingsState {
       // (black on light, white on dark) instead of accent tints — see
       // KaalThemeData.fromMode.
       'plainText': false,
+      // Frosted blur behind glass cards (BackdropFilter).
+      'glassBlur': true,
+      // Lifts secondary/tertiary text to near-primary ink for legibility
+      // over busy wallpapers.
+      'contrastText': false,
     },
     this.theme = 3, // System — follows OS light/dark
     this.accent = 0,
@@ -115,6 +125,7 @@ class KaalSettingsState {
   KaalSettingsState withToggle(String key, bool value) => KaalSettingsState(
     wallpaperIndex: wallpaperIndex,
     dimDark: dimDark, dimLight: dimLight, dimGlass: dimGlass,
+    glassOpacity: glassOpacity,
     toggles: {...toggles, key: value},
     theme: theme, accent: accent, font: font, numberFont: numberFont,
     fontSize: fontSize, lineSpacing: lineSpacing,
@@ -123,6 +134,7 @@ class KaalSettingsState {
 
   KaalSettingsState copyWith({
     int? wallpaperIndex, double? dimDark, double? dimLight, double? dimGlass,
+    double? glassOpacity,
     int? theme, int? accent, int? font, int? numberFont,
     int? fontSize, int? lineSpacing, int? layout, int? qnames, int? lang,
     List<String>? customLabels,
@@ -131,6 +143,7 @@ class KaalSettingsState {
     dimDark:  dimDark  ?? this.dimDark,
     dimLight: dimLight ?? this.dimLight,
     dimGlass: dimGlass ?? this.dimGlass,
+    glassOpacity: glassOpacity ?? this.glassOpacity,
     toggles: toggles,
     theme: theme ?? this.theme,
     accent: accent ?? this.accent,
@@ -153,6 +166,7 @@ class _K {
   static const dimDark      = 'kaal.wallpaperDim.dark';
   static const dimLight     = 'kaal.wallpaperDim.light';
   static const dimGlass     = 'kaal.wallpaperDim.glass';
+  static const glassOpacity = 'kaal.glassOpacity';
   static const theme        = 'kaal.theme';
   static const accent      = 'kaal.accent';
   static const font        = 'kaal.font';
@@ -191,6 +205,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       // the over-washed light theme this feature fixes.
       dimLight: p.getDouble(_K.dimLight) ?? d.dimLight,
       dimGlass: p.getDouble(_K.dimGlass) ?? legacyDim ?? d.dimGlass,
+      glassOpacity: p.getDouble(_K.glassOpacity) ?? d.glassOpacity,
       toggles:        loadedToggles,
       theme:          p.getInt(_K.theme)        ?? d.theme,
       accent:         p.getInt(_K.accent)       ?? d.accent,
@@ -211,6 +226,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       ..setDouble(_K.dimDark,      s.dimDark)
       ..setDouble(_K.dimLight,     s.dimLight)
       ..setDouble(_K.dimGlass,     s.dimGlass)
+      ..setDouble(_K.glassOpacity, s.glassOpacity)
       ..setInt(_K.theme,           s.theme)
       ..setInt(_K.accent,      s.accent)
       ..setInt(_K.font,        s.font)
@@ -291,6 +307,11 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
 
   void setLang(int i) {
     state = state.copyWith(lang: i);
+    _persist(state);
+  }
+
+  void setGlassOpacity(double v) {
+    state = state.copyWith(glassOpacity: v.clamp(0.0, 1.0));
     _persist(state);
   }
 
