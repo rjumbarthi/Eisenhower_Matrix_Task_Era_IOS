@@ -1,0 +1,3 @@
+• Nuevos ajustes de pantalla de vidrio esmerilado, opacidad y contraste del texto
+• Chatea con nuestro equipo directamente desde Configuración
+• Mejoras de rendimiento y estabilidad

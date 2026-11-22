@@ -1,0 +1,3 @@
+• Nuove impostazioni di visualizzazione: vetro smerigliato, opacità e contrasto del testo
+• Chatta con il nostro team direttamente dalle Impostazioni
+• Miglioramenti di prestazioni e stabilità

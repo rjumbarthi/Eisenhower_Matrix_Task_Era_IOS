@@ -1,0 +1,3 @@
+• Nowe ustawienia wyświetlania: matowe szkło, krycie i kontrast tekstu
+• Czatuj z naszym zespołem bezpośrednio z Ustawień
+• Poprawki wydajności i stabilności

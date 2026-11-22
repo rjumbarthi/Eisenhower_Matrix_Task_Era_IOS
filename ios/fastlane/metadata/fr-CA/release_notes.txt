@@ -1,0 +1,3 @@
+• Nouveaux réglages d’affichage : verre dépoli, opacité et contraste du texte
+• Discutez avec notre équipe directement depuis les Réglages
+• Améliorations des performances et de la stabilité

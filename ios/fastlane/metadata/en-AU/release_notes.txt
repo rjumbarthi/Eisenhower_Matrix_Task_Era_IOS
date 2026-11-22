@@ -1,0 +1,3 @@
+• New frosted glass, opacity and text-contrast display settings
+• Chat with our team right from Settings
+• Performance and stability improvements

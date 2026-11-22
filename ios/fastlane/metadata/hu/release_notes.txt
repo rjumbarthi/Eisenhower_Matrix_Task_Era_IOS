@@ -1,0 +1,3 @@
+• Új kijelzőbeállítások: matt üveg, átlátszatlanság és szövegkontraszt
+• Csevegj a csapatunkkal közvetlenül a Beállításokból
+• Teljesítmény- és stabilitásjavítások

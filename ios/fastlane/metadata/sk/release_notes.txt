@@ -1,0 +1,3 @@
+• Nové nastavenia zobrazenia: matné sklo, priehľadnosť a kontrast textu
+• Píšte nášmu tímu priamo z Nastavení
+• Vylepšenia výkonu a stability

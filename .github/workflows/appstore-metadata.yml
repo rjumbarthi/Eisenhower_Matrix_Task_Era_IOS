@@ -1,0 +1,33 @@
+name: App Store metadata
+
+# Uploads ios/fastlane/metadata (all locales: name, subtitle, description,
+# keywords, What's New, support/privacy URLs) to App Store Connect.
+# No binary, no screenshots, no submission.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ios/fastlane/metadata/**
+      - ios/fastlane/Deliverfile
+
+jobs:
+  deliver:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write App Store Connect API key
+        env:
+          KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
+          ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+          KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          python3 -c 'import json,os; json.dump({"key_id":os.environ["KEY_ID"],"issuer_id":os.environ["ISSUER_ID"],"key":os.environ["KEY"],"in_house":False}, open(os.path.join(os.environ["RUNNER_TEMP"],"asc_key.json"),"w"))'
+
+      - name: Upload metadata
+        working-directory: ios
+        run: |
+          fastlane deliver \
+            --api_key_path "$RUNNER_TEMP/asc_key.json" \
+            --app_version "$(grep '^version:' ../pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')"

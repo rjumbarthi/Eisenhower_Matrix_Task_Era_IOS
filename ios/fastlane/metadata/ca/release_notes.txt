@@ -1,0 +1,3 @@
+• Nous ajustos de pantalla de vidre esmerilat, opacitat i contrast del text
+• Xateja amb el nostre equip directament des de Configuració
+• Millores de rendiment i estabilitat

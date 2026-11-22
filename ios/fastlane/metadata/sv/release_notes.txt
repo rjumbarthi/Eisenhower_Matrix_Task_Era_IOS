@@ -1,0 +1,3 @@
+• Nya visningsinställningar för frostat glas, opacitet och textkontrast
+• Chatta med vårt team direkt från Inställningar
+• Förbättringar av prestanda och stabilitet

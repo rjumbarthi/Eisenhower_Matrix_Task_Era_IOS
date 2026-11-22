@@ -1,0 +1,3 @@
+• Novas definições de ecrã: vidro fosco, opacidade e contraste do texto
+• Fale com a nossa equipa diretamente nas Definições
+• Melhorias de desempenho e estabilidade

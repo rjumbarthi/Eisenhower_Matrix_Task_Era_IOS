@@ -1,0 +1,3 @@
+• Nieuwe weergave-instellingen voor matglas, dekking en tekstcontrast
+• Chat met ons team rechtstreeks vanuit Instellingen
+• Verbeteringen in prestaties en stabiliteit

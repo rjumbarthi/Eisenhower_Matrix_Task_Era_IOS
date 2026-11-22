@@ -1,0 +1,3 @@
+• Pengaturan tampilan baru untuk kaca buram, opasitas, dan kontras teks
+• Chat dengan tim kami langsung dari Pengaturan
+• Peningkatan performa dan stabilitas
