@@ -1,31 +1,39 @@
-// support-message
-// Settings → "Message the team". Stores a one-way support message and emails it
-// to the team via Resend with reply_to = the user's email, so the team simply
-// hits Reply in their inbox. Users never see replies in-app.
+// support-message — in-app two-way support chat (Settings → "Message the team").
 //
-// Signed-in users: email is taken from their JWT (body email ignored).
-// Local-only (guest) users: must supply a valid email in the body.
+// Users chat with the team inside the app. Each user message triggers an email
+// NOTIFICATION to the support inbox; the team then replies IN-APP by signing in
+// to TaskEra with the support account (SUPPORT_ADMIN_EMAIL), which unlocks the
+// team inbox. Users never receive emails.
 //
-// Deploy with:  supabase functions deploy support-message --no-verify-jwt
-// (guests have no session; we verify the JWT ourselves when one is present.)
+// Thread identity:
+//   • signed-in user → thread_key = auth user id (from JWT, body ignored)
+//   • guest          → thread_key = 'g:<uuid>' generated on-device (unguessable)
 //
-// Secrets: RESEND_API_KEY (required), SUPPORT_TO (default taskera_support@port443.llc),
-//          SUPPORT_FROM (a Resend-verified sender, default "TaskEra Support <support@port443.llc>").
+// Actions (POST JSON { action, ... }):
+//   send         { message, thread_key?, platform?, app_version? }
+//   thread       { thread_key? }                    → caller's messages
+//   admin_threads                                    → team inbox (admin only)
+//   admin_thread { thread_key }                     → one conversation (admin)
+//   admin_reply  { thread_key, message }            → team reply (admin)
+//
+// Deploy: verify_jwt = false (guests have no session; JWT is checked here).
+// Secrets: RESEND_API_KEY, SUPPORT_TO / SUPPORT_ADMIN_EMAIL
+//          (default taskera_support@port443.llc), SUPPORT_FROM (Resend sender).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { ...cors, "Content-Type": "application/json" },
   });
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const GUEST_RE = /^g:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_PER_HOUR = 10;
+const COLS = "id, sender, message, created_at";
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) =>
@@ -38,57 +46,129 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const message = String(body.message ?? "").trim();
-    const platform = String(body.platform ?? "").slice(0, 20);
-    const appVersion = String(body.app_version ?? "").slice(0, 40);
-    if (!message) return json({ error: "Message is empty" }, 400);
-    if (message.length > 4000) return json({ error: "Message is too long" }, 400);
+    const action = String(body.action ?? "send");
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    const db = admin.schema("taskera");
+    const supportEmail = (Deno.env.get("SUPPORT_ADMIN_EMAIL") ?? "taskera_support@port443.llc").toLowerCase();
 
-    // Prefer the authenticated user's identity; fall back to guest email.
-    let userId: string | null = null;
-    let email = "";
+    // Caller identity (JWT verified here, never trusted from the body).
+    let user: { id: string; email?: string; email_confirmed_at?: string } | null = null;
     const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "").trim();
     if (jwt) {
       const { data } = await admin.auth.getUser(jwt);
-      if (data?.user) {
-        userId = data.user.id;
-        email = data.user.email ?? "";
+      if (data?.user) user = data.user;
+    }
+    const isAdmin = !!user && !!user.email_confirmed_at &&
+      (user.email ?? "").toLowerCase() === supportEmail;
+
+    const readMessage = () => {
+      const m = String(body.message ?? "").trim();
+      if (!m) throw new HttpError(400, "Message is empty");
+      if (m.length > 4000) throw new HttpError(400, "Message is too long");
+      return m;
+    };
+
+    // Caller's own thread key.
+    const ownThread = (): string => {
+      if (user) return user.id;
+      const k = String(body.thread_key ?? "");
+      if (!GUEST_RE.test(k)) throw new HttpError(400, "Missing conversation id");
+      return k;
+    };
+
+    // ── Admin (team) actions ────────────────────────────────────────────────
+    if (action.startsWith("admin_")) {
+      if (!isAdmin) return json({ error: "Not authorized" }, 403);
+
+      if (action === "admin_threads") {
+        const { data, error } = await db.from("support_messages")
+          .select("thread_key, email, sender, message, created_at, seen_by_team, platform, app_version")
+          .order("created_at", { ascending: false })
+          .limit(1000);
+        if (error) return json({ error: error.message }, 500);
+        const threads = new Map<string, Record<string, unknown>>();
+        for (const r of data ?? []) {
+          let t = threads.get(r.thread_key);
+          if (!t) {
+            t = {
+              thread_key: r.thread_key, email: r.email, last_message: r.message,
+              last_sender: r.sender, last_at: r.created_at, unread: 0,
+              platform: r.platform, app_version: r.app_version,
+            };
+            threads.set(r.thread_key, t);
+          }
+          if (!t.email && r.email) t.email = r.email;
+          if (r.sender === "user" && !r.seen_by_team) t.unread = (t.unread as number) + 1;
+        }
+        return json({ ok: true, threads: [...threads.values()] });
       }
-    }
-    if (!email) email = String(body.email ?? "").trim().toLowerCase();
-    if (!EMAIL_RE.test(email) || email.length > 254) {
-      return json({ error: "A valid email is required so we can reply" }, 400);
+
+      const key = String(body.thread_key ?? "");
+      if (!key) return json({ error: "Missing thread_key" }, 400);
+
+      if (action === "admin_thread") {
+        const { data, error } = await db.from("support_messages").select(COLS)
+          .eq("thread_key", key).order("created_at", { ascending: true });
+        if (error) return json({ error: error.message }, 500);
+        await db.from("support_messages").update({ seen_by_team: true })
+          .eq("thread_key", key).eq("sender", "user").eq("seen_by_team", false);
+        return json({ ok: true, messages: data });
+      }
+
+      if (action === "admin_reply") {
+        const message = readMessage();
+        const { data, error } = await db.from("support_messages")
+          .insert({ thread_key: key, sender: "team", message, seen_by_team: true })
+          .select(COLS).single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ ok: true, message: data });
+      }
+      return json({ error: "Unknown action" }, 400);
     }
 
-    const db = admin.schema("taskera");
+    // ── User actions ───────────────────────────────────────────────────────
+    const threadKey = ownThread();
 
-    // Basic abuse guard.
+    if (action === "thread") {
+      const { data, error } = await db.from("support_messages").select(COLS)
+        .eq("thread_key", threadKey).order("created_at", { ascending: true });
+      if (error) return json({ error: error.message }, 500);
+      await db.from("support_messages").update({ seen_by_user: true })
+        .eq("thread_key", threadKey).eq("sender", "team").eq("seen_by_user", false);
+      return json({ ok: true, messages: data, is_admin: isAdmin });
+    }
+
+    if (action !== "send") return json({ error: "Unknown action" }, 400);
+
+    const message = readMessage();
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count } = await db
-      .from("support_messages")
+    const { count } = await db.from("support_messages")
       .select("id", { count: "exact", head: true })
-      .eq("email", email)
-      .gte("created_at", since);
+      .eq("thread_key", threadKey).eq("sender", "user").gte("created_at", since);
     if ((count ?? 0) >= MAX_PER_HOUR) {
       return json({ error: "Too many messages — please try again later" }, 429);
     }
 
-    const { data: row, error: insErr } = await db
-      .from("support_messages")
-      .insert({ user_id: userId, email, message, platform, app_version: appVersion })
-      .select("id")
-      .single();
+    const platform = String(body.platform ?? "").slice(0, 20);
+    const appVersion = String(body.app_version ?? "").slice(0, 40);
+    const { data: row, error: insErr } = await db.from("support_messages")
+      .insert({
+        thread_key: threadKey, sender: "user", message,
+        user_id: user?.id ?? null, email: user?.email ?? null,
+        platform, app_version: appVersion, seen_by_user: true,
+      })
+      .select(COLS).single();
     if (insErr) return json({ error: insErr.message }, 500);
 
-    const to = Deno.env.get("SUPPORT_TO") ?? "taskera_support@port443.llc";
+    // Notify the team inbox only (no reply-to — the team answers in-app).
+    const to = Deno.env.get("SUPPORT_TO") ?? supportEmail;
     const from = Deno.env.get("SUPPORT_FROM") ?? "TaskEra Support <support@port443.llc>";
+    const who = user?.email ? `${user.email}` : "Guest user";
     const preview = message.length > 60 ? `${message.slice(0, 60)}…` : message;
-
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -98,28 +178,31 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from,
         to: [to],
-        reply_to: email,
-        subject: `[TaskEra Support #${row.id}] ${preview}`,
+        subject: `[TaskEra Support] ${who}: ${preview}`,
         text:
-          `${message}\n\n—\nFrom: ${email}${userId ? ` (user ${userId})` : " (guest)"}\n` +
-          `Platform: ${platform || "?"} · App ${appVersion || "?"}\n\nReply to this email to answer the user.`,
+          `${message}\n\n—\nFrom: ${who} · ${platform || "?"} · App ${appVersion || "?"}\n\n` +
+          `Reply in the TaskEra app: sign in as ${supportEmail} → Settings → Message the team.`,
         html:
           `<div style="font-family:system-ui,sans-serif;font-size:14px;white-space:pre-wrap">${esc(message)}</div>` +
           `<hr><p style="font-family:system-ui,sans-serif;font-size:12px;color:#666">` +
-          `From: ${esc(email)}${userId ? ` (user ${esc(userId)})` : " (guest)"}<br>` +
-          `Platform: ${esc(platform || "?")} · App ${esc(appVersion || "?")}<br>` +
-          `Reply to this email to answer the user.</p>`,
+          `From: ${esc(who)} · ${esc(platform || "?")} · App ${esc(appVersion || "?")}<br>` +
+          `Reply in the TaskEra app: sign in as ${esc(supportEmail)} → Settings → Message the team.</p>`,
       }),
     });
-
-    if (!res.ok) {
-      // Message is saved; team can still see it in the table.
+    if (res.ok) {
+      await db.from("support_messages").update({ emailed: true }).eq("id", row.id);
+    } else {
       console.error("Resend failed", res.status, await res.text());
-      return json({ ok: true, id: row.id, emailed: false });
     }
-    await db.from("support_messages").update({ emailed: true }).eq("id", row.id);
-    return json({ ok: true, id: row.id, emailed: true });
+    return json({ ok: true, message: row });
   } catch (err) {
+    if (err instanceof HttpError) return json({ error: err.message }, err.status);
     return json({ error: String(err) }, 500);
   }
 });
+
+class HttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
