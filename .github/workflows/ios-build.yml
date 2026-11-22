@@ -196,10 +196,11 @@ jobs:
         run: |
           set -e
 
+          # Build number comes from pubspec.yaml (version: X.Y.Z+N). Bump +N
+          # before each TestFlight upload — Apple rejects a repeated build number.
           flutter build ios \
             --release \
-            --no-codesign \
-            --build-number=30
+            --no-codesign
 
       - name: Archive Kaal
         run: |
