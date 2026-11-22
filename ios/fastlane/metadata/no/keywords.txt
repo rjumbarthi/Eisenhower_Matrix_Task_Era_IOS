@@ -1,0 +1,1 @@
+oppgaver,liste,rutine,planlegger,pomodoro,tidtaker,prioritet,mål,produktivitet,huskeliste

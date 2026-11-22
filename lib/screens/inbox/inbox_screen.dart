@@ -10,6 +10,7 @@ import '../../data/database.dart'
 import '../../data/providers/feature_flags_provider.dart';
 import '../../data/providers/database_provider.dart';
 import '../../services/google_service.dart';
+import '../../services/review_prompt_service.dart';
 import '../../widgets/google_access_sheet.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
@@ -1063,6 +1064,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
           isInvite: const Value(true),
           eventDate: Value(s.when),
         ));
+        unawaited(ReviewPromptService.onEventCreated());
         where = 'Calendar';
     }
     if (!mounted) return;

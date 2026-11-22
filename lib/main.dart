@@ -402,6 +402,9 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
       numberFontFamily: numFam,
       fontSizeScale: scale,
       plainText: s.sw('plainText'),
+      glassOpacity: s.glassOpacity,
+      contrastText: s.sw('contrastText'),
+      glassBlur: s.sw('glassBlur'),
     );
 
     return KaalTheme(

@@ -29,7 +29,7 @@ workflows:
         bundle_identifier: com.port443.kaal
       vars:
         # App Store Connect numeric Apple ID of the app record (fill this in).
-        APP_STORE_APP_ID: 0000000000
+        APP_STORE_APP_ID: 6802057725
         BUNDLE_ID: "com.port443.kaal"
       flutter: stable
       xcode: latest

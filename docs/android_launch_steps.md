@@ -69,7 +69,7 @@ flutter build appbundle --release
 ```
 Upload `build/app/outputs/bundle/release/app-release.aab` to **Testing → Internal testing** first (faster review, lets you test IAP).
 **d.** **Store listing** — use the copy in `go_live.md §5` (name, short/full description). Add: app icon (512×512), feature graphic (1024×500), ≥2 phone screenshots (≥1080×1920 — regenerate with the screenshot harness, see `go_live.md §5`).
-**e.** **Content rating** questionnaire → results in **13+** (you have an age gate). **Target audience** → 13+. **Data Safety** form → fill from the table in `go_live.md §5`. **Privacy policy** URL: `https://port443.llc/kaal/privacy`. **App access:** if review needs to log in, provide a test account or note the "Skip — use local storage" option.
+**e.** **Content rating** questionnaire → results in **13+** (you have an age gate). **Target audience** → 13+. **Data Safety** form → fill from the table in `go_live.md §5`. **Privacy policy** URL: `https://apps.port443.llc/kaal/privacy`. **App access:** if review needs to log in, provide a test account or note the "Skip — use local storage" option.
 **f.** **Subscriptions** — Monetize → Products → Subscriptions:
    - Create **`kaal_pro_monthly`** → base plan "monthly" (auto-renewing, P1M). Set prices per country to match the tiers (US $2.99, … India $0.99). Add an **intro offer** = first month $1.99 (tier 1) etc.
    - Create **`kaal_pro_annual`** → base plan "annual" (P1Y) at the 40%-off yearly price; add the free-trial/intro offer.

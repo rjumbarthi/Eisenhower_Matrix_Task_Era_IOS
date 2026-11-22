@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/database.dart' show CalendarEventsCompanion;
 import '../../data/providers/database_provider.dart';
 import '../../l10n/app_l10n.dart';
+import '../../services/review_prompt_service.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -132,6 +135,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
       await dao.updateEvent(_id!, companion);
     } else {
       await dao.insertEvent(companion);
+      unawaited(ReviewPromptService.onEventCreated());
     }
     if (mounted) context.pop();
   }

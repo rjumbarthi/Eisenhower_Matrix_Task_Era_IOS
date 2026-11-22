@@ -19,9 +19,9 @@ matching console screen. Generated assets live in `/playstore`.
 | Developer name | `Port443 LLC` |
 | Category | Productivity |
 | Email | `r@port443.llc` |
-| Privacy policy | `https://port443.llc/kaal/privacy` |
-| Support URL | `https://port443.llc/kaal/support` |
-| Delete-account URL | `https://port443.llc/kaal/delete` |
+| Privacy policy | `https://apps.port443.llc/kaal/privacy` |
+| Support URL | `https://apps.port443.llc/kaal/support` |
+| Delete-account URL | `https://apps.port443.llc/kaal/delete` |
 
 ### Short description (≤80 chars)
 ```
@@ -116,7 +116,7 @@ yet (generic link has no `user_id`), so keep Play IAP as the primary path on And
 
 - **Data sold:** No
 - **Encrypted in transit:** Yes
-- **Account deletion available:** Yes → `https://port443.llc/kaal/delete`
+- **Account deletion available:** Yes → `https://apps.port443.llc/kaal/delete`
 - ⚠️ **Disclose:** note/task text is sent to the AI provider (Anthropic/OpenAI, or the user's
   own key) when AI features are used.
 

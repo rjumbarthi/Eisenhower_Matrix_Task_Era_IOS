@@ -21,6 +21,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../widgets/quadrant_card.dart';
 import '../../widgets/task_meta_row.dart';
+import '../../widgets/tracing_border.dart';
 import '../../l10n/app_l10n.dart';
 import '../../data/repositories/focus_session_repository.dart';
 
@@ -352,22 +353,22 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
       _themeFor(int q) => switch (q) {
             1 => (
                 color: KaalColors.q1,
-                bg: const Color(0x12F25022),
-                border: const Color(0x4DF25022),
+                bg: const Color(0x09F25022),
+                border: const Color(0x99F25022),
                 iconBg: const Color(0x1FF25022),
                 label: 'Q1 · Urgent'
               ),
             2 => (
                 color: KaalColors.q2,
-                bg: const Color(0x127FBA00),
-                border: const Color(0x4D7FBA00),
+                bg: const Color(0x097FBA00),
+                border: const Color(0x997FBA00),
                 iconBg: const Color(0x1F7FBA00),
                 label: 'Q2 · Important'
               ),
             _ => (
                 color: KaalColors.q3,
-                bg: const Color(0x1200A4EF),
-                border: const Color(0x4D00A4EF),
+                bg: const Color(0x0900A4EF),
+                border: const Color(0x9900A4EF),
                 iconBg: const Color(0x1F00A4EF),
                 label: 'Q3 · Delegate'
               ),
@@ -410,7 +411,10 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
 
     return SizedBox(
       height: 178,
-      child: AnimatedContainer(
+      child: TracingBorder(
+        color: th.border,
+        radius: 14,
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
@@ -633,6 +637,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

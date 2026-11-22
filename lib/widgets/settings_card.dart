@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/kaal_shape.dart';
 import '../theme/kaal_theme.dart';
+import 'glass_card.dart';
 
 /// B4 — Wraps a list of SettingsRows in a glass card with hairline dividers between rows.
 class SettingsCard extends StatelessWidget {
@@ -11,7 +12,9 @@ class SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return Container(
+    return Frosted(
+      borderRadius: KaalShape.card,
+      child: Container(
       decoration: BoxDecoration(
         color: colors.surf,
         borderRadius: KaalShape.card,
@@ -29,6 +32,7 @@ class SettingsCard extends StatelessWidget {
             ],
           ],
         ),
+      ),
       ),
     );
   }

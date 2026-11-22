@@ -70,13 +70,13 @@ class KaalColors {
   static const glass = KaalColors(
     bg:    Colors.transparent,
     appBg: Color(0xFF0D0D14),
-    surf:  Color(0x17FFFFFF), // rgba(255,255,255,.09)
+    surf:  Color(0x21FFFFFF), // rgba(255,255,255,.13)
     surf3: Color(0x2EFFFFFF), // rgba(255,255,255,.18)
     ink:   Color(0xFFF2F2F7),
     ink2:  Color(0xFFC8C8D0),
-    ink3:  Color(0xFF7A7A86),
-    ink4:  Color(0xFF4A4A56),
-    bdr:   Color(0x24FFFFFF), // rgba(255,255,255,.14)
+    ink3:  Color(0xFFA6A6B0),
+    ink4:  Color(0xFF7E7E8A),
+    bdr:   Color(0x2EFFFFFF), // rgba(255,255,255,.18)
     bdr2:  Color(0x38FFFFFF), // rgba(255,255,255,.22)
   );
 
@@ -86,13 +86,13 @@ class KaalColors {
   static const dark = KaalColors(
     bg:    Colors.transparent, // wallpaper + dark scrim shows through
     appBg: Color(0xFF0A0A0C),  // fallback when wallpaper is off
-    surf:  Color(0x17FFFFFF), // rgba(255,255,255,.09)
+    surf:  Color(0x21FFFFFF), // rgba(255,255,255,.13)
     surf3: Color(0x2EFFFFFF), // rgba(255,255,255,.18)
     ink:   Color(0xFFF2F2F7),
     ink2:  Color(0xFFC8C8D0),
-    ink3:  Color(0xFF8A8A94),
-    ink4:  Color(0xFF55555E),
-    bdr:   Color(0x24FFFFFF), // rgba(255,255,255,.14)
+    ink3:  Color(0xFFA6A6B0),
+    ink4:  Color(0xFF7E7E8A),
+    bdr:   Color(0x2EFFFFFF), // rgba(255,255,255,.18)
     bdr2:  Color(0x38FFFFFF), // rgba(255,255,255,.22)
   );
 
@@ -108,8 +108,8 @@ class KaalColors {
     surf3: Color(0xB8FFFFFF), // rgba(255,255,255,.72)
     ink:   Color(0xFF111113),
     ink2:  Color(0xFF2C2C2E),
-    ink3:  Color(0xFF5A5A5E),
-    ink4:  Color(0xFF8A8A90),
+    ink3:  Color(0xFF48484C),
+    ink4:  Color(0xFF68686E),
     bdr:   Color(0x24000000), // rgba(0,0,0,.14)
     bdr2:  Color(0x3B000000), // rgba(0,0,0,.23)
     // Darkened so they remain legible on the bright translucent surfaces.
