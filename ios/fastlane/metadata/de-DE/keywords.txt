@@ -1,1 +1,1 @@
-aufgaben,liste,routine,kalender,pomodoro,timer,priorität,ziele,produktivität,organizer,zeitplan
+aufgaben,routine,pomodoro,timer,ziele,zeitplan,tagesplaner,lernplan,zeitmanagement,habit,tracker

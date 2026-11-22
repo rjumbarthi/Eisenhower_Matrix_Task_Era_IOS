@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+    # Store-listing-only changes are handled by appstore-metadata.yml.
+    paths-ignore:
+      - ios/fastlane/**
+      - .github/workflows/appstore-metadata.yml
 
 permissions:
   contents: read
