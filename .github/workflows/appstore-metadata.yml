@@ -5,6 +5,11 @@ name: App Store metadata
 # No binary, no screenshots, no submission.
 on:
   workflow_dispatch:
+    inputs:
+      submit:
+        description: "Also attach the pubspec build and submit for App Review (manual release)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -27,7 +32,16 @@ jobs:
 
       - name: Upload metadata
         working-directory: ios
+        env:
+          SUBMIT: ${{ inputs.submit && 'true' || 'false' }}
         run: |
+          VER=$(grep '^version:' ../pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')
+          BUILD=$(grep '^version:' ../pubspec.yaml | sed -E 's/.*\+([0-9]+).*/\1/')
+          EXTRA=""
+          if [ "$SUBMIT" = "true" ]; then
+            # Attach build $BUILD and send to App Review; release stays manual.
+            EXTRA="--submit_for_review true --build_number $BUILD --automatic_release false"
+          fi
           fastlane deliver \
             --api_key_path "$RUNNER_TEMP/asc_key.json" \
-            --app_version "$(grep '^version:' ../pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')"
+            --app_version "$VER" $EXTRA
