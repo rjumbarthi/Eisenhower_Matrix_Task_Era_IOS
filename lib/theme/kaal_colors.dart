@@ -66,6 +66,18 @@ class KaalColors {
   // `colors.textOrPlain(quadColor)` so the toggle reaches every such spot.
   Color textOrPlain(Color semantic) => plainText ? ink : semantic;
 
+  // Like textOrPlain, but guarantees the semantic colour is legible as TEXT on
+  // this theme: bright accents (sky blue, Q4 yellow, Q2 green) wash out on the
+  // light theme's white surfaces, so there they are darkened. Dark/glass
+  // themes keep the colour as-is (it already reads well on dark backings).
+  Color readable(Color semantic) {
+    if (plainText) return ink;
+    final lightTheme = ink.computeLuminance() < 0.5;
+    if (!lightTheme) return semantic;
+    final hsl = HSLColor.fromColor(semantic.withValues(alpha: 1));
+    return hsl.withLightness((hsl.lightness * 0.6).clamp(0.0, 0.38)).toColor();
+  }
+
   // Glass theme — wallpaper shows through translucent surfaces
   static const glass = KaalColors(
     bg:    Colors.transparent,

@@ -255,10 +255,15 @@ class _EmptyState extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        // Tint composited over the glass surface so the card has a backing on
+        // bright wallpapers (and follows the Glass opacity setting).
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0x1A5856D6), Color(0x1F0A84FF)],
+          colors: [
+            Color.alphaBlend(const Color(0x1A5856D6), colors.surf),
+            Color.alphaBlend(const Color(0x1F0A84FF), colors.surf),
+          ],
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(width: 0.5, color: const Color(0x400A84FF)),
@@ -272,7 +277,7 @@ class _EmptyState extends StatelessWidget {
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: KaalColors.acc2,
+              color: colors.readable(KaalColors.acc2),
               height: 1.2,
             ),
           ),
@@ -308,10 +313,15 @@ class _PeakWindowsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        // Tint composited over the glass surface so the card has a backing on
+        // bright wallpapers (and follows the Glass opacity setting).
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0x1A5856D6), Color(0x1F0A84FF)],
+          colors: [
+            Color.alphaBlend(const Color(0x1A5856D6), colors.surf),
+            Color.alphaBlend(const Color(0x1F0A84FF), colors.surf),
+          ],
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(width: 0.5, color: const Color(0x400A84FF)),
@@ -326,7 +336,7 @@ class _PeakWindowsCard extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.4,
-              color: KaalColors.acc2,
+              color: colors.readable(KaalColors.acc2),
               height: 1,
             ),
           ),
@@ -421,7 +431,7 @@ class _TimeRow extends StatelessWidget {
             fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: colors.textOrPlain(badgeColor),
+            color: colors.readable(badgeColor),
             height: 1,
           ),
         ),
@@ -452,7 +462,7 @@ class _RecommendCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: Colors.transparent,
+        color: colors.surf, // backing so text stays legible on any wallpaper
         borderRadius: BorderRadius.circular(12),
         border: Border.all(width: 0.5, color: borderColor),
       ),
@@ -465,7 +475,7 @@ class _RecommendCard extends StatelessWidget {
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: colors.textOrPlain(titleColor),
+              color: colors.readable(titleColor),
               height: 1.2,
             ),
           ),
@@ -502,7 +512,7 @@ class _FooterCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: Colors.transparent,
+        color: colors.surf2, // backing so the caption stays legible on bright wallpapers
         borderRadius: BorderRadius.circular(10),
         border: Border.all(width: 0.5, color: colors.bdr),
       ),

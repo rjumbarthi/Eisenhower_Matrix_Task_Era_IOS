@@ -7,15 +7,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/database.dart';
 import '../../data/providers/database_provider.dart';
+import '../../l10n/app_l10n.dart';
+import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
-import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/wallpaper_background.dart';
 
-// Single-screen onboarding — every persona option (language, who, focus style,
+// Single-screen onboarding — every persona option (who, focus style,
 // peak hours, first task) stacked on one scrollable page with a Skip. Age/Terms
 // consent is folded into the primary action. The Pro upsell now lives on the
 // PaywallScreen shown right after (mandatory for skip-auth / local-storage
@@ -29,7 +30,6 @@ class OnboardScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardScreenState extends ConsumerState<OnboardScreen> {
-  int _langIdx = 0;
   int? _role;
   int? _focus;
   int? _peak;
@@ -37,36 +37,22 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   bool _saving = false;
   final _taskCtrl = TextEditingController();
 
-  static const _worldLangs = [
-    'English', '日本語', 'Deutsch', '한국어', 'Français',
-    '中文', 'Español', 'Português', 'Italiano', 'Nederlands', 'العربية',
+  // Emojis only — titles/subtitles are localized (OnboardingStrings).
+  static const _roleEmoji  = ['💼', '📚', '🚀', '⚡', '💪'];
+  static const _focusEmoji = ['🎯', '🍅', '✅', '🌊'];
+  static const _peakEmoji  = ['🌅', '☀️', '🌤', '🌙'];
+  static const _quadColors = [
+    (bg: Color(0x1AF25022), border: Color(0x40F25022), color: KaalColors.q1),
+    (bg: Color(0x1A7FBA00), border: Color(0x407FBA00), color: KaalColors.q2),
+    (bg: Color(0x1400A4EF), border: Color(0x3300A4EF), color: KaalColors.q3),
+    (bg: Color(0x14FFB900), border: Color(0x33FFB900), color: KaalColors.q4),
   ];
 
-  static const _roleOpts = [
-    ('💼', 'Professional / PM / Founder', 'Projects, meetings, deadlines'),
-    ('📚', 'Student', 'Exams, assignments, study goals'),
-    ('🚀', 'Freelancer / Solopreneur', 'Clients, income goals, time tracking'),
-    ('⚡', 'ADHD / Overwhelmed', 'Focus, one task at a time, gentle nudges'),
-    ('💪', 'Building discipline', 'Habits, routines, consistency'),
-  ];
-  static const _focusOpts = [
-    ('🎯', 'Deep work blocks', '2–4h uninterrupted sessions'),
-    ('🍅', 'Pomodoro (25/5 min)', 'Short bursts with breaks'),
-    ('✅', 'Task-by-task', 'One at a time, no timers'),
-    ('🌊', 'Flexible / Flow state', 'No structure, just track time'),
-  ];
-  static const _peakOpts = [
-    ('🌅', 'Early bird · 5–9 AM', null),
-    ('☀️', 'Morning · 9 AM–12 PM', null),
-    ('🌤', 'Afternoon · 1–5 PM', null),
-    ('🌙', 'Night owl · 6 PM–midnight', null),
-  ];
-  static const _quads = [
-    (label: 'Q1 · Do Now',   sub: 'Urgent',    bg: Color(0x1AF25022), border: Color(0x40F25022), color: KaalColors.q1),
-    (label: 'Q2 · Schedule', sub: 'Important',  bg: Color(0x1A7FBA00), border: Color(0x407FBA00), color: KaalColors.q2),
-    (label: 'Q3 · Delegate', sub: 'Do Later',   bg: Color(0x1400A4EF), border: Color(0x3300A4EF), color: KaalColors.q3),
-    (label: 'Q4 · Eliminate',sub: 'Remove',     bg: Color(0x14FFB900), border: Color(0x33FFB900), color: KaalColors.q4),
-  ];
+  ({String label, String sub, Color bg, Color border, Color color}) _quad(int i) {
+    final t = AppL10n.of(context).quadOpts[i];
+    final c = _quadColors[i];
+    return (label: t.$1, sub: t.$2, bg: c.bg, border: c.border, color: c.color);
+  }
 
   @override
   void dispose() {
@@ -146,12 +132,13 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   }
 
   Widget _content(KaalColors colors) {
+    final l = AppL10n.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // ── Header ────────────────────────────────────────────────────────
         Text(
-          'Welcome to TaskEra',
+          l.welcomeTitle,
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
             fontVariations: const [FontVariation('wght', 700)],
@@ -162,55 +149,49 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
         ),
         SizedBox(height: 6),
         Text(
-          'Set yourself up in a few taps — or skip and dive straight in.',
+          l.welcomeSub,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.5),
         ),
         SizedBox(height: 22),
 
-        // ── Language ──────────────────────────────────────────────────────
-        _SectionHeader('Language', colors),
-        SizedBox(height: 10),
-        _languageBlock(colors),
-        SizedBox(height: 22),
-
         // ── Who are you ───────────────────────────────────────────────────
-        _SectionHeader('Who are you?', colors, sub: 'TaskEra adapts to your workflow'),
+        _SectionHeader(l.whoAreYou, colors, sub: l.whoSub),
         SizedBox(height: 10),
-        for (var i = 0; i < _roleOpts.length; i++) ...[
+        for (var i = 0; i < _roleEmoji.length; i++) ...[
           if (i > 0) SizedBox(height: 6),
-          _ObOpt(emoji: _roleOpts[i].$1, title: _roleOpts[i].$2, subtitle: _roleOpts[i].$3,
+          _ObOpt(emoji: _roleEmoji[i], title: l.roleOpts[i].$1, subtitle: l.roleOpts[i].$2,
               selected: _role == i, onTap: () => setState(() => _role = i), colors: colors),
         ],
         SizedBox(height: 22),
 
         // ── Focus style ───────────────────────────────────────────────────
-        _SectionHeader('Your focus style', colors, sub: 'How do you work best?'),
+        _SectionHeader(l.focusStyleTitle, colors, sub: l.focusStyleSub),
         SizedBox(height: 10),
-        for (var i = 0; i < _focusOpts.length; i++) ...[
+        for (var i = 0; i < _focusEmoji.length; i++) ...[
           if (i > 0) SizedBox(height: 6),
-          _ObOpt(emoji: _focusOpts[i].$1, title: _focusOpts[i].$2, subtitle: _focusOpts[i].$3,
+          _ObOpt(emoji: _focusEmoji[i], title: l.focusOpts[i].$1, subtitle: l.focusOpts[i].$2,
               selected: _focus == i, onTap: () => setState(() => _focus = i), colors: colors),
         ],
         SizedBox(height: 22),
 
         // ── Peak hours ────────────────────────────────────────────────────
-        _SectionHeader('Your peak hours', colors, sub: 'When are you most productive?'),
+        _SectionHeader(l.peakHoursTitle, colors, sub: l.peakHoursSub),
         SizedBox(height: 10),
-        for (var i = 0; i < _peakOpts.length; i++) ...[
+        for (var i = 0; i < _peakEmoji.length; i++) ...[
           if (i > 0) SizedBox(height: 6),
-          _ObOpt(emoji: _peakOpts[i].$1, title: _peakOpts[i].$2, subtitle: _peakOpts[i].$3,
+          _ObOpt(emoji: _peakEmoji[i], title: l.peakOpts[i], subtitle: null,
               selected: _peak == i, onTap: () => setState(() => _peak = i), colors: colors),
         ],
         SizedBox(height: 22),
 
         // ── First task ────────────────────────────────────────────────────
-        _SectionHeader('Your first task', colors, sub: "What's one thing you want to get done?"),
+        _SectionHeader(l.firstTaskTitle, colors, sub: l.firstTaskSub),
         SizedBox(height: 10),
         TextField(
           controller: _taskCtrl,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink),
           decoration: InputDecoration(
-            hintText: 'e.g. Finish the project proposal',
+            hintText: l.firstTaskHint,
             hintStyle: TextStyle(fontSize: 13, color: colors.ink3),
             filled: true,
             fillColor: colors.surf2,
@@ -225,19 +206,19 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
           ),
         ),
         SizedBox(height: 8),
-        Text('Which quadrant does this belong to?',
+        Text(l.whichQuadrant,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
         SizedBox(height: 6),
         Row(children: [
-          Expanded(child: _QuadBtn(quad: _quads[0], selected: _quadrant == 0, onTap: () => setState(() => _quadrant = 0))),
+          Expanded(child: _QuadBtn(quad: _quad(0), selected: _quadrant == 0, onTap: () => setState(() => _quadrant = 0))),
           SizedBox(width: 6),
-          Expanded(child: _QuadBtn(quad: _quads[1], selected: _quadrant == 1, onTap: () => setState(() => _quadrant = 1))),
+          Expanded(child: _QuadBtn(quad: _quad(1), selected: _quadrant == 1, onTap: () => setState(() => _quadrant = 1))),
         ]),
         SizedBox(height: 6),
         Row(children: [
-          Expanded(child: _QuadBtn(quad: _quads[2], selected: _quadrant == 2, onTap: () => setState(() => _quadrant = 2))),
+          Expanded(child: _QuadBtn(quad: _quad(2), selected: _quadrant == 2, onTap: () => setState(() => _quadrant = 2))),
           SizedBox(width: 6),
-          Expanded(child: _QuadBtn(quad: _quads[3], selected: _quadrant == 3, onTap: () => setState(() => _quadrant = 3))),
+          Expanded(child: _QuadBtn(quad: _quad(3), selected: _quadrant == 3, onTap: () => setState(() => _quadrant = 3))),
         ]),
         SizedBox(height: 20),
 
@@ -246,11 +227,11 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
           TextSpan(
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1.6),
             children: [
-              TextSpan(text: 'By continuing you confirm you are 13 or older and agree to our '),
-              TextSpan(text: 'Terms', style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
-              TextSpan(text: ' and '),
-              TextSpan(text: 'Privacy Policy', style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
-              TextSpan(text: '.'),
+              TextSpan(text: l.consentPre),
+              TextSpan(text: l.termsShort, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
+              TextSpan(text: l.andWord),
+              TextSpan(text: l.privacyPolicy, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
+              TextSpan(text: l.consentPost),
             ],
           ),
           textAlign: TextAlign.center,
@@ -259,33 +240,6 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     );
   }
 
-  // ── Language chips ──────────────────────────────────────────────────────
-  Widget _languageBlock(KaalColors colors) {
-    return Wrap(spacing: 6, runSpacing: 6, children: [
-      for (int i = 0; i < _worldLangs.length; i++) _langChip(i, _worldLangs[i], colors),
-    ]);
-  }
-
-  Widget _langChip(int idx, String label, KaalColors colors) {
-    final sel = _langIdx == idx;
-    return GestureDetector(
-      onTap: () {
-        setState(() => _langIdx = idx);
-        ref.read(kaalSettingsProvider.notifier).setLang(idx);
-      },
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-        decoration: BoxDecoration(
-          color: sel ? KaalColors.accBg : colors.surf2,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(width: 0.5, color: sel ? const Color(0x4D0A84FF) : colors.bdr0),
-        ),
-        child: Text(label, style: TextStyle(
-          fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w500,
-          color: sel ? KaalColors.acc2 : colors.ink2, height: 1)),
-      ),
-    );
-  }
 }
 
 // ── Section header ──────────────────────────────────────────────────────────
@@ -349,7 +303,7 @@ class _ActionBar extends StatelessWidget {
               child: saving
                   ? SizedBox(width: 18, height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text('Start using TaskEra →', style: TextStyle(
+                  : Text(AppL10n.of(context).startUsing, style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),
@@ -358,7 +312,7 @@ class _ActionBar extends StatelessWidget {
             onTap: saving ? null : onSkip,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text('Skip for now', style: TextStyle(
+              child: Text(AppL10n.of(context).skipForNow, style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3)),
             ),
           ),

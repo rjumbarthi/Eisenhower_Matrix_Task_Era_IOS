@@ -1,4 +1,7 @@
 abstract final class KaalRoutes {
+  // First-launch language picker (before the quote splash)
+  static const language = '/language';
+
   // Tab roots (also used with context.go())
   static const focus   = '/focus';
   static const tasks   = '/tasks';

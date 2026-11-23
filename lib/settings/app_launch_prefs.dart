@@ -28,6 +28,12 @@ abstract final class AppLaunchPrefs {
   static int? profileFocus(SharedPreferences p) => p.getInt(_kFocus);
   static int? profilePeak(SharedPreferences p)  => p.getInt(_kPeak);
 
+  // First-launch language picker — shown once, before the splash/sign-in.
+  static const _langChosen = 'kaal.langChosen';
+  static bool languageChosen(SharedPreferences p) => p.getBool(_langChosen) ?? false;
+  static Future<void> markLanguageChosen(SharedPreferences p) =>
+      p.setBool(_langChosen, true);
+
   static bool onboardingDone(SharedPreferences p) => p.getBool(_onboardingDone) ?? false;
   static bool skipAuth(SharedPreferences p)       => p.getBool(_skipAuth)       ?? false;
 

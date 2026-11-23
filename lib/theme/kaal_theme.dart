@@ -65,9 +65,16 @@ class KaalThemeData {
     Color op(Color c) => glassOpacity <= 0.5
         ? c.withValues(alpha: c.a * glassOpacity * 2)
         : Color.lerp(c, solid, (glassOpacity - 0.5) * 2)!;
+    final fillScale = glassOpacity <= 0.5 ? glassOpacity * 2 : 1 + (glassOpacity - 0.5) * 6;
+    Color opFill(Color c) => c.withValues(alpha: (c.a * fillScale).clamp(0.0, 1.0));
     final colors = KaalColors(
       bg: base.bg, appBg: base.appBg,
-      surf: op(base.surf), surf2: base.surf2, surf3: op(base.surf3), bdr0: base.bdr0,
+      // surf2 is the fill most cards/rows actually use, so it must follow the
+      // slider too — otherwise "Glass opacity" has almost no visible effect.
+      // It scales alpha only (0×…4×) instead of blending to `solid`, because
+      // surf2 also fills inputs that sit on surf cards — blending both to the
+      // same solid colour would make those inputs vanish on the light theme.
+      surf: op(base.surf), surf2: opFill(base.surf2), surf3: op(base.surf3), bdr0: base.bdr0,
       ink: base.ink,
       ink2: contrastText ? base.ink : base.ink2,
       ink3: contrastText ? base.ink2 : base.ink3,

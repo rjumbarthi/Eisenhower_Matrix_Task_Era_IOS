@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../config/app_config.dart';
 import '../../l10n/app_l10n.dart';
+import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
 import '../../services/auth_service.dart';
 import 'otp_cooldown.dart';
@@ -38,8 +39,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
   /// Blocks any sign-in path until the user has accepted the legal terms.
   bool _consentOk() {
     if (_accepted) return true;
-    setState(() => _error =
-        'Please accept the Terms of Service and Privacy Policy to continue.');
+    setState(() => _error = AppL10n.of(context).acceptTermsError);
     return false;
   }
 
@@ -136,7 +136,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
       return;
     }
     if (_email.text.trim().isEmpty) {
-      setState(() => _error = 'Enter your email first');
+      setState(() => _error = AppL10n.of(context).enterEmailFirst);
       return;
     }
     if (otpOnCooldown) return;
@@ -160,7 +160,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
 
   Future<void> _forgotPassword() async {
     if (!_emailValid) {
-      setState(() => _error = 'Enter your email address first');
+      setState(() => _error = AppL10n.of(context).enterEmailFirst);
       return;
     }
     return _run(() => _auth.resetPassword(_email.text));
@@ -190,17 +190,18 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
     );
   }
 
-  static String _friendlyError(Object e) {
+  String _friendlyError(Object e) {
+    final l = AppL10n.of(context);
     final msg = e.toString().toLowerCase();
     if (msg.contains('invalid login') || msg.contains('invalid credentials')) {
-      return 'Wrong email or password';
+      return l.wrongCredentials;
     }
-    if (msg.contains('email not confirmed')) return 'Please confirm your email first';
+    if (msg.contains('email not confirmed')) return l.confirmEmailFirst;
     // ── OAuth-specific (Google / Microsoft via Supabase) ──────────────────────
     if (msg.contains('access_denied') ||
         msg.contains('cancelled') ||
         msg.contains('canceled')) {
-      return 'Sign-in cancelled';
+      return l.signInCancelled;
     }
     if (msg.contains('provider is not enabled') ||
         msg.contains('provider_disabled') ||
@@ -213,25 +214,25 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
       return 'Sign-in redirect not allowed — this site must be whitelisted in Supabase → Auth → URL Configuration.';
     }
     if (msg.contains('bad_oauth_state') || msg.contains('flow_state')) {
-      return 'Sign-in session expired — please try again.';
+      return l.sessionExpired;
     }
     if (msg.contains('timed out')) {
-      return 'Sign-in timed out — please try again.';
+      return l.tryAgainTimeout;
     }
     if (msg.contains('server_error') ||
         msg.contains('unable to exchange') ||
         msg.contains('oauth')) {
-      return 'Google sign-in failed. Check the provider setup and try again.';
+      return l.googleFailed;
     }
     if (msg.contains('no such host') || msg.contains('your_project_ref') ||
         msg.contains('socketfailed')) {
       return 'Backend not configured — fill in lib/config/app_config.dart (see SETUP.md)';
     }
     if (msg.contains('network') || msg.contains('socketexception')) {
-      return 'No internet connection';
+      return l.noInternet;
     }
     if (msg.contains('android and ios') || msg.contains('mobile')) {
-      return 'Google sign-in is only available on Android and iOS';
+      return l.googleMobileOnlyOs;
     }
     return e.toString().replaceAll('Exception: ', '');
   }
@@ -282,7 +283,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'Focus & Task Planner',
+                        AppL10n.of(context).tagline,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
@@ -295,7 +296,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                   SizedBox(height: 14),
 
                   // ── EMAIL ─────────────────────────────────────────────────
-                  _Flbl('EMAIL', colors),
+                  _Flbl(AppL10n.of(context).emailLabel, colors),
                   _FinputField(
                     controller: _email,
                     hint: AppL10n.of(context).emailHint,
@@ -307,14 +308,14 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                   if (_emailTouched && !_emailValid) ...[
                     SizedBox(height: 4),
                     Text(
-                      'Enter a valid email address',
+                      AppL10n.of(context).invalidEmail,
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: Color(0xFFFF453A)),
                     ),
                   ],
                   SizedBox(height: 10),
 
                   // ── PASSWORD / OTP ────────────────────────────────────────
-                  _Flbl(_otpMode ? 'ONE-TIME PASSWORD' : 'PASSWORD', colors),
+                  _Flbl(_otpMode ? AppL10n.of(context).otpLabel : AppL10n.of(context).passwordLabel, colors),
                   _otpMode
                       ? _FinputField(
                           controller: _otp,
@@ -344,7 +345,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 5),
                           child: Text(
-                            _otpMode ? resendLabel() : 'Forgot password?',
+                            _otpMode ? resendLabel() : AppL10n.of(context).forgotPassword,
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: 12,
@@ -364,7 +365,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'New here? ',
+                                  AppL10n.of(context).newHere,
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily,
                                     fontSize: 12,
@@ -372,7 +373,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                   ),
                                 ),
                                 Text(
-                                  'Create account',
+                                  AppL10n.of(context).createAccountLink,
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily,
                                     fontSize: 12,
@@ -405,7 +406,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                   if (_otpMode) ...[
                     SizedBox(height: 4),
                     Text(
-                      'Check your email — enter the 6-digit code or click the sign-in link',
+                      AppL10n.of(context).checkEmailOtp,
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
                     ),
                     SizedBox(height: 4),
@@ -535,7 +536,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                               ? null
                               : isDesktop
                                   ? () => setState(() => _error =
-                                      'Google sign-in is only available on the mobile app')
+                                      AppL10n.of(context).googleMobileOnly)
                                   : _googleSignIn,
                         ),
                       ),
@@ -551,7 +552,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                               ? null
                               : _auth.appleSignInSupported
                                   ? _appleSignIn
-                                  : () => _comingSoon(context, 'Apple sign-in'),
+                                  : () => _comingSoon(context, AppL10n.of(context).appleSignIn),
                         ),
                       ),
                     ],
@@ -569,7 +570,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                           comingSoon: !microsoftEnabled,
                           onTap: microsoftEnabled
                               ? _microsoftSignIn
-                              : () => _comingSoon(context, 'Microsoft sign-in'),
+                              : () => _comingSoon(context, AppL10n.of(context).microsoftSignIn),
                         ),
                       ),
                       SizedBox(width: 6),
@@ -599,7 +600,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                'Skip — use local storage',
+                                AppL10n.of(context).skipLocal,
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 13,
@@ -641,14 +642,14 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                 height: 1.5,
                               ),
                               children: [
-                                const TextSpan(text: 'Tasks save '),
+                                TextSpan(text: AppL10n.of(context).tasksSavePre),
                                 TextSpan(
-                                  text: 'locally on this device',
+                                  text: AppL10n.of(context).localOnDevice,
                                   style: TextStyle(color: colors.textOrPlain(KaalColors.acc)),
                                 ),
-                                const TextSpan(text: '. Sign in for free cloud sync. '),
+                                TextSpan(text: AppL10n.of(context).tasksSavePost),
                                 TextSpan(
-                                  text: 'Skip (local storage) requires a TaskEra Pro subscription.',
+                                  text: AppL10n.of(context).skipNeedsPro,
                                   style: TextStyle(color: colors.textOrPlain(KaalColors.acc2), fontWeight: FontWeight.w600),
                                 ),
                               ],
@@ -682,21 +683,21 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                           child: Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text('I agree to the ',
+                              Text(AppL10n.of(context).iAgreeTo,
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                               GestureDetector(
                                 onTap: () => context.push(KaalRoutes.legal),
-                                child: Text('Terms of Service',
+                                child: Text(AppL10n.of(context).termsOfService,
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
                               ),
-                              Text(' and ',
+                              Text(AppL10n.of(context).andWord,
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                               GestureDetector(
                                 onTap: () => context.push('${KaalRoutes.legal}?tab=privacy'),
-                                child: Text('Privacy Policy',
+                                child: Text(AppL10n.of(context).privacyPolicy,
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
                               ),
-                              Text('.',
+                              Text('${AppL10n.of(context).iAgreeSuffix}.',
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                             ],
                           ),
@@ -818,7 +819,7 @@ class _FinputFieldState extends State<_FinputField> {
 // Floating "coming soon" toast — used for providers that aren't wired yet.
 void _comingSoon(BuildContext context, String what) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text('$what — coming soon',
+    content: Text(AppL10n.of(context).comingSoon(what),
         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
     backgroundColor: const Color(0xFF1C1C1E),
     behavior: SnackBarBehavior.floating,

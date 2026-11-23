@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_l10n.dart';
+import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
@@ -18,36 +20,8 @@ import '../../theme/kaal_theme.dart';
 // Tap anywhere or wait 3.2 s to advance to the correct next screen.
 // Progress bar animates linearly over 3.2 s.
 
-// Mirrors the prototype's `quotes` array (kaal-prototype.html) — one is picked
-// at random each time the splash shows, instead of a single fixed quote.
-class _SplashQuote {
-  final String main;
-  final String sub;
-  const _SplashQuote(this.main, this.sub);
-}
-
-const _quotes = <_SplashQuote>[
-  _SplashQuote(
-    '"Q1 tasks often exist because Q2 was ignored earlier."',
-    'Didn’t prepare → deadline panic\nDidn’t plan → now a crisis\nQ1 is often a consequence of poor Q2.',
-  ),
-  _SplashQuote(
-    '"If it’s urgent, it must be important." Wrong.',
-    'Urgency ≠ Importance.\nMost Q1 crises are neglected Q2 work in disguise.',
-  ),
-  _SplashQuote(
-    '"The goal isn’t to manage the fire. It’s to prevent it from starting."',
-    'If your day is full of Q1\nyou’ve been ignoring Q2.\nPrioritise what matters before it becomes urgent.',
-  ),
-  _SplashQuote(
-    '"Didn’t plan this week? Q1 will plan it for you."',
-    'Neglecting Q2 creates urgency everywhere.\nThe calendar fills with fire.\nAnd the important work never gets done.',
-  ),
-  _SplashQuote(
-    '"What would you do if you weren’t afraid?"',
-    'Most important work lives in Q2.\nNo deadline. No pressure. No one forcing you.\nJust you and the question: is this worth doing?',
-  ),
-];
+// Splash quotes live in OnboardingStrings.splashQuotes (localized). One is
+// picked at random each time the splash shows.
 
 class QuoteSplashScreen extends ConsumerStatefulWidget {
   const QuoteSplashScreen({super.key});
@@ -59,7 +33,7 @@ class QuoteSplashScreen extends ConsumerStatefulWidget {
 class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _progress;
-  late final _SplashQuote _quote = _quotes[Random().nextInt(_quotes.length)];
+  final int _quoteIdx = Random().nextInt(5);
 
   @override
   void initState() {
@@ -114,6 +88,9 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    final quotes = l.splashQuotes;
+    final quote = quotes[_quoteIdx % quotes.length];
     return GestureDetector(
       onTap: _skip,
       behavior: HitTestBehavior.opaque,
@@ -157,7 +134,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
 
               // ── "FOCUS & TASK PLANNER" ─────────────────────────────────
               Text(
-                'FOCUS & TASK PLANNER',
+                l.tagline.toUpperCase(),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
@@ -170,7 +147,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
 
               // ── "ON PRIORITIES" ────────────────────────────────────────
               Text(
-                'ON PRIORITIES',
+                l.onPriorities,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
@@ -196,7 +173,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
               // ── Quote main ─────────────────────────────────────────────
               // font-variation-settings:"opsz" 72,"SOFT" 50 from CSS
               Text(
-                _quote.main,
+                quote.$1,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).type.numberFontFamily,
@@ -215,7 +192,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
 
               // ── Quote subtitle ─────────────────────────────────────────
               Text(
-                _quote.sub,
+                quote.$2,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
@@ -255,7 +232,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
 
               // ── "Opening app…" ─────────────────────────────────────────
               Text(
-                'Opening app…',
+                l.openingApp,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,

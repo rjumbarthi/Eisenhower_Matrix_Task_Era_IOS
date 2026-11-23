@@ -246,6 +246,12 @@ String _computeInitialLocation(SharedPreferences prefs) {
   final authed    = AppLaunchPrefs.skipAuth(prefs) ||
       Supabase.instance.client.auth.currentUser != null;
 
+  // Fresh install: pick a language before anything else (splash, sign-in).
+  // Users who already finished onboarding on an older build never see it.
+  if (!onboarded && !AppLaunchPrefs.languageChosen(prefs)) {
+    return KaalRoutes.language;
+  }
+
   // If the app was cold-started by tapping a notification, land directly on its
   // target screen (skip the splash) — but only once the user is past onboarding
   // and auth, so we never bypass those gates.

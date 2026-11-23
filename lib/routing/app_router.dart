@@ -59,6 +59,7 @@ import '../screens/calendar/conflicts_screen.dart';
 import '../screens/notes/note_editor_screen.dart';
 import '../screens/databases/databases_list_screen.dart';
 import '../screens/databases/database_detail_screen.dart';
+import '../screens/onboarding/language_select_screen.dart';
 import '../screens/onboarding/onboard_screen.dart';
 import '../screens/onboarding/quote_splash_screen.dart';
 import '../screens/onboarding/signin_screen.dart';
@@ -151,6 +152,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
     final path = state.uri.path;
     // These routes are always reachable — no auth required.
     const publicPaths = {
+      KaalRoutes.language,
       KaalRoutes.quote,
       KaalRoutes.signin,
       KaalRoutes.signup,
@@ -169,6 +171,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
   },
   routes: [
     // ── Standalone routes — onboarding (fade transition, full-replace flow) ──
+    GoRoute(path: KaalRoutes.language,    pageBuilder: (c, s) => fadePage(child: const LanguageSelectScreen(), state: s)),
     GoRoute(path: KaalRoutes.quote,       pageBuilder: (c, s) => fadePage(child: const QuoteSplashScreen(),   state: s)),
     GoRoute(path: KaalRoutes.signin,      pageBuilder: (c, s) => fadePage(child: const SigninScreen(),        state: s)),
     GoRoute(path: KaalRoutes.signup,      pageBuilder: (c, s) => slideRightPage(child: const SignupScreen(),  state: s)),
