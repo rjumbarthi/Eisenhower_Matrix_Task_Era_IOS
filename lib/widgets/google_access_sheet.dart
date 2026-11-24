@@ -110,9 +110,9 @@ class _GoogleAccessSheet extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 14),
-              _Block(label: 'WHAT KAAL DOES WITH IT', items: info.does, icon: Icons.check_rounded, color: colors.successFg, colors: colors),
+              _Block(label: 'WHAT TASKERA DOES WITH IT', items: info.does, icon: Icons.check_rounded, color: colors.successFg, colors: colors),
               SizedBox(height: 12),
-              _Block(label: 'WHAT KAAL NEVER DOES', items: info.never, icon: Icons.close_rounded, color: const Color(0xFFFF6B6B), colors: colors),
+              _Block(label: 'WHAT TASKERA NEVER DOES', items: info.never, icon: Icons.close_rounded, color: const Color(0xFFFF6B6B), colors: colors),
               SizedBox(height: 12),
               Text(
                 'TaskEra\'s use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. '

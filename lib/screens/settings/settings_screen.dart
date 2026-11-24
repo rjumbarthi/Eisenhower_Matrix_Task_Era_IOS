@@ -144,7 +144,7 @@ final _intProductivity = [
 ];
 
 final _intWork = [
-  _IntService('Slack', 'Capture tasks from messages · /kaal command',
+  _IntService('Slack', 'Capture tasks from messages · /taskera command',
       const Color(0xFF4A154B), _icoSlack, _IntStatus.connect),
   _IntService('Jira', 'Sync issues assigned to you → Q1/Q2 auto-sort',
       const Color(0xFF0052CC), _icoJira, _IntStatus.connect),

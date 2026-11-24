@@ -265,7 +265,7 @@ class _ActiveFocusHomeWidget extends StatelessWidget {
         Row(children: [
           Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 13),
           SizedBox(width: 5),
-          Text('KAAL LIVE',
+          Text('TASKERA LIVE',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                   fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF409CFF), height: 1)),
           const Spacer(),
@@ -818,7 +818,7 @@ class _ActiveFocusLarge extends StatelessWidget {
         Row(children: [
           Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 17),
           SizedBox(width: 7),
-          Text('KAAL LIVE',
+          Text('TASKERA LIVE',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w800, letterSpacing: 0.6,
                   color: plainText ? Colors.white : Color(0xFF409CFF), height: 1)),

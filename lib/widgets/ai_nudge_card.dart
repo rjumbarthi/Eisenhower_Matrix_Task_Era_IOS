@@ -34,7 +34,7 @@ class AiNudgeCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                '✨ KAAL AI',
+                '✨ TASKERA AI',
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 9,
