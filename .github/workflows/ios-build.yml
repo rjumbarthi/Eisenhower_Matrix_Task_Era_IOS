@@ -251,6 +251,7 @@ jobs:
             -exportOptionsPlist ios/ExportOptions.plist
 
       - name: Verify IPA
+        id: ipa
         run: |
           set -e
 
@@ -274,12 +275,14 @@ jobs:
             exit 1
           fi
 
+          # Upload whatever IPA Xcode produced (its name follows CFBundleName).
+          echo "path=$(find build/ios/ipa -type f -name '*.ipa' | head -n 1)" >> "$GITHUB_OUTPUT"
           echo "IPA successfully generated."
 
       - name: Upload to TestFlight
         uses: apple-actions/upload-testflight-build@v4
         with:
-          app-path: build/ios/ipa/kaal_app.ipa
+          app-path: ${{ steps.ipa.outputs.path }}
           issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
           api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
           api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
