@@ -1,1 +1,1 @@
-tehtävät,lista,rutiini,kalenteri,pomodoro,ajastin,prioriteetti,tavoitteet,tavat,tuottavuus
+lista,rutiini,kalenteri,pomodoro,ajastin,prioriteetti,tavoitteet,tuottavuus,muistutus,muistiinpanot

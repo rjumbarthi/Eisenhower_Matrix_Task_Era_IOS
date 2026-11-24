@@ -1,1 +1,1 @@
-feladatok,lista,rutin,naptár,pomodoro,időzítő,prioritás,célok,termelékenység,tervező,teendők
+feladatok,lista,rutin,pomodoro,időzítő,prioritás,célok,termelékenység,tervező,emlékeztető,szokások

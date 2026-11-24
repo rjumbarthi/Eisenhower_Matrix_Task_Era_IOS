@@ -1,1 +1,1 @@
-görev,liste,rutin,takvim,pomodoro,zamanlayıcı,öncelik,hedef,verimlilik,planlayıcı,yapılacaklar
+görev,liste,pomodoro,zamanlayıcı,öncelik,hedef,verimlilik,planlayıcı,yapılacaklar,hatırlatıcı,notlar

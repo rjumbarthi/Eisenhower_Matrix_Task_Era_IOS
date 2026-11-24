@@ -1,1 +1,1 @@
-aufgaben,routine,pomodoro,timer,ziele,zeitplan,tagesplaner,lernplan,zeitmanagement,habit,tracker
+aufgaben,pomodoro,timer,ziele,zeitplan,tagesplaner,lernplan,zeitmanagement,habit,tracker,erinnerung

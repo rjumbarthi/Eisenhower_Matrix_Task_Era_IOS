@@ -1,1 +1,1 @@
-tarefas,lista,rotina,calendário,pomodoro,temporizador,prioridade,objetivos,produtividade,organizador
+lista,rotina,calendário,pomodoro,temporizador,prioridade,objetivos,produtividade,organizador,notas

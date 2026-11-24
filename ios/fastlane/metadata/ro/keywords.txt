@@ -1,1 +1,1 @@
-sarcini,listă,rutină,calendar,pomodoro,cronometru,prioritate,obiective,productivitate,organizator
+listă,rutină,calendar,pomodoro,cronometru,prioritate,obiective,productivitate,organizator,memento

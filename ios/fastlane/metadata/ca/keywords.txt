@@ -1,1 +1,1 @@
-tasques,llista,rutina,calendari,pomodoro,temporitzador,prioritat,objectius,productivitat
+llista,rutina,calendari,pomodoro,temporitzador,prioritat,objectius,productivitat,recordatori,notes

@@ -1,1 +1,1 @@
-attività,lista,routine,calendario,pomodoro,timer,priorità,obiettivi,produttività,organizer,impegni
+attività,lista,calendario,pomodoro,timer,priorità,obiettivi,produttività,organizer,impegni,abitudini

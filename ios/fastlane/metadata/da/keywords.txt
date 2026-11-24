@@ -1,1 +1,1 @@
-opgaver,liste,rutine,kalender,pomodoro,timer,prioritet,mål,produktivitet,organizer,skema,dagbog
+opgaver,liste,rutine,pomodoro,timer,prioritet,mål,produktivitet,organizer,skema,dagbog,påmindelse

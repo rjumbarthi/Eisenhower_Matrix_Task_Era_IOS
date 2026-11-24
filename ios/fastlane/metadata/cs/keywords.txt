@@ -1,1 +1,1 @@
-úkoly,seznam,rutina,kalendář,pomodoro,časovač,priority,cíle,produktivita,organizér,plánovač
+seznam,rutina,kalendář,pomodoro,časovač,priority,cíle,produktivita,organizér,plánovač,připomínky

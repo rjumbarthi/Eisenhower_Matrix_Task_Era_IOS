@@ -1,1 +1,1 @@
-uppgifter,lista,rutin,kalender,pomodoro,timer,prioritet,mål,produktivitet,organisera,schema,att göra
+uppgifter,lista,rutin,pomodoro,timer,prioritet,mål,produktivitet,organisera,schema,påminnelse

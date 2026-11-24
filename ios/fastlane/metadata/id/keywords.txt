@@ -1,1 +1,1 @@
-tugas,daftar,rutinitas,kalender,pomodoro,timer,prioritas,target,produktivitas,jadwal,pengingat
+daftar,kalender,pomodoro,timer,prioritas,target,produktivitas,jadwal,pengingat,kebiasaan,catatan

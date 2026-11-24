@@ -1,1 +1,1 @@
-tarefas,lista,rotina,pomodoro,timer,metas,planner,habit,tracker,cronograma,checklist,lembretes
+lista,rotina,pomodoro,timer,metas,planner,habit,tracker,cronograma,checklist,lembretes,lembrete

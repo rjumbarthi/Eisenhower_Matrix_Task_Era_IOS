@@ -1,1 +1,1 @@
-công việc,danh sách,việc cần làm,lịch,pomodoro,hẹn giờ,ưu tiên,mục tiêu,năng suất,kế hoạch
+công việc,danh sách,việc cần làm,lịch,pomodoro,hẹn giờ,ưu tiên,mục tiêu,năng suất,kế hoạch,nhắc nhở

@@ -1,1 +1,1 @@
-taken,lijst,routine,kalender,pomodoro,timer,prioriteit,doelen,productiviteit,organizer,agenda,todo
+taken,lijst,kalender,pomodoro,timer,prioriteit,doelen,productiviteit,organizer,todo,herinnering
