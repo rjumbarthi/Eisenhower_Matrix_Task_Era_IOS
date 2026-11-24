@@ -8,6 +8,7 @@ import '../services/ad_service.dart';
 import '../services/ai_service.dart';
 import '../util/platform_layout.dart';
 import '../theme/kaal_colors.dart';
+import '../l10n/app_l10n.dart';
 import '../theme/kaal_theme.dart';
 
 /// On-demand "Kaal AI" insight card. Tapping **Generate** calls the built-in AI
@@ -54,7 +55,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
     if (!ad.rewardedReady) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ad not ready yet — try again in a moment.')),
+          SnackBar(content: Text(context.tr('Ad not ready yet — try again in a moment.'))),
         );
       }
       return;
@@ -148,12 +149,12 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Unlock AI insights with TaskEra Pro',
+              Text(context.tr('Unlock AI insights with TaskEra Pro'),
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w600,
                       color: colors.ink, height: 1.3)),
               SizedBox(height: 2),
-              Text('Or connect your own OpenAI / Claude key in Settings → Integrations.',
+              Text(context.tr('Or connect your own OpenAI / Claude key in Settings → Integrations.'),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.35)),
             ]),
           ),
@@ -165,7 +166,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
             ),
-            child: Text('Upgrade →',
+            child: Text(context.tr('Upgrade →'),
                 style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
                     color: colors.textOrPlain(KaalColors.acc2), height: 1)),
@@ -187,7 +188,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
                       color: colors.ink2, height: 1.3)),
             ),
-            Text('Free',
+            Text(context.tr('Free'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
           ]),
         ),
@@ -201,7 +202,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         SizedBox(width: 13, height: 13,
             child: CircularProgressIndicator(strokeWidth: 1.6, color: KaalColors.acc2)),
         SizedBox(width: 8),
-        Text('Thinking…', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+        Text(context.tr('Thinking…'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
       ]);
     }
     if (_error != null) {
@@ -229,14 +230,14 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
             ),
-            child: Text('Generate',
+            child: Text(context.tr('Generate'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),
         ]),
       );
     }
     if (_insights.isEmpty) {
-      return Text('No insight available right now — tap ↻ to retry.',
+      return Text(context.tr('No insight available right now — tap ↻ to retry.'),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4));
     }
     return Column(

@@ -239,7 +239,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
             children: [
               // Habit name + icon
               _FormRow(
-                label: 'Habit name',
+                label: context.tr('Habit name'),
                 colors: colors,
                 child: Row(
                   children: [
@@ -323,7 +323,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 ),
               // Colour
               _FormRow(
-                label: 'Colour',
+                label: context.tr('Colour'),
                 colors: colors,
                 child: Row(
                   children: [
@@ -346,7 +346,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               ),
               // Labels
               _FormRow(
-                label: 'Labels',
+                label: context.tr('Labels'),
                 colors: colors,
                 child: Wrap(
                   spacing: 5, runSpacing: 5,
@@ -361,14 +361,14 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                       ),
                     _Chip(label: '+ New', selected: false, colors: colors, onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Custom labels coming soon')));
+                        SnackBar(content: Text(context.tr('Custom labels coming soon'))));
                     }),
                   ],
                 ),
               ),
               // Frequency
               _FormRow(
-                label: 'Frequency',
+                label: context.tr('Frequency'),
                 colors: colors,
                 child: Wrap(
                   spacing: 5, runSpacing: 5,
@@ -380,7 +380,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               ),
               // Routine steps (sub-habits)
               _FormRow(
-                label: 'Routine steps',
+                label: context.tr('Routine steps'),
                 colors: colors,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -421,7 +421,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                       ),
                     Row(
                       children: [
-                        Expanded(child: _InputField(controller: _stepCtrl, hint: 'Add a step e.g. Warm up 5 min', colors: colors)),
+                        Expanded(child: _InputField(controller: _stepCtrl, hint: context.tr('Add a step e.g. Warm up 5 min'), colors: colors)),
                         const SizedBox(width: 8),
                         GestureDetector(
                           onTap: _addStep,
@@ -442,7 +442,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               ),
               // Reminder / scheduled time
               _FormRow(
-                label: 'Reminder · time',
+                label: context.tr('Reminder · time'),
                 colors: colors,
                 child: Row(
                   children: [
@@ -475,7 +475,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               ),
               // Remind me — schedules a real reminder/alarm that fires
               _FormRow(
-                label: 'Remind me',
+                label: context.tr('Remind me'),
                 colors: colors,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -495,7 +495,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               ),
               // When & Where
               _FormRow(
-                label: 'When & Where · cue',
+                label: context.tr('When & Where · cue'),
                 colors: colors,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -513,7 +513,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               ),
               // Notes
               _FormRow(
-                label: 'Notes',
+                label: context.tr('Notes'),
                 colors: colors,
                 child: _InputField(controller: _notesCtrl, hint: AppL10n.of(context).optionalNotesHint, colors: colors),
               ),

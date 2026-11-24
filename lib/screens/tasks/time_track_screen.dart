@@ -7,6 +7,7 @@ import '../../data/providers/time_tracker_provider.dart';
 import '../../data/repositories/focus_session_repository.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -196,7 +197,7 @@ class TimeTrackContent extends ConsumerWidget {
                             children: [
                               Icon(Icons.stop, size: 14, color: Color(0xFFFF6B6B)),
                               SizedBox(width: 5),
-                              Text('Stop', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(const Color(0xFFFF6B6B)))),
+                              Text(context.tr('Stop'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(const Color(0xFFFF6B6B)))),
                             ],
                           ),
                         ),
@@ -254,7 +255,7 @@ class TimeTrackContent extends ConsumerWidget {
                     SizedBox(width: 12),
                     _LegendDot(color: KaalColors.q2, label: 'Q2'),
                     SizedBox(width: 12),
-                    _LegendDot(color: KaalColors.acc, label: 'Other'),
+                    _LegendDot(color: KaalColors.acc, label: context.tr('Other')),
                   ],
                 ),
               ],
@@ -328,14 +329,14 @@ class TimeTrackScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Time tracking', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
+                    Text(context.tr('Time tracking'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
                     Text('Today: ${_fmtDuration(tracker.elapsedSeconds)} tracked', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),
               GestureDetector(
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Grouping by task coming soon'))),
+                    SnackBar(content: Text(context.tr('Grouping by task coming soon')))),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
                   decoration: BoxDecoration(
@@ -343,7 +344,7 @@ class TimeTrackScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(7),
                     border: Border.all(width: 0.5, color: colors.bdr),
                   ),
-                  child: Text('By task', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+                  child: Text(context.tr('By task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                 ),
               ),
             ],
@@ -436,7 +437,7 @@ class _LogRow extends StatelessWidget {
             children: [
               Text(entry.duration, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: running ? colors.textOrPlain(KaalColors.acc) : colors.ink)),
               if (running)
-                Text('Running', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.textOrPlain(KaalColors.acc2))),
+                Text(context.tr('Running'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.textOrPlain(KaalColors.acc2))),
             ],
           ),
         ],
@@ -537,7 +538,7 @@ class _IdleTimerCard extends StatelessWidget {
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                   letterSpacing: 0.4, color: colors.ink3)),
           SizedBox(height: 6),
-          Text('Start a task from Focus or its detail screen to track time here.',
+          Text(context.tr('Start a task from Focus or its detail screen to track time here.'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1.4)),
         ],
       ),

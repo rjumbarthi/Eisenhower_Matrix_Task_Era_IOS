@@ -181,7 +181,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
             children: [
               // Title
-              _FormRow(label: 'Title', colors: colors, child: TextField(
+              _FormRow(label: context.tr('Title'), colors: colors, child: TextField(
                 controller: _titleCtrl,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink),
                 decoration: InputDecoration(
@@ -195,14 +195,14 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 ),
               )),
               // Period
-              _FormRow(label: 'Period', colors: colors, child: Wrap(
+              _FormRow(label: context.tr('Period'), colors: colors, child: Wrap(
                 spacing: 5, runSpacing: 5,
                 children: [for (int i = 0; i < _periods.length; i++)
                   _Chip(label: _periods[i], selected: _periodIdx == i, colors: colors,
                     onTap: () => setState(() => _periodIdx = i))],
               )),
               // Start time
-              _FormRow(label: 'Start time', colors: colors, child: GestureDetector(
+              _FormRow(label: context.tr('Start time'), colors: colors, child: GestureDetector(
                 onTap: () => _pickTime(isStart: true),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
@@ -211,7 +211,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 ),
               )),
               // End time
-              _FormRow(label: 'End time', colors: colors, child: GestureDetector(
+              _FormRow(label: context.tr('End time'), colors: colors, child: GestureDetector(
                 onTap: () => _pickTime(isStart: false),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
@@ -220,7 +220,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 ),
               )),
               // Date
-              _FormRow(label: 'Date', colors: colors, child: GestureDetector(
+              _FormRow(label: context.tr('Date'), colors: colors, child: GestureDetector(
                 onTap: _pickDate,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
@@ -229,14 +229,14 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 ),
               )),
               // Repeat block
-              _FormRow(label: 'Repeat block', colors: colors, child: Wrap(
+              _FormRow(label: context.tr('Repeat block'), colors: colors, child: Wrap(
                 spacing: 5, runSpacing: 5,
                 children: [for (int i = 0; i < _repeats.length; i++)
                   _Chip(label: _repeats[i], selected: _repeatIdx == i, colors: colors,
                     onTap: () => setState(() => _repeatIdx = i))],
               )),
               // Labels
-              _FormRow(label: 'Labels', colors: colors, child: Wrap(
+              _FormRow(label: context.tr('Labels'), colors: colors, child: Wrap(
                 spacing: 5, runSpacing: 5,
                 children: [for (int i = 0; i < _labels.length; i++)
                   _Chip(label: _labels[i], selected: _selLabels.contains(i), colors: colors,
@@ -250,7 +250,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                     }))],
               )),
               // Notes
-              _FormRow(label: 'Notes', colors: colors, child: TextField(
+              _FormRow(label: context.tr('Notes'), colors: colors, child: TextField(
                 controller: _notesCtrl,
                 minLines: 2,
                 maxLines: 4,

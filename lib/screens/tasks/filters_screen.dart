@@ -6,6 +6,7 @@ import '../../data/database.dart' show Task;
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -79,7 +80,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Filters',
+                    Text(context.tr('Filters'),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontVariations: const [FontVariation('wght', 600)],
@@ -87,7 +88,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                             letterSpacing: -0.5,
                             color: colors.ink,
                             height: 1.1)),
-                    Text('Custom task views',
+                    Text(context.tr('Custom task views'),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
@@ -134,7 +135,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                           color: colors.textOrPlain(presets[sel].quadColor))),
                   SizedBox(height: 6),
                   if (results.isEmpty)
-                    Text('No tasks match this filter right now.',
+                    Text(context.tr('No tasks match this filter right now.'),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3))
                   else
@@ -181,7 +182,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                           decoration: BoxDecoration(
                               color: KaalColors.acc, borderRadius: BorderRadius.circular(9)),
                           alignment: Alignment.center,
-                          child: Text('Run',
+                          child: Text(context.tr('Run'),
                               style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 13,
@@ -202,7 +203,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                             border: Border.all(width: 0.5, color: KaalColors.acc),
                           ),
                           alignment: Alignment.center,
-                          child: Text('Focus',
+                          child: Text(context.tr('Focus'),
                               style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 13,

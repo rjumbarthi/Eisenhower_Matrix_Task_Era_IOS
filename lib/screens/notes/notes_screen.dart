@@ -17,6 +17,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/dual_pane.dart';
 import '../../data/providers/dual_pane_provider.dart';
+import '../../l10n/app_l10n.dart';
 import 'note_editor_screen.dart';
 
 // Source chips for notes that live on a task / habit / goal rather than the
@@ -152,7 +153,7 @@ class NotesScreen extends ConsumerWidget {
                       final t = BlockDocument.plainTextOf(n.body).replaceAll('\n', ' ');
                       return '- ${n.title}: ${t.length > 160 ? t.substring(0, 160) : t}';
                     }).join('\n')}',
-              hint: 'See what TaskEra AI notices across your notes',
+              hint: context.tr('See what TaskEra AI notices across your notes'),
               showProBadge: true,
             ),
             const SizedBox(height: 8),
@@ -172,9 +173,9 @@ class NotesScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Databases',
+                        Text(context.tr('Databases'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14.5, fontWeight: FontWeight.w600, color: colors.ink)),
-                        Text('Tables, boards & lists — Notion-style',
+                        Text(context.tr('Tables, boards & lists — Notion-style'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
                       ],
                     ),
@@ -185,7 +186,7 @@ class NotesScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             if (pinned.isNotEmpty) ...[
-              _SectionLabel(label: 'Pinned', colors: colors),
+              _SectionLabel(label: context.tr('Pinned'), colors: colors),
               const SizedBox(height: 4),
               for (var i = 0; i < pinned.length; i++) ...[
                 _NoteCard(note: pinned[i], prominent: i == 0, colors: colors),
@@ -194,7 +195,7 @@ class NotesScreen extends ConsumerWidget {
               const SizedBox(height: 3),
             ],
             if (recent.isNotEmpty) ...[
-              _SectionLabel(label: 'Recent', colors: colors),
+              _SectionLabel(label: context.tr('Recent'), colors: colors),
               const SizedBox(height: 4),
               for (final n in recent) ...[
                 _NoteCard(note: n, colors: colors),
@@ -203,7 +204,7 @@ class NotesScreen extends ConsumerWidget {
             ],
             if (linked.isNotEmpty) ...[
               const SizedBox(height: 3),
-              _SectionLabel(label: 'From your tasks, habits & goals', colors: colors),
+              _SectionLabel(label: context.tr('From your tasks, habits & goals'), colors: colors),
               const SizedBox(height: 4),
               for (final n in linked) ...[
                 _NoteCard(note: n, colors: colors),
@@ -246,7 +247,7 @@ class NotesScreen extends ConsumerWidget {
               onClose: () => ref.read(notePaneProvider.notifier).state = PaneSelection.none,
             )
           : null,
-      emptyRight: (_) => DualPaneEmpty(label: 'Select a note', color: colors.ink3),
+      emptyRight: (_) => DualPaneEmpty(label: context.tr('Select a note'), color: colors.ink3),
     );
   }
 }
@@ -412,7 +413,7 @@ class _NoteMenuSheet extends StatelessWidget {
               // Fixed-dark sheet — never colors.ink (near-black on light theme).
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
           const SizedBox(height: 14),
-          _MenuItem(icon: Icons.edit_rounded, label: 'Edit note', colors: colors, onTap: onEdit),
+          _MenuItem(icon: Icons.edit_rounded, label: context.tr('Edit note'), colors: colors, onTap: onEdit),
           _MenuItem(
             icon: note.isPinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
             label: note.isPinned ? 'Unpin' : 'Pin to top',
@@ -425,7 +426,7 @@ class _NoteMenuSheet extends StatelessWidget {
           ),
           _MenuItem(
             icon: Icons.delete_rounded,
-            label: 'Delete note',
+            label: context.tr('Delete note'),
             colors: colors,
             textColor: const Color(0xFFFF453A),
             onTap: () async {

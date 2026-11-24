@@ -9,6 +9,7 @@ import '../data/providers/database_provider.dart';
 import '../routing/routes.dart';
 import '../util/input_limits.dart';
 import '../theme/kaal_colors.dart';
+import '../l10n/app_l10n.dart';
 import '../theme/kaal_theme.dart';
 
 /// Notion-style "capture anything" bar. Type a thought, choose Note or Task,
@@ -69,7 +70,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
       duration: const Duration(seconds: 3),
       behavior: SnackBarBehavior.floating,
       action: SnackBarAction(
-        label: 'Open',
+        label: context.tr('Open'),
         textColor: KaalTheme.of(context).colors.textOrPlain(KaalColors.acc2),
         onPressed: () => context.push(route),
       ),
@@ -93,7 +94,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
             children: [
               Text('⚡', style: TextStyle(fontSize: 15)),
               SizedBox(width: 7),
-              Text('Quick capture',
+              Text(context.tr('Quick capture'),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: colors.ink2)),
             ],
           ),
@@ -106,7 +107,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
             textInputAction: TextInputAction.newline,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink, height: 1.4),
             decoration: InputDecoration(
-              hintText: 'Capture a thought, task, or idea…',
+              hintText: context.tr('Capture a thought, task, or idea…'),
               hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 6),
@@ -125,7 +126,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 7, 14, 7),
                   decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
-                  child: Text('Capture',
+                  child: Text(context.tr('Capture'),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
                 ),
               ),

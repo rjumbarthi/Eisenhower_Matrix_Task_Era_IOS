@@ -35,7 +35,7 @@ class GoalDetailScreen extends ConsumerWidget {
       error:   (e, _) => Center(child: Text('Error: $e', style: TextStyle(color: Colors.white))),
       data: (goal) {
         if (goal == null) {
-          return Center(child: Text('Goal not found', style: TextStyle(color: colors.ink3)));
+          return Center(child: Text(context.tr('Goal not found'), style: TextStyle(color: colors.ink3)));
         }
         return _Body(goal: goal, colors: colors, goalId: goalId, onClose: onClose);
       },
@@ -217,7 +217,7 @@ class _Body extends StatelessWidget {
                       'Progress: ${(goal.progressPct * 100).round()}%'
                       '${goal.notes != null && goal.notes!.trim().isNotEmpty ? '\nNotes: ${goal.notes!.trim()}' : ''}'
                       '${goal.milestones.trim().isNotEmpty ? '\nMilestones: ${goal.milestones.trim().replaceAll('\n', '; ')}' : ''}',
-                  hint: 'How do I hit this goal faster?',
+                  hint: context.tr('How do I hit this goal faster?'),
                   margin: EdgeInsets.zero,
                 ),
               ],
@@ -291,7 +291,7 @@ class _WhyMattersCardState extends ConsumerState<_WhyMattersCard> {
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Why this matters',
+        title: Text(context.tr('Why this matters'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
         content: TextField(
           controller: ctrl,
@@ -457,7 +457,7 @@ class _MilestonesCardState extends ConsumerState<_MilestonesCard> {
             ),
           )),
           if (milestones.isEmpty)
-            Text('No milestones yet.',
+            Text(context.tr('No milestones yet.'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: widget.colors.ink3, height: 1.5)),
         ],
       ),

@@ -355,25 +355,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       iconBg: const Color(0x1F8E8E93),
       iconSvg: _svgInfo,
       iconColor: const Color(0xFFAEAEB2),
-      title: 'About & Legal',
+      title: context.tr('About & Legal'),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _SetSec('About TaskEra', colors),
+          _SetSec(context.tr('About TaskEra'), colors),
           _SetCard(colors: colors, children: [
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _AboutPara('Execution OS for high performers.', colors, strong: true),
-                _AboutPara('TaskEra organises everything you do into Covey’s four quadrants — Do Now, Schedule, Delegate, Eliminate — so your time goes to what truly matters. Tasks, habits, goals, calendar and notes, in one focused place.', colors),
+                _AboutPara(context.tr('Execution OS for high performers.'), colors, strong: true),
+                _AboutPara(context.tr('TaskEra organises everything you do into Covey’s four quadrants — Do Now, Schedule, Delegate, Eliminate — so your time goes to what truly matters. Tasks, habits, goals, calendar and notes, in one focused place.'), colors),
                 _AboutPara('VERSION  ·  TaskEra ${ref.watch(appVersionProvider).valueOrNull ?? ''}', colors, strong: true),
                 _AboutPara('CONTACT  ·  taskera_support@port443.llc', colors),
-                _AboutPara('TaskEra is a product of Port443 LLC.', colors),
+                _AboutPara(context.tr('TaskEra is a product of Port443 LLC.'), colors),
                 _AboutPara('© 2026 Port443 LLC. All rights reserved.', colors),
               ]),
             ),
           ]),
-          _SetSec('Help & Info', colors),
+          _SetSec(context.tr('Help & Info'), colors),
           _SetCard(colors: colors, children: [
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -389,36 +389,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ]),
             ),
           ]),
-          _SetSec('Feedback & Legal', colors),
+          _SetSec(context.tr('Feedback & Legal'), colors),
           _SetCard(colors: colors, children: [
             if (hasMsgs) ...[
-              _NavRow(label: 'Message from Founder to you',
+              _NavRow(label: context.tr('Message from Founder to you'),
                   right: unreadMsgs > 0 ? '$unreadMsgs new' : '›',
                   rightColor: unreadMsgs > 0 ? KaalColors.acc2 : colors.ink3,
                   colors: colors, onTap: () => context.push(KaalRoutes.messages)),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             ],
-            _NavRow(label: 'Report a bug · Request a feature', right: '›', rightColor: KaalColors.acc2,
+            _NavRow(label: context.tr('Report a bug · Request a feature'), right: '›', rightColor: KaalColors.acc2,
                 colors: colors, onTap: () => context.push(KaalRoutes.report)),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: 'Terms of Service', right: '›', rightColor: colors.ink3,
+            _NavRow(label: context.tr('Terms of Service'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push(KaalRoutes.legal)),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: 'Privacy Policy', right: '›', rightColor: colors.ink3,
+            _NavRow(label: context.tr('Privacy Policy'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=privacy')),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: 'Copyright & Licenses', right: '›', rightColor: colors.ink3,
+            _NavRow(label: context.tr('Copyright & Licenses'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=copyright')),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: 'Data, Permissions & Ads', right: '›', rightColor: colors.ink3,
+            _NavRow(label: context.tr('Data, Permissions & Ads'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=datainfo')),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _SwRow(settingKey: 'analytics', label: 'Share anonymous usage analytics', colors: colors),
+            _SwRow(settingKey: 'analytics', label: context.tr('Share anonymous usage analytics'), colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: 'Support & Help', right: '›', rightColor: colors.ink3,
+            _NavRow(label: context.tr('Support & Help'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=support')),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: 'Account & data deletion', right: '›', rightColor: colors.ink3,
+            _NavRow(label: context.tr('Account & data deletion'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=deletion')),
           ]),
         ]),
@@ -434,7 +434,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       iconBg: const Color(0x1F0A84FF),
       iconSvg: _svgChat,
       iconColor: KaalColors.acc2,
-      title: 'Message the team',
+      title: context.tr('Message the team'),
       body: const SupportChatPanel(),
     );
   }
@@ -455,7 +455,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         child: Center(child: SvgPicture.string(_svgStarFill, width: 12, height: 12)),
       ),
-      titleWidget: Text('TaskEra Pro',
+      titleWidget: Text(context.tr('TaskEra Pro'),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
               color: colors.textOrPlain(KaalColors.acc2), height: 1)),
       // "✦ PRO" badge only for actual subscribers; free users see "Upgrade".
@@ -476,7 +476,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(width: 0.5, color: KaalColors.acc2),
               ),
-              child: Text('Upgrade',
+              child: Text(context.tr('Upgrade'),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                       color: colors.textOrPlain(KaalColors.acc2), height: 1)),
             ),
@@ -510,7 +510,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                     const Spacer(),
-                    Text('Monthly or annual',
+                    Text(context.tr('Monthly or annual'),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w600,
                             color: colors.ink3, height: 1)),
                   ],
@@ -575,7 +575,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                 color: colors.textOrPlain(KaalColors.acc2), height: 1.3)),
         const Spacer(),
-        Text('Thanks for your support',
+        Text(context.tr('Thanks for your support'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w600,
                 color: colors.successFg, height: 1)),
       ]),
@@ -593,7 +593,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             borderRadius: BorderRadius.circular(11),
           ),
           alignment: Alignment.center,
-          child: Text('Manage subscription',
+          child: Text(context.tr('Manage subscription'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                   color: Colors.white, height: 1)),
         ),
@@ -608,7 +608,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               border: Border.all(width: 0.5, color: colors.bdr0),
               borderRadius: BorderRadius.circular(11)),
           alignment: Alignment.center,
-          child: Text('Restore purchase',
+          child: Text(context.tr('Restore purchase'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600,
                   color: colors.textOrPlain(KaalColors.acc2), height: 1)),
         ),
@@ -628,7 +628,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not open subscription settings.')));
+            SnackBar(content: Text(context.tr('Could not open subscription settings.'))));
       }
     }
   }
@@ -638,12 +638,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await ref.read(purchaseServiceProvider).restore();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Checking for past purchases…')));
+            SnackBar(content: Text(context.tr('Checking for past purchases…'))));
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Restore failed. Please try again.')));
+            SnackBar(content: Text(context.tr('Restore failed. Please try again.'))));
       }
     }
   }
@@ -689,13 +689,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _DimSliderRow(value: s.wallpaperDim, colors: colors, onChanged: n.setWallpaperDim),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               _DimSliderRow(
-                label: 'Glass opacity',
+                label: context.tr('Glass opacity'),
                 lowGlyph: '○', highGlyph: '◼',
                 value: s.glassOpacity, colors: colors, onChanged: n.setGlassOpacity,
               ),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               _VtRow(
-                label: 'Glass effect',
+                label: context.tr('Glass effect'),
                 options: const ['Clear', 'Frosted'],
                 selected: s.sw('glassBlur') ? 1 : 0,
                 colors: colors,
@@ -703,7 +703,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               _VtRow(
-                label: 'Text contrast',
+                label: context.tr('Text contrast'),
                 options: const ['Standard', 'High'],
                 selected: s.sw('contrastText') ? 1 : 0,
                 colors: colors,
@@ -741,7 +741,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               _VtRow(
-                label: 'Text style',
+                label: context.tr('Text style'),
                 options: const ['Colored text', 'Plain text'],
                 selected: s.sw('plainText') ? 1 : 0,
                 colors: colors,
@@ -1003,11 +1003,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('OpenAI API key',
+        title: Text(context.tr('OpenAI API key'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w600, color: Colors.white)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Enter your secret API key (sk-…). It powers all of TaskEra’s AI.',
+          Text(context.tr('Enter your secret API key (sk-…). It powers all of TaskEra’s AI.'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: colors.labelMuted)),
           SizedBox(height: 12),
@@ -1033,12 +1033,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel',
+            child: Text(context.tr('Cancel'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: colors.labelMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Connect',
+            child: Text(context.tr('Connect'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                     // Fixed-dark dialog — never colors.textOrPlain (resolves to
                     // near-black ink on light theme and disappears here).
@@ -1052,7 +1052,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           await ref.read(integrationsProvider.notifier).connectOpenAi(key.trim());
       if (mounted && !ok) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Invalid API key — check and try again'),
+          content: Text(context.tr('Invalid API key — check and try again')),
           duration: Duration(seconds: 2),
         ));
       }
@@ -1068,11 +1068,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Claude (Anthropic) API key',
+        title: Text(context.tr('Claude (Anthropic) API key'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w600, color: Colors.white)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Enter your secret API key (sk-ant-…). It powers all of TaskEra’s AI.',
+          Text(context.tr('Enter your secret API key (sk-ant-…). It powers all of TaskEra’s AI.'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                   color: colors.labelMuted)),
           SizedBox(height: 12),
@@ -1096,12 +1096,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel',
+            child: Text(context.tr('Cancel'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: colors.labelMuted)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Connect',
+            child: Text(context.tr('Connect'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                     // Fixed-dark dialog — never colors.textOrPlain here either.
                     color: colors.plainText ? Colors.white : KaalColors.acc2, fontWeight: FontWeight.w600)),
@@ -1114,7 +1114,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           await ref.read(integrationsProvider.notifier).connectAnthropic(key.trim());
       if (mounted && !ok) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Invalid API key — check and try again'),
+          content: Text(context.tr('Invalid API key — check and try again')),
           duration: Duration(seconds: 2),
         ));
       }
@@ -1259,13 +1259,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _IntStatusPill(colors: colors),
           SizedBox(height: 12),
-          _IntSection(label: 'Productivity', services: _intProductivity, colors: colors,
+          _IntSection(label: context.tr('Productivity'), services: _intProductivity, colors: colors,
               onTaps: productivityTaps, liveStatuses: productivityStatuses),
           SizedBox(height: 10),
-          _IntSection(label: 'Work & Corporate', services: _intWork, colors: colors,
+          _IntSection(label: context.tr('Work & Corporate'), services: _intWork, colors: colors,
               onTaps: workTaps, liveStatuses: workStatuses),
           SizedBox(height: 10),
-          _IntSection(label: 'Calendar & Email', services: _intCalEmail, colors: colors,
+          _IntSection(label: context.tr('Calendar & Email'), services: _intCalEmail, colors: colors,
               onTaps: calEmailTaps, liveStatuses: calEmailStatuses),
           SizedBox(height: 10),
           _IntSection(label: 'AI Assistants', services: _intAi, colors: colors,
@@ -1342,7 +1342,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: Column(children: [
-          _SetSec('Channels', colors),
+          _SetSec(context.tr('Channels'), colors),
           _SetCard(colors: colors, children: [
             for (int i = 0; i < categories.length; i++) ...[
               if (i > 0) Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
@@ -1355,25 +1355,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ],
           ]),
-          _SetSec('Smart Alerts', colors),
+          _SetSec(context.tr('Smart Alerts'), colors),
           _SetCard(colors: colors, children: [
             for (int i = 0; i < alerts.length; i++) ...[
               if (i > 0) Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               _SwRow(settingKey: alerts[i].$1, label: alerts[i].$2, colors: colors),
             ],
           ]),
-          _SetSec('Do The Next', colors),
+          _SetSec(context.tr('Do The Next'), colors),
           _SetCard(colors: colors, children: [
-            _SwRow(settingKey: 'dtnNotif', label: 'Ongoing "Do The Next" card', colors: colors),
+            _SwRow(settingKey: 'dtnNotif', label: context.tr('Ongoing "Do The Next" card'), colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _SwRow(settingKey: 'dtnLockScreen', label: 'Show on lock screen', colors: colors),
+            _SwRow(settingKey: 'dtnLockScreen', label: context.tr('Show on lock screen'), colors: colors),
           ]),
-          _SetSec('Quick Actions', colors),
+          _SetSec(context.tr('Quick Actions'), colors),
           _SetCard(colors: colors, children: [
             _NotifSwRow(
               settingKey: 'notifQuickActions',
-              label: 'Check off from notifications',
-              sub: 'Mark done / check in right from the notification — also works from a paired Apple Watch or Wear OS',
+              label: context.tr('Check off from notifications'),
+              sub: context.tr('Mark done / check in right from the notification — also works from a paired Apple Watch or Wear OS'),
               colors: colors,
               afterChange: _rescheduleAfterToggle,
             ),
@@ -1439,7 +1439,7 @@ class _Sgrp extends StatelessWidget {
               ico,
               SizedBox(width: 8),
               Expanded(
-                child: titleWidget ?? Text(title ?? '',
+                child: titleWidget ?? Text(context.tr(title ?? ''),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                         fontWeight: FontWeight.w600, color: colors.ink, height: 1)),
               ),
@@ -1476,7 +1476,7 @@ class _SetSec extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 6, 0, 4),
-      child: Text(label.toUpperCase(),
+      child: Text(context.tr(label).toUpperCase(),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
               fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.5, height: 1)),
     );
@@ -1535,7 +1535,7 @@ class _SwRow extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
       child: Row(children: [
-        Expanded(child: Text(label,
+        Expanded(child: Text(context.tr(label),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
         _Sw(
           value: value,
@@ -1565,11 +1565,11 @@ class _NotifSwRow extends ConsumerWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label,
+            Text(context.tr(label),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     color: colors.ink, height: 1)),
             SizedBox(height: 3),
-            Text(sub,
+            Text(context.tr(sub),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.ink3, height: 1.3)),
           ]),
@@ -1604,9 +1604,9 @@ class _NavRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
         child: Row(children: [
-          Expanded(child: Text(label,
+          Expanded(child: Text(context.tr(label),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
-          Text(right,
+          Text(context.tr(right),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: rightColor, height: 1)),
           if (right != '›') ...[
             SizedBox(width: 4),
@@ -1634,7 +1634,7 @@ class _VtRow extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 7),
-          child: Text(label,
+          child: Text(context.tr(label),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1)),
         ),
         Padding(
@@ -1656,7 +1656,7 @@ class _VtRow extends StatelessWidget {
                           color: selected == i ? const Color(0x4D0A84FF) : colors.bdr0,
                         ),
                       ),
-                      child: Text(options[i],
+                      child: Text(context.tr(options[i]),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w500,
@@ -1702,7 +1702,7 @@ class _LangRowState extends State<_LangRow> {
           border: Border.all(width: 0.5,
               color: sel ? const Color(0x4D0A84FF) : widget.colors.bdr0),
         ),
-        child: Text(label, style: TextStyle(
+        child: Text(context.tr(label), style: TextStyle(
           fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w500,
           color: sel ? KaalColors.acc2 : widget.colors.ink3,
           height: 1,
@@ -1769,7 +1769,7 @@ class _DimSliderRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label ?? AppL10n.of(context).brightness,
+          Text(label != null ? context.tr(label!) : AppL10n.of(context).brightness,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                   color: colors.ink, height: 1)),
           SizedBox(height: 8),
@@ -1865,7 +1865,7 @@ class _IntSection extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.only(bottom: 6, left: 2),
-        child: Text(label.toUpperCase(),
+        child: Text(context.tr(label).toUpperCase(),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 fontWeight: FontWeight.w700, letterSpacing: 0.5,
                 color: colors.ink3, height: 1)),
@@ -1944,7 +1944,7 @@ class _IntServiceRow extends StatelessWidget {
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                       color: isHighlighted ? KaalColors.acc2 : colors.ink, height: 1)),
               SizedBox(height: 3),
-              Text(service.sub,
+              Text(context.tr(service.sub),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                       color: colors.ink3, height: 1.3)),
             ]),
@@ -1983,7 +1983,7 @@ class _IntStatusBadge extends StatelessWidget {
           color: colors.surf2,
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text('Soon', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+        child: Text(context.tr('Soon'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
             fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
       );
     }

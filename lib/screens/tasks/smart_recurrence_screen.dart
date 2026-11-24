@@ -9,6 +9,7 @@ import '../../data/providers/habits_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/ai_insight_card.dart';
 
 // ── Badges ────────────────────────────────────────────────────────────────────
@@ -189,7 +190,7 @@ class _SmartRecurrenceScreenState extends ConsumerState<SmartRecurrenceScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Smart recurrence',
+                    Text(context.tr('Smart recurrence'),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontVariations: const [FontVariation('wght', 600)],
@@ -197,7 +198,7 @@ class _SmartRecurrenceScreenState extends ConsumerState<SmartRecurrenceScreen> {
                             letterSpacing: -0.5,
                             color: colors.ink,
                             height: 1.1)),
-                    Text('Adapts to your completion patterns',
+                    Text(context.tr('Adapts to your completion patterns'),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
@@ -210,7 +211,7 @@ class _SmartRecurrenceScreenState extends ConsumerState<SmartRecurrenceScreen> {
           // Real on-demand Kaal AI — reasons over your habit completion data.
           AiInsightCard(
             input: aiInput,
-            hint: 'Suggest smarter habit frequencies',
+            hint: context.tr('Suggest smarter habit frequencies'),
             margin: EdgeInsets.zero,
           ),
           const SizedBox(height: 16),
@@ -357,7 +358,7 @@ class _SuggestionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(width: 0.5, color: colors.bdr)),
                     alignment: Alignment.center,
-                    child: Text('Keep as is',
+                    child: Text(context.tr('Keep as is'),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                   ),
                 ),
@@ -454,14 +455,14 @@ class _Empty extends StatelessWidget {
         children: [
           Text('🔁', style: TextStyle(fontSize: 32, color: colors.ink3)),
           const SizedBox(height: 10),
-          Text('No habits to analyse yet',
+          Text(context.tr('No habits to analyse yet'),
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: colors.ink2)),
           const SizedBox(height: 4),
-          Text('Create a few habits and TaskEra will suggest smarter frequencies as you log them.',
+          Text(context.tr('Create a few habits and TaskEra will suggest smarter frequencies as you log them.'),
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
         ],

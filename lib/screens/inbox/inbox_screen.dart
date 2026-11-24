@@ -494,14 +494,14 @@ class _SourcePills extends StatelessWidget {
       runSpacing: 5,
       children: [
         _SourceChip(
-          emoji: '📧', label: 'Gmail', accent: const Color(0xFFEA4335),
+          emoji: '📧', label: context.tr('Gmail'), accent: const Color(0xFFEA4335),
           connected: gmailEnabled && gmailConnected,
           soon: !gmailEnabled,
           colors: colors,
           onTap: gmailEnabled ? onGmail : () => onSoon('Gmail'),
         ),
         _SourceChip(
-          emoji: '📨', label: 'Outlook', accent: const Color(0xFF0A84FF),
+          emoji: '📨', label: context.tr('Outlook'), accent: const Color(0xFF0A84FF),
           soon: true, colors: colors, onTap: () => onSoon('Outlook'),
         ),
         _SourceChip(
@@ -557,7 +557,7 @@ class _SourceChip extends StatelessWidget {
               Container(width: 5, height: 5, decoration: const BoxDecoration(color: KaalColors.q2, shape: BoxShape.circle)),
             ] else if (soon) ...[
               SizedBox(width: 5),
-              Text('Soon', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+              Text(context.tr('Soon'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
                   fontWeight: FontWeight.w700, letterSpacing: 0.3, color: colors.ink3, height: 1)),
             ],
           ],
@@ -591,7 +591,7 @@ class _AddManuallyButton extends StatelessWidget {
           children: [
             Icon(Icons.add_rounded, size: 15, color: KaalColors.acc2),
             SizedBox(width: 5),
-            Text('Add task manually', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            Text(context.tr('Add task manually'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 fontWeight: FontWeight.w600, color: colors.ink2, height: 1)),
           ],
         ),
@@ -656,7 +656,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
             child: Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2))),
           ),
-          Text('Add to inbox', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+          Text(context.tr('Add to inbox'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
               fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
           SizedBox(height: 12),
           Container(
@@ -671,7 +671,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
               autofocus: true,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink, height: 1.4),
               decoration: InputDecoration(
-                hintText: 'Task title…',
+                hintText: context.tr('Task title…'),
                 hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3),
                 border: InputBorder.none,
               ),
@@ -721,7 +721,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
               child: _saving
                   ? SizedBox(width: 18, height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text('Add task', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                  : Text(context.tr('Add task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                       fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
             ),
           ),
@@ -1138,7 +1138,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                       fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                 ),
                 SizedBox(width: 6),
-                Text('Suggested — add to TaskEra', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                Text(context.tr('Suggested — add to TaskEra'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     fontWeight: FontWeight.w600, color: colors.ink3)),
               ],
             ),

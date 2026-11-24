@@ -76,13 +76,13 @@ class _HeroSection extends StatelessWidget {
       child: Column(children: [
         Text('🎁', style: TextStyle(fontSize: 44)),
         SizedBox(height: 8),
-        Text('Give a month, get a month',
+        Text(context.tr('Give a month, get a month'),
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 22,
                 fontVariations: const [FontVariation('wght', 700)],
                 color: colors.ink, height: 1.2)),
         SizedBox(height: 6),
-        Text('Invite a friend. When they subscribe to TaskEra Pro, you both get\n1 month free.',
+        Text(context.tr('Invite a friend. When they subscribe to TaskEra Pro, you both get\n1 month free.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: colors.ink3, height: 1.5)),
@@ -125,7 +125,7 @@ class _ReferralLinkCardState extends State<_ReferralLinkCard> {
         border: Border.all(width: 0.5, color: c.bdr2),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Your referral link',
+        Text(context.tr('Your referral link'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                 color: c.ink3, height: 1)),
         SizedBox(height: 6),
@@ -184,7 +184,7 @@ class _ShareButtons extends StatelessWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Invite link copied — paste it anywhere to share',
+          content: Text(context.tr('Invite link copied — paste it anywhere to share'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
           backgroundColor: Color(0xFF1C1C1E),
           duration: Duration(seconds: 2),
@@ -255,13 +255,13 @@ class _StatsCard extends StatelessWidget {
                 color: colors.ink3, height: 1)),
         SizedBox(height: 8),
         Row(children: [
-          _StatCell(value: '0', label: 'Invited',
+          _StatCell(value: '0', label: context.tr('Invited'),
               bg: colors.surf2, valueColor: colors.textOrPlain(KaalColors.acc2)),
           SizedBox(width: 5),
-          _StatCell(value: '0', label: 'Joined',
+          _StatCell(value: '0', label: context.tr('Joined'),
               bg: colors.surf2, valueColor: colors.textOrPlain(KaalColors.q2)),
           SizedBox(width: 5),
-          _StatCell(value: '0', label: 'Earned',
+          _StatCell(value: '0', label: context.tr('Earned'),
               bg: const Color(0x14127000), valueColor: colors.textOrPlain(KaalColors.q2)),
         ]),
       ]),

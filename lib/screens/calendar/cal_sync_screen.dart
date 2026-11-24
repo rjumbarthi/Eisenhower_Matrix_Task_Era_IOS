@@ -88,7 +88,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(AppL10n.of(context).calendarSync, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
-                    Text('One-way · Google Calendar → TaskEra (read-only)', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
+                    Text(context.tr('One-way · Google Calendar → TaskEra (read-only)'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),
@@ -126,7 +126,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Google Calendar', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
+                              Text(context.tr('Google Calendar'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                               Text(
                                 _connected ? '● Connected · Syncs every 15 min · 5 min in-app' : '○ Not connected',
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
@@ -149,7 +149,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          _CountCell(value: '0',  label: 'Events → Tasks',   valueColor: KaalColors.acc2),
+                          _CountCell(value: '0',  label: context.tr('Events → Tasks'),   valueColor: KaalColors.acc2),
                         ],
                       ),
                     ] else ...[
@@ -185,7 +185,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
                   ),
-                  child: Text('Synced events will appear here after your next sync.',
+                  child: Text(context.tr('Synced events will appear here after your next sync.'),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
                 ),
                 const SizedBox(height: 14),
@@ -204,9 +204,9 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _SettingRow(label: 'Suggest prep tasks from events', value: _prepTasks,
+                    _SettingRow(label: context.tr('Suggest prep tasks from events'), value: _prepTasks,
                       onChanged: (v) => setState(() => _prepTasks = v), colors: colors),
-                    _SettingRow(label: 'Conflict detection', value: _conflictDet,
+                    _SettingRow(label: context.tr('Conflict detection'), value: _conflictDet,
                       onChanged: (v) => setState(() => _conflictDet = v), colors: colors, isLast: true),
                   ],
                 ),

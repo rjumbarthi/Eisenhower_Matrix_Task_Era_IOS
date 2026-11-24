@@ -334,12 +334,12 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        _HeroStat(value: streak, label: 'Current Streak', valueColor: accent,
+                        _HeroStat(value: streak, label: context.tr('Current Streak'), valueColor: accent,
                           bgColor: accent.withAlpha(0x1F), borderColor: accent.withAlpha(0x40)),
                         const SizedBox(width: 8),
-                        _HeroStat(value: '$filled/7', label: 'This week', valueColor: colors.ink),
+                        _HeroStat(value: '$filled/7', label: context.tr('This week'), valueColor: colors.ink),
                         const SizedBox(width: 8),
-                        _HeroStat(value: filled > 0 ? '${(filled / 7 * 100).round()}%' : '—', label: 'Completion', valueColor: KaalColors.acc2),
+                        _HeroStat(value: filled > 0 ? '${(filled / 7 * 100).round()}%' : '—', label: context.tr('Completion'), valueColor: KaalColors.acc2),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -419,11 +419,11 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        _LegendIcon(icon: Icons.check_rounded, iconColor: accent, label: 'Done', colors: colors),
+                        _LegendIcon(icon: Icons.check_rounded, iconColor: accent, label: context.tr('Done'), colors: colors),
                         const SizedBox(width: 10),
-                        _LegendIcon(icon: Icons.close_rounded, iconColor: colors.ink3, label: 'Missed', colors: colors),
+                        _LegendIcon(icon: Icons.close_rounded, iconColor: colors.ink3, label: context.tr('Missed'), colors: colors),
                         const SizedBox(width: 10),
-                        _LegendIcon(icon: Icons.circle_outlined, iconColor: colors.ink3.withAlpha(0x60), label: 'Future', colors: colors),
+                        _LegendIcon(icon: Icons.circle_outlined, iconColor: colors.ink3.withAlpha(0x60), label: context.tr('Future'), colors: colors),
                       ],
                     ),
                   ],
@@ -542,17 +542,17 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        _StatCell2(label: 'Total completions', value: '$totalDone', valueColor: colors.ink),
+                        _StatCell2(label: context.tr('Total completions'), value: '$totalDone', valueColor: colors.ink),
                         const SizedBox(width: 8),
-                        _StatCell2(label: 'Total missed', value: '$totalMissed', valueColor: const Color(0xFFFF6B6B)),
+                        _StatCell2(label: context.tr('Total missed'), value: '$totalMissed', valueColor: const Color(0xFFFF6B6B)),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        _StatCell2(label: 'Avg per week', value: avgPerWeek, valueColor: colors.ink),
+                        _StatCell2(label: context.tr('Avg per week'), value: avgPerWeek, valueColor: colors.ink),
                         const SizedBox(width: 8),
-                        _StatCell2(label: 'Active since', value: activeSince, valueColor: colors.ink),
+                        _StatCell2(label: context.tr('Active since'), value: activeSince, valueColor: colors.ink),
                       ],
                     ),
                   ],
@@ -855,7 +855,7 @@ class _AddStepRow extends StatelessWidget {
             children: [
               Icon(Icons.add_rounded, size: 15, color: accent),
               const SizedBox(width: 6),
-              Text('Add step', style: TextStyle(
+              Text(context.tr('Add step'), style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.textOrPlain(accent))),
             ],
           ),
@@ -875,7 +875,7 @@ class _AddStepRow extends StatelessWidget {
               onSubmitted: (_) => onSubmit(),
               decoration: InputDecoration(
                 isDense: true,
-                hintText: 'New step…',
+                hintText: context.tr('New step…'),
                 hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(7), borderSide: BorderSide(width: 0.5, color: colors.bdr)),

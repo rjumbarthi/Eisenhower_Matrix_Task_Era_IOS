@@ -298,7 +298,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                child: Text('Time Allocated',
+                child: Text(context.tr('Time Allocated'),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                         fontWeight: FontWeight.w700, color: colors.ink)),
               ),
@@ -349,7 +349,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(width: 0.5, color: colors.bdr),
                         ),
-                        child: Text('Custom…',
+                        child: Text(context.tr('Custom…'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                       ),
                     ),
@@ -371,7 +371,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       alignment: Alignment.center,
-                      child: Text('Clear', style: TextStyle(
+                      child: Text(context.tr('Clear'), style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                     ),
                   ),
@@ -391,7 +391,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Custom duration',
+        title: Text(context.tr('Custom duration'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w700, color: Colors.white)),
         content: TextField(
@@ -419,12 +419,12 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: Color(0xFF8E8E93))),
+            child: Text(context.tr('Cancel'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: Color(0xFF8E8E93))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             // Fixed-dark dialog — never colors.textOrPlain (resolves to ink).
-            child: Text('Set', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+            child: Text(context.tr('Set'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                 fontWeight: FontWeight.w700,
                 color: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2)),
           ),
@@ -446,7 +446,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('New label',
+        title: Text(context.tr('New label'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w700, color: Colors.white)),
         content: TextField(
@@ -473,11 +473,11 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: Color(0xFF8E8E93))),
+            child: Text(context.tr('Cancel'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: Color(0xFF8E8E93))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: Text('Add', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+            child: Text(context.tr('Add'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                 fontWeight: FontWeight.w700,
                 color: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2)),
           ),
@@ -985,7 +985,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                       ),
                       alignment: Alignment.center,
-                      child: Text('Delete Task', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFFF453A), height: 1)),
+                      child: Text(context.tr('Delete Task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFFF453A), height: 1)),
                     ),
                   ),
                 ],

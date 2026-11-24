@@ -309,7 +309,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Checklist',
+                        Text(context.tr('Checklist'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
                         Text('${lists.length} lists',
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
@@ -327,9 +327,9 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                         children: [
                           Text('📋', style: TextStyle(fontSize: 40)),
                           SizedBox(height: 10),
-                          Text('No checklists yet', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3)),
+                          Text(context.tr('No checklists yet'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3)),
                           SizedBox(height: 4),
-                          Text('Tap + to create one', textAlign: TextAlign.center,
+                          Text(context.tr('Tap + to create one'), textAlign: TextAlign.center,
                               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
                         ],
                       ),
@@ -450,7 +450,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                 Text('Duplicate "${widget.list.title}"',
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 SizedBox(height: 4),
-                Text('All items will be reset. Pick a date for the new list.',
+                Text(context.tr('All items will be reset. Pick a date for the new list.'),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
                 SizedBox(height: 14),
                 GestureDetector(
@@ -509,7 +509,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                       color: newDate != null ? KaalColors.acc : colors.surf2,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text('Duplicate',
+                    child: Text(context.tr('Duplicate'),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700,
                             color: newDate != null ? Colors.white : colors.ink3)),
                   ),
@@ -591,7 +591,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                           children: [
                             Icon(Icons.copy_outlined, size: 11, color: colors.successFg),
                             SizedBox(width: 3),
-                            Text('Duplicate',
+                            Text(context.tr('Duplicate'),
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.successFg, height: 1)),
                           ],
                         ),
@@ -609,7 +609,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
             child: items.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text('No items yet',
+                    child: Text(context.tr('No items yet'),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
                   )
                 : Wrap(
@@ -715,14 +715,14 @@ class _ListCardState extends ConsumerState<_ListCard> {
                     children: [
                       Icon(Icons.add, size: 16, color: KaalColors.acc2),
                       SizedBox(width: 4),
-                      Text('Add item', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(KaalColors.acc2))),
+                      Text(context.tr('Add item'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(KaalColors.acc2))),
                     ],
                   ),
                 ),
                 const Spacer(),
                 GestureDetector(
                   onTap: widget.onDelete,
-                  child: Text('Delete', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+                  child: Text(context.tr('Delete'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                 ),
               ],
             ),

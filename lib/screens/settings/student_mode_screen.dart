@@ -10,6 +10,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_top_bar.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/wallpaper_background.dart';
 
 class StudentModeScreen extends ConsumerWidget {
@@ -27,7 +28,7 @@ class StudentModeScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           KaalTopBar(
-            title: 'Student Mode',
+            title: context.tr('Student Mode'),
             subtitle: 'UPSC · JEE · MBA · Board exams',
             leading: AddBackButton(onTap: () => Navigator.of(context).pop()),
             actions: [
@@ -120,7 +121,7 @@ class _AddExamCard extends StatelessWidget {
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 20,
                   color: colors.ink3, height: 1)),
           const SizedBox(height: 4),
-          Text('Add exam',
+          Text(context.tr('Add exam'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   color: colors.ink3, height: 1.2)),
         ]),
@@ -183,7 +184,7 @@ class _StudyPlanCard extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
         const SizedBox(height: 9),
-        Text('No study plan yet — add subjects and schedule tasks to build one.',
+        Text(context.tr('No study plan yet — add subjects and schedule tasks to build one.'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: colors.ink3, height: 1.4)),
       ]),
@@ -210,7 +211,7 @@ class _SubjectGroups extends ConsumerWidget {
             borderRadius: BorderRadius.circular(11),
             border: Border.all(width: 0.5, color: colors.bdr),
           ),
-          child: Text('Create a list to track a subject.',
+          child: Text(context.tr('Create a list to track a subject.'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
         )
       else
@@ -362,18 +363,18 @@ class _WeekStatsCard extends ConsumerWidget {
         border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('This week',
+        Text(context.tr('This week'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
         const SizedBox(height: 8),
         Row(children: [
-          _WeekCell(value: studied, label: 'Studied',
+          _WeekCell(value: studied, label: context.tr('Studied'),
               bg: colors.surf2, valueColor: colors.ink),
           const SizedBox(width: 6),
-          _WeekCell(value: '$doneThisWeek', label: 'Done',
+          _WeekCell(value: '$doneThisWeek', label: context.tr('Done'),
               bg: colors.surf2, valueColor: colors.textOrPlain(KaalColors.q2)),
           const SizedBox(width: 6),
-          _WeekCell(value: '$streak🔥', label: 'Day streak',
+          _WeekCell(value: '$streak🔥', label: context.tr('Day streak'),
               bg: const Color(0x14FFB900), valueColor: colors.textOrPlain(KaalColors.q4)),
         ]),
       ]),

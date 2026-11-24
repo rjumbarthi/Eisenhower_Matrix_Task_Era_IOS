@@ -6,6 +6,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/ai_insight_card.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -61,18 +62,18 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Auto-schedule', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
+                    Text(context.tr('Auto-schedule'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
                     Text('AI finds best slots for your tasks', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),
               GestureDetector(
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Auto-scheduling coming soon'))),
+                    SnackBar(content: Text(context.tr('Auto-scheduling coming soon')))),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
                   decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
-                  child: Text('Schedule all', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: Text(context.tr('Schedule all'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
               ),
             ],
@@ -88,7 +89,7 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
                 // Real on-demand Kaal AI — reasons over your unscheduled tasks.
                 AiInsightCard(
                   input: aiInput,
-                  hint: 'When should I tackle these today?',
+                  hint: context.tr('When should I tackle these today?'),
                   margin: EdgeInsets.zero,
                 ),
                 SizedBox(height: 12),
@@ -184,7 +185,7 @@ class _SuggestionCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
                   decoration: BoxDecoration(color: const Color(0x1F7FBA00), borderRadius: BorderRadius.circular(4)),
-                  child: Text('Best', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.successFg)),
+                  child: Text(context.tr('Best'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.successFg)),
                 ),
             ],
           ),
@@ -223,7 +224,7 @@ class _SuggestionCard extends StatelessWidget {
               Expanded(
                 child: GestureDetector(
                   onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Alternative slots coming soon'))),
+                      SnackBar(content: Text(context.tr('Alternative slots coming soon')))),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
@@ -232,7 +233,7 @@ class _SuggestionCard extends StatelessWidget {
                       border: Border.all(width: 0.5, color: colors.bdr),
                     ),
                     alignment: Alignment.center,
-                    child: Text('Other slots', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+                    child: Text(context.tr('Other slots'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                   ),
                 ),
               ),

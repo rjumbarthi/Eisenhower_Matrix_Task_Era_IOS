@@ -10,6 +10,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/app_l10n.dart';
 import '../focus/focus_session_modal.dart';
 
 // Floating "✓ task done" toast with Undo. Force-closes after ~2s so it never
@@ -28,7 +29,7 @@ void _showTaskDoneSnack(BuildContext context, WidgetRef ref, int taskId, String 
     margin: EdgeInsets.fromLTRB(12, 0, 12, navBottom),
     duration: const Duration(milliseconds: 2000),
     action: SnackBarAction(
-      label: 'Undo',
+      label: context.tr('Undo'),
       // Fixed-dark snackbar — never colors.textOrPlain here.
       textColor: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2,
       onPressed: () => ref.read(appDatabaseProvider).tasksDao.toggleDone(taskId, false),
@@ -141,7 +142,7 @@ class QuadScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),
               child: Center(
-                child: Text('No tasks yet',
+                child: Text(context.tr('No tasks yet'),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
               ),
@@ -163,7 +164,7 @@ class QuadScreen extends ConsumerWidget {
                 children: [
                   Icon(Icons.add, size: 14, color: color),
                   SizedBox(width: 6),
-                  Text('Add task',
+                  Text(context.tr('Add task'),
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 13,
@@ -238,7 +239,7 @@ class _FeaturedCard extends StatelessWidget {
             SizedBox(height: 10),
             Row(
               children: [
-                Text('Priority',
+                Text(context.tr('Priority'),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                 const Spacer(),
@@ -276,7 +277,7 @@ class _FeaturedCard extends StatelessWidget {
               decoration: BoxDecoration(
                   color: color, borderRadius: BorderRadius.circular(10)),
               alignment: Alignment.center,
-              child: Text('Start This Task',
+              child: Text(context.tr('Start This Task'),
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
@@ -305,7 +306,7 @@ class _EmptyFeaturedCard extends StatelessWidget {
         border: Border.all(width: 0.5, color: color.withAlpha(0x33)),
       ),
       alignment: Alignment.center,
-      child: Text('Add your first task to get AI recommendations',
+      child: Text(context.tr('Add your first task to get AI recommendations'),
           textAlign: TextAlign.center,
           style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),

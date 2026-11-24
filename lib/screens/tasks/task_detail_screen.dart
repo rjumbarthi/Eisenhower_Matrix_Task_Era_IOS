@@ -183,12 +183,12 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: Color(0xFF8E8E93))),
+            child: Text(context.tr('Cancel'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: Color(0xFF8E8E93))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text.trim())),
             // Fixed-dark dialog — never colors.textOrPlain here.
-            child: Text('Save', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontWeight: FontWeight.w700,
+            child: Text(context.tr('Save'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontWeight: FontWeight.w700,
                 color: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2)),
           ),
         ],
@@ -214,7 +214,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
       error:   (e, _) => Center(child: Text('Error: $e', style: TextStyle(color: Colors.white))),
       data: (task) {
         if (task == null) {
-          return Center(child: Text('Task not found', style: TextStyle(color: colors.ink3)));
+          return Center(child: Text(context.tr('Task not found'), style: TextStyle(color: colors.ink3)));
         }
         if (!_noteInit) {
           _noteCtrl.text = task.notes ?? '';
@@ -398,7 +398,7 @@ class _Body extends StatelessWidget {
                           children: [
                             Icon(Icons.play_arrow_rounded, color: Colors.white, size: 10),
                             SizedBox(width: 5),
-                            Text('Start', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                            Text(context.tr('Start'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
                           ],
                         ),
                       ),
@@ -413,7 +413,7 @@ class _Body extends StatelessWidget {
                       child: GestureDetector(
                         onTap: onChangeDue,
                         child: _StatCell(
-                          label: 'Date  ✎',
+                          label: context.tr('Date  ✎'),
                           value: dateStr,
                           valueColor: task.isOverdue
                               ? const Color(0xFFFF6B6B)
@@ -428,7 +428,7 @@ class _Body extends StatelessWidget {
                       child: GestureDetector(
                         onTap: onChangeDue,
                         child: _StatCell(
-                          label: 'Time  ✎',
+                          label: context.tr('Time  ✎'),
                           value: timeStr,
                           valueColor: hasTime ? colors.ink2 : KaalColors.acc2,
                           colors: colors,
@@ -441,7 +441,7 @@ class _Body extends StatelessWidget {
                       child: GestureDetector(
                         onTap: onEditTimeAlloc,
                         child: _StatCell(
-                          label: 'Allotted  ✎',
+                          label: context.tr('Allotted  ✎'),
                           value: allotStr,
                           valueColor: timeAllocMin != null ? colors.ink2 : KaalColors.acc2,
                           colors: colors,
@@ -520,7 +520,7 @@ class _Body extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Notes', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink)),
+                Text(context.tr('Notes'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink)),
                 SizedBox(height: 8),
                 TextField(
                   controller: noteCtrl,

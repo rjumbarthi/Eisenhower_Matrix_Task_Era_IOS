@@ -1,7 +1,9 @@
-﻿// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: lines_longer_than_80_chars
 // Index order (11 languages) — global build, no Indian-language group
 // (see Kaal for that; Kaal targets the global market):
 // 0=en 1=ja 2=de 3=ko 4=fr 5=zh 6=es 7=pt 8=it 9=nl 10=ar
+
+import 'ui_strings.dart';
 
 class AppStrings {
   final int _i;
@@ -10,6 +12,14 @@ class AppStrings {
   int get langIdx => _i;
 
   String _t(List<String> t) => t[_i < t.length ? _i : 0];
+
+  // English-keyed lookup for UI text (see ui_strings.dart). Missing keys and
+  // English return the input unchanged, so wrapping is always safe.
+  String tr(String en) {
+    if (_i == 0) return en;
+    final t = uiStrings[en];
+    return t == null || _i - 1 >= t.length ? en : t[_i - 1];
+  }
 
   // ── Navigation ─────────────────────────────────────────────────────────────
   String get focus    => _t(['Focus','フォーカス','Fokus','집중','Focus','专注','Enfoque','Foco','Focus','Focus','التركيز']);

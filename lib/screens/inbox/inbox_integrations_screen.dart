@@ -53,8 +53,8 @@ class InboxIntegrationsScreen extends ConsumerWidget {
         _IntegrationRow(
           emoji: '📧',
           iconBg: const Color(0x1FFFB900),
-          title: 'Gmail',
-          sub: 'Auto-parse tasks from emails · coming soon',
+          title: context.tr('Gmail'),
+          sub: context.tr('Auto-parse tasks from emails · coming soon'),
           connected: false,
           accentColor: KaalColors.q4,
           colors: colors,
@@ -63,8 +63,8 @@ class InboxIntegrationsScreen extends ConsumerWidget {
         _IntegrationRow(
           emoji: '📬',
           iconBg: const Color(0x1A00A4EF),
-          title: 'Outlook',
-          sub: 'Microsoft 365 inbox parsing',
+          title: context.tr('Outlook'),
+          sub: context.tr('Microsoft 365 inbox parsing'),
           connected: false,
           accentColor: KaalColors.q3,
           colors: colors,
@@ -73,7 +73,7 @@ class InboxIntegrationsScreen extends ConsumerWidget {
         _IntegrationRow(
           emoji: '📮',
           iconBg: const Color(0x1A7FBA00),
-          title: 'Apple Mail',
+          title: context.tr('Apple Mail'),
           sub: 'iOS / macOS mail parsing',
           connected: false,
           accentColor: KaalColors.q2,
@@ -85,8 +85,8 @@ class InboxIntegrationsScreen extends ConsumerWidget {
         _IntegrationRow(
           emoji: '💬',
           iconBg: const Color(0x1A7FBA00),
-          title: 'WhatsApp',
-          sub: 'Extract tasks from chats',
+          title: context.tr('WhatsApp'),
+          sub: context.tr('Extract tasks from chats'),
           connected: false,
           accentColor: const Color(0xFF25D366),
           colors: colors,
@@ -95,8 +95,8 @@ class InboxIntegrationsScreen extends ConsumerWidget {
         _IntegrationRow(
           emoji: '🔷',
           iconBg: const Color(0x1A0A84FF),
-          title: 'Slack',
-          sub: 'Turn messages into tasks',
+          title: context.tr('Slack'),
+          sub: context.tr('Turn messages into tasks'),
           connected: false,
           accentColor: KaalColors.acc,
           colors: colors,
@@ -105,8 +105,8 @@ class InboxIntegrationsScreen extends ConsumerWidget {
         _IntegrationRow(
           emoji: '✈️',
           iconBg: const Color(0x1A0A84FF),
-          title: 'Telegram',
-          sub: 'Auto-capture from saved messages',
+          title: context.tr('Telegram'),
+          sub: context.tr('Auto-capture from saved messages'),
           connected: false,
           accentColor: const Color(0xFF229ED9),
           colors: colors,

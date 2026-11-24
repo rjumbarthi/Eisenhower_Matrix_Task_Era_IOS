@@ -83,7 +83,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final messenger = ScaffoldMessenger.of(context);
     if (body.isEmpty) {
       messenger.showSnackBar(
-          SnackBar(content: Text('Write a note first to scan it')));
+          SnackBar(content: Text(context.tr('Write a note first to scan it'))));
       return;
     }
     if (!(await ref.read(aiUnlockedProvider.future))) {
@@ -95,7 +95,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
-          label: 'Upgrade',
+          label: context.tr('Upgrade'),
           // Fixed-dark snackbar — never colors.textOrPlain here.
           textColor: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2,
           onPressed: () => context.push(KaalRoutes.paywall),
@@ -129,7 +129,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       tasks: all,
       initial: _linkedTaskIds,
       colors: colors,
-      title: 'Link tasks to this note',
+      title: context.tr('Link tasks to this note'),
       onSave: (selected) => setState(() {
         _linkedTaskIds
           ..clear()
@@ -231,7 +231,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             children: [
               // Title + camera/mic
               _FormRow(
-                label: 'Title',
+                label: context.tr('Title'),
                 colors: colors,
                 child: Row(
                   children: [
@@ -256,7 +256,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                     // Camera btn
                     GestureDetector(
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Photo capture coming soon'))),
+                          SnackBar(content: Text(context.tr('Photo capture coming soon')))),
                       child: Container(
                         width: 30, height: 30,
                         decoration: BoxDecoration(
@@ -271,7 +271,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                     // Mic btn
                     GestureDetector(
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Voice notes coming soon'))),
+                          SnackBar(content: Text(context.tr('Voice notes coming soon')))),
                       child: Container(
                         width: 30, height: 30,
                         decoration: const BoxDecoration(
@@ -286,7 +286,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               ),
               // Quadrant
               _FormRow(
-                label: 'Quadrant',
+                label: context.tr('Quadrant'),
                 colors: colors,
                 child: Wrap(
                   spacing: 5, runSpacing: 5,
@@ -304,7 +304,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               ),
               // Linked goal
               _FormRow(
-                label: 'Linked goal · optional',
+                label: context.tr('Linked goal · optional'),
                 colors: colors,
                 child: Wrap(
                   spacing: 5, runSpacing: 5,
@@ -321,7 +321,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               ),
               // Labels
               _FormRow(
-                label: 'Labels',
+                label: context.tr('Labels'),
                 colors: colors,
                 child: Wrap(
                   spacing: 5, runSpacing: 5,
@@ -345,7 +345,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               ),
               // Note body — Notion-style block editor
               _FormRow(
-                label: 'Note body',
+                label: context.tr('Note body'),
                 colors: colors,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -400,7 +400,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               ),
               // Linked tasks
               _FormRow(
-                label: 'Linked tasks · optional',
+                label: context.tr('Linked tasks · optional'),
                 colors: colors,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

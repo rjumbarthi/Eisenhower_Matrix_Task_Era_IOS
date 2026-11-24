@@ -63,7 +63,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
     await p.setString('kaal.wr.priority.$k', _priorityCtrl.text.trim());
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Review saved ✓', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
+      content: Text(context.tr('Review saved ✓'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
       backgroundColor: Color(0xFF1C1C1E),
       behavior: SnackBarBehavior.floating,
       duration: Duration(seconds: 2),
@@ -225,13 +225,13 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                       SizedBox(height: 9),
                       Row(
                         children: [
-                          Expanded(child: _StatBox(value: '$doneCount',   label: 'Done',   valueColor: KaalColors.q2,           colors: colors)),
+                          Expanded(child: _StatBox(value: '$doneCount',   label: context.tr('Done'),   valueColor: KaalColors.q2,           colors: colors)),
                           SizedBox(width: 5),
-                          Expanded(child: _StatBox(value: '$missedCount', label: 'Missed', valueColor: KaalColors.q1,           colors: colors)),
+                          Expanded(child: _StatBox(value: '$missedCount', label: context.tr('Missed'), valueColor: KaalColors.q1,           colors: colors)),
                           SizedBox(width: 5),
-                          Expanded(child: _StatBox(value: '$habitsHit/$habitsTotal', label: 'Habits', valueColor: const Color(0xFFBF5AF2), colors: colors)),
+                          Expanded(child: _StatBox(value: '$habitsHit/$habitsTotal', label: context.tr('Habits'), valueColor: const Color(0xFFBF5AF2), colors: colors)),
                           SizedBox(width: 5),
-                          Expanded(child: _StatBox(value: loggedStr, label: 'Logged', valueColor: KaalColors.acc2,         colors: colors)),
+                          Expanded(child: _StatBox(value: loggedStr, label: context.tr('Logged'), valueColor: KaalColors.acc2,         colors: colors)),
                         ],
                       ),
                       SizedBox(height: 9),
@@ -308,7 +308,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                 // Kaal AI insight — on-demand, real LLM
                 AiInsightCard(
                   input: aiInput,
-                  hint: 'Reflect on my week with TaskEra AI',
+                  hint: context.tr('Reflect on my week with TaskEra AI'),
                   margin: EdgeInsets.zero,
                 ),
                 SizedBox(height: 10),

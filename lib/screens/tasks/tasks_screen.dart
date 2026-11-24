@@ -183,7 +183,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               onClose: () => ref.read(taskPaneProvider.notifier).state = PaneSelection.none,
             )
           : null,
-      emptyRight: (_) => DualPaneEmpty(label: 'Select a task', color: colors.ink3),
+      emptyRight: (_) => DualPaneEmpty(label: context.tr('Select a task'), color: colors.ink3),
     );
   }
 

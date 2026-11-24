@@ -12,3 +12,8 @@ class AppL10n extends InheritedWidget {
   @override
   bool updateShouldNotify(AppL10n old) => strings.langIdx != old.strings.langIdx;
 }
+
+// `context.tr('English text')` — translated UI string, English fallback.
+extension TrContext on BuildContext {
+  String tr(String en) => AppL10n.of(this).tr(en);
+}

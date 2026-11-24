@@ -8,6 +8,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 // Quadrant → (group label, accent color). Order controls section order.
@@ -72,7 +73,7 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
     Clipboard.setData(ClipboardData(text: buf.toString()));
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Completed list copied to clipboard')),
+        SnackBar(content: Text(context.tr('Completed list copied to clipboard'))),
       );
     }
   }
@@ -108,7 +109,7 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
                   children: [
                     Icon(Icons.check, size: 16, color: KaalColors.q2),
                     const SizedBox(width: 6),
-                    Text('Completed',
+                    Text(context.tr('Completed'),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontVariations: const [FontVariation('wght', 600)],
@@ -191,7 +192,7 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
                 ),
                 GestureDetector(
                   onTap: () => _export(done),
-                  child: Text('Export',
+                  child: Text(context.tr('Export'),
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                 ),
@@ -219,14 +220,14 @@ class _EmptyState extends StatelessWidget {
           children: [
             Icon(Icons.check_circle_outline, size: 40, color: colors.ink3),
             const SizedBox(height: 10),
-            Text('No completed tasks yet',
+            Text(context.tr('No completed tasks yet'),
                 style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: colors.ink2)),
             const SizedBox(height: 4),
-            Text('Tasks you complete will be collected here.',
+            Text(context.tr('Tasks you complete will be collected here.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
@@ -331,7 +332,7 @@ class _CompRow extends StatelessWidget {
                 children: [
                   Icon(Icons.restore, size: 10, color: colors.ink3),
                   const SizedBox(width: 3),
-                  Text('Restore',
+                  Text(context.tr('Restore'),
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                 ],
