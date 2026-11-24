@@ -8,6 +8,7 @@ import '../../data/repositories/focus_session_repository.dart';
 import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 class EodReflectScreen extends ConsumerStatefulWidget {
@@ -212,7 +213,7 @@ class _ReflectCard extends StatelessWidget {
           ),
           SizedBox(height: 5),
           Text(
-            'Not urgent tasks — important ones. The Q2 work that moves your life forward.',
+            context.tr('Not urgent tasks — important ones. The Q2 work that moves your life forward.'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
@@ -277,7 +278,7 @@ class _ReflectCard extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      'Yes ✓',
+                      context.tr('Yes ✓'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 15,
@@ -301,7 +302,7 @@ class _ReflectCard extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      'Not really',
+                      context.tr('Not really'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 15,
@@ -320,7 +321,7 @@ class _ReflectCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Current streak: ',
+                context.tr('Current streak: '),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1),
               ),
               Text(
@@ -339,7 +340,7 @@ class _ReflectCard extends StatelessWidget {
           GestureDetector(
             onTap: () => context.go(KaalRoutes.focus),
             child: Text(
-              'Skip for tonight',
+              context.tr('Skip for tonight'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,

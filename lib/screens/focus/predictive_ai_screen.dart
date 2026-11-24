@@ -6,6 +6,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 /// "Peak insights" — derived entirely from the user's real task-completion
@@ -79,7 +80,7 @@ class PredictiveAiScreen extends ConsumerWidget {
             colors: colors,
             subtitle: hasEnough
                 ? 'Based on $activeDays ${activeDays == 1 ? 'day' : 'days'} of data'
-                : 'Complete a few tasks to unlock insights',
+                : context.tr('Complete a few tasks to unlock insights'),
           ),
           SizedBox(height: 10),
 
@@ -216,7 +217,7 @@ class _PageHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Peak insights',
+              context.tr('Peak insights'),
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).type.numberFontFamily,
                 fontVariations: const [FontVariation('wght', 600)],
@@ -284,7 +285,7 @@ class _EmptyState extends StatelessWidget {
           SizedBox(height: 6),
           Text(
             completions == 0
-                ? 'Complete a few tasks and TaskEra will learn when you do your best work — your peak focus windows, best days and patterns appear here.'
+                ? context.tr('Complete a few tasks and TaskEra will learn when you do your best work — your peak focus windows, best days and patterns appear here.')
                 : 'You\'ve logged $completions ${completions == 1 ? 'completion' : 'completions'}. A handful more and your peak focus windows will appear here.',
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,

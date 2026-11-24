@@ -10,6 +10,7 @@ import '../../data/providers/databases_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/app_l10n.dart';
 import 'db_editors.dart';
 
 class DatabaseDetailScreen extends ConsumerStatefulWidget {
@@ -58,15 +59,15 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surf,
-        title: Text('Rename database', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
+        title: Text(context.tr('Rename database'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
         content: TextField(
           controller: ctrl, autofocus: true,
           style: TextStyle(color: colors.ink),
           onSubmitted: (x) => Navigator.pop(ctx, x),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: TextStyle(color: colors.ink3))),
-          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text('Save', style: TextStyle(color: colors.textOrPlain(KaalColors.acc2)))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.tr('Cancel'), style: TextStyle(color: colors.ink3))),
+          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(context.tr('Save'), style: TextStyle(color: colors.textOrPlain(KaalColors.acc2)))),
         ],
       ),
     );
@@ -84,10 +85,10 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(height: 12),
-          _menuRow(ctx, colors, Icons.edit_rounded, 'Rename', 'rename'),
+          _menuRow(ctx, colors, Icons.edit_rounded, context.tr('Rename'), 'rename'),
           _menuRow(ctx, colors, Icons.swap_horiz_rounded, 'Change type (now: ${propTypeOf(prop).label})', 'type'),
           if (propCount > 1)
-            _menuRow(ctx, colors, Icons.delete_outline_rounded, 'Delete property', 'delete', danger: true),
+            _menuRow(ctx, colors, Icons.delete_outline_rounded, context.tr('Delete property'), 'delete', danger: true),
           SizedBox(height: 8),
         ]),
       ),
@@ -113,11 +114,11 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surf,
-        title: Text('Property name', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
+        title: Text(context.tr('Property name'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
         content: TextField(controller: ctrl, autofocus: true, style: TextStyle(color: colors.ink), onSubmitted: (x) => Navigator.pop(ctx, x)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: TextStyle(color: colors.ink3))),
-          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text('Save', style: TextStyle(color: colors.textOrPlain(KaalColors.acc2)))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.tr('Cancel'), style: TextStyle(color: colors.ink3))),
+          TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(context.tr('Save'), style: TextStyle(color: colors.textOrPlain(KaalColors.acc2)))),
         ],
       ),
     );
@@ -194,7 +195,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       error: (e, _) => Center(child: Text('$e', style: TextStyle(color: colors.ink3))),
       data: (db) {
         if (db == null) {
-          return Center(child: Text('Database not found', style: TextStyle(color: colors.ink3)));
+          return Center(child: Text(context.tr('Database not found'), style: TextStyle(color: colors.ink3)));
         }
         final view = _view ?? db.defaultView;
         return Column(
@@ -226,7 +227,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         Expanded(
           child: GestureDetector(
             onTap: () => _renameDatabase(db),
-            child: Text(db.name.isEmpty ? 'Untitled' : db.name,
+            child: Text(db.name.isEmpty ? context.tr('Untitled') : db.name,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
           ),
@@ -239,7 +240,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.add_rounded, size: 15, color: Colors.white),
               SizedBox(width: 2),
-              Text('Row', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+              Text(context.tr('Row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
             ]),
           ),
         ),
@@ -274,11 +275,11 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
       child: Row(children: [
-        seg('table', Icons.grid_on_rounded, 'Table'),
+        seg('table', Icons.grid_on_rounded, context.tr('Table')),
         SizedBox(width: 6),
-        seg('board', Icons.view_kanban_rounded, 'Board'),
+        seg('board', Icons.view_kanban_rounded, context.tr('Board')),
         SizedBox(width: 6),
-        seg('list', Icons.view_agenda_rounded, 'List'),
+        seg('list', Icons.view_agenda_rounded, context.tr('List')),
       ]),
     );
   }
@@ -338,7 +339,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                 child: Row(children: [
                   Icon(Icons.add_rounded, size: 15, color: colors.ink3),
                   SizedBox(width: 5),
-                  Text('New row', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
+                  Text(context.tr('New row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
                 ]),
               ),
             ),
@@ -388,7 +389,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
     }
     final disp = cellDisplay(value, type);
     if (disp.isEmpty) {
-      return Text(isTitle ? 'Untitled' : '', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3));
+      return Text(isTitle ? context.tr('Untitled') : '', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3));
     }
     return Text(disp, maxLines: 2, overflow: TextOverflow.ellipsis,
         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
@@ -466,7 +467,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
               child: Row(children: [
                 Icon(Icons.add_rounded, size: 15, color: colors.ink3),
                 SizedBox(width: 5),
-                Text('New', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
+                Text(context.tr('New'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
               ]),
             ),
           ),
@@ -500,7 +501,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title.isEmpty ? 'Untitled' : title,
+            Text(title.isEmpty ? context.tr('Untitled') : title,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13.5, fontWeight: FontWeight.w600, color: title.isEmpty ? colors.ink3 : colors.ink)),
             if (chips.isNotEmpty) ...[
               SizedBox(height: 7),
@@ -565,7 +566,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title.isEmpty ? 'Untitled' : title,
+                Text(title.isEmpty ? context.tr('Untitled') : title,
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14.5, fontWeight: FontWeight.w600, color: title.isEmpty ? colors.ink3 : colors.ink)),
                 if (chips.isNotEmpty) ...[
                   SizedBox(height: 8),
@@ -583,7 +584,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
 
   Widget _needProperty(KaalColors colors) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('No properties', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
+          Text(context.tr('No properties'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
           SizedBox(height: 10),
           GestureDetector(
             onTap: _addProperty,
@@ -598,7 +599,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
 
   Widget _emptyRows(KaalColors colors) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('No rows yet', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
+          Text(context.tr('No rows yet'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
           SizedBox(height: 10),
           GestureDetector(
             onTap: () => _addRow(),

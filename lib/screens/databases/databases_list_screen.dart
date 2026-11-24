@@ -11,6 +11,7 @@ import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../util/kaal_dialogs.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 /// Creates a fresh database with a sensible starter schema and one empty row,
@@ -76,7 +77,7 @@ class DatabasesListScreen extends ConsumerWidget {
               AddBackButton(onTap: () => context.pop()),
               SizedBox(width: 8),
               Expanded(
-                child: Text('Databases',
+                child: Text(context.tr('Databases'),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
               ),
               GestureDetector(
@@ -87,7 +88,7 @@ class DatabasesListScreen extends ConsumerWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.add_rounded, size: 16, color: Colors.white),
                     SizedBox(width: 3),
-                    Text('New', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                    Text(context.tr('New'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                   ]),
                 ),
               ),
@@ -127,10 +128,10 @@ class DatabasesListScreen extends ConsumerWidget {
         children: [
           Text('🗂️', style: TextStyle(fontSize: 44)),
           SizedBox(height: 12),
-          Text('No databases yet',
+          Text(context.tr('No databases yet'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink)),
           SizedBox(height: 4),
-          Text('Tables, boards & lists for anything.',
+          Text(context.tr('Tables, boards & lists for anything.'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
           SizedBox(height: 16),
           GestureDetector(
@@ -180,7 +181,7 @@ class _DbCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(db.name.isEmpty ? 'Untitled' : db.name,
+                  Text(db.name.isEmpty ? context.tr('Untitled') : db.name,
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink)),
                   SizedBox(height: 2),

@@ -13,6 +13,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_sheet.dart';
+import '../../l10n/app_l10n.dart';
 import '../tasks/time_track_screen.dart' show TimeTrackContent;
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -161,7 +162,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     }
     _reset();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(hadTask ? 'Session complete — task marked done' : 'Session complete'),
+      content: Text(hadTask ? context.tr('Session complete — task marked done') : context.tr('Session complete')),
     ));
   }
 
@@ -280,7 +281,7 @@ class _TimerSubHeader extends StatelessWidget {
           AddBackButton(onTap: () => context.pop()),
           SizedBox(width: 2),
           Text(
-            'Timer',
+            context.tr('Timer'),
             style: TextStyle(
               fontFamily: KaalTheme.of(context).type.numberFontFamily,
               fontVariations: [FontVariation('wght', 600)],
@@ -350,7 +351,7 @@ class _ActiveCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Now focusing',
+                      context.tr('Now focusing'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 10,
@@ -724,7 +725,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
               ),
               alignment: Alignment.center,
               child: Text(
-                'Set Duration',
+                context.tr('Set Duration'),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 14,
@@ -822,7 +823,7 @@ class _QueueSection extends StatelessWidget {
         Row(
           children: [
             Text(
-              'Queue',
+              context.tr('Queue'),
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 13,
@@ -864,7 +865,7 @@ class _QueueSection extends StatelessWidget {
 
         SizedBox(height: 12),
         Text(
-          'Ready for deep focus.',
+          context.tr('Ready for deep focus.'),
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 12,

@@ -8,6 +8,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/databases_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../util/input_limits.dart';
 
 // ── Persistence helpers ──────────────────────────────────────────────────────
@@ -122,8 +123,8 @@ Future<String?> _editTextValue(
         onSubmitted: (v) => Navigator.pop(ctx, v),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: TextStyle(color: colors.ink3))),
-        TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text('Save', style: TextStyle(color: colors.textOrPlain(KaalColors.acc2)))),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.tr('Cancel'), style: TextStyle(color: colors.ink3))),
+        TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(context.tr('Save'), style: TextStyle(color: colors.textOrPlain(KaalColors.acc2)))),
       ],
     ),
   );
@@ -225,7 +226,7 @@ Widget _addOptionRow(BuildContext context, WidgetRef ref, KaalColors colors,
       child: Row(children: [
         Icon(Icons.add_rounded, size: 18, color: colors.ink3),
         const SizedBox(width: 12),
-        Text('Add option', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
+        Text(context.tr('Add option'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
       ]),
     ),
   );
@@ -321,7 +322,7 @@ class _RowEditorSheet extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
               child: Row(children: [
-                Text('Edit row', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
+                Text(context.tr('Edit row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 const Spacer(),
                 GestureDetector(
                   onTap: () {
@@ -388,7 +389,7 @@ class _RowEditorSheet extends ConsumerWidget {
         Icon(value == true ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
             size: 20, color: value == true ? KaalColors.acc : colors.ink3),
         const SizedBox(width: 8),
-        Text(value == true ? 'Checked' : 'Unchecked', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2)),
+        Text(value == true ? context.tr('Checked') : context.tr('Unchecked'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2)),
       ]);
     }
     if (type == DbPropType.select && value is String && value.isNotEmpty) {
@@ -404,7 +405,7 @@ class _RowEditorSheet extends ConsumerWidget {
       ]);
     }
     final disp = cellDisplay(value, type);
-    return Text(disp.isEmpty ? 'Empty' : disp,
+    return Text(disp.isEmpty ? context.tr('Empty') : disp,
         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: disp.isEmpty ? colors.ink3 : colors.ink));
   }
 }

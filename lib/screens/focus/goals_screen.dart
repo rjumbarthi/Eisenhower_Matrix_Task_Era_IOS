@@ -174,7 +174,7 @@ class GoalsScreen extends ConsumerWidget {
                               Icon(Icons.add, size: 14, color: colors.ink3),
                               const SizedBox(width: 8),
                               Text(
-                                'Add a new goal (max 5)',
+                                context.tr('Add a new goal (max 5)'),
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 14,
@@ -222,7 +222,7 @@ class GoalsScreen extends ConsumerWidget {
               onClose: () => ref.read(goalPaneProvider.notifier).state = PaneSelection.none,
             )
           : null,
-      emptyRight: (_) => DualPaneEmpty(label: 'Select a goal', color: colors.ink3),
+      emptyRight: (_) => DualPaneEmpty(label: context.tr('Select a goal'), color: colors.ink3),
     );
   }
 }
@@ -246,7 +246,7 @@ class _SubHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Goals',
+                context.tr('Goals'),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).type.numberFontFamily,
                   fontVariations: [FontVariation('wght', 600)],

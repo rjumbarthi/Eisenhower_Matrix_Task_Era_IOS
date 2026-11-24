@@ -109,7 +109,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 4),
       action: SnackBarAction(
-        label: 'Upgrade',
+        label: context.tr('Upgrade'),
         // Fixed-dark snackbar — never colors.textOrPlain here.
         textColor: KaalTheme.of(context).colors.plainText ? Colors.white : KaalColors.acc2,
         onPressed: () => context.push(KaalRoutes.paywall),
@@ -816,7 +816,7 @@ class _SubHeader extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'Brain Dump',
+                      context.tr('Brain Dump'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).type.numberFontFamily,
                         fontVariations: [FontVariation('wght', 600)],
@@ -847,7 +847,7 @@ class _SubHeader extends StatelessWidget {
                 ),
                 SizedBox(height: 1),
                 Text(
-                  'Get everything out of your head',
+                  context.tr('Get everything out of your head'),
                   style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 12,

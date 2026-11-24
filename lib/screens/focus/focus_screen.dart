@@ -79,7 +79,7 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
       margin: EdgeInsets.fromLTRB(12, 0, 12, navBottom),
       duration: const Duration(milliseconds: 2500),
       action: SnackBarAction(
-        label: 'Open',
+        label: context.tr('Open'),
         textColor: const Color(0xFFCF7BFF),
         onPressed: () => context.go(KaalRoutes.brainDump),
       ),

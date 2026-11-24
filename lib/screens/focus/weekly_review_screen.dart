@@ -325,7 +325,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      'Save review ✓',
+                      context.tr('Save review ✓'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 13,

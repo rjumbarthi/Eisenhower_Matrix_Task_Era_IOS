@@ -8,6 +8,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/repositories/focus_session_repository.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/kaal_sheet.dart';
 
 // Immutable quadrant colors + suggested default focus durations (minutes).
@@ -249,7 +250,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
                       border: Border.all(width: 1, color: KaalColors.warn.withValues(alpha: 0.4)),
                     ),
                     alignment: Alignment.center,
-                    child: Text('End',
+                    child: Text(context.tr('End'),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                             fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.warn))),
                   ),

@@ -9,6 +9,7 @@ import '../../data/providers/habits_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 enum FocusFilter { today, active, done, overdue }
@@ -162,13 +163,13 @@ class _FilterRow extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Row(
         children: [
-          _Pill(label: 'Today',   count: counts.today,   value: FocusFilter.today,   current: filter, onTap: onChanged),
+          _Pill(label: context.tr('Today'),   count: counts.today,   value: FocusFilter.today,   current: filter, onTap: onChanged),
           const SizedBox(width: 5),
-          _Pill(label: 'Active',  count: counts.active,  value: FocusFilter.active,  current: filter, onTap: onChanged),
+          _Pill(label: context.tr('Active'),  count: counts.active,  value: FocusFilter.active,  current: filter, onTap: onChanged),
           const SizedBox(width: 5),
-          _Pill(label: 'Done',    count: counts.done,    value: FocusFilter.done,    current: filter, onTap: onChanged),
+          _Pill(label: context.tr('Done'),    count: counts.done,    value: FocusFilter.done,    current: filter, onTap: onChanged),
           const SizedBox(width: 5),
-          _Pill(label: 'Overdue', count: counts.overdue, value: FocusFilter.overdue, current: filter, onTap: onChanged),
+          _Pill(label: context.tr('Overdue'), count: counts.overdue, value: FocusFilter.overdue, current: filter, onTap: onChanged),
         ],
       ),
     );
@@ -296,7 +297,7 @@ class _TodayList extends StatelessWidget {
     if (todayRows.isEmpty && tomorrowRows.isEmpty) {
       return Center(
         child: Text(
-          'Nothing planned',
+          context.tr('Nothing planned'),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
         ),
       );
@@ -305,11 +306,11 @@ class _TodayList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
       children: [
         if (todayRows.isNotEmpty) ...[
-          const _DayHeader('Today'),
+          _DayHeader(context.tr('Today')),
           ...todayRows,
         ],
         if (tomorrowRows.isNotEmpty) ...[
-          const _DayHeader('Tomorrow'),
+          _DayHeader(context.tr('Tomorrow')),
           ...tomorrowRows,
         ],
       ],
@@ -484,7 +485,7 @@ class _InviteRow extends StatelessWidget {
               border: Border.all(width: 0.5, color: accent.withAlpha(0x66)),
             ),
             child: Text(
-              'Invite',
+              context.tr('Invite'),
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 10,
@@ -512,7 +513,7 @@ class _TaskList extends StatelessWidget {
     if (tasks.isEmpty) {
       return Center(
         child: Text(
-          'No tasks',
+          context.tr('No tasks'),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
         ),
       );
@@ -653,7 +654,7 @@ class _TaskRow extends ConsumerWidget {
                       margin: EdgeInsets.fromLTRB(12, 0, 12, navBottom),
                       duration: const Duration(milliseconds: 2000),
                       action: SnackBarAction(
-                        label: 'Undo',
+                        label: context.tr('Undo'),
                         // Fixed-dark snackbar — never colors.textOrPlain here.
                         textColor: colors.plainText ? Colors.white : KaalColors.acc2,
                         onPressed: () {

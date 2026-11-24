@@ -115,7 +115,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                     color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2)),
               ),
               // Fixed-dark sheet — never colors.ink (near-black on light theme).
-              Text('Choose an icon', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+              Text(context.tr('Choose an icon'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
               SizedBox(height: 14),
               Wrap(
@@ -158,7 +158,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
       // filled in but no goal name did nothing with zero feedback, which
       // looks exactly like the screen being stuck.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Give this goal a name before saving')));
+        SnackBar(content: Text(context.tr('Give this goal a name before saving'))));
       return;
     }
     // Flush a milestone typed into the field but not yet committed with the
@@ -265,7 +265,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                   child: _loading
                       ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Text(
-                          'Save',
+                          context.tr('Save'),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
                         ),
                 ),
@@ -354,7 +354,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                   colors: colors,
                   child: _Input(
                     controller: _notesCtrl,
-                    hint: 'Add notes…',
+                    hint: context.tr('Add notes…'),
                     maxLines: 4,
                     colors: colors,
                   ),
@@ -429,7 +429,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                               Text(
                                 _deadline != null
                                     ? '${_deadline!.month.toString().padLeft(2, '0')}/${_deadline!.day.toString().padLeft(2, '0')}/${_deadline!.year}'
-                                    : 'Select deadline…',
+                                    : context.tr('Select deadline…'),
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                                   color: _deadline != null ? colors.ink : colors.ink3,
