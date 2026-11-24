@@ -61,21 +61,27 @@ class KaalColors {
     this.plainText  = false,
   });
 
-  // Convenience for "plain text" mode: callers that color a Text by a
-  // semantic color (quadrant color, priority color, etc.) should wrap it as
-  // `colors.textOrPlain(quadColor)` so the toggle reaches every such spot.
-  Color textOrPlain(Color semantic) => plainText ? ink : semantic;
+  // Every semantic text colour (quadrant, priority, accent…) goes through
+  // here: plain-text mode swaps it for [ink], otherwise it is contrast-fixed
+  // via [readable] so it stays legible on this theme and any wallpaper.
+  Color textOrPlain(Color semantic) => readable(semantic);
 
-  // Like textOrPlain, but guarantees the semantic colour is legible as TEXT on
-  // this theme: bright accents (sky blue, Q4 yellow, Q2 green) wash out on the
-  // light theme's white surfaces, so there they are darkened. Dark/glass
-  // themes keep the colour as-is (it already reads well on dark backings).
-  Color readable(Color semantic) {
-    if (plainText) return ink;
-    final lightTheme = ink.computeLuminance() < 0.5;
-    if (!lightTheme) return semantic;
-    final hsl = HSLColor.fromColor(semantic.withValues(alpha: 1));
-    return hsl.withLightness((hsl.lightness * 0.6).clamp(0.0, 0.38)).toColor();
+  Color readable(Color semantic) =>
+      plainText ? ink : legible(semantic, lightTheme: ink.computeLuminance() < 0.5);
+
+  // Shifts [c]'s lightness (hue kept) until it reaches WCAG AA 4.5:1 against
+  // the theme's backdrop — near-black scrim on dark/glass, white wash on light.
+  // Colours that already pass come back unchanged.
+  static Color legible(Color c, {required bool lightTheme}) {
+    const bgDark = 0.02, bgLight = 0.80; // backdrop relative luminance
+    double ratio(double l) => lightTheme
+        ? (bgLight + 0.05) / (l + 0.05)
+        : (l + 0.05) / (bgDark + 0.05);
+    var hsl = HSLColor.fromColor(c.withValues(alpha: 1));
+    for (var i = 0; i < 25 && ratio(hsl.toColor().computeLuminance()) < 4.5; i++) {
+      hsl = hsl.withLightness((hsl.lightness + (lightTheme ? -0.04 : 0.04)).clamp(0.0, 1.0));
+    }
+    return hsl.toColor().withValues(alpha: c.a);
   }
 
   // Glass theme — wallpaper shows through translucent surfaces

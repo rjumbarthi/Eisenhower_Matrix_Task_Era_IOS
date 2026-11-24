@@ -22,6 +22,8 @@ class KaalThemeData {
   final double fontSizeScale;
   // Settings → Display → "Frosted glass": cards blur the wallpaper behind them.
   final bool glassBlur;
+  // Settings → Display → "Glass opacity" (0..1): how frosted the wallpaper is.
+  final double wallpaperFrost;
 
   const KaalThemeData({
     required this.colors,
@@ -32,6 +34,7 @@ class KaalThemeData {
     this.fontFamily    = 'Inter',
     this.fontSizeScale = 1.0,
     this.glassBlur     = true,
+    this.wallpaperFrost = 0.5,
   });
 
   factory KaalThemeData.fromMode(
@@ -83,7 +86,7 @@ class KaalThemeData {
       successFg:  plainText ? base.ink  : base.successFg,
       labelMuted: contrastText ? base.ink2 : plainText ? base.ink3 : base.labelMuted,
       accent:   plainText ? base.ink  : accent,
-      accent2:  plainText ? base.ink2 : accent2,
+      accent2:  plainText ? base.ink2 : KaalColors.legible(accent2, lightTheme: isLight),
       accentBg: plainText ? Colors.transparent : accentBg,
       plainText: plainText,
     );
@@ -96,6 +99,7 @@ class KaalThemeData {
       fontFamily:    fontFamily,
       fontSizeScale: fontSizeScale,
       glassBlur:     glassBlur,
+      wallpaperFrost: glassOpacity,
     );
   }
 }
@@ -123,6 +127,7 @@ class KaalTheme extends InheritedWidget {
       data.type.numberFontFamily != oldWidget.data.type.numberFontFamily ||
       data.fontSizeScale     != oldWidget.data.fontSizeScale ||
       data.glassBlur         != oldWidget.data.glassBlur ||
+      data.wallpaperFrost    != oldWidget.data.wallpaperFrost ||
       data.colors.surf       != oldWidget.data.colors.surf ||
       data.colors.ink3       != oldWidget.data.colors.ink3 ||
       data.colors.plainText  != oldWidget.data.colors.plainText;

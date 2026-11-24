@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import '../theme/kaal_theme.dart';
 
@@ -37,19 +39,30 @@ class WallpaperBackground extends StatelessWidget {
       return ColoredBox(color: theme.colors.appBg);
     }
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          path,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
-          errorBuilder: (context, error, _) =>
-              ColoredBox(color: theme.colors.appBg),
-        ),
-        _scrim(theme.mode),
-      ],
+    final frost = theme.wallpaperFrost.clamp(0.0, 1.0);
+    Widget image = Image.asset(
+      path,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (context, error, _) =>
+          ColoredBox(color: theme.colors.appBg),
+    );
+    // "Glass opacity" frosts the wallpaper itself: 0 = crisp, 1 = heavy blur.
+    // Blur also removes busy detail behind text, which helps legibility.
+    final sigma = frost * 28;
+    if (sigma > 0.5) {
+      image = ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.clamp),
+        child: image,
+      );
+    }
+
+    return RepaintBoundary(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [image, _scrim(theme.mode, frost)],
+      ),
     );
   }
 
@@ -57,11 +70,15 @@ class WallpaperBackground extends StatelessWidget {
   //   glass → medium dark gradient (balanced depth)
   //   dark  → strong dark gradient (moody; wallpaper barely visible)
   //   light → soft white wash      (airy, bright, hint of wallpaper colour)
-  Widget _scrim(KaalThemeMode mode) {
-    // Caller-driven dim (blur / screen-enter overlays): wash white on light,
-    // black everywhere else.
+  Widget _scrim(KaalThemeMode mode, double frost) {
+    // Caller-driven dim (Settings brightness slider): wash white on light,
+    // black everywhere else. The range starts at a floor so even the lowest
+    // setting keeps text readable (light ink needs a stronger wash), and
+    // frosting deepens the tint a little more.
     if (dim != null) {
-      final op = (0.15 + dim! * 0.80).clamp(0.0, 1.0);
+      final floor = mode == KaalThemeMode.light ? 0.62 : 0.40;
+      var op = floor + dim!.clamp(0.0, 1.0) * (0.95 - floor);
+      op += (1 - op) * frost * 0.35;
       final base = mode == KaalThemeMode.light
           ? Color.fromRGBO(255, 255, 255, op)
           : Color.fromRGBO(0, 0, 0, op);
