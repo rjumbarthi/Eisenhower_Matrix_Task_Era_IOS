@@ -50,8 +50,8 @@ class WallpaperBackground extends StatelessWidget {
     );
     // "Glass opacity" frosts the wallpaper itself: 0 = crisp, 1 = heavy blur.
     // Blur also removes busy detail behind text, which helps legibility.
-    final sigma = frost * 28;
-    if (sigma > 0.5) {
+    final sigma = frost * 5; // subtle frost: max blur kept low so the wallpaper stays recognisable
+    if (sigma > 0.1) {
       image = ImageFiltered(
         imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.clamp),
         child: image,
