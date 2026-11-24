@@ -16,4 +16,11 @@ class AppL10n extends InheritedWidget {
 // `context.tr('English text')` — translated UI string, English fallback.
 extension TrContext on BuildContext {
   String tr(String en) => AppL10n.of(this).tr(en);
+
+  // Template form: context.trf('Based on {n} days', {'n': 5}).
+  String trf(String en, Map<String, Object> args) {
+    var out = tr(en);
+    args.forEach((k, v) => out = out.replaceAll('{$k}', '$v'));
+    return out;
+  }
 }

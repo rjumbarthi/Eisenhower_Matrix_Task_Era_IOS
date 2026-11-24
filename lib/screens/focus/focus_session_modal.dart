@@ -176,7 +176,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        task?.title ?? 'Loading…',
+                        task?.title ?? context.tr('Loading…'),
                         maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                             fontWeight: FontWeight.w600, color: colors.ink, height: 1.25),

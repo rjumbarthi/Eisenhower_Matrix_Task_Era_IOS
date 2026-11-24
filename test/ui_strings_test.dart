@@ -10,6 +10,16 @@ void main() {
     }
   });
 
+  test('templates keep every {placeholder} in every language', () {
+    final ph = RegExp(r'\{\w+\}');
+    for (final e in uiStrings.entries) {
+      final need = ph.allMatches(e.key).map((m) => m[0]).toSet();
+      for (final t in e.value) {
+        expect(ph.allMatches(t).map((m) => m[0]).toSet(), need, reason: '${e.key} -> $t');
+      }
+    }
+  });
+
   test('tr falls back to English and translates known keys', () {
     expect(const AppStrings(0).tr('Glass opacity'), 'Glass opacity');
     expect(const AppStrings(2).tr('Glass opacity'), 'Glas-Deckkraft');

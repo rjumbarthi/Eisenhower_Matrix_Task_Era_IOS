@@ -132,7 +132,7 @@ class _SubHeader extends StatelessWidget {
           AddBackButton(onTap: () => context.pop()),
           const SizedBox(width: 2),
           Text(
-            _title,
+            context.tr(_title),
             style: TextStyle(
               fontFamily: KaalTheme.of(context).type.numberFontFamily,
               fontVariations: [FontVariation('wght', 600)],
@@ -550,12 +550,12 @@ class _TaskRow extends ConsumerWidget {
         _ => 'Q4',
       };
 
-  String get _subtitle {
+  String _subtitle(BuildContext context) {
     final score = task.urgencyScore;
-    final parts = <String>['TASK', _quadLabel];
-    if (task.isOverdue) parts.add('Overdue');
-    if (task.isDone) parts.add('Done');
-    if (score != null) parts.add('Score ${score.toStringAsFixed(1)}');
+    final parts = <String>[context.tr('TASK'), _quadLabel];
+    if (task.isOverdue) parts.add(context.tr('Overdue'));
+    if (task.isDone) parts.add(context.tr('Done'));
+    if (score != null) parts.add(context.trf('Score {n}', {'n': score.toStringAsFixed(1)}));
     if (task.dueLabel != null && !task.isDone && !task.isOverdue) parts.add(task.dueLabel!);
     return parts.join(' · ');
   }
@@ -622,7 +622,7 @@ class _TaskRow extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _subtitle,
+                    _subtitle(context),
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 11,

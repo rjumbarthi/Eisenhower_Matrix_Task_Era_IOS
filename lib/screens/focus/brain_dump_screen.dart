@@ -357,7 +357,7 @@ class _SuggestionsPanel extends StatelessWidget {
           child: Row(children: [
             Text('✦ ', style: TextStyle(color: colors.textOrPlain(const Color(0xFFBF5AF2)), fontSize: 13)),
             Expanded(
-              child: Text('TaskEra detected: $ctx',
+              child: Text(context.trf('TaskEra detected: {c}', {'c': context.tr(ctx)}),
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                       color: colors.textOrPlain(const Color(0xFFBF5AF2)), height: 1.3)),
@@ -759,7 +759,7 @@ class _QuadCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
             child: Text(
-              '${quadKey.toUpperCase()} — ${m.$1}',
+              '${quadKey.toUpperCase()} — ${context.tr(m.$1)}',
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 11,

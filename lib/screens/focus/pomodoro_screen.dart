@@ -363,7 +363,7 @@ class _ActiveCard extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      activeTask.title,
+                      activeTask.id == -1 ? context.tr(activeTask.title) : activeTask.title,
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 14,
@@ -561,7 +561,7 @@ class _CustomDurationPill extends StatelessWidget {
           ),
         ),
         child: Text(
-          _label,
+          context.tr(_label),
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
             fontSize: 12,

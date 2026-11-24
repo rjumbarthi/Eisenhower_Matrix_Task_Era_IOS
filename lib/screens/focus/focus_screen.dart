@@ -405,7 +405,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
     // "Q1 · Urgent · Overdue · Score 9.2 · 25 min"
     final metaParts = [th.label];
     if (t.isOverdue) metaParts.add(AppL10n.of(context).overdue);
-    if (t.urgencyScore != null) metaParts.add('Score ${t.urgencyScore!.toStringAsFixed(1)}');
+    if (t.urgencyScore != null) metaParts.add(context.trf('Score {n}', {'n': t.urgencyScore!.toStringAsFixed(1)}));
     if (t.timeAllocatedMin != null) metaParts.add('${t.timeAllocatedMin} min');
     final metaLine = metaParts.join(' · ');
 

@@ -79,7 +79,7 @@ class PredictiveAiScreen extends ConsumerWidget {
           _PageHeader(
             colors: colors,
             subtitle: hasEnough
-                ? 'Based on $activeDays ${activeDays == 1 ? 'day' : 'days'} of data'
+                ? context.trf(activeDays == 1 ? 'Based on {n} day of data' : 'Based on {n} days of data', {'n': activeDays})
                 : context.tr('Complete a few tasks to unlock insights'),
           ),
           SizedBox(height: 10),
@@ -115,6 +115,7 @@ class PredictiveAiScreen extends ConsumerWidget {
             ),
             SizedBox(height: 8),
             ..._buildRecommendations(
+              context,
               colors: colors,
               done: done,
               completions: completions,
@@ -135,7 +136,7 @@ class PredictiveAiScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _buildRecommendations({
+  List<Widget> _buildRecommendations(BuildContext context, {
     required KaalColors colors,
     required List<dynamic> done,
     required int completions,
@@ -152,10 +153,9 @@ class PredictiveAiScreen extends ConsumerWidget {
       final pct = (top.value / completions * 100).round();
       recs.add(_RecommendCard(
         colors: colors,
-        title: 'Peak window: ${_windowLabel(top.key)}',
+        title: context.trf('Peak window: {w}', {'w': _windowLabel(top.key)}),
         titleColor: colors.successFg,
-        body: '$pct% of your completions land in this window. '
-            'Protect it for your most important deep work.',
+        body: context.trf('{p}% of your completions land in this window. Protect it for your most important deep work.', {'p': pct}),
         borderColor: const Color(0x337FBA00),
       ));
     }
@@ -165,10 +165,9 @@ class PredictiveAiScreen extends ConsumerWidget {
       final best = weekdayCounts.entries.reduce((a, b) => a.value >= b.value ? a : b);
       recs.add(_RecommendCard(
         colors: colors,
-        title: '${_weekdays[best.key]} is your best day',
+        title: context.trf('{d} is your best day', {'d': context.tr(_weekdays[best.key])}),
         titleColor: KaalColors.acc2,
-        body: '${best.value} of $completions completions happen on '
-            '${_weekdays[best.key]}s. Front-load important tasks then.',
+        body: context.trf('{a} of {b} completions happen on {d}. Front-load important tasks then.', {'a': best.value, 'b': completions, 'd': context.tr(_weekdays[best.key])}),
         borderColor: const Color(0x260A84FF),
       ));
     }
@@ -180,11 +179,11 @@ class PredictiveAiScreen extends ConsumerWidget {
       final (label, color) = _quadInfo(domQ);
       recs.add(_RecommendCard(
         colors: colors,
-        title: 'You favour $label work at your peak',
+        title: context.trf('You favour {q} work at your peak', {'q': context.tr(label)}),
         titleColor: color,
         body: domQ == 2
-            ? 'Great — your sharpest hours go to important, non-urgent work. Keep it up.'
-            : 'Most peak-hour completions are $label. Try reserving this window for Q2 (important, not urgent) work.',
+            ? context.tr('Great — your sharpest hours go to important, non-urgent work. Keep it up.')
+            : context.trf('Most peak-hour completions are {q}. Try reserving this window for Q2 (important, not urgent) work.', {'q': context.tr(label)}),
         borderColor: color.withAlpha(0x33),
       ));
     }
@@ -286,7 +285,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             completions == 0
                 ? context.tr('Complete a few tasks and TaskEra will learn when you do your best work — your peak focus windows, best days and patterns appear here.')
-                : 'You\'ve logged $completions ${completions == 1 ? 'completion' : 'completions'}. A handful more and your peak focus windows will appear here.',
+                : context.trf(completions == 1 ? 'You’ve logged {n} completion. A handful more and your peak focus windows will appear here.' : 'You’ve logged {n} completions. A handful more and your peak focus windows will appear here.', {'n': completions}),
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 13,
@@ -331,7 +330,7 @@ class _PeakWindowsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '✦ Your peak focus windows',
+            context.tr('✦ Your peak focus windows'),
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,
@@ -526,17 +525,17 @@ class _FooterCard extends StatelessWidget {
             height: 1.6,
           ),
           children: [
-            TextSpan(text: 'Based on '),
+            TextSpan(text: context.trf(activeDays == 1 ? 'Based on {n} day of data' : 'Based on {n} days of data', {'n': activeDays}).split('$activeDays').first),
             TextSpan(
-              text: '$activeDays ${activeDays == 1 ? 'day' : 'days'}',
+              text: '$activeDays',
               style: TextStyle(color: colors.ink2, fontWeight: FontWeight.w600),
             ),
-            TextSpan(text: ' of data · '),
+            TextSpan(text: '${context.trf(activeDays == 1 ? 'Based on {n} day of data' : 'Based on {n} days of data', {'n': activeDays}).split('$activeDays').last} · '),
             TextSpan(
-              text: '$completions ${completions == 1 ? 'completion' : 'completions'}',
+              text: context.trf(completions == 1 ? '{n} completion' : '{n} completions', {'n': completions}),
               style: TextStyle(color: colors.successFg, fontWeight: FontWeight.w600),
             ),
-            TextSpan(text: ' logged · Confidence improves after 30 days'),
+            TextSpan(text: ' ${context.tr('logged · Confidence improves after 30 days')}'),
           ],
         ),
       ),
