@@ -440,7 +440,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(AppL10n.of(context).last8Weeks, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
-                        Text(weekAvgPct, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: colors.successFg)),
+                        Text(weekAvgPct, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg))),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -695,7 +695,7 @@ class _StatCell2 extends StatelessWidget {
           children: [
             Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted)),
             const SizedBox(height: 3),
-            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: valueColor, height: 1)),
+            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1)),
           ],
         ),
       ),

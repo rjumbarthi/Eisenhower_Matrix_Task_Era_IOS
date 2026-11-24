@@ -400,7 +400,7 @@ class _RecurRow extends StatelessWidget {
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: stat.badge.color)),
+                        color: KaalTheme.of(context).colors.textOrPlain(stat.badge.color))),
                 Row(
                   children: [
                     Text(stat.freqShort,
@@ -412,7 +412,7 @@ class _RecurRow extends StatelessWidget {
                       const SizedBox(width: 5),
                       Text('· $streak',
                           style: TextStyle(
-                              fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.successFg)),
+                              fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg))),
                     ],
                   ],
                 ),

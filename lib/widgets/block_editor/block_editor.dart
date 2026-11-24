@@ -734,7 +734,7 @@ class _BlockEditorState extends State<BlockEditor> {
           children: [
             Icon(icon, size: 19, color: color),
             const SizedBox(width: 14),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: color)),
+            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: KaalTheme.of(context).colors.textOrPlain(color))),
           ],
         ),
       ),

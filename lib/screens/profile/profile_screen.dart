@@ -253,7 +253,7 @@ class _ReviewAchievementsStats extends ConsumerWidget {
                   border: Border.all(width: 0.5, color: const Color(0x337FBA00)),
                 ),
                 child: Text('$weekRate%', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                    fontWeight: FontWeight.w700, color: colors.successFg, height: 1)),
+                    fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
               ),
             ]),
             SizedBox(height: 10),
@@ -779,7 +779,7 @@ class _HabitsThisWeek extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text('$maxStreak${AppL10n.of(context).dStreakSuffix}', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 9, color: colors.successFg, height: 1)),
+                  fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
             ),
         ]),
         if (habits.isEmpty) ...[
@@ -803,7 +803,7 @@ class _HabitsThisWeek extends ConsumerWidget {
               ),
               Text('${habits[i].weeklyFilledCount}/7',
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontWeight: FontWeight.w600, fontSize: 12,
-                      color: colors.successFg, height: 1)),
+                      color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
             ]),
           ],
         ],
@@ -929,7 +929,7 @@ class _InviteButton extends StatelessWidget {
         alignment: Alignment.center,
         child: Text('🎁 ${AppL10n.of(context).inviteFriends}',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
-                fontWeight: FontWeight.w600, color: colors.accent2, height: 1)),
+                fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(colors.accent2), height: 1)),
       ),
     );
   }

@@ -533,7 +533,7 @@ class _FooterCard extends StatelessWidget {
             TextSpan(text: '${context.trf(activeDays == 1 ? 'Based on {n} day of data' : 'Based on {n} days of data', {'n': activeDays}).split('$activeDays').last} · '),
             TextSpan(
               text: context.trf(completions == 1 ? '{n} completion' : '{n} completions', {'n': completions}),
-              style: TextStyle(color: colors.successFg, fontWeight: FontWeight.w600),
+              style: TextStyle(color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), fontWeight: FontWeight.w600),
             ),
             TextSpan(text: ' ${context.tr('logged · Confidence improves after 30 days')}'),
           ],

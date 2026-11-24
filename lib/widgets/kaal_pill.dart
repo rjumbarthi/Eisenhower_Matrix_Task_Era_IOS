@@ -30,7 +30,7 @@ class KaalPill extends StatelessWidget {
           fontSize: 9,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.2,
-          color: color,
+          color: KaalTheme.of(context).colors.textOrPlain(color),
           height: 1.2,
         ),
       ),

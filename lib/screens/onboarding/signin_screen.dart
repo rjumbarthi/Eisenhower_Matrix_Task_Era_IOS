@@ -309,7 +309,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                     SizedBox(height: 4),
                     Text(
                       AppL10n.of(context).invalidEmail,
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: Color(0xFFFF453A)),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A))),
                     ),
                   ],
                   SizedBox(height: 10),
@@ -397,7 +397,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 12,
-                        color: Color(0xFFFF453A),
+                        color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)),
                       ),
                     ),
                     SizedBox(height: 4),

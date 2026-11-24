@@ -196,7 +196,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
     final colors = KaalTheme.of(context).colors;
     final font = KaalTheme.of(context).fontFamily;
     TextStyle st(double size, Color c, {FontWeight w = FontWeight.w400, double h = 1.35}) =>
-        TextStyle(fontFamily: font, fontSize: size, color: c, fontWeight: w, height: h);
+        TextStyle(fontFamily: font, fontSize: size, color: KaalTheme.of(context).colors.textOrPlain(c), fontWeight: w, height: h);
 
     final children = <Widget>[];
 

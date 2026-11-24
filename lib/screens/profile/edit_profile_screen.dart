@@ -233,7 +233,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFFFF453A),
+                            color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)),
                             decoration: TextDecoration.underline,
                             decorationColor: Color(0xFFFF453A),
                             height: 1,

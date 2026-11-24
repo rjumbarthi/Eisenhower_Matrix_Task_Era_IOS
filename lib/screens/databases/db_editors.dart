@@ -271,7 +271,7 @@ class OptionChip extends StatelessWidget {
         border: Border.all(width: 0.5, color: c.withAlpha(0x66)),
       ),
       child: Text(option.name,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: c)),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: KaalTheme.of(context).colors.textOrPlain(c))),
     );
   }
 }

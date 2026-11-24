@@ -123,7 +123,7 @@ class GoalsScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 13,
-                          color: colors.successFg,
+                          color: KaalTheme.of(context).colors.textOrPlain(colors.successFg),
                           height: 1.6,
                         ),
                       ),

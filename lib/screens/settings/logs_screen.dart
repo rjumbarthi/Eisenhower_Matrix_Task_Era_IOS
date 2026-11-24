@@ -162,7 +162,7 @@ class _LogRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 1),
               child: Text(icon,
-                  style: TextStyle(fontSize: 13, color: color, height: 1)),
+                  style: TextStyle(fontSize: 13, color: KaalTheme.of(context).colors.textOrPlain(color), height: 1)),
             ),
             const SizedBox(width: 8),
             Expanded(

@@ -464,7 +464,7 @@ class _MenuItem extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: color),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: color, height: 1)),
+            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: KaalTheme.of(context).colors.textOrPlain(color), height: 1)),
           ],
         ),
       ),

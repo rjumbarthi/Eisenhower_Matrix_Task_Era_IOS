@@ -402,7 +402,7 @@ class _FeatureRow extends StatelessWidget {
       ),
       Text(trailLabel,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
-              fontWeight: FontWeight.w700, color: trailColor, height: 1)),
+              fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(trailColor), height: 1)),
     ]);
   }
 }

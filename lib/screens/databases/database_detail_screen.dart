@@ -175,7 +175,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         child: Row(children: [
           Icon(icon, size: 19, color: color),
           SizedBox(width: 14),
-          Expanded(child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: color))),
+          Expanded(child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: KaalTheme.of(context).colors.textOrPlain(color)))),
         ]),
       ),
     );

@@ -185,7 +185,7 @@ class _SuggestionCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
                   decoration: BoxDecoration(color: const Color(0x1F7FBA00), borderRadius: BorderRadius.circular(4)),
-                  child: Text(context.tr('Best'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.successFg)),
+                  child: Text(context.tr('Best'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg))),
                 ),
             ],
           ),

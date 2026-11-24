@@ -450,7 +450,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           _SectionRow(
             left: Text('${_fetchedActions.length} ${AppL10n.of(context).actionableItems}',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5, color: colors.successFg, height: 1)),
+                  letterSpacing: 0.5, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
             right: Text(AppL10n.of(context).fromYourInbox,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1)),
           ),
@@ -1321,7 +1321,7 @@ class _ActionCard extends StatelessWidget {
                 border: Border.all(width: 0.5, color: const Color(0x407FBA00)),
               ),
               child: Text('✓ Added', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
-                  color: colors.successFg, height: 1)),
+                  color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
             )
           else
             GestureDetector(

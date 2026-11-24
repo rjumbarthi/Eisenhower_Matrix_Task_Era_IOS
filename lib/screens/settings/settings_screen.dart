@@ -577,7 +577,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const Spacer(),
         Text(context.tr('Thanks for your support'),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w600,
-                color: colors.successFg, height: 1)),
+                color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
       ]),
       SizedBox(height: 8),
       for (final s in ['✦ Unlimited AI features', '✦ Home screen widget',
@@ -1607,7 +1607,7 @@ class _NavRow extends StatelessWidget {
           Expanded(child: Text(context.tr(label),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
           Text(context.tr(right),
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: rightColor, height: 1)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: KaalTheme.of(context).colors.textOrPlain(rightColor), height: 1)),
           if (right != '›') ...[
             SizedBox(width: 4),
             Text('›', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3, height: 1)),
@@ -1842,7 +1842,7 @@ class _IntStatusPill extends ConsumerWidget {
         SizedBox(width: 8),
         Text('$count integration${count == 1 ? '' : 's'} active',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                fontWeight: FontWeight.w600, color: colors.successFg, height: 1)),
+                fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
         const Spacer(),
         Text(count == 0 ? 'None connected' : 'Syncing',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1)),
@@ -1973,7 +1973,7 @@ class _IntStatusBadge extends StatelessWidget {
         ),
         child: Text(status == _IntStatus.connected ? 'Connected' : 'Active',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                fontWeight: FontWeight.w600, color: colors.successFg, height: 1)),
+                fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
       );
     }
     if (status == _IntStatus.comingSoon) {

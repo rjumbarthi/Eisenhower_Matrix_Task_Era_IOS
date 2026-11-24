@@ -592,7 +592,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                             Icon(Icons.copy_outlined, size: 11, color: colors.successFg),
                             SizedBox(width: 3),
                             Text(context.tr('Duplicate'),
-                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.successFg, height: 1)),
+                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
                           ],
                         ),
                       ),

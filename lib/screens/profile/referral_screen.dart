@@ -227,7 +227,7 @@ class _ShareBtn extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(label,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
-                fontWeight: FontWeight.w600, color: textColor, height: 1)),
+                fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
       ),
     );
   }
@@ -287,7 +287,7 @@ class _StatCell extends StatelessWidget {
           Text(value,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18,
                   fontVariations: const [FontVariation('wght', 600)],
-                  color: valueColor, height: 1)),
+                  color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1)),
           SizedBox(height: 2),
           Text(label,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,

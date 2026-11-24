@@ -597,7 +597,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         text: TextSpan(
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, height: 1.1),
                           children: [
-                            TextSpan(text: _quadLabel, style: TextStyle(color: _quadColor)),
+                            TextSpan(text: _quadLabel, style: TextStyle(color: KaalTheme.of(context).colors.textOrPlain(_quadColor))),
                             TextSpan(text: ' · ${AppL10n.of(context).edit}', style: TextStyle(color: colors.ink)),
                           ],
                         ),
@@ -985,7 +985,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                       ),
                       alignment: Alignment.center,
-                      child: Text(context.tr('Delete Task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFFF453A), height: 1)),
+                      child: Text(context.tr('Delete Task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                     ),
                   ),
                 ],
@@ -1113,7 +1113,7 @@ class _HfChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(width: 0.5, color: on ? const Color(0x660A84FF) : colors.bdr),
       ),
-      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: textColor, height: 1)),
+      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
     );
   }
 }

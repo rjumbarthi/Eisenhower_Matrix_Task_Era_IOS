@@ -367,7 +367,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 12,
-                        color: Color(0xFFFF453A),
+                        color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)),
                       ),
                     ),
                     SizedBox(height: 4),
@@ -387,7 +387,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         children: [
                           Text(AppL10n.of(context).accountCreated,
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
-                                fontWeight: FontWeight.w700, color: colors.successFg)),
+                                fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg))),
                           SizedBox(height: 4),
                           Text(
                             AppL10n.of(context).verifyEmailMsg,

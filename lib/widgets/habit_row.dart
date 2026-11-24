@@ -87,7 +87,7 @@ class HabitRow extends StatelessWidget {
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFFFF9500),
+                  color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF9500)),
                 ),
               ),
             ),

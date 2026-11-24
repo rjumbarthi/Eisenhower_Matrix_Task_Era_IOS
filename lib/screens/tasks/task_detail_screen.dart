@@ -323,7 +323,7 @@ class _Body extends StatelessWidget {
                       letterSpacing: -0.5, height: 1.3,
                     ),
                     children: [
-                      TextSpan(text: '$qName · ', style: TextStyle(color: qCol)),
+                      TextSpan(text: '$qName · ', style: TextStyle(color: KaalTheme.of(context).colors.textOrPlain(qCol))),
                       TextSpan(text: task.title, style: TextStyle(color: colors.ink)),
                     ],
                   ),
@@ -626,7 +626,7 @@ class _StatCell extends StatelessWidget {
         children: [
           Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1.2)),
           SizedBox(height: 1),
-          Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w500, color: valueColor, height: 1.2)),
+          Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w500, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1.2)),
         ],
       ),
     );

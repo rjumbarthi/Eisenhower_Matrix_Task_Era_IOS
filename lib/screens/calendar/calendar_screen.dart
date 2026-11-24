@@ -817,7 +817,7 @@ class _DayCard extends ConsumerWidget {
                           border: Border.all(width: 0.5, color: const Color(0x40FF453A)),
                         ),
                         child: Text('⚠ $conflictCount conflict${conflictCount == 1 ? '' : 's'}',
-                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: Color(0xFFFF8080), height: 1)),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF8080)), height: 1)),
                       ),
                     ),
                 ],
@@ -960,7 +960,7 @@ class _EventBlock extends ConsumerWidget {
                     border: Border.all(width: 0.5, color: const Color(0x40FF453A)),
                   ),
                   alignment: Alignment.center,
-                  child: Text(AppL10n.of(ctx).deleteEvent, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFFF8080))),
+                  child: Text(AppL10n.of(ctx).deleteEvent, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(Color(0xFFFF8080)))),
                 ),
               ),
             ],
@@ -993,7 +993,7 @@ class _EventBlock extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.fromLTRB(4, 1, 4, 1),
                       decoration: BoxDecoration(color: const Color(0x1AFF453A), borderRadius: BorderRadius.circular(3)),
-                      child: Text('Q1 · Overdue', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: Color(0xFFFF8080), height: 1)),
+                      child: Text('Q1 · Overdue', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF8080)), height: 1)),
                     ),
                   ] else if (event.subtitle.isNotEmpty) ...[
                     SizedBox(height: 2),
@@ -1076,7 +1076,7 @@ class _InviteBtn extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
           border: Border.all(width: 0.5, color: border),
         ),
-        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: textColor, height: 1)),
+        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
       ),
     );
   }

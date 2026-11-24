@@ -78,6 +78,9 @@ class KaalColors {
         ? (bgLight + 0.05) / (l + 0.05)
         : (l + 0.05) / (bgDark + 0.05);
     var hsl = HSLColor.fromColor(c.withValues(alpha: 1));
+    // Neutral colours (white text on a filled button, greys) are deliberate —
+    // only tint-carrying semantic colours get nudged.
+    if (hsl.saturation < 0.15) return c;
     for (var i = 0; i < 25 && ratio(hsl.toColor().computeLuminance()) < 4.5; i++) {
       hsl = hsl.withLightness((hsl.lightness + (lightTheme ? -0.04 : 0.04)).clamp(0.0, 1.0));
     }

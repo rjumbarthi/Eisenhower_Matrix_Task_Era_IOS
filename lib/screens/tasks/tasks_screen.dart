@@ -557,7 +557,7 @@ class _Chip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[icon!, SizedBox(width: 3)],
-          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: tc, height: 1)),
+          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(tc), height: 1)),
         ],
       ),
       ),
@@ -699,7 +699,7 @@ class _HeaderBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(5, 2, 5, 2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: col, height: 1)),
+      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: colors.textOrPlain(col), height: 1)),
     );
   }
 }
@@ -810,7 +810,7 @@ class _ContextItem extends StatelessWidget {
           children: [
             Icon(icon, size: 16, color: color),
             SizedBox(width: 12),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: color, height: 1)),
+            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(color), height: 1)),
           ],
         ),
       ),
@@ -993,7 +993,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                                   children: [
                                     SvgPicture.string(_pomoClock, width: 7, height: 7),
                                     SizedBox(width: 3),
-                                    Text('${task.pomoMin} min', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: Color(0xFFFF8080), height: 1.2)),
+                                    Text('${task.pomoMin} min', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(const Color(0xFFFF8080)), height: 1.2)),
                                   ],
                                 ),
                               ),
@@ -1632,7 +1632,7 @@ class _ListCardInTasks extends ConsumerWidget {
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: doneCount == items.length
-                                ? const Color(0xFF30D158)
+                                ? colors.textOrPlain(const Color(0xFF30D158))
                                 : colors.ink3,
                             height: 1)),
                   ),

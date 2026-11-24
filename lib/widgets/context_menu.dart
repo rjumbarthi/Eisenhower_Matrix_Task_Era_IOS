@@ -191,7 +191,7 @@ class _MenuItemTile extends StatelessWidget {
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 13,
-                color: itemColor,
+                color: KaalTheme.of(context).colors.textOrPlain(itemColor),
               ),
             ),
           ],
