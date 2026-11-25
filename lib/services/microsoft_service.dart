@@ -33,8 +33,8 @@ class MicrosoftService {
   // Desktop uses http://localhost (flutter_web_auth_2 handles port selection).
   // Mobile uses the kaalapp:// custom scheme registered in AndroidManifest/Info.plist.
   static String get _redirectUri =>
-      isDesktop ? 'http://localhost' : AppConfig.microsoftRedirectUri;
-  static String get _callbackScheme => isDesktop ? 'http' : 'kaalapp';
+      usesLoopbackOAuth ? 'http://localhost' : AppConfig.microsoftRedirectUri;
+  static String get _callbackScheme => usesLoopbackOAuth ? 'http' : 'kaalapp';
 
   Future<bool> get isConnected async =>
       (await _storage.read(key: _keyAccess)) != null;
