@@ -75,7 +75,8 @@ flutter_launcher_icons:
     generate: true
     image_path: "assets/logo/kaal_logo_round.png"
   macos:
-    generate: false
+    generate: true
+    image_path: "assets/logo/taskera_icon_glass.png"
 
 flutter:
   uses-material-design: true

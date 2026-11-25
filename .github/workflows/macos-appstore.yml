@@ -1,0 +1,94 @@
+name: TaskEra macOS — App Store
+
+# Builds, signs and uploads the macOS app to App Store Connect (TestFlight).
+# Runs only in the kaal_app_IOS repo, which holds the Apple secrets.
+# Reuses the iOS secrets/vars:
+#   APPSTORE_CERTIFICATES_FILE_BASE64 / _PASSWORD  Apple Distribution .p12
+#   APPSTORE_API_PRIVATE_KEY + vars APPSTORE_API_KEY_ID / APPSTORE_ISSUER_ID
+# The Mac App Store profile and Mac Installer Distribution certificate are
+# created via the API on first run (same private key as the .p12), then
+# fetched on later runs.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [macos-app]
+    paths: ["macos/**", "lib/**", "pubspec.*", ".github/workflows/macos-appstore.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'rjumbarthi/kaal_app_IOS'
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+      APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ vars.APPSTORE_API_KEY_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+      BUNDLE_ID: com.port443.kaal
+    steps:
+      - uses: actions/checkout@v6
+
+      - run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: pip3 install --break-system-packages codemagic-cli-tools
+
+      - name: Signing files
+        env:
+          P12_BASE64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
+        run: |
+          set -euo pipefail
+          P12="$RUNNER_TEMP/dist.p12"; RAW="$RUNNER_TEMP/raw.pem"; KEY="$RUNNER_TEMP/dist_key.pem"
+          printf '%s' "$P12_BASE64" | base64 --decode > "$P12"
+          openssl pkcs12 -in "$P12" -nocerts -nodes -passin env:P12_PASSWORD -legacy -out "$RAW" 2>/dev/null \
+            || openssl pkcs12 -in "$P12" -nocerts -nodes -passin env:P12_PASSWORD -out "$RAW"
+          # Strip "Bag Attributes" and emit a plain RSA PEM. Validate here so the
+          # CLI never rejects the key — its error message echoes the whole value.
+          openssl rsa -in "$RAW" -out "$KEY" -traditional 2>/dev/null \
+            || openssl rsa -in "$RAW" -out "$KEY" 2>/dev/null
+          rm -f "$RAW"
+          head -1 "$KEY" | grep -q "BEGIN RSA PRIVATE KEY" && openssl rsa -in "$KEY" -check -noout >/dev/null 2>&1 \
+            || { echo "Distribution key extraction failed"; exit 1; }
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --platform MAC_OS --type MAC_APP_STORE \
+            --certificate-key=@file:"$KEY" --create
+          INST="--type MAC_INSTALLER_DISTRIBUTION --certificate-key=@file:$KEY"
+          if [ "$(app-store-connect certificates list $INST --json | jq length)" = 0 ]; then
+            app-store-connect certificates create $INST --save
+          else
+            app-store-connect certificates list $INST --save
+          fi
+          keychain add-certificates
+          xcode-project use-profiles --project macos/Runner.xcodeproj
+          security find-identity -v
+
+      - name: Build app
+        run: flutter build macos --release --build-number=${{ github.run_number }}
+
+      - name: Package signed .pkg
+        run: |
+          set -euo pipefail
+          APP=build/macos/Build/Products/Release/TaskEra.app
+          codesign -dv --entitlements - "$APP"
+          INSTALLER=$(keychain list-certificates \
+            | jq -r '.[] | select(.common_name | test("Installer")) | .common_name' | head -1)
+          echo "Installer identity: $INSTALLER"
+          xcrun productbuild --component "$APP" /Applications unsigned.pkg
+          xcrun productsign --sign "$INSTALLER" unsigned.pkg TaskEra.pkg
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TaskEra-macos-pkg
+          path: TaskEra.pkg
+
+      - name: Upload to App Store Connect
+        run: app-store-connect publish --path TaskEra.pkg

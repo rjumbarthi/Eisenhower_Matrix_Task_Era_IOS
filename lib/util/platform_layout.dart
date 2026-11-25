@@ -14,6 +14,12 @@ bool get isDesktop => currentPlatform() == KaalPlatform.desktop;
 bool get isMobile  => currentPlatform() == KaalPlatform.mobile;
 bool get isWeb     => kIsWeb;
 
+/// True where flutter_web_auth_2 catches the OAuth redirect with a loopback
+/// `http://localhost` server (Windows, Linux). macOS uses
+/// ASWebAuthenticationSession like iOS, which needs the custom app scheme.
+bool get usesLoopbackOAuth =>
+    !kIsWeb && (Platform.isWindows || Platform.isLinux);
+
 /// True when the app should render as a centered phone-width column over the
 /// wallpaper (desktop windows and web browsers) rather than edge-to-edge as on
 /// a real phone. On a narrow browser the width cap is a no-op, so it stays
