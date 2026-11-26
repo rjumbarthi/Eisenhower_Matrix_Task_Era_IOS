@@ -23,6 +23,7 @@ import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
 import '../../widgets/google_access_sheet.dart';
+import '../../widgets/guided_tour.dart';
 import '../../widgets/support_chat_panel.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
@@ -398,6 +399,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   colors: colors, onTap: () => context.push(KaalRoutes.messages)),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             ],
+            _NavRow(label: context.tr('Guided tour'), right: '›', rightColor: KaalColors.acc2,
+                colors: colors, onTap: () => showGuidedTour(context)),
+            Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _NavRow(label: context.tr('Report a bug · Request a feature'), right: '›', rightColor: KaalColors.acc2,
                 colors: colors, onTap: () => context.push(KaalRoutes.report)),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),

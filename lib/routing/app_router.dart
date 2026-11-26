@@ -157,6 +157,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
       KaalRoutes.signin,
       KaalRoutes.signup,
       KaalRoutes.onboard,
+      KaalRoutes.legal, // Terms/Privacy links on sign-in/sign-up
     };
     if (publicPaths.contains(path)) return null;
 

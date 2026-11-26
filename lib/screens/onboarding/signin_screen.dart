@@ -389,6 +389,52 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                   SizedBox(height: 10),
 
                   // ── Sign in | Email OTP  (two-col) or OTP-only (full) ─────
+                  // ── Terms & Privacy — required consent checkbox ───────────
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() { _accepted = !_accepted; if (_accepted) _error = null; }),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 18, height: 18,
+                          margin: const EdgeInsets.only(top: 1),
+                          decoration: BoxDecoration(
+                            color: _accepted ? KaalColors.acc : Colors.transparent,
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(width: 1.2, color: _accepted ? KaalColors.acc : colors.ink3),
+                          ),
+                          child: _accepted ? Icon(Icons.check_rounded, size: 13, color: Colors.white) : null,
+                        ),
+                        SizedBox(width: 9),
+                        Expanded(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(AppL10n.of(context).iAgreeTo,
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
+                              GestureDetector(
+                                onTap: () => context.push(KaalRoutes.legal),
+                                child: Text(AppL10n.of(context).termsOfService,
+                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
+                              ),
+                              Text(AppL10n.of(context).andWord,
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
+                              GestureDetector(
+                                onTap: () => context.push('${KaalRoutes.legal}?tab=privacy'),
+                                child: Text(AppL10n.of(context).privacyPolicy,
+                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
+                              ),
+                              Text('${AppL10n.of(context).iAgreeSuffix}.',
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 10),
+
                   // ── Error message ─────────────────────────────────────────
                   if (_error != null) ...[
                     SizedBox(height: 4),
@@ -600,7 +646,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                AppL10n.of(context).skipLocal,
+                                '${AppL10n.of(context).skipLocal} · Pro',
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 13,
@@ -654,52 +700,6 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 8),
-
-                  // ── Terms & Privacy — required consent checkbox ───────────
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() { _accepted = !_accepted; if (_accepted) _error = null; }),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 18, height: 18,
-                          margin: const EdgeInsets.only(top: 1),
-                          decoration: BoxDecoration(
-                            color: _accepted ? KaalColors.acc : Colors.transparent,
-                            borderRadius: BorderRadius.circular(5),
-                            border: Border.all(width: 1.2, color: _accepted ? KaalColors.acc : colors.ink3),
-                          ),
-                          child: _accepted ? Icon(Icons.check_rounded, size: 13, color: Colors.white) : null,
-                        ),
-                        SizedBox(width: 9),
-                        Expanded(
-                          child: Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(AppL10n.of(context).iAgreeTo,
-                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
-                              GestureDetector(
-                                onTap: () => context.push(KaalRoutes.legal),
-                                child: Text(AppL10n.of(context).termsOfService,
-                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
-                              ),
-                              Text(AppL10n.of(context).andWord,
-                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
-                              GestureDetector(
-                                onTap: () => context.push('${KaalRoutes.legal}?tab=privacy'),
-                                child: Text(AppL10n.of(context).privacyPolicy,
-                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
-                              ),
-                              Text('${AppL10n.of(context).iAgreeSuffix}.',
-                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
-                            ],
                           ),
                         ),
                       ],

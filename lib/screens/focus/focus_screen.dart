@@ -20,6 +20,7 @@ import '../../data/providers/goals_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../widgets/quadrant_card.dart';
+import '../../widgets/guided_tour.dart';
 import '../../widgets/task_meta_row.dart';
 import '../../widgets/tracing_border.dart';
 import '../../l10n/app_l10n.dart';
@@ -50,7 +51,10 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeNudgeBrainDump());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!maybeShowGuidedTour(context, ref.read(sharedPreferencesProvider))) _maybeNudgeBrainDump();
+    });
   }
 
   // Once-a-day discovery nudge that points at the Brain Dump card. Stops once

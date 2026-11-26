@@ -41,7 +41,12 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
 
   Future<void> _addTask() async {
     final title = _titleCtrl.text.trim();
-    if (title.isEmpty) return;
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.tr('Type a task title first')),
+          behavior: SnackBarBehavior.floating));
+      return;
+    }
     final db = ref.read(appDatabaseProvider);
     final newId = await db.tasksDao.insertTask(
       TasksCompanion(
@@ -59,7 +64,11 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
         sortOrder: Value(i),
       ));
     }
-    if (mounted) context.pop();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.trf('Task added: {t}', {'t': title})),
+        behavior: SnackBarBehavior.floating));
+    context.pop();
   }
 
   Future<void> _pickDue() async {

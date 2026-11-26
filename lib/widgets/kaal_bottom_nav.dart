@@ -2,6 +2,9 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../l10n/app_l10n.dart';
+import '../settings/app_launch_prefs.dart';
+import '../settings/prefs_provider.dart';
 import '../settings/kaal_settings.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_motion.dart';
@@ -106,6 +109,11 @@ class KaalBottomNav extends ConsumerWidget {
     final colors         = KaalTheme.of(context).colors;
     final bottomSafeArea = MediaQuery.viewPaddingOf(context).bottom;
     final settings       = ref.watch(kaalSettingsProvider);
+    // New users see tab names under the icons for their first day.
+    final installed  = AppLaunchPrefs.installDate(ref.read(sharedPreferencesProvider));
+    final showLabels = installed != null &&
+        DateTime.now().difference(installed) < const Duration(days: 1);
+    final l = AppL10n.of(context);
 
     // All four optional tabs are always shown (locked ones dimmed). Search,
     // Settings and Profile are reached elsewhere, never from the bottom nav.
@@ -130,6 +138,15 @@ class KaalBottomNav extends ConsumerWidget {
               tab: tab,
               isActive: tab == currentTab,
               enabled: _enabled(settings, tab),
+              label: showLabels ? switch (tab) {
+                KaalTab.focus    => l.focus,
+                KaalTab.tasks    => l.tasks,
+                KaalTab.habits   => l.habits,
+                KaalTab.calendar => l.calendar,
+                KaalTab.notes    => l.notes,
+                KaalTab.inbox    => l.inbox,
+                _                   => null,
+              } : null,
               colors: colors,
               onTap: () {
                 if (_enabled(settings, tab)) {
@@ -190,6 +207,7 @@ class _NavItem extends StatefulWidget {
   final KaalTab tab;
   final bool isActive;
   final bool enabled;
+  final String? label; // shown under the icon (first day only)
   final KaalColors colors;
   final VoidCallback onTap;
 
@@ -197,6 +215,7 @@ class _NavItem extends StatefulWidget {
     required this.tab,
     required this.isActive,
     required this.enabled,
+    this.label,
     required this.colors,
     required this.onTap,
   });
@@ -259,9 +278,29 @@ class _NavItemState extends State<_NavItem> {
           scale: _pressed ? 0.88 : 1.0,
           duration: KaalMotion.fastPress,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: EdgeInsets.symmetric(vertical: widget.label == null ? 6 : 3),
             // Locked tabs render dimmed so they read as "not yet available".
-            child: Opacity(opacity: widget.enabled ? 1.0 : 0.35, child: _icon),
+            child: Opacity(
+              opacity: widget.enabled ? 1.0 : 0.35,
+              child: widget.label == null
+                  ? _icon
+                  : Column(mainAxisSize: MainAxisSize.min, children: [
+                      SizedBox(height: 26, child: Center(child: _icon)), // align Focus (26) with 20px icons
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.label!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: KaalTheme.of(context).fontFamily,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          color: _iconColor,
+                          decoration: TextDecoration.none, // nav sits outside Material
+                        ),
+                      ),
+                    ]),
+            ),
           ),
         ),
       ),

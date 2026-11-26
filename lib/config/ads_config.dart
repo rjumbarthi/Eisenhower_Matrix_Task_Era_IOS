@@ -48,4 +48,7 @@ abstract final class AdsConfig {
   /// Minimum gap between interstitials, so we never spam the user. A free user
   /// sees at most one interstitial every 2 hours (and only on a tab-switch).
   static const Duration interstitialMinGap = Duration(hours: 2);
+
+  /// No interstitials during a user's first day after install.
+  static const Duration firstDayHold = Duration(days: 1);
 }

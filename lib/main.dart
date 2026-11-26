@@ -159,7 +159,7 @@ void main() async {
   await NotificationService.instance.requestPermission();
   // ── Ads (AdMob) ──────────────────────────────────────────────────────────
   // Free-plan only; no-ops on desktop/web. Non-blocking so startup isn't slowed.
-  unawaited(AdService.instance.init());
+  unawaited(AdService.instance.init(installedAt: AppLaunchPrefs.installDate(prefs)));
 
   // Reschedule all notifications from current DB state on each launch.
   // This keeps alarms alive after device reboots.

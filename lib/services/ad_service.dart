@@ -21,6 +21,8 @@ class AdService {
   InterstitialAd? _interstitial;
   RewardedAd? _rewarded;
   DateTime? _lastInterstitialAt;
+  // No interstitials before this moment — new users get a clean first day.
+  DateTime? _holdUntil;
 
   bool get _supported => isMobile && AdsConfig.enabled;
 
@@ -29,7 +31,8 @@ class AdService {
   /// On iOS this must request App Tracking Transparency *before* the ad SDK
   /// initializes — Info.plist declares NSUserTrackingUsageDescription, and
   /// Apple requires the actual system prompt to back that up (Guideline 5.1.1).
-  Future<void> init() async {
+  Future<void> init({DateTime? installedAt}) async {
+    if (installedAt != null) _holdUntil = installedAt.add(AdsConfig.firstDayHold);
     if (_initialized || !_supported) return;
     _initialized = true;
     if (Platform.isIOS) {
@@ -62,6 +65,7 @@ class AdService {
   Future<bool> maybeShowInterstitial() async {
     if (!_supported || _interstitial == null) return false;
     final now = DateTime.now();
+    if (_holdUntil != null && now.isBefore(_holdUntil!)) return false;
     if (_lastInterstitialAt != null &&
         now.difference(_lastInterstitialAt!) < AdsConfig.interstitialMinGap) {
       return false;
