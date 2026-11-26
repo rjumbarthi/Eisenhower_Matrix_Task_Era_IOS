@@ -1,3 +1,4 @@
+• Nové snímky obrazovky v App Storu
 • Nová průvodní prohlídka: jak přidat úkoly, cíle, návyky, události a poznámky
 • Názvy karet pod ikonami během prvního dne
 • Podmínky použití a Zásady ochrany soukromí se nyní otevřou i před přihlášením

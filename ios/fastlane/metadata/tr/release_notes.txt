@@ -1,3 +1,4 @@
+• Yeni App Store ekran görüntüleri, artık kendi dilinde
 • Yeni rehberli tur; görev, hedef, alışkanlık, etkinlik ve not eklemeyi gösterir
 • İlk gün simgelerin altında sekme adları
 • Kullanım Koşulları ve Gizlilik Politikası artık giriş yapmadan önce açılıyor
