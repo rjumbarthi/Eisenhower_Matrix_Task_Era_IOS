@@ -1,5 +1,1 @@
 • Nove snimke zaslona u App Storeu
-• Novi vodič pokazuje kako dodati zadatke, ciljeve, navike, događaje i bilješke
-• Nazivi kartica ispod ikona tijekom prvog dana
-• Uvjeti korištenja i Pravila privatnosti sada se otvaraju i prije prijave
-• Jasnija potvrda pri dodavanju zadatka

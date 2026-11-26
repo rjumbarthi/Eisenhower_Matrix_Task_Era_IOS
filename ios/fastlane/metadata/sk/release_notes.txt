@@ -1,5 +1,1 @@
 • Nové snímky obrazovky v App Store
-• Nová sprievodná prehliadka: ako pridať úlohy, ciele, návyky, udalosti a poznámky
-• Názvy kariet pod ikonami počas prvého dňa
-• Podmienky používania a Zásady ochrany súkromia sa teraz otvoria aj pred prihlásením
-• Jasnejšie potvrdenie pri pridaní úlohy
