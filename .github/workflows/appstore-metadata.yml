@@ -2,7 +2,7 @@ name: App Store metadata
 
 # Uploads ios/fastlane/metadata (all locales: name, subtitle, description,
 # keywords, What's New, support/privacy URLs) to App Store Connect.
-# No binary, no screenshots, no submission.
+# Also uploads ios/fastlane/screenshots (all locales). No binary, no submission.
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +14,7 @@ on:
     branches: [main]
     paths:
       - ios/fastlane/metadata/**
+      - ios/fastlane/screenshots/**
       - ios/fastlane/Deliverfile
 
 jobs:

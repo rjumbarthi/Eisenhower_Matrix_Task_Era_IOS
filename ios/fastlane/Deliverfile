@@ -1,8 +1,9 @@
-# Upload App Store metadata only (no binary, no screenshots):
+# Upload App Store metadata + screenshots (no binary):
 #   cd ios && fastlane deliver --api_key_path /path/to/asc_key.json
 app_identifier "com.port443.kaal"
 skip_binary_upload true
-skip_screenshots true
+skip_screenshots false
+overwrite_screenshots true # replace existing sets per locale
 force true # skip the HTML preview confirmation
 # Precheck can't inspect IAPs with an API key; metadata-only upload doesn't need it.
 run_precheck_before_submit false
