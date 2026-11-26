@@ -1,3 +1,4 @@
-• Nous ajustos de pantalla de vidre esmerilat, opacitat i contrast del text
-• Xateja amb el nostre equip directament des de Configuració
-• Millores de rendiment i estabilitat
+• Nou recorregut guiat: com afegir tasques, objectius, hàbits, esdeveniments i notes
+• Noms de les pestanyes sota les icones durant el primer dia
+• Les Condicions d’ús i la Política de privadesa ara s’obren abans d’iniciar sessió
+• Confirmació més clara en afegir una tasca

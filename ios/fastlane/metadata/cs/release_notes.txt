@@ -1,3 +1,4 @@
-• Nové nastavení zobrazení: matné sklo, průhlednost a kontrast textu
-• Pište našemu týmu přímo z Nastavení
-• Vylepšení výkonu a stability
+• Nová průvodní prohlídka: jak přidat úkoly, cíle, návyky, události a poznámky
+• Názvy karet pod ikonami během prvního dne
+• Podmínky použití a Zásady ochrany soukromí se nyní otevřou i před přihlášením
+• Jasnější potvrzení při přidání úkolu

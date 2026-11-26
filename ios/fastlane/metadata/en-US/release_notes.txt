@@ -1,3 +1,4 @@
-• New frosted glass, opacity and text-contrast display settings
-• Chat with our team right from Settings
-• Performance and stability improvements
+• New guided tour shows how to add tasks, goals, habits, events and notes
+• Tab names under the icons during your first day
+• Terms of Use and Privacy Policy now open before you sign in
+• Clearer feedback when you add a task

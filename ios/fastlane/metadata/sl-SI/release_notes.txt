@@ -1,3 +1,4 @@
-• Nove nastavitve prikaza: motno steklo, prosojnost in kontrast besedila
-• Klepetajte z našo ekipo neposredno iz Nastavitev
-• Izboljšave zmogljivosti in stabilnosti
+• Nov voden ogled: kako dodate opravila, cilje, navade, dogodke in zapiske
+• Imena zavihkov pod ikonami prvi dan
+• Pogoji uporabe in Pravilnik o zasebnosti se zdaj odprejo že pred prijavo
+• Jasnejša potrditev ob dodajanju opravila

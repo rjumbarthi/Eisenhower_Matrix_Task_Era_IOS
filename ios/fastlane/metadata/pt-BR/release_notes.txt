@@ -1,3 +1,4 @@
-• Novas configurações de tela: vidro fosco, opacidade e contraste do texto
-• Converse com nossa equipe direto pelos Ajustes
-• Melhorias de desempenho e estabilidade
+• Novo tour guiado: como adicionar tarefas, metas, hábitos, eventos e notas
+• Nomes das abas abaixo dos ícones no primeiro dia
+• Termos de Uso e Política de Privacidade agora abrem antes de entrar na conta
+• Confirmação mais clara ao adicionar uma tarefa

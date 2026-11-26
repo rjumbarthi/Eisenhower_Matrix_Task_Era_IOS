@@ -5,7 +5,7 @@ A TaskEra segít minden nap eldönteni, mi a fontos, arra koncentrálni és vég
 • Fókuszidők az elmélyült munkához
 • Napi szokások és a kitartásod követése
 • Naptár, jegyzetek és gyors rögzítés egy helyen
-• Kezdd fiók nélkül: az adataid az eszközödön maradnak
+• Szinkronizálás eszközök között fiókkal, vagy az adatok csak ezen az eszközön a TaskEra Próval
 
 Megjegyzés: az app angol nyelven érhető el.
 

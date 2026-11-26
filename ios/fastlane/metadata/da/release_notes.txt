@@ -1,3 +1,4 @@
-• Nye skærmindstillinger for frostet glas, gennemsigtighed og tekstkontrast
-• Chat med vores team direkte fra Indstillinger
-• Forbedringer af ydeevne og stabilitet
+• Ny guidet rundvisning viser, hvordan du tilføjer opgaver, mål, vaner, begivenheder og noter
+• Fanenavne under ikonerne på din første dag
+• Brugsvilkår og privatlivspolitik åbner nu før du logger ind
+• Tydeligere bekræftelse, når du tilføjer en opgave

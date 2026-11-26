@@ -1,3 +1,4 @@
-• Tetapan paparan baharu untuk kaca kabur, kelegapan dan kontras teks
-• Bersembang dengan pasukan kami terus dari Tetapan
-• Penambahbaikan prestasi dan kestabilan
+• Lawatan berpandu baharu: cara menambah tugasan, matlamat, tabiat, acara dan nota
+• Nama tab di bawah ikon pada hari pertama
+• Terma Penggunaan dan Dasar Privasi kini dibuka sebelum log masuk
+• Pengesahan lebih jelas apabila menambah tugasan

@@ -1,3 +1,4 @@
-• Új kijelzőbeállítások: matt üveg, átlátszatlanság és szövegkontraszt
-• Csevegj a csapatunkkal közvetlenül a Beállításokból
-• Teljesítmény- és stabilitásjavítások
+• Új bemutató: hogyan adhatsz hozzá feladatokat, célokat, szokásokat, eseményeket és jegyzeteket
+• Lapnevek az ikonok alatt az első napon
+• A Felhasználási feltételek és az Adatvédelmi irányelvek már bejelentkezés előtt is megnyílnak
+• Egyértelműbb visszajelzés feladat hozzáadásakor

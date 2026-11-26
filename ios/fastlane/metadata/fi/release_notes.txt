@@ -1,3 +1,4 @@
-• Uudet näyttöasetukset: huurrettu lasi, peittävyys ja tekstin kontrasti
-• Keskustele tiimimme kanssa suoraan Asetuksista
-• Suorituskyvyn ja vakauden parannuksia
+• Uusi opastettu kierros näyttää, miten lisäät tehtäviä, tavoitteita, tapoja, tapahtumia ja muistiinpanoja
+• Välilehtien nimet kuvakkeiden alla ensimmäisenä päivänä
+• Käyttöehdot ja tietosuojakäytäntö avautuvat nyt ennen kirjautumista
+• Selkeämpi vahvistus, kun lisäät tehtävän

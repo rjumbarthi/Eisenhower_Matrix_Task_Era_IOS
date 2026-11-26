@@ -1,1 +1,1 @@
-time,blocking,pomodoro,timer,priority,schedule,goal,tracker,daily,list,manager,productivity,routine
+covey,priority,time,blocking,pomodoro,deep,work,tracker,goal,weekly,planner,study,todo,list,routine

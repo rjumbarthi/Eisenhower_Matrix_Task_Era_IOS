@@ -1,3 +1,4 @@
-• Novas definições de ecrã: vidro fosco, opacidade e contraste do texto
-• Fale com a nossa equipa diretamente nas Definições
-• Melhorias de desempenho e estabilidade
+• Nova visita guiada: como adicionar tarefas, objetivos, hábitos, eventos e notas
+• Nomes dos separadores por baixo dos ícones no primeiro dia
+• Os Termos de Utilização e a Política de Privacidade abrem agora antes de iniciar sessão
+• Confirmação mais clara ao adicionar uma tarefa

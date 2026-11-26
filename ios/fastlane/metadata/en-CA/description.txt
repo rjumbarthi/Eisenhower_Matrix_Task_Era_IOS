@@ -5,7 +5,7 @@ Most to-do apps give you a longer list. TaskEra gives you a clearer one. Sort ev
 PRIORITIZE WITH THE EISENHOWER MATRIX
 • Sort tasks into four quadrants: Do Now, Schedule, Delegate, Drop
 • See at a glance what deserves your attention today
-• Capture ideas fast and file them later
+• Brain Dump: empty your head into one list, sort it into quadrants later
 
 FOCUS ON ONE THING
 • "Do This Now" card shows your single most important task
@@ -25,7 +25,7 @@ PLAN YOUR DAY AND WEEK
 DESIGNED TO STAY OUT OF YOUR WAY
 • Calm glass design with beautiful wallpapers
 • Light and dark themes
-• Start without an account — keep your data on your device
+• Sync across devices with an account, or keep data only on this device with TaskEra Pro
 
 TASKERA PRO
 Unlock the full experience with TaskEra Pro, available as a monthly or annual subscription. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings.

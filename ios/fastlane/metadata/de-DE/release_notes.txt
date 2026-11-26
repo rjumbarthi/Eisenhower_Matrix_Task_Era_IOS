@@ -1,3 +1,4 @@
-• Neue Anzeigeeinstellungen für Milchglas, Deckkraft und Textkontrast
-• Chatte direkt aus den Einstellungen mit unserem Team
-• Verbesserungen bei Leistung und Stabilität
+• Neue geführte Tour zeigt, wie du Aufgaben, Ziele, Gewohnheiten, Termine und Notizen hinzufügst
+• Tab-Namen unter den Symbolen an deinem ersten Tag
+• Nutzungsbedingungen und Datenschutzerklärung öffnen sich jetzt schon vor der Anmeldung
+• Klarere Rückmeldung beim Hinzufügen einer Aufgabe

@@ -1,3 +1,4 @@
-• Nouveaux réglages d’affichage : verre dépoli, opacité et contraste du texte
-• Discutez avec notre équipe directement depuis les Réglages
-• Améliorations des performances et de la stabilité
+• Nouvelle visite guidée : comment ajouter tâches, objectifs, habitudes, événements et notes
+• Noms des onglets sous les icônes le premier jour
+• Les Conditions d’utilisation et la Politique de confidentialité s’ouvrent désormais avant la connexion
+• Confirmation plus claire lors de l’ajout d’une tâche

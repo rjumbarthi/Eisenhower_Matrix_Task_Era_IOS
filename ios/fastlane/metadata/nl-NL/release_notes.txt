@@ -1,3 +1,4 @@
-• Nieuwe weergave-instellingen voor matglas, dekking en tekstcontrast
-• Chat met ons team rechtstreeks vanuit Instellingen
-• Verbeteringen in prestaties en stabiliteit
+• Nieuwe rondleiding laat zien hoe je taken, doelen, gewoonten, afspraken en notities toevoegt
+• Tabbladnamen onder de pictogrammen op je eerste dag
+• Gebruiksvoorwaarden en privacybeleid openen nu al vóór het inloggen
+• Duidelijkere bevestiging bij het toevoegen van een taak

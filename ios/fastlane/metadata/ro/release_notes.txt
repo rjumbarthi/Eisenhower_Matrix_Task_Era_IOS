@@ -1,3 +1,4 @@
-• Noi setări de afișare: sticlă mată, opacitate și contrastul textului
-• Discută cu echipa noastră direct din Setări
-• Îmbunătățiri de performanță și stabilitate
+• Tur ghidat nou: cum adaugi sarcini, obiective, obiceiuri, evenimente și notițe
+• Numele filelor sub pictograme în prima zi
+• Termenii de utilizare și Politica de confidențialitate se deschid acum înainte de autentificare
+• Confirmare mai clară când adaugi o sarcină

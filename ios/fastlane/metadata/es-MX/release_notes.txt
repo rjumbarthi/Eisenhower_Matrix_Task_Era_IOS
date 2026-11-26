@@ -1,3 +1,4 @@
-• Nuevos ajustes de pantalla de vidrio esmerilado, opacidad y contraste del texto
-• Chatea con nuestro equipo directamente desde Configuración
-• Mejoras de rendimiento y estabilidad
+• Nuevo recorrido guiado: cómo añadir tareas, metas, hábitos, eventos y notas
+• Nombres de las pestañas bajo los iconos durante tu primer día
+• Los Términos de uso y la Política de privacidad ahora se abren antes de iniciar sesión
+• Confirmación más clara al añadir una tarea

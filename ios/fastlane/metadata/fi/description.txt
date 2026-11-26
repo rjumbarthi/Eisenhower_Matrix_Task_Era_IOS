@@ -5,7 +5,7 @@ TaskEra auttaa sinua päättämään joka päivä, mikä on tärkeää, keskitty
 • Keskittymisjaksot syvätyöhön
 • Päivittäiset tavat ja johdonmukaisuutesi seuranta
 • Kalenteri, muistiinpanot ja pikamerkinnät yhdessä paikassa
-• Aloita ilman tiliä: tietosi pysyvät laitteellasi
+• Synkronoi laitteiden välillä tilillä tai pidä tiedot vain tällä laitteella TaskEra Prolla
 
 Huom: sovellus on saatavilla englanniksi.
 

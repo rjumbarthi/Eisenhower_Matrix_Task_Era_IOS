@@ -1,3 +1,4 @@
-• Pengaturan tampilan baru untuk kaca buram, opasitas, dan kontras teks
-• Chat dengan tim kami langsung dari Pengaturan
-• Peningkatan performa dan stabilitas
+• Tur panduan baru: cara menambah tugas, target, kebiasaan, acara, dan catatan
+• Nama tab di bawah ikon selama hari pertama
+• Ketentuan Penggunaan dan Kebijakan Privasi kini terbuka sebelum masuk
+• Konfirmasi lebih jelas saat menambah tugas
