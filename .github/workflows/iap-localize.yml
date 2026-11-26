@@ -1,0 +1,23 @@
+name: Subscription localizations
+
+# Pushes tools/iap_texts.json (subscription display name + description,
+# group name) to App Store Connect for every store locale.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would change"
+        type: boolean
+        default: false
+
+jobs:
+  localize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography
+      - env:
+          ASC_KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: python3 tools/iap_localize.py ${{ inputs.dry_run && '--dry-run' || '' }}

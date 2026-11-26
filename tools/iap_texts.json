@@ -1,0 +1,285 @@
+{
+ "english": [
+  "en-AU",
+  "en-CA",
+  "en-GB"
+ ],
+ "locales": {
+  "ar-SA": {
+   "monthly_name": "برو شهري",
+   "monthly_desc": "جميع ميزات برو، تُدفع شهريًا",
+   "annual_name": "برو سنوي",
+   "annual_desc": "جميع ميزات برو، تُدفع سنويًا"
+  },
+  "bn-BD": {
+   "monthly_name": "প্রো মাসিক",
+   "monthly_desc": "সব প্রো ফিচার, মাসিক বিল",
+   "annual_name": "প্রো বার্ষিক",
+   "annual_desc": "সব প্রো ফিচার, বার্ষিক বিল"
+  },
+  "ca": {
+   "monthly_name": "Pro mensual",
+   "monthly_desc": "Totes les funcions Pro, cobrament mensual",
+   "annual_name": "Pro anual",
+   "annual_desc": "Totes les funcions Pro, cobrament anual"
+  },
+  "cs": {
+   "monthly_name": "Pro měsíčně",
+   "monthly_desc": "Všechny funkce Pro, platba měsíčně",
+   "annual_name": "Pro ročně",
+   "annual_desc": "Všechny funkce Pro, platba ročně"
+  },
+  "da": {
+   "monthly_name": "Pro månedlig",
+   "monthly_desc": "Alle Pro-funktioner, betales månedligt",
+   "annual_name": "Pro årlig",
+   "annual_desc": "Alle Pro-funktioner, betales årligt"
+  },
+  "de-DE": {
+   "monthly_name": "Pro monatlich",
+   "monthly_desc": "Alle Pro-Funktionen, monatliche Abrechnung",
+   "annual_name": "Pro jährlich",
+   "annual_desc": "Alle Pro-Funktionen, jährliche Abrechnung"
+  },
+  "el": {
+   "monthly_name": "Pro μηνιαία",
+   "monthly_desc": "Όλες οι λειτουργίες Pro, μηνιαία χρέωση",
+   "annual_name": "Pro ετήσια",
+   "annual_desc": "Όλες οι λειτουργίες Pro, ετήσια χρέωση"
+  },
+  "es-ES": {
+   "monthly_name": "Pro mensual",
+   "monthly_desc": "Todas las funciones Pro, pago mensual",
+   "annual_name": "Pro anual",
+   "annual_desc": "Todas las funciones Pro, pago anual"
+  },
+  "es-MX": {
+   "monthly_name": "Pro mensual",
+   "monthly_desc": "Todas las funciones Pro, pago mensual",
+   "annual_name": "Pro anual",
+   "annual_desc": "Todas las funciones Pro, pago anual"
+  },
+  "fi": {
+   "monthly_name": "Pro kuukausi",
+   "monthly_desc": "Kaikki Pro-ominaisuudet, kuukausilaskutus",
+   "annual_name": "Pro vuosi",
+   "annual_desc": "Kaikki Pro-ominaisuudet, vuosilaskutus"
+  },
+  "fr-FR": {
+   "monthly_name": "Pro mensuel",
+   "monthly_desc": "Toutes les fonctions Pro, facturé par mois",
+   "annual_name": "Pro annuel",
+   "annual_desc": "Toutes les fonctions Pro, facturé par an"
+  },
+  "fr-CA": {
+   "monthly_name": "Pro mensuel",
+   "monthly_desc": "Toutes les fonctions Pro, facturé par mois",
+   "annual_name": "Pro annuel",
+   "annual_desc": "Toutes les fonctions Pro, facturé par an"
+  },
+  "gu-IN": {
+   "monthly_name": "પ્રો માસિક",
+   "monthly_desc": "બધી પ્રો સુવિધાઓ, માસિક બિલિંગ",
+   "annual_name": "પ્રો વાર્ષિક",
+   "annual_desc": "બધી પ્રો સુવિધાઓ, વાર્ષિક બિલિંગ"
+  },
+  "he": {
+   "monthly_name": "Pro חודשי",
+   "monthly_desc": "כל תכונות Pro, חיוב חודשי",
+   "annual_name": "Pro שנתי",
+   "annual_desc": "כל תכונות Pro, חיוב שנתי"
+  },
+  "hi": {
+   "monthly_name": "प्रो मासिक",
+   "monthly_desc": "सभी प्रो सुविधाएँ, मासिक बिलिंग",
+   "annual_name": "प्रो वार्षिक",
+   "annual_desc": "सभी प्रो सुविधाएँ, वार्षिक बिलिंग"
+  },
+  "hr": {
+   "monthly_name": "Pro mjesečno",
+   "monthly_desc": "Sve Pro značajke, mjesečna naplata",
+   "annual_name": "Pro godišnje",
+   "annual_desc": "Sve Pro značajke, godišnja naplata"
+  },
+  "hu": {
+   "monthly_name": "Pro havi",
+   "monthly_desc": "Minden Pro funkció, havi számlázás",
+   "annual_name": "Pro éves",
+   "annual_desc": "Minden Pro funkció, éves számlázás"
+  },
+  "id": {
+   "monthly_name": "Pro Bulanan",
+   "monthly_desc": "Semua fitur Pro, ditagih bulanan",
+   "annual_name": "Pro Tahunan",
+   "annual_desc": "Semua fitur Pro, ditagih tahunan"
+  },
+  "it": {
+   "monthly_name": "Pro mensile",
+   "monthly_desc": "Tutte le funzioni Pro, addebito mensile",
+   "annual_name": "Pro annuale",
+   "annual_desc": "Tutte le funzioni Pro, addebito annuale"
+  },
+  "ja": {
+   "monthly_name": "Pro 月額",
+   "monthly_desc": "すべてのPro機能、月額払い",
+   "annual_name": "Pro 年額",
+   "annual_desc": "すべてのPro機能、年額払い"
+  },
+  "kn-IN": {
+   "monthly_name": "ಪ್ರೊ ಮಾಸಿಕ",
+   "monthly_desc": "ಎಲ್ಲಾ ಪ್ರೊ ವೈಶಿಷ್ಟ್ಯಗಳು, ಮಾಸಿಕ ಬಿಲ್",
+   "annual_name": "ಪ್ರೊ ವಾರ್ಷಿಕ",
+   "annual_desc": "ಎಲ್ಲಾ ಪ್ರೊ ವೈಶಿಷ್ಟ್ಯಗಳು, ವಾರ್ಷಿಕ ಬಿಲ್"
+  },
+  "ko": {
+   "monthly_name": "Pro 월간",
+   "monthly_desc": "모든 Pro 기능, 매월 결제",
+   "annual_name": "Pro 연간",
+   "annual_desc": "모든 Pro 기능, 매년 결제"
+  },
+  "ml-IN": {
+   "monthly_name": "പ്രോ പ്രതിമാസം",
+   "monthly_desc": "എല്ലാ പ്രോ ഫീച്ചറുകളും, പ്രതിമാസ ബിൽ",
+   "annual_name": "പ്രോ വാർഷികം",
+   "annual_desc": "എല്ലാ പ്രോ ഫീച്ചറുകളും, വാർഷിക ബിൽ"
+  },
+  "mr-IN": {
+   "monthly_name": "प्रो मासिक",
+   "monthly_desc": "सर्व प्रो वैशिष्ट्ये, मासिक बिलिंग",
+   "annual_name": "प्रो वार्षिक",
+   "annual_desc": "सर्व प्रो वैशिष्ट्ये, वार्षिक बिलिंग"
+  },
+  "ms": {
+   "monthly_name": "Pro Bulanan",
+   "monthly_desc": "Semua ciri Pro, dibilkan bulanan",
+   "annual_name": "Pro Tahunan",
+   "annual_desc": "Semua ciri Pro, dibilkan tahunan"
+  },
+  "nl-NL": {
+   "monthly_name": "Pro maandelijks",
+   "monthly_desc": "Alle Pro-functies, maandelijks betaald",
+   "annual_name": "Pro jaarlijks",
+   "annual_desc": "Alle Pro-functies, jaarlijks betaald"
+  },
+  "no": {
+   "monthly_name": "Pro månedlig",
+   "monthly_desc": "Alle Pro-funksjoner, faktureres månedlig",
+   "annual_name": "Pro årlig",
+   "annual_desc": "Alle Pro-funksjoner, faktureres årlig"
+  },
+  "or-IN": {
+   "monthly_name": "ପ୍ରୋ ମାସିକ",
+   "monthly_desc": "ସମସ୍ତ ପ୍ରୋ ବୈଶିଷ୍ଟ୍ୟ, ମାସିକ ବିଲ୍",
+   "annual_name": "ପ୍ରୋ ବାର୍ଷିକ",
+   "annual_desc": "ସମସ୍ତ ପ୍ରୋ ବୈଶିଷ୍ଟ୍ୟ, ବାର୍ଷିକ ବିଲ୍"
+  },
+  "pa-IN": {
+   "monthly_name": "ਪ੍ਰੋ ਮਹੀਨਾਵਾਰ",
+   "monthly_desc": "ਸਾਰੀਆਂ ਪ੍ਰੋ ਸਹੂਲਤਾਂ, ਮਹੀਨਾਵਾਰ ਬਿੱਲ",
+   "annual_name": "ਪ੍ਰੋ ਸਾਲਾਨਾ",
+   "annual_desc": "ਸਾਰੀਆਂ ਪ੍ਰੋ ਸਹੂਲਤਾਂ, ਸਾਲਾਨਾ ਬਿੱਲ"
+  },
+  "pl": {
+   "monthly_name": "Pro miesięcznie",
+   "monthly_desc": "Wszystkie funkcje Pro, płatność miesięczna",
+   "annual_name": "Pro rocznie",
+   "annual_desc": "Wszystkie funkcje Pro, płatność roczna"
+  },
+  "pt-BR": {
+   "monthly_name": "Pro mensal",
+   "monthly_desc": "Todos os recursos Pro, cobrança mensal",
+   "annual_name": "Pro anual",
+   "annual_desc": "Todos os recursos Pro, cobrança anual"
+  },
+  "pt-PT": {
+   "monthly_name": "Pro mensal",
+   "monthly_desc": "Todas as funções Pro, pagamento mensal",
+   "annual_name": "Pro anual",
+   "annual_desc": "Todas as funções Pro, pagamento anual"
+  },
+  "ro": {
+   "monthly_name": "Pro lunar",
+   "monthly_desc": "Toate funcțiile Pro, facturare lunară",
+   "annual_name": "Pro anual",
+   "annual_desc": "Toate funcțiile Pro, facturare anuală"
+  },
+  "ru": {
+   "monthly_name": "Pro на месяц",
+   "monthly_desc": "Все функции Pro, оплата ежемесячно",
+   "annual_name": "Pro на год",
+   "annual_desc": "Все функции Pro, оплата ежегодно"
+  },
+  "sk": {
+   "monthly_name": "Pro mesačne",
+   "monthly_desc": "Všetky funkcie Pro, platba mesačne",
+   "annual_name": "Pro ročne",
+   "annual_desc": "Všetky funkcie Pro, platba ročne"
+  },
+  "sl-SI": {
+   "monthly_name": "Pro mesečno",
+   "monthly_desc": "Vse funkcije Pro, mesečno plačilo",
+   "annual_name": "Pro letno",
+   "annual_desc": "Vse funkcije Pro, letno plačilo"
+  },
+  "sv": {
+   "monthly_name": "Pro månadsvis",
+   "monthly_desc": "Alla Pro-funktioner, faktureras månadsvis",
+   "annual_name": "Pro årsvis",
+   "annual_desc": "Alla Pro-funktioner, faktureras årsvis"
+  },
+  "ta-IN": {
+   "monthly_name": "ப்ரோ மாதாந்திரம்",
+   "monthly_desc": "அனைத்து ப்ரோ அம்சங்களும், மாதக் கட்டணம்",
+   "annual_name": "ப்ரோ ஆண்டு",
+   "annual_desc": "அனைத்து ப்ரோ அம்சங்களும், ஆண்டுக் கட்டணம்"
+  },
+  "te-IN": {
+   "monthly_name": "ప్రో నెలవారీ",
+   "monthly_desc": "అన్ని ప్రో ఫీచర్లు, నెలవారీ బిల్లింగ్",
+   "annual_name": "ప్రో వార్షిక",
+   "annual_desc": "అన్ని ప్రో ఫీచర్లు, వార్షిక బిల్లింగ్"
+  },
+  "th": {
+   "monthly_name": "Pro รายเดือน",
+   "monthly_desc": "ฟีเจอร์ Pro ทั้งหมด เรียกเก็บรายเดือน",
+   "annual_name": "Pro รายปี",
+   "annual_desc": "ฟีเจอร์ Pro ทั้งหมด เรียกเก็บรายปี"
+  },
+  "tr": {
+   "monthly_name": "Pro Aylık",
+   "monthly_desc": "Tüm Pro özellikleri, aylık faturalandırma",
+   "annual_name": "Pro Yıllık",
+   "annual_desc": "Tüm Pro özellikleri, yıllık faturalandırma"
+  },
+  "uk": {
+   "monthly_name": "Pro на місяць",
+   "monthly_desc": "Усі функції Pro, оплата щомісяця",
+   "annual_name": "Pro на рік",
+   "annual_desc": "Усі функції Pro, оплата щороку"
+  },
+  "ur-PK": {
+   "monthly_name": "پرو ماہانہ",
+   "monthly_desc": "تمام پرو فیچرز، ماہانہ بلنگ",
+   "annual_name": "پرو سالانہ",
+   "annual_desc": "تمام پرو فیچرز، سالانہ بلنگ"
+  },
+  "vi": {
+   "monthly_name": "Pro hằng tháng",
+   "monthly_desc": "Mọi tính năng Pro, thanh toán hằng tháng",
+   "annual_name": "Pro hằng năm",
+   "annual_desc": "Mọi tính năng Pro, thanh toán hằng năm"
+  },
+  "zh-Hans": {
+   "monthly_name": "Pro 月度",
+   "monthly_desc": "全部 Pro 功能，按月计费",
+   "annual_name": "Pro 年度",
+   "annual_desc": "全部 Pro 功能，按年计费"
+  },
+  "zh-Hant": {
+   "monthly_name": "Pro 月費",
+   "monthly_desc": "全部 Pro 功能，按月計費",
+   "annual_name": "Pro 年費",
+   "annual_desc": "全部 Pro 功能，按年計費"
+  }
+ }
+}
