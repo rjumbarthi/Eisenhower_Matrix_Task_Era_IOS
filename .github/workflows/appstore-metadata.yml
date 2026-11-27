@@ -2,7 +2,7 @@ name: App Store metadata
 
 # Uploads ios/fastlane/metadata (all locales: name, subtitle, description,
 # keywords, What's New, support/privacy URLs) to App Store Connect.
-# Also uploads ios/fastlane/screenshots (all locales). No binary, no submission.
+# Screenshots (all locales) only when run manually with "screenshots" ticked. No binary.
 on:
   workflow_dispatch:
     inputs:
@@ -10,11 +10,14 @@ on:
         description: "Also attach the pubspec build and submit for App Review (manual release)"
         type: boolean
         default: false
+      screenshots:
+        description: "Also re-upload ios/fastlane/screenshots (replaces every set; each upload adds copies to the Asset Library)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - ios/fastlane/metadata/**
-      - ios/fastlane/screenshots/**
       - ios/fastlane/Deliverfile
 
 jobs:
@@ -35,13 +38,16 @@ jobs:
         working-directory: ios
         env:
           SUBMIT: ${{ inputs.submit && 'true' || 'false' }}
+          SHOTS: ${{ inputs.screenshots && 'true' || 'false' }}
         run: |
           VER=$(grep '^version:' ../pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')
           BUILD=$(grep '^version:' ../pubspec.yaml | sed -E 's/.*\+([0-9]+).*/\1/')
           EXTRA=""
+          # Screenshots only on explicit opt-in (pushes never re-upload them).
+          [ "$SHOTS" = "true" ] || EXTRA="--skip_screenshots true"
           if [ "$SUBMIT" = "true" ]; then
             # Attach build $BUILD and send to App Review; release stays manual.
-            EXTRA="--submit_for_review true --build_number $BUILD --automatic_release false"
+            EXTRA="$EXTRA --submit_for_review true --build_number $BUILD --automatic_release false"
           fi
           fastlane deliver \
             --api_key_path "$RUNNER_TEMP/asc_key.json" \
