@@ -18,5 +18,30 @@ import flutter_local_notifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    FlutterMethodChannel(
+      name: "taskera/live_matrix", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      guard #available(iOS 16.2, *) else {
+        if call.method == "start" {
+          result(FlutterError(code: "unsupported", message: "Live Matrix needs iOS 16.2.", details: nil))
+        } else {
+          result(call.method == "isOn" ? false : nil)
+        }
+        return
+      }
+      Task { @MainActor in
+        do {
+          switch call.method {
+          case "isOn": result(LiveMatrix.isOn)
+          case "start": try await LiveMatrix.start(); result(nil)
+          case "stop": await LiveMatrix.stop(); result(nil)
+          case "refresh": await LiveMatrix.refresh(); result(nil)
+          default: result(FlutterMethodNotImplemented)
+          }
+        } catch {
+          result(FlutterError(code: "refused", message: error.localizedDescription, details: nil))
+        }
+      }
+    }
   }
 }

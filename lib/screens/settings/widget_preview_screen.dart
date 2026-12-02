@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_l10n.dart';
+import '../../services/matrix_widget_bridge.dart';
 import '../../settings/kaal_settings.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/kaal_toggle.dart';
 import '../../widgets/kaal_top_bar.dart';
 import '../../widgets/wallpaper_background.dart';
 
@@ -46,6 +49,10 @@ class WidgetPreviewScreen extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(12, 0, 12, safeBot + 24),
               children: [
+                if (MatrixWidgetBridge.supported) ...[
+                  const _LiveMatrixRow(),
+                  SizedBox(height: 8),
+                ],
                 _ProGateBanner(colors: colors),
                 SizedBox(height: 8),
                 _PreviewNote(colors: colors),
@@ -151,6 +158,63 @@ class WidgetPreviewScreen extends ConsumerWidget {
         ]),
       ),
     ]);
+  }
+}
+
+// ── Live Matrix (Lock Screen) ─────────────────────────────────────────────────
+
+class _LiveMatrixRow extends StatefulWidget {
+  const _LiveMatrixRow();
+
+  @override
+  State<_LiveMatrixRow> createState() => _LiveMatrixRowState();
+}
+
+class _LiveMatrixRowState extends State<_LiveMatrixRow> {
+  bool _on = false;
+
+  @override
+  void initState() {
+    super.initState();
+    MatrixWidgetBridge.isLiveOn().then((v) {
+      if (mounted) setState(() => _on = v);
+    }).catchError((_) {});
+  }
+
+  Future<void> _set(bool on) async {
+    try {
+      final now = await MatrixWidgetBridge.setLive(on);
+      if (mounted) setState(() => _on = now);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? ''), behavior: SnackBarBehavior.floating));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KaalTheme.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: const Color(0x120A84FF),
+        border: Border.all(color: const Color(0x330A84FF)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Live Matrix', style: TextStyle(fontFamily: t.fontFamily, fontSize: 14,
+                fontWeight: FontWeight.w600, color: t.colors.ink)),
+            SizedBox(height: 2),
+            Text('All four quadrants on your Lock Screen',
+                style: TextStyle(fontFamily: t.fontFamily, fontSize: 12, color: t.colors.ink3)),
+          ]),
+        ),
+        KaalToggle(value: _on, onChanged: _set),
+      ]),
+    );
   }
 }
 

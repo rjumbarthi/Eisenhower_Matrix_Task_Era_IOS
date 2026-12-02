@@ -14,7 +14,10 @@ import '../../widgets/add_back_button.dart';
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 class QuickAddScreen extends ConsumerStatefulWidget {
-  const QuickAddScreen({super.key});
+  const QuickAddScreen({super.key, this.quadrant});
+
+  /// Preselected quadrant (1–4), e.g. from the Quick Add widget.
+  final int? quadrant;
 
   @override
   ConsumerState<QuickAddScreen> createState() => _QuickAddScreenState();
@@ -23,7 +26,10 @@ class QuickAddScreen extends ConsumerStatefulWidget {
 class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   final _titleCtrl = TextEditingController();
   final _newSubCtrl = TextEditingController();
-  String? _quad;
+  late String? _quad = switch (widget.quadrant) {
+    final q? when q >= 1 && q <= 4 => 'q$q',
+    _ => null,
+  };
   String? _priority;
   String? _repeat;
   final Set<String> _labels = {};

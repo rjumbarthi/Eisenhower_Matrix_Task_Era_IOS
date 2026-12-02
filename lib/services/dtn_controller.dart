@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../data/database.dart' show Task;
+import '../data/database.dart' show CalendarEvent, Task;
+import '../data/providers/calendar_provider.dart';
 import '../data/providers/database_provider.dart';
 import '../data/providers/dtn_provider.dart';
 import '../data/providers/pomodoro_provider.dart';
+import '../data/providers/tasks_provider.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
 import '../settings/prefs_provider.dart';
+import '../widgets/quad_names.dart';
 import 'dtn_widget_bridge.dart';
+import 'matrix_widget_bridge.dart';
 import 'notification_service.dart';
 
 /// Keeps the ongoing "Do The Next" notification in sync with the current DTN
@@ -87,8 +91,13 @@ class _DtnControllerState extends ConsumerState<DtnController>
           ref.read(pomodoroProvider.notifier)
               .start(id, (task.timeAllocatedMin ?? 25) * 60);
           widget.router.go('/tasks/taskdetail/$id');
+        case 'undone':
+          await db.tasksDao.toggleDone(id, false);
+          if (!mounted) return;
         case 'add':
           widget.router.go('/tasks/quickadd');
+        case 'addq':
+          widget.router.go('/tasks/quickadd?q=$id');
       }
     }
   }
@@ -147,6 +156,19 @@ class _DtnControllerState extends ConsumerState<DtnController>
     if (route != null) widget.router.go(route);
   }
 
+  // Feed the iOS matrix, calendar and year widgets.
+  Future<void> _syncBoard() async {
+    if (!mounted || !MatrixWidgetBridge.supported) return;
+    final tasks = ref.read(allTasksProvider).valueOrNull;
+    if (tasks == null) return; // not loaded yet — don't blank the widgets
+    await MatrixWidgetBridge.update(buildWidgetBoard(
+      tasks: sortDtn(tasks, useScore: ref.read(kaalSettingsProvider).sw('scoreRec')),
+      events: ref.read(calendarEventsProvider).valueOrNull ?? const [],
+      quadNames: [for (var q = 1; q <= 4; q++) context.quadName(q)],
+      now: DateTime.now(),
+    ));
+  }
+
   // Show or cancel the ongoing card to match current state.
   Future<void> _sync() async {
     if (!mounted) return;
@@ -169,6 +191,8 @@ class _DtnControllerState extends ConsumerState<DtnController>
       await svc.cancelDtn();
     }
     if (!mounted) return;
+    await _syncBoard();
+    if (!mounted) return;
     // The widget is independent of the notification setting.
     if (task != null) {
       await DtnWidgetBridge.update(
@@ -184,6 +208,14 @@ class _DtnControllerState extends ConsumerState<DtnController>
     // the Pomodoro session's running state changes (so the Start/Pause button
     // on the card stays in sync with what the Timer screen is doing).
     ref.listen<List<Task>>(dtnListProvider, (_, _) => _sync());
+    if (MatrixWidgetBridge.supported) {
+      ref.listen<AsyncValue<List<Task>>>(allTasksProvider, (_, _) => _syncBoard());
+      ref.listen<AsyncValue<List<CalendarEvent>>>(
+          calendarEventsProvider, (_, _) => _syncBoard());
+      ref.listen(
+          kaalSettingsProvider.select((s) => (s.quadNames.join('|'), s.qnames, s.lang)),
+          (_, _) => _syncBoard());
+    }
     ref.listen<bool>(
       kaalSettingsProvider.select((s) => s.sw('dtnNotif')),
       (_, _) => _sync(),

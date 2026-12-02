@@ -22,6 +22,7 @@
 		D7A1000000000000000000B2 /* DtnWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A4 /* DtnWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D7A1000000000000000000B3 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
 		D7A1000000000000000000B4 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
+		D7A1000000000000000000B5 /* MatrixWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A6 /* MatrixWidgets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -96,6 +97,7 @@
 		D7A1000000000000000000A3 /* DtnWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DtnWidget.entitlements; sourceTree = "<group>"; };
 		D7A1000000000000000000A4 /* DtnWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DtnWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D7A1000000000000000000A5 /* WidgetActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetActions.swift; sourceTree = "<group>"; };
+		D7A1000000000000000000A6 /* MatrixWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatrixWidgets.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -212,6 +214,7 @@
 			children = (
 				D7A1000000000000000000A1 /* DtnWidget.swift */,
 				D7A1000000000000000000A5 /* WidgetActions.swift */,
+				D7A1000000000000000000A6 /* MatrixWidgets.swift */,
 				D7A1000000000000000000A2 /* Info.plist */,
 				D7A1000000000000000000A3 /* DtnWidget.entitlements */,
 			);
@@ -480,6 +483,7 @@
 			files = (
 				D7A1000000000000000000B1 /* DtnWidget.swift in Sources */,
 				D7A1000000000000000000B3 /* WidgetActions.swift in Sources */,
+				D7A1000000000000000000B5 /* MatrixWidgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -819,7 +823,7 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				DEVELOPMENT_TEAM = 3DNDH5L226;
 				INFOPLIST_FILE = DtnWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -842,7 +846,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = 3DNDH5L226;
 				INFOPLIST_FILE = DtnWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -865,7 +869,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = 3DNDH5L226;
 				INFOPLIST_FILE = DtnWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

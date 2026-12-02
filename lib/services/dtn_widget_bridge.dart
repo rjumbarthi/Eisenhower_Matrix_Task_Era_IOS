@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 
 import '../data/database.dart' show Task;
 import '../util/platform_layout.dart';
+import 'matrix_widget_bridge.dart';
 
 /// Pushes the current "Do This Task Now" task into the native home-screen widget
 /// (Android AppWidget / iOS WidgetKit) via the home_widget shared store.
@@ -53,6 +54,7 @@ class DtnWidgetBridge {
       final raw = await HomeWidget.getWidgetData<String>('dtn_actions');
       if (raw == null || raw.isEmpty) return const [];
       await HomeWidget.saveWidgetData<String>('dtn_actions', '');
+      MatrixWidgetBridge.invalidate();
       return parseWidgetActions(raw);
     } catch (_) {
       return const [];

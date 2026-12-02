@@ -9,7 +9,7 @@ import WidgetKit
 
 private let accent = Color(red: 0.04, green: 0.52, blue: 1.0)
 
-private func quadColor(_ q: Int) -> Color {
+func quadColor(_ q: Int) -> Color {
     switch q {
     case 1: return Color(red: 0.95, green: 0.31, blue: 0.13)
     case 2: return Color(red: 0.50, green: 0.73, blue: 0.0)
@@ -159,7 +159,6 @@ struct DtnWidgetEntryView: View {
     }
 }
 
-@main
 struct DtnWidget: Widget {
     let kind = "DtnWidget" // == iOSName in DtnWidgetBridge
 
