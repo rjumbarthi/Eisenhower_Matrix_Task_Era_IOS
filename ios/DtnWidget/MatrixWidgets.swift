@@ -3,7 +3,8 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-// Matrix, calendar and history widgets + the Lock Screen Live Activity.
+// TaskEra's own screens as widgets: matrix, tasks, Today's Plan, habits,
+// calendar, progress, quick add, and the Lock Screen Live Matrix.
 // Data: WidgetStore.board, written by lib/services/matrix_widget_bridge.dart.
 // Buttons need iOS 17; on iOS 16 a tap opens the app.
 
@@ -11,14 +12,104 @@ import WidgetKit
 struct TaskEraWidgets: WidgetBundle {
     var body: some Widget {
         DtnWidget()
-        MatrixWidget()
-        TaskListWidget()
-        QuickAddWidget()
         TodayWidget()
+        HabitsWidget()
+        TaskListWidget()
+        MatrixWidget()
+        if #available(iOS 17.0, *) { QuadWidget() }
+        MoreWidgets().body
+    }
+}
+
+// A bundle body holds at most ten widgets.
+struct MoreWidgets: WidgetBundle {
+    var body: some Widget {
         WeekWidget()
         MonthWidget()
+        QuickAddWidget()
         YearWidget()
         MatrixLiveActivity()
+    }
+}
+
+// MARK: - Look (follows the app's Settings > Display)
+
+extension Color {
+    init(argb: Int) {
+        self.init(.sRGB, red: Double((argb >> 16) & 0xFF) / 255, green: Double((argb >> 8) & 0xFF) / 255,
+                  blue: Double(argb & 0xFF) / 255, opacity: Double((argb >> 24) & 0xFF) / 255)
+    }
+}
+
+private struct LookKey: EnvironmentKey { static let defaultValue = Look() }
+extension EnvironmentValues {
+    var look: Look {
+        get { self[LookKey.self] }
+        set { self[LookKey.self] = newValue }
+    }
+}
+
+private struct AppFont: ViewModifier {
+    @Environment(\.look) private var look
+    let size: CGFloat
+    let weight: Font.Weight
+    func body(content: Content) -> some View {
+        switch look.font {
+        // The brush faces are drawn small and have a single weight.
+        case "Caveat Brush": content.font(.custom("CaveatBrush-Regular", fixedSize: size * 1.12))
+        case "Finger Paint": content.font(.custom("FingerPaint-Regular", fixedSize: size))
+        case "Fraunces": content.font(.system(size: size, weight: weight, design: .serif))
+        default: content.font(.system(size: size, weight: weight))
+        }
+    }
+}
+
+/// App theme, font and backdrop around a widget's content.
+private struct Chrome: ViewModifier {
+    @Environment(\.colorScheme) private var system
+    let look: Look
+
+    private var scheme: ColorScheme {
+        switch look.theme {
+        case 0, 2: return .dark
+        case 1: return .light
+        default: return system
+        }
+    }
+    private var backdrop: LinearGradient {
+        let c: [Color]
+        if scheme == .light {
+            c = [Color(argb: 0xFFFBFCFF), Color(argb: 0xFFF3F8FF)]
+        } else if look.theme == 0 {
+            c = [Color(argb: 0xFF0A0A0C), Color(argb: 0xFF0A0A0C)]
+        } else {
+            c = [Color(argb: 0xFF0D1B33), Color(argb: 0xFF22333B)]
+        }
+        return LinearGradient(colors: c, startPoint: .top, endPoint: .bottom)
+    }
+    func body(content: Content) -> some View {
+        let inner = content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .environment(\.look, look)
+            .environment(\.colorScheme, scheme)
+            .padding(12)
+        if #available(iOS 17.0, *) {
+            inner.containerBackground(for: .widget) { backdrop }
+        } else {
+            inner.background(backdrop)
+        }
+    }
+}
+
+extension View {
+    func tx(_ size: CGFloat, _ weight: Font.Weight = .medium) -> some View {
+        modifier(AppFont(size: size, weight: weight))
+    }
+    func chrome(_ look: Look) -> some View { modifier(Chrome(look: look)) }
+    /// The app's outlined card.
+    func card(_ tint: Color, radius: CGFloat = 12) -> some View {
+        background(RoundedRectangle(cornerRadius: radius).fill(tint.opacity(0.07)))
+            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(tint.opacity(0.35), lineWidth: 0.8))
     }
 }
 
@@ -50,116 +141,174 @@ struct BoardProvider: TimelineProvider {
 
 // MARK: - Shared pieces
 
-/// The 2×2 glyph with one quadrant filled.
-struct QuadGlyph: View {
-    let q: Int
-    var size: CGFloat = 14
-    var tint: Color?
+let eventColor = Color(argb: 0xFF0A84FF)
+let inviteColor = Color(argb: 0xFFBF5AF2)
 
-    private func cell(_ n: Int) -> some View {
-        let c = tint ?? quadColor(q)
-        return RoundedRectangle(cornerRadius: size * 0.12)
-            .fill(n == q ? c : Color.clear)
-            .overlay(RoundedRectangle(cornerRadius: size * 0.12)
-                .stroke(n == q ? c : Color.secondary.opacity(0.4), lineWidth: 1))
-            .frame(width: size * 0.45, height: size * 0.45)
-    }
+extension BoardTask {
+    var color: Color { q > 0 ? quadColor(q) : invite == true ? inviteColor : eventColor }
+}
+
+private let quadEmoji = ["⚡", "🎯", "🤝", "🗑"]
+
+/// The app's round tinted tick; filled when done.
+struct Tick: View {
+    let color: Color
+    let done: Bool
+    var size: CGFloat = 18
     var body: some View {
-        VStack(spacing: size * 0.1) {
-            HStack(spacing: size * 0.1) { cell(1); cell(2) }
-            HStack(spacing: size * 0.1) { cell(3); cell(4) }
+        ZStack {
+            Circle().fill(color.opacity(done ? 1 : 0.14))
+            Circle().strokeBorder(color.opacity(0.6), lineWidth: 0.8)
+            Image(systemName: "checkmark").font(.system(size: size * 0.45, weight: .semibold))
+                .foregroundColor(done ? .white : color.opacity(0.7))
         }
-        .accessibilityHidden(true)
+        .frame(width: size, height: size)
     }
 }
 
-struct CheckBox: View {
-    let task: BoardTask
-    var size: CGFloat = 15
+struct TaskTick: View {
+    let id: Int
+    let title: String
+    let color: Color
+    let done: Bool
+    var size: CGFloat = 18
     var live = false
 
-    private var mark: some View {
-        Image(systemName: task.done ? "checkmark.square.fill" : "square")
-            .font(.system(size: size)).foregroundColor(quadColor(task.q))
-    }
     var body: some View {
+        let face = Tick(color: color, done: done, size: size).contentShape(Circle())
         if #available(iOS 17.0, *) {
             if live {
-                Button(intent: LiveToggleIntent(taskId: task.id, done: !task.done)) { mark }
+                Button(intent: LiveToggleIntent(taskId: id, done: !done)) { face }
                     .buttonStyle(.plain).accessibilityLabel(label)
             } else {
-                Button(intent: ToggleTaskIntent(taskId: task.id, done: !task.done)) { mark }
+                Button(intent: ToggleTaskIntent(taskId: id, done: !done)) { face }
                     .buttonStyle(.plain).accessibilityLabel(label)
             }
         } else {
-            mark
+            face
         }
     }
-    private var label: String { (task.done ? "Reopen " : "Complete ") + task.title }
+    private var label: String { (done ? "Reopen " : "Complete ") + title }
+}
+
+struct HabitTick: View {
+    let habit: BoardHabit
+    var size: CGFloat = 24
+    var body: some View {
+        let face = Tick(color: Color(argb: habit.color), done: habit.done, size: size).contentShape(Circle())
+        if #available(iOS 17.0, *) {
+            Button(intent: ToggleHabitIntent(habitId: habit.id, done: !habit.done)) { face }
+                .buttonStyle(.plain)
+                .accessibilityLabel((habit.done ? "Uncheck " : "Check in ") + habit.name)
+        } else {
+            face
+        }
+    }
 }
 
 struct TaskRow: View {
     let task: BoardTask
-    var glyph = false
     var font: CGFloat = 12
     var live = false
-
     var body: some View {
         HStack(spacing: 6) {
-            CheckBox(task: task, size: font + 3, live: live)
-            Text(task.title)
-                .font(.system(size: font, weight: .medium))
-                .strikethrough(task.done)
+            TaskTick(id: task.id, title: task.title, color: task.color, done: task.done, size: font + 3, live: live)
+            Text(task.title).tx(font).lineLimit(1).strikethrough(task.done)
                 .foregroundColor(task.done ? .secondary : .primary)
-                .lineLimit(1)
             Spacer(minLength: 0)
-            if glyph { QuadGlyph(q: task.q) }
+            if task.invite == true {
+                Text("Invite").tx(9, .semibold).foregroundColor(task.color)
+                    .padding(.horizontal, 4).padding(.vertical, 1)
+                    .background(RoundedRectangle(cornerRadius: 4).fill(task.color.opacity(0.15)))
+            }
         }
     }
 }
 
-struct MoreLabel: View {
-    let hidden: Int
+struct Bar: View {
+    let value: Double
+    let color: Color
     var body: some View {
-        if hidden > 0 {
-            Text("+\(hidden)").font(.system(size: 10, weight: .semibold)).foregroundColor(.secondary)
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.12))
+                Capsule().fill(color).frame(width: g.size.width * min(1, max(0, value)))
+            }
+        }
+        .frame(height: 3)
+    }
+}
+
+struct Title: View {
+    let text: String
+    var trailing = ""
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(text).tx(16, .bold).lineLimit(1)
+            Spacer(minLength: 4)
+            Text(trailing).tx(11).foregroundColor(.secondary).lineLimit(1)
         }
     }
 }
 
-extension View {
-    @ViewBuilder func widgetBackground() -> some View {
-        if #available(iOS 17.0, *) {
-            containerBackground(for: .widget) { Color(.systemBackground) }
-        } else {
-            padding(14).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.systemBackground))
+struct Stat: View {
+    let value: String
+    let label: String
+    var body: some View {
+        VStack(spacing: 1) {
+            Text(value).tx(15, .bold).lineLimit(1)
+            Text(label).tx(9).foregroundColor(.secondary).lineLimit(1).minimumScaleFactor(0.7)
         }
+        .frame(maxWidth: .infinity)
     }
 }
 
 // MARK: - Matrix
 
-struct QuadList: View {
+/// Tasks tab: outlined quadrant with dot, count, progress and tickable rows.
+struct QuadCard: View {
     let board: Board
     let q: Int
     let rows: Int
-    var font: CGFloat = 12
     var live = false
 
     var body: some View {
-        let all = board.tasks(in: q)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 5) {
-                QuadGlyph(q: q)
-                Text(board.name(q)).font(.system(size: 11, weight: .bold))
-                    .foregroundColor(quadColor(q)).lineLimit(1)
-                Text("\(board.open(q))").font(.system(size: 11)).foregroundColor(.secondary)
+                Circle().fill(quadColor(q)).frame(width: 7, height: 7)
+                Text("Q\(q) · \(board.name(q))").tx(12, .bold).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 2)
+                Text("\(board.open(q))").tx(12, .bold)
             }
-            ForEach(all.prefix(rows)) { TaskRow(task: $0, font: font, live: live) }
-            MoreLabel(hidden: all.count - rows)
+            Bar(value: board.progress(q), color: quadColor(q)).padding(.bottom, 1)
+            ForEach(board.tasks(in: q).prefix(rows)) { TaskRow(task: $0, font: 11.5, live: live) }
             Spacer(minLength: 0)
         }
+        .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .card(quadColor(q))
+    }
+}
+
+/// Focus tab: emoji, name, count and progress.
+struct QuadSummary: View {
+    let board: Board
+    let q: Int
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(quadEmoji[q - 1]).font(.system(size: 15))
+                Text("Q\(q) · \(board.name(q))").tx(12, .bold).lineLimit(1).minimumScaleFactor(0.75)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                Bar(value: board.progress(q), color: quadColor(q))
+                Text("\(board.open(q))").tx(13, .bold)
+            }
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .card(quadColor(q))
     }
 }
 
@@ -167,12 +316,24 @@ struct MatrixView: View {
     @Environment(\.widgetFamily) private var family
     let board: Board
 
+    @ViewBuilder private func cell(_ q: Int) -> some View {
+        if family == .systemSmall {
+            VStack(spacing: 2) {
+                Text(quadEmoji[q - 1]).font(.system(size: 16))
+                Text("\(board.open(q))").tx(15, .bold)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .card(quadColor(q))
+        } else if family == .systemMedium {
+            QuadSummary(board: board, q: q)
+        } else {
+            QuadCard(board: board, q: q, rows: 5)
+        }
+    }
     var body: some View {
-        let rows = family == .systemMedium ? 1 : 4
-        VStack(spacing: 6) {
-            HStack(spacing: 10) { QuadList(board: board, q: 1, rows: rows); QuadList(board: board, q: 2, rows: rows) }
-            Divider()
-            HStack(spacing: 10) { QuadList(board: board, q: 3, rows: rows); QuadList(board: board, q: 4, rows: rows) }
+        VStack(spacing: 7) {
+            HStack(spacing: 7) { cell(1); cell(2) }
+            HStack(spacing: 7) { cell(3); cell(4) }
         }
     }
 }
@@ -180,52 +341,130 @@ struct MatrixView: View {
 struct MatrixWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MatrixWidget", provider: BoardProvider()) {
-            MatrixView(board: $0.board).widgetBackground()
+            MatrixView(board: $0.board).chrome($0.board.look)
         }
-        .configurationDisplayName("Matrix")
-        .description("All four quadrants. Tick tasks off right here.")
-        .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
+        .configurationDisplayName("All Quadrants")
+        .description("Your four quadrants. Tick tasks off in the large size.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
+        .contentMarginsDisabled()
     }
 }
 
-// MARK: - Task list
+// MARK: - Single quadrant (touch and hold > Edit Widget to choose)
+
+@available(iOS 17.0, *)
+enum QuadChoice: Int, AppEnum {
+    case q1 = 1, q2, q3, q4
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Quadrant" }
+    static var caseDisplayRepresentations: [QuadChoice: DisplayRepresentation] {
+        [.q1: "Q1", .q2: "Q2", .q3: "Q3", .q4: "Q4"]
+    }
+}
+
+@available(iOS 17.0, *)
+struct ChooseQuadIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Choose quadrant"
+    @Parameter(title: "Quadrant", default: .q1) var quad: QuadChoice
+}
+
+struct QuadEntry: TimelineEntry {
+    let date: Date
+    let board: Board
+    let q: Int
+}
+
+@available(iOS 17.0, *)
+struct QuadProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> QuadEntry { QuadEntry(date: Date(), board: .sample, q: 1) }
+    func snapshot(for configuration: ChooseQuadIntent, in context: Context) async -> QuadEntry {
+        QuadEntry(date: Date(), board: context.isPreview ? .sample : WidgetStore.board, q: configuration.quad.rawValue)
+    }
+    func timeline(for configuration: ChooseQuadIntent, in context: Context) async -> Timeline<QuadEntry> {
+        Timeline(entries: [QuadEntry(date: Date(), board: WidgetStore.board, q: configuration.quad.rawValue)], policy: .never)
+    }
+}
+
+struct QuadView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: QuadEntry
+
+    private var header: some View {
+        HStack(spacing: 6) {
+            Text(quadEmoji[entry.q - 1]).font(.system(size: 14))
+            Text("Q\(entry.q) · \(entry.board.name(entry.q))").tx(14, .bold).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 2)
+            Text("\(entry.board.open(entry.q))").tx(14, .bold)
+        }
+    }
+    var body: some View {
+        let tasks = entry.board.tasks(in: entry.q)
+        VStack(alignment: .leading, spacing: 5) {
+            header
+            Bar(value: entry.board.progress(entry.q), color: quadColor(entry.q)).padding(.bottom, 1)
+            if tasks.isEmpty { Text("Nothing queued").tx(13).foregroundColor(.secondary) }
+            ForEach(tasks.prefix(family == .systemLarge ? 13 : 4)) { TaskRow(task: $0, font: 13) }
+            Spacer(minLength: 0)
+        }
+        .padding(9)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .card(quadColor(entry.q), radius: 14)
+        .padding(-4) // one card fills the widget
+    }
+}
+
+@available(iOS 17.0, *)
+struct QuadWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "QuadWidget", intent: ChooseQuadIntent.self, provider: QuadProvider()) {
+            QuadView(entry: $0).chrome($0.board.look)
+        }
+        .configurationDisplayName("One Quadrant")
+        .description("A single quadrant. Touch and hold, then Edit Widget to choose which.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
+// MARK: - Tasks
 
 struct TaskListView: View {
     @Environment(\.widgetFamily) private var family
-    let board: Board
+    let entry: BoardEntry
 
     var body: some View {
+        let board = entry.board
         let open = board.tasks.filter { !$0.done && $0.q > 0 }
-        let rows = family == .systemSmall ? 4 : 3
+        let today = Board.key(entry.date)
+        let overdue = open.filter { ($0.due ?? "9") < today }.count
         VStack(alignment: .leading, spacing: 6) {
-            if family != .systemSmall {
-                HStack(spacing: 14) {
-                    ForEach(1...4, id: \.self) { q in
-                        HStack(spacing: 5) {
-                            QuadGlyph(q: q, size: 18)
-                            Text("\(board.open(q))").font(.system(size: 13, weight: .bold))
-                        }
-                    }
-                    Spacer(minLength: 0)
+            if family == .systemSmall {
+                Title(text: "Tasks")
+                Text("\(board.openTotal) active · \(overdue) overdue").tx(10).foregroundColor(.secondary).lineLimit(1)
+            } else {
+                HStack(spacing: 0) {
+                    Stat(value: "\(open.filter { ($0.due ?? "9") <= today }.count)", label: "Today")
+                    Stat(value: "\(board.openTotal)", label: "Active")
+                    Stat(value: "\(board.doneCounts.reduce(0, +))", label: "Done")
+                    Stat(value: "\(overdue)", label: "Overdue")
                 }
+                .padding(.vertical, 6)
+                .card(.primary)
             }
-            if open.isEmpty { Text("Nothing queued").font(.system(size: 13)).foregroundColor(.secondary) }
-            ForEach(open.prefix(rows)) { TaskRow(task: $0, glyph: true) }
-            MoreLabel(hidden: board.openTotal - min(rows, open.count))
-            Spacer(minLength: 0)
+            if open.isEmpty { Text("Nothing queued").tx(13).foregroundColor(.secondary) }
+            ForEach(open.prefix(family == .systemLarge ? 11 : 3)) { TaskRow(task: $0, font: 13) }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
 struct TaskListWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TaskListWidget", provider: BoardProvider()) {
-            TaskListView(board: $0.board).widgetBackground()
+            TaskListView(entry: $0).chrome($0.board.look)
         }
-        .configurationDisplayName("Task List")
-        .description("Your next tasks and how many wait in each quadrant.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .configurationDisplayName("Tasks")
+        .description("Today, active, done and overdue, with your next tasks.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
@@ -235,9 +474,16 @@ struct QuickAddView: View {
     let board: Board
 
     @ViewBuilder private func tile(_ q: Int) -> some View {
-        let face = QuadGlyph(q: q, size: 30).frame(maxWidth: .infinity, maxHeight: .infinity)
+        let face = VStack(spacing: 2) {
+            Text(quadEmoji[q - 1]).font(.system(size: 18))
+            Text("+ \(board.name(q))").tx(10, .semibold).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .card(quadColor(q))
+        .contentShape(Rectangle())
         if #available(iOS 17.0, *) {
-            Button(intent: OpenActionIntent(action: "addq:\(q)")) { face.contentShape(Rectangle()) }
+            Button(intent: OpenActionIntent(action: "addq:\(q)")) { face }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Add to \(board.name(q))")
         } else {
@@ -245,10 +491,9 @@ struct QuickAddView: View {
         }
     }
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) { tile(1); Divider(); tile(2) }
-            Divider()
-            HStack(spacing: 0) { tile(3); Divider(); tile(4) }
+        VStack(spacing: 7) {
+            HStack(spacing: 7) { tile(1); tile(2) }
+            HStack(spacing: 7) { tile(3); tile(4) }
         }
     }
 }
@@ -256,22 +501,231 @@ struct QuickAddView: View {
 struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "QuickAddWidget", provider: BoardProvider()) {
-            QuickAddView(board: $0.board).widgetBackground()
+            QuickAddView(board: $0.board).chrome($0.board.look)
         }
         .configurationDisplayName("Quick Add")
         .description("Tap a quadrant to add a task to it.")
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
+// MARK: - Today's Plan
+
+/// One agenda line: a task, a habit or a calendar event.
+struct PlanItem: Identifiable {
+    let id: String
+    let title: String
+    let meta: String
+    let min: Int?
+    let task: BoardTask?
+    let habit: BoardHabit?
+
+    var time: String {
+        guard let min else { return "–" }
+        let h = min / 60 % 12 == 0 ? 12 : min / 60 % 12
+        return String(format: "%d:%02d %@", h, min % 60, min < 720 ? "AM" : "PM")
+    }
+}
+
+extension Board {
+    /// Same rule as the app's Today's Plan: due today or overdue, plus habits and events, by time.
+    func plan(_ date: Date) -> [PlanItem] {
+        let today = Board.key(date)
+        var out: [PlanItem] = []
+        for t in tasks {
+            guard let due = t.due, due == today || (t.q > 0 && !t.done && due < today) else { continue }
+            let meta = t.q == 0 ? (t.invite == true ? "Invite" : "Event") : "Q\(t.q) · " + (due < today ? "Overdue" : "Today")
+            out.append(PlanItem(id: "t\(t.id)", title: t.title, meta: meta, min: t.min, task: t, habit: nil))
+        }
+        for h in habits(on: date) {
+            out.append(PlanItem(id: "h\(h.id)", title: h.name, meta: h.label, min: h.min, task: nil, habit: h))
+        }
+        func done(_ p: PlanItem) -> Bool { p.task?.done ?? p.habit?.done ?? false }
+        let sorted = out.enumerated().sorted {
+            ($0.element.min ?? 9999, $0.offset) < ($1.element.min ?? 9999, $1.offset)
+        }.map { $0.element }
+        return sorted.filter { !done($0) } + sorted.filter { done($0) }
+    }
+}
+
+struct PlanRow: View {
+    let item: PlanItem
+    var time = true
+    var meta = false
+
+    var body: some View {
+        let done = item.task?.done ?? item.habit?.done ?? false
+        HStack(spacing: 7) {
+            if time {
+                Text(item.time).tx(10).foregroundColor(.secondary).lineLimit(1)
+                    .minimumScaleFactor(0.8).frame(width: 48, alignment: .leading)
+            }
+            if let h = item.habit {
+                Text(h.emoji).font(.system(size: 12)).frame(width: 14)
+            } else {
+                Circle().fill(item.task?.color ?? .secondary)
+                    .frame(width: 7, height: 7).frame(width: 14)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.title).tx(13).lineLimit(1).strikethrough(done)
+                    .foregroundColor(done ? .secondary : .primary)
+                if meta { Text(item.meta).tx(9.5).foregroundColor(.secondary).lineLimit(1) }
+            }
+            Spacer(minLength: 0)
+            if let h = item.habit {
+                HabitTick(habit: h, size: 20)
+            } else if let t = item.task {
+                TaskTick(id: t.id, title: t.title, color: t.color, done: t.done, size: 20)
+            }
+        }
+    }
+}
+
+struct TodayView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: BoardEntry
+
+    var body: some View {
+        let items = entry.board.plan(entry.date)
+        let left = items.filter { !($0.task?.done ?? $0.habit?.done ?? false) }.count
+        let rows = family == .systemLarge ? 7 : 4
+        VStack(alignment: .leading, spacing: family == .systemLarge ? 5 : 4) {
+            Title(text: "Today's Plan", trailing: "\(left)")
+            if items.isEmpty { Text("Nothing planned").tx(13).foregroundColor(.secondary) }
+            ForEach(Array(items.prefix(rows).enumerated()), id: \.element.id) { i, item in
+                if i > 0 && family == .systemLarge { Divider() }
+                PlanRow(item: item, time: family != .systemSmall, meta: family == .systemLarge)
+            }
+        }
+    }
+}
+
+struct TodayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "TodayWidget", provider: BoardProvider()) {
+            TodayView(entry: $0).chrome($0.board.look)
+        }
+        .configurationDisplayName("Today's Plan")
+        .description("Tasks, habits and events for today, in time order.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
+// MARK: - Habits
+
+struct Segments: View {
+    let habit: BoardHabit
+    var body: some View {
+        let c = Color(argb: habit.color)
+        HStack(spacing: 2) {
+            ForEach(0..<7, id: \.self) { i in
+                Capsule().fill(c.opacity(i < habit.fill ? 1 : 0.18)).frame(height: 3.5)
+            }
+        }
+    }
+}
+
+struct HabitCard: View {
+    let habit: BoardHabit
+    var big = false
+    var body: some View {
+        let c = Color(argb: habit.color)
+        VStack(spacing: big ? 6 : 4) {
+            HStack(spacing: 8) {
+                Text(habit.emoji).font(.system(size: big ? 15 : 12))
+                    .frame(width: big ? 26 : 20, height: big ? 26 : 20)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(c.opacity(0.16)))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(habit.name).tx(13, .semibold).lineLimit(1)
+                    if big { Text(habit.label).tx(9.5).foregroundColor(.secondary).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
+                Text(habit.streak).tx(11, .semibold).lineLimit(1)
+                HabitTick(habit: habit, size: big ? 24 : 20)
+            }
+            Segments(habit: habit)
+        }
+        .padding(.horizontal, big ? 8 : 0)
+        .padding(.vertical, big ? 7 : 0)
+        .background(RoundedRectangle(cornerRadius: 12).strokeBorder(c.opacity(big ? 0.35 : 0), lineWidth: 0.8))
+    }
+}
+
+/// M T W T F S S with the days any habit was checked.
+struct HabitWeek: View {
+    let board: Board
+    let date: Date
+    var body: some View {
+        var c = Calendar.current
+        c.firstWeekday = 2
+        let start = c.dateInterval(of: .weekOfYear, for: date)?.start ?? date
+        return HStack(spacing: 0) {
+            ForEach(0..<7, id: \.self) { i in
+                let day = c.date(byAdding: .day, value: i, to: start) ?? start
+                let done = board.habitDays.contains(Board.key(day))
+                VStack(spacing: 2) {
+                    Text(c.veryShortStandaloneWeekdaySymbols[(i + 1) % 7]).tx(9)
+                        .foregroundColor(c.isDate(day, inSameDayAs: date) ? Color(argb: board.look.accent) : .secondary)
+                    ZStack {
+                        Circle().fill(quadColor(2).opacity(done ? 0.25 : 0))
+                        Circle().strokeBorder(done ? quadColor(2).opacity(0.6) : Color.primary.opacity(0.18), lineWidth: 0.8)
+                        if done { Image(systemName: "checkmark").font(.system(size: 8, weight: .semibold)) }
+                    }
+                    .frame(width: 18, height: 18)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+struct HabitsView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: BoardEntry
+
+    var body: some View {
+        let habits = entry.board.habits(on: entry.date)
+        let done = habits.filter { $0.done }.count
+        VStack(alignment: .leading, spacing: 6) {
+            Title(text: "Habits", trailing: habits.isEmpty ? "" : "\(done)/\(habits.count)")
+            if habits.isEmpty { Text("No habits yet").tx(13).foregroundColor(.secondary) }
+            switch family {
+            case .systemSmall:
+                ForEach(habits.prefix(4)) { h in
+                    HStack(spacing: 6) {
+                        Text(h.emoji).font(.system(size: 13))
+                        Text(h.name).tx(12).lineLimit(1)
+                        Spacer(minLength: 0)
+                        HabitTick(habit: h, size: 20)
+                    }
+                }
+            case .systemMedium:
+                ForEach(habits.prefix(3)) { HabitCard(habit: $0) }
+            default:
+                HabitWeek(board: entry.board, date: entry.date)
+                ForEach(habits.prefix(4)) { HabitCard(habit: $0, big: true) }
+            }
+        }
+    }
+}
+
+struct HabitsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "HabitsWidget", provider: BoardProvider()) {
+            HabitsView(entry: $0).chrome($0.board.look)
+        }
+        .configurationDisplayName("Habits")
+        .description("Check in, and see your streaks and week.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
 // MARK: - Calendar
 
 private let cal = Calendar.current
-
-private func weekdayNames() -> [String] {
-    let s = cal.shortStandaloneWeekdaySymbols, first = cal.firstWeekday - 1
-    return Array(s[first...] + s[..<first])
-}
 
 private func weekStart(_ d: Date) -> Date {
     cal.dateInterval(of: .weekOfYear, for: d)?.start ?? cal.startOfDay(for: d)
@@ -293,68 +747,48 @@ private func monthWeeks(_ d: Date) -> [[Date?]] {
     return weeks
 }
 
-private func monthTitle(_ d: Date) -> String {
+private func localized(_ d: Date, _ template: String) -> String {
     let f = DateFormatter()
-    f.setLocalizedDateFormatFromTemplate("MMMyyyy")
+    f.setLocalizedDateFormatFromTemplate(template)
     return f.string(from: d)
 }
 
-struct DayNumber: View {
+struct DayCell: View {
+    let board: Board
     let day: Date
     let today: Date
-    var size: CGFloat = 11
+    var compact = false
 
     var body: some View {
         let isToday = cal.isDate(day, inSameDayAs: today)
-        Text("\(cal.component(.day, from: day))")
-            .font(.system(size: size, weight: isToday ? .bold : .regular))
-            .foregroundColor(isToday ? Color(.systemBackground) : .primary)
-            .frame(width: size * 1.65, height: size * 1.65)
-            .background(Circle().fill(isToday ? Color.primary : Color.clear))
+        // One dot per colour: quadrants, events (5), invites (6).
+        let kinds = Array(Set(board.items(on: day).map { $0.q > 0 ? $0.q : ($0.invite == true ? 6 : 5) }).sorted().prefix(4))
+        VStack(spacing: 1) {
+            Text("\(cal.component(.day, from: day))").tx(compact ? 8.5 : 12, isToday ? .bold : .regular)
+                .foregroundColor(isToday ? .white : .primary)
+                .frame(width: compact ? 13 : 21, height: compact ? 13 : 21)
+                .background(Circle().fill(isToday ? Color(argb: board.look.accent) : Color.clear))
+            HStack(spacing: 2) {
+                ForEach(kinds, id: \.self) { k in
+                    Circle().fill(k == 6 ? inviteColor : k == 5 ? eventColor : quadColor(k))
+                        .frame(width: compact ? 2.5 : 4, height: compact ? 2.5 : 4)
+                }
+            }
+            .frame(height: compact ? 2.5 : 4)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
 struct WeekdayHeader: View {
-    var size: CGFloat = 9
     var body: some View {
-        let names = weekdayNames()
+        let s = cal.shortStandaloneWeekdaySymbols, first = cal.firstWeekday - 1
         HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { i in
-                Text(names[i]).font(.system(size: size)).foregroundColor(.secondary)
+                Text(s[(first + i) % 7]).tx(9).foregroundColor(.secondary)
                     .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
             }
         }
-    }
-}
-
-/// Day number with coloured task/event chips under it.
-struct DayColumn: View {
-    let board: Board
-    let day: Date?
-    let today: Date
-    let chips: Int
-
-    var body: some View {
-        VStack(spacing: 1) {
-            if let day {
-                let items = board.items(on: day)
-                DayNumber(day: day, today: today, size: 10)
-                ForEach(items.prefix(chips)) { item in
-                    Text(item.title)
-                        .font(.system(size: 7.5, weight: .medium)).lineLimit(1)
-                        .strikethrough(item.done)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 2).padding(.vertical, 1)
-                        .background(RoundedRectangle(cornerRadius: 2).fill(quadColor(item.q).opacity(0.25)))
-                }
-                if items.count > chips {
-                    Text("+\(items.count - chips)").font(.system(size: 7)).foregroundColor(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 0.5)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 
@@ -366,34 +800,77 @@ struct CalendarHeader: View {
         if #available(iOS 17.0, *) {
             Button(intent: ShiftCalendarIntent(scope: scope, step: step)) {
                 Image(systemName: step < 0 ? "chevron.left" : "chevron.right")
-                    .font(.system(size: 12, weight: .semibold)).foregroundColor(.secondary)
-                    .frame(width: 26, height: 20).contentShape(Rectangle())
+                    .font(.system(size: 10, weight: .semibold))
+                    .frame(width: 22, height: 22)
+                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.18), lineWidth: 0.8))
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(step < 0 ? "Previous" : "Next")
         }
     }
     var body: some View {
-        HStack(spacing: 2) {
-            arrow(-1)
-            Text(title).font(.system(size: 14, weight: .bold))
-            arrow(1)
+        HStack(spacing: 8) {
+            Text(title).tx(16, .bold).lineLimit(1)
             Spacer(minLength: 0)
+            arrow(-1)
+            arrow(1)
         }
     }
 }
 
 struct WeekView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: BoardEntry
     var body: some View {
         let start = cal.date(byAdding: .day, value: entry.weekOffset * 7, to: weekStart(entry.date)) ?? entry.date
-        VStack(spacing: 4) {
-            CalendarHeader(title: monthTitle(start), scope: "week")
+        let days = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
+        // This week shows today; another week shows what it holds.
+        let items = entry.weekOffset == 0 ? entry.board.items(on: entry.date) : days.flatMap { entry.board.items(on: $0) }
+        VStack(alignment: .leading, spacing: 4) {
+            if family == .systemSmall {
+                Title(text: localized(entry.date, "EEEd"), trailing: localized(entry.date, "MMM"))
+                AgendaRows(items: entry.board.items(on: entry.date), rows: 5)
+            } else {
+                CalendarHeader(title: localized(start, "MMMMyyyy"), scope: "week")
+                WeekdayHeader()
+                HStack(spacing: 0) {
+                    ForEach(days, id: \.self) { DayCell(board: entry.board, day: $0, today: entry.date) }
+                }
+                AgendaRows(items: items, rows: family == .systemLarge ? 11 : 2)
+            }
+        }
+    }
+}
+
+struct AgendaRows: View {
+    let items: [BoardTask]
+    let rows: Int
+    var body: some View {
+        if items.isEmpty { Text("Nothing planned").tx(12).foregroundColor(.secondary) }
+        ForEach(items.prefix(rows)) { item in
+            TaskRow(task: item, font: 12)
+        }
+    }
+}
+
+struct MonthGrid: View {
+    let entry: BoardEntry
+    let month: Date
+    var compact = false
+    var body: some View {
+        let weeks = monthWeeks(month)
+        VStack(spacing: compact ? 0 : 4) {
             WeekdayHeader()
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(0..<7, id: \.self) { i in
-                    DayColumn(board: entry.board, day: cal.date(byAdding: .day, value: i, to: start),
-                              today: entry.date, chips: 4)
+            ForEach(weeks.indices, id: \.self) { w in
+                HStack(spacing: 0) {
+                    ForEach(0..<7, id: \.self) { d in
+                        if let day = weeks[w][d] {
+                            DayCell(board: entry.board, day: day, today: entry.date, compact: compact)
+                        } else {
+                            Color.clear.frame(height: compact ? 15 : 26).frame(maxWidth: .infinity)
+                        }
+                    }
                 }
             }
         }
@@ -401,155 +878,166 @@ struct WeekView: View {
 }
 
 struct MonthView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: BoardEntry
     var body: some View {
         let thisMonth = cal.dateInterval(of: .month, for: entry.date)?.start ?? entry.date
         let month = cal.date(byAdding: .month, value: entry.monthOffset, to: thisMonth) ?? entry.date
-        let weeks = monthWeeks(month)
-        VStack(spacing: 3) {
-            CalendarHeader(title: monthTitle(month), scope: "month")
-            WeekdayHeader()
-            ForEach(weeks.indices, id: \.self) { w in
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(0..<7, id: \.self) { d in
-                        DayColumn(board: entry.board, day: weeks[w][d], today: entry.date,
-                                  chips: weeks.count > 5 ? 1 : 2)
-                    }
-                }
-            }
-        }
-    }
-}
-
-struct TodayView: View {
-    let entry: BoardEntry
-    var body: some View {
         let items = entry.board.items(on: entry.date)
-        let weeks = monthWeeks(entry.date)
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(cal.component(.day, from: entry.date))").font(.system(size: 30, weight: .semibold))
-                    Text(entry.date, format: .dateTime.weekday(.wide)).font(.system(size: 13, weight: .semibold))
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
-                if items.isEmpty { Text("Nothing due").font(.system(size: 12)).foregroundColor(.secondary) }
-                ForEach(items.prefix(3)) { item in
-                    if item.q > 0 {
-                        TaskRow(task: item, glyph: true, font: 11)
-                    } else {
-                        Text(item.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
-                    }
-                }
-                MoreLabel(hidden: items.count - 3)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Divider()
+        switch family {
+        case .systemSmall:
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.date, format: .dateTime.month(.wide)).font(.system(size: 13, weight: .bold))
-                WeekdayHeader(size: 8)
-                ForEach(weeks.indices, id: \.self) { w in
-                    HStack(spacing: 0) {
-                        ForEach(0..<7, id: \.self) { d in
-                            Group {
-                                if let day = weeks[w][d] {
-                                    DayNumber(day: day, today: entry.date, size: weeks.count > 5 ? 8 : 9)
-                                } else {
-                                    Color.clear.frame(height: 1)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-                Spacer(minLength: 0)
+                Text(localized(entry.date, "MMMMyyyy")).tx(12, .bold).lineLimit(1)
+                MonthGrid(entry: entry, month: thisMonth, compact: true)
             }
-            .frame(maxWidth: .infinity)
+        case .systemMedium:
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(localized(entry.date, "EEEEMMMd")).tx(13, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                    AgendaRows(items: items, rows: 5)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(localized(entry.date, "MMMMyyyy")).tx(12, .bold).lineLimit(1)
+                    MonthGrid(entry: entry, month: thisMonth, compact: true)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        default:
+            VStack(alignment: .leading, spacing: 4) {
+                CalendarHeader(title: localized(month, "MMMMyyyy"), scope: "month")
+                MonthGrid(entry: entry, month: month)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(localized(entry.date, "EEEEMMMMd")).tx(12, .bold).lineLimit(1)
+                    AgendaRows(items: items, rows: monthWeeks(month).count > 5 ? 2 : 3)
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card(Color(argb: entry.board.look.accent))
+            }
         }
-    }
-}
-
-struct TodayWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TodayWidget", provider: BoardProvider()) { TodayView(entry: $0).widgetBackground() }
-            .configurationDisplayName("Today")
-            .description("What's due today next to this month.")
-            .supportedFamilies([.systemMedium])
     }
 }
 
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "WeekWidget", provider: BoardProvider()) { WeekView(entry: $0).widgetBackground() }
-            .configurationDisplayName("Week")
-            .description("Your week, day by day.")
-            .supportedFamilies([.systemMedium])
+        StaticConfiguration(kind: "WeekWidget", provider: BoardProvider()) {
+            WeekView(entry: $0).chrome($0.board.look)
+        }
+        .configurationDisplayName("Calendar Week")
+        .description("Your week, with tasks, events and invites to check off.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
 struct MonthWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "MonthWidget", provider: BoardProvider()) { MonthView(entry: $0).widgetBackground() }
-            .configurationDisplayName("Month")
-            .description("Tasks and events across the month.")
-            .supportedFamilies([.systemLarge])
+        StaticConfiguration(kind: "MonthWidget", provider: BoardProvider()) {
+            MonthView(entry: $0).chrome($0.board.look)
+        }
+        .configurationDisplayName("Calendar Month")
+        .description("The month, with today's tasks, events and invites to check off.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
-// MARK: - Year
+// MARK: - Progress
 
 struct YearView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: BoardEntry
 
+    private func tile(_ value: String, _ label: String, _ c: Color) -> some View {
+        Stat(value: value, label: label).padding(.vertical, 7).card(c)
+    }
     var body: some View {
-        let year = cal.component(.year, from: entry.date)
-        let board = entry.board
-        let total = board.days.filter { $0.key.hasPrefix("\(year)-") }.reduce(0) { $0 + $1.value }
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(String(year)).font(.system(size: 15, weight: .bold))
-                Spacer()
-                Text("\(total)").font(.system(size: 13, weight: .bold))
-                Text("tasks completed").font(.system(size: 13)).foregroundColor(.secondary)
+        let b = entry.board
+        let week = weekStart(entry.date)
+        let thisWeek = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: week) }
+            .reduce(0) { $0 + (b.days[Board.key($1)] ?? 0) }
+        let total = b.doneCounts.reduce(0, +)
+        let streak = tile("\(b.streak(entry.date))🔥", "Streak", quadColor(4))
+        let today = tile("\(b.days[Board.key(entry.date)] ?? 0)", "Today", quadColor(2))
+        let week7 = tile("\(thisWeek)", "This week", quadColor(3))
+        let year = tile("\(b.days.values.reduce(0, +))", "This year", Color(argb: b.look.accent))
+        if family == .systemSmall {
+            VStack(spacing: 7) {
+                HStack(spacing: 7) { streak; today }
+                HStack(spacing: 7) { week7; year }
             }
-            Canvas { ctx, size in
-                guard let interval = cal.dateInterval(of: .year, for: entry.date) else { return }
-                let days = cal.dateComponents([.day], from: interval.start, to: interval.end).day ?? 365
-                let rows = 11, cols = (days + rows - 1) / rows
-                let labels: CGFloat = 10
-                let step = min(size.width / CGFloat(cols), (size.height - labels) / CGFloat(rows))
-                let missed = Set(board.missed)
-                for i in 0..<days {
-                    guard let day = cal.date(byAdding: .day, value: i, to: interval.start) else { continue }
-                    let key = Board.key(day), n = board.days[key] ?? 0
-                    let color: Color = n > 0 ? Color.green.opacity(min(1, 0.35 + 0.2 * Double(n)))
-                        : missed.contains(key) ? Color.red.opacity(0.35) : Color.secondary.opacity(0.15)
-                    let rect = CGRect(x: CGFloat(i / rows) * step, y: CGFloat(i % rows) * step,
-                                      width: step - 1, height: step - 1)
-                    let path = Path(roundedRect: rect, cornerRadius: 1.5)
-                    ctx.fill(path, with: .color(color))
-                    if cal.isDate(day, inSameDayAs: entry.date) {
-                        ctx.stroke(path, with: .color(.primary), lineWidth: 1)
-                    }
-                    if cal.component(.day, from: day) == 1 {
-                        let m = cal.shortMonthSymbols[cal.component(.month, from: day) - 1]
-                        ctx.draw(Text(m).font(.system(size: 7)).foregroundColor(.secondary),
-                                 at: CGPoint(x: CGFloat(i / rows) * step, y: CGFloat(rows) * step + 5), anchor: .leading)
+            .frame(maxHeight: .infinity)
+        } else {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 6) { streak; today; week7; year }
+            if family == .systemLarge { MonthBars(board: b, date: entry.date) }
+            Text("QUADRANT BALANCE").tx(9.5, .semibold).foregroundColor(.secondary)
+            GeometryReader { g in
+                HStack(spacing: 0) {
+                    ForEach(1...4, id: \.self) { q in
+                        quadColor(q).frame(width: total == 0 ? 0 : g.size.width * CGFloat(b.done(q)) / CGFloat(total))
                     }
                 }
+                .frame(width: g.size.width, alignment: .leading)
+                .background(Color.primary.opacity(0.12))
+                .clipShape(Capsule())
             }
-            .accessibilityHidden(true)
+            .frame(height: 8)
+            HStack(spacing: 0) {
+                ForEach(1...4, id: \.self) { q in
+                    HStack(spacing: 4) {
+                        Circle().fill(quadColor(q)).frame(width: 6, height: 6)
+                        Text("Q\(q) \(total == 0 ? 0 : b.done(q) * 100 / total)%").tx(10).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
+        }
+    }
+}
+
+/// Completions per month this year.
+struct MonthBars: View {
+    let board: Board
+    let date: Date
+    var body: some View {
+        let year = Calendar(identifier: .gregorian).component(.year, from: date)
+        let sums = (1...12).map { m -> Int in
+            let prefix = String(format: "%04d-%02d-", year, m)
+            return board.days.reduce(0) { $1.key.hasPrefix(prefix) ? $0 + $1.value : $0 }
+        }
+        let top = max(1, sums.max() ?? 1)
+        let names = cal.veryShortStandaloneMonthSymbols
+        HStack(alignment: .bottom, spacing: 5) {
+            ForEach(0..<12, id: \.self) { i in
+                VStack(spacing: 3) {
+                    GeometryReader { g in
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(sums[i] == 0 ? Color.primary.opacity(0.12) : Color(argb: board.look.accent))
+                                .frame(height: max(3, g.size.height * CGFloat(sums[i]) / CGFloat(top)))
+                        }
+                    }
+                    Text(i < names.count ? names[i] : "").tx(9).foregroundColor(.secondary)
+                }
+            }
+        }
+        .frame(maxHeight: .infinity)
     }
 }
 
 struct YearWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "YearWidget", provider: BoardProvider()) { YearView(entry: $0).widgetBackground() }
-            .configurationDisplayName("Year")
-            .description("Tasks completed each day this year.")
-            .supportedFamilies([.systemMedium])
+        StaticConfiguration(kind: "YearWidget", provider: BoardProvider()) {
+            YearView(entry: $0).chrome($0.board.look)
+        }
+        .configurationDisplayName("Progress")
+        .description("Your streak, what you've finished, and quadrant balance.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
@@ -559,27 +1047,28 @@ struct YearWidget: Widget {
 struct MatrixLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: MatrixAttributes.self) { context in
-            let first = context.attributes.firstQuad
-            HStack(alignment: .top, spacing: 10) {
-                QuadList(board: context.state.board, q: first, rows: 5, live: true)
-                Divider()
-                QuadList(board: context.state.board, q: first + 1, rows: 5, live: true)
+            let first = context.attributes.firstQuad, board = context.state.board
+            HStack(alignment: .top, spacing: 7) {
+                QuadCard(board: board, q: first, rows: 5, live: true)
+                QuadCard(board: board, q: first + 1, rows: 5, live: true)
             }
-            .padding(12)
-            .frame(maxHeight: 160)
+            .padding(9)
+            .frame(height: 158)
+            .environment(\.look, board.look)
+            .environment(\.colorScheme, board.look.theme == 1 ? .light : .dark)
+            .activityBackgroundTint(board.look.theme == 1 ? Color(argb: 0xFFFBFCFF) : Color(argb: 0xFF0D1B33))
         } dynamicIsland: { context in
             let first = context.attributes.firstQuad, board = context.state.board
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { QuadGlyph(q: first, size: 22) }
-                DynamicIslandExpandedRegion(.trailing) { QuadGlyph(q: first + 1, size: 22) }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(alignment: .top, spacing: 10) {
-                        QuadList(board: board, q: first, rows: 2, live: true)
-                        QuadList(board: board, q: first + 1, rows: 2, live: true)
+                    HStack(alignment: .top, spacing: 7) {
+                        QuadCard(board: board, q: first, rows: 3, live: true)
+                        QuadCard(board: board, q: first + 1, rows: 3, live: true)
                     }
+                    .environment(\.look, board.look)
                 }
             } compactLeading: {
-                QuadGlyph(q: first)
+                Text(quadEmoji[first - 1])
             } compactTrailing: {
                 Text("\(board.open(first) + board.open(first + 1))")
             } minimal: {

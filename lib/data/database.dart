@@ -244,14 +244,18 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
         .write(HabitsCompanion(streakLabel: Value(label)));
   }
 
-  Future<void> toggleCheckedToday(int id, bool check, int newCount) async {
+  // [on]: an earlier day, for a widget check-in applied after midnight.
+  Future<void> toggleCheckedToday(int id, bool check, int newCount, {DateTime? on}) async {
     final now = DateTime.now();
-    final dateOnly = DateTime(now.year, now.month, now.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final dateOnly = on ?? today;
     await transaction(() async {
-      await (update(habits)..where((h) => h.id.equals(id))).write(HabitsCompanion(
-        weeklyFilledCount: Value(newCount),
-        lastCheckedDate: Value(check ? now : null),
-      ));
+      if (dateOnly == today) {
+        await (update(habits)..where((h) => h.id.equals(id))).write(HabitsCompanion(
+          weeklyFilledCount: Value(newCount),
+          lastCheckedDate: Value(check ? now : null),
+        ));
+      }
       if (check) {
         // Upsert on (habit_id, log_date); if a skip log exists for today, flip
         // it back to a completion (is_skipped = false).

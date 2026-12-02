@@ -4,19 +4,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
-import '../data/database.dart' show CalendarEvent, Task;
+import '../data/database.dart' show CalendarEvent, Habit, HabitLog, Task;
+import '../data/providers/conflicts_provider.dart' show parseSlot;
 
 const _cap = 300;
 
 String widgetDayKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Everything the iOS matrix/calendar/year widgets show. Shape mirrors `Board`
+/// Everything the iOS widgets show. Shape mirrors `Board`
 /// in ios/DtnWidget/WidgetActions.swift. [tasks] must be in display order.
 Map<String, dynamic> buildWidgetBoard({
   required List<Task> tasks,
   required List<CalendarEvent> events,
   required List<String> quadNames,
+  required List<Habit> habits,
+  required List<HabitLog> weekLogs,
+  required Map<String, dynamic> look,
   required DateTime now,
 }) {
   final today = DateTime(now.year, now.month, now.day);
@@ -42,19 +46,39 @@ Map<String, dynamic> buildWidgetBoard({
           'title': t.title.length > 80 ? t.title.substring(0, 80) : t.title,
           'q': t.quadrant,
           'done': t.isDone,
-          if (t.dueDate != null) 'due': widgetDayKey(t.dueDate!),
+          if (t.dueDate case final d?) ...{
+            'due': widgetDayKey(d),
+            if (d.hour + d.minute > 0) 'min': d.hour * 60 + d.minute,
+          },
         },
-      for (final e in events.where((e) => !e.isInvite && near(e.eventDate)).take(_cap))
-        {'id': -e.id, 'title': e.title, 'q': 0, 'done': false, 'due': widgetDayKey(e.eventDate!)},
+      for (final e in events.where((e) => near(e.eventDate)).take(_cap))
+        {'id': -e.id, 'title': e.title, 'q': 0, 'done': false, 'due': widgetDayKey(e.eventDate!),
+          if (e.isInvite) 'invite': true,
+          if (parseSlot(e.timeSlot, today) case final s?) 'min': s.hour * 60 + s.minute},
     ],
     'counts': [for (var q = 1; q <= 4; q++) open.where((t) => t.quadrant == q).length],
+    'doneCounts': [
+      for (var q = 1; q <= 4; q++) tasks.where((t) => t.isDone && t.quadrant == q).length
+    ],
     'names': quadNames,
     'days': days,
-    'missed': {
-      for (final t in open)
-        if (t.dueDate != null && t.dueDate!.isBefore(today) && t.dueDate!.year == now.year)
-          widgetDayKey(t.dueDate!),
-    }.toList(),
+    'habits': [
+      for (final h in habits)
+        {
+          'id': h.id,
+          'emoji': h.emoji,
+          'name': h.name,
+          'label': h.frequencyLabel,
+          'color': h.accentColorValue,
+          'streak': h.streakLabel,
+          'fill': h.weeklyFilledCount.clamp(0, 7),
+          'done': h.lastCheckedDate != null && widgetDayKey(h.lastCheckedDate!) == widgetDayKey(now),
+          'min': ?h.scheduledTime,
+        },
+    ],
+    'habitDate': widgetDayKey(now),
+    'habitDays': {for (final l in weekLogs) widgetDayKey(l.logDate)}.toList(),
+    'look': look,
   };
 }
 
@@ -65,7 +89,7 @@ class MatrixWidgetBridge {
   static const _channel = MethodChannel('taskera/live_matrix');
   static const _kinds = [
     'MatrixWidget', 'TaskListWidget', 'QuickAddWidget', 'TodayWidget',
-    'WeekWidget', 'MonthWidget', 'YearWidget',
+    'WeekWidget', 'MonthWidget', 'YearWidget', 'HabitsWidget', 'QuadWidget',
   ];
   static String? _last;
 

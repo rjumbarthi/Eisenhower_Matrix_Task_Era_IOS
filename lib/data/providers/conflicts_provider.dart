@@ -53,7 +53,7 @@ Color _quadColor(int q) {
 }
 
 /// Parse a calendar `timeSlot` ("9 AM", "2 PM", "9:30 AM") into a DateTime on [day].
-DateTime? _parseSlot(String slot, DateTime day) {
+DateTime? parseSlot(String slot, DateTime day) {
   final m = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*(AM|PM)', caseSensitive: false)
       .firstMatch(slot);
   if (m == null) return null;
@@ -94,7 +94,7 @@ List<ScheduledItem> buildSchedule(List<Task> tasks, List<CalendarEvent> events) 
   for (final e in events) {
     if (e.isOverdue) continue;
     final day = e.eventDate ?? now;
-    final start = _parseSlot(e.timeSlot, day);
+    final start = parseSlot(e.timeSlot, day);
     if (start == null) continue;
     final end = start.add(const Duration(minutes: 60));
     out.add(ScheduledItem(

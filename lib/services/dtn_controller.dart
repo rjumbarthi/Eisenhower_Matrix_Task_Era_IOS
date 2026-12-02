@@ -5,12 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../data/database.dart' show CalendarEvent, Task;
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/database_provider.dart';
+import '../data/providers/habits_provider.dart';
 import '../data/providers/dtn_provider.dart';
 import '../data/providers/pomodoro_provider.dart';
 import '../data/providers/tasks_provider.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
 import '../settings/prefs_provider.dart';
+import '../theme/kaal_colors.dart';
+import '../theme/kaal_theme.dart';
 import '../widgets/quad_names.dart';
 import 'dtn_widget_bridge.dart';
 import 'matrix_widget_bridge.dart';
@@ -77,6 +80,17 @@ class _DtnControllerState extends ConsumerState<DtnController>
     if (!mounted || actions.isEmpty) return;
     final db = ref.read(appDatabaseProvider);
     for (final (action, id) in actions) {
+      // "hdone20261203": habit check-in, with the day it was tapped.
+      if (RegExp(r'^h(un)?done(\d{4})(\d\d)(\d\d)$').firstMatch(action) case final m?) {
+        final check = m[1] == null;
+        final habit = await db.habitsDao.getHabit(id);
+        if (habit == null) continue; // deleted since
+        await db.habitsDao.toggleCheckedToday(
+            id, check, (habit.weeklyFilledCount + (check ? 1 : -1)).clamp(0, 7),
+            on: DateTime(int.parse(m[2]!), int.parse(m[3]!), int.parse(m[4]!)));
+        if (!mounted) return;
+        continue;
+      }
       switch (action) {
         case 'done':
           await db.tasksDao.toggleDone(id, true);
@@ -160,12 +174,26 @@ class _DtnControllerState extends ConsumerState<DtnController>
   Future<void> _syncBoard() async {
     if (!mounted || !MatrixWidgetBridge.supported) return;
     final tasks = ref.read(allTasksProvider).valueOrNull;
-    if (tasks == null) return; // not loaded yet — don't blank the widgets
+    final habits = ref.read(habitsProvider).valueOrNull;
+    if (tasks == null || habits == null) return; // not loaded yet — don't blank the widgets
+    final now = DateTime.now();
+    final monday = DateTime(now.year, now.month, now.day - now.weekday + 1);
+    final logs = await ref.read(appDatabaseProvider).habitsDao
+        .watchWeekLogs(monday, DateTime(monday.year, monday.month, monday.day + 7)).first;
+    if (!mounted) return;
+    final theme = context.getInheritedWidgetOfExactType<KaalTheme>()?.data;
     await MatrixWidgetBridge.update(buildWidgetBoard(
       tasks: sortDtn(tasks, useScore: ref.read(kaalSettingsProvider).sw('scoreRec')),
       events: ref.read(calendarEventsProvider).valueOrNull ?? const [],
       quadNames: [for (var q = 1; q <= 4; q++) context.quadName(q)],
-      now: DateTime.now(),
+      habits: habits,
+      weekLogs: logs,
+      look: {
+        'theme': ref.read(kaalSettingsProvider).theme,
+        'font': theme?.fontFamily ?? '',
+        'accent': (theme?.colors.accent ?? KaalColors.acc).toARGB32(),
+      },
+      now: now,
     ));
   }
 
@@ -210,11 +238,13 @@ class _DtnControllerState extends ConsumerState<DtnController>
     ref.listen<List<Task>>(dtnListProvider, (_, _) => _sync());
     if (MatrixWidgetBridge.supported) {
       ref.listen<AsyncValue<List<Task>>>(allTasksProvider, (_, _) => _syncBoard());
+      ref.listen(habitsProvider, (_, _) => _syncBoard());
       ref.listen<AsyncValue<List<CalendarEvent>>>(
           calendarEventsProvider, (_, _) => _syncBoard());
       ref.listen(
-          kaalSettingsProvider.select((s) => (s.quadNames.join('|'), s.qnames, s.lang)),
-          (_, _) => _syncBoard());
+          kaalSettingsProvider.select((s) => (s.quadNames.join('|'), s.qnames, s.lang, s.theme, s.font, s.accent)),
+          // After the rebuild, so the new theme is the one read.
+          (_, _) => WidgetsBinding.instance.addPostFrameCallback((_) => _syncBoard()));
     }
     ref.listen<bool>(
       kaalSettingsProvider.select((s) => s.sw('dtnNotif')),

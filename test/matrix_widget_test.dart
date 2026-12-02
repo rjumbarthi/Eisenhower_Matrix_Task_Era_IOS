@@ -13,9 +13,15 @@ void main() {
     final b = buildWidgetBoard(
       now: now,
       quadNames: const ['a', 'b', 'c', 'd'],
+      look: const {'theme': 1, 'font': 'Caveat Brush', 'accent': 0xFF0A84FF},
+      habits: [
+        Habit(id: 7, emoji: 'e', name: 'Gym', frequencyLabel: 'Daily', quadrant: 2, streakLabel: '', streakColorValue: 0,
+            accentColorValue: 1, weeklyFilledCount: 3, lastCheckedDate: now, scheduledTime: 420, createdAt: now),
+      ],
+      weekLogs: [HabitLog(id: 1, habitId: 7, logDate: DateTime(2026, 2, 26), isSkipped: false)],
       events: [
         CalendarEvent(id: 9, title: 'mtg', subtitle: '', timeSlot: '9 AM', colorValue: 0,
-            isOverdue: false, isInvite: false, eventDate: DateTime(2026, 2, 27), createdAt: now),
+            isOverdue: false, isInvite: true, eventDate: DateTime(2026, 2, 27), createdAt: now),
       ],
       tasks: [
         task(1, 1, due: DateTime(2026, 2, 26, 9)),
@@ -27,10 +33,16 @@ void main() {
     );
     expect([for (final t in b['tasks'] as List) t['id']], [1, 2, 3, -9]);
     expect((b['tasks'] as List).first,
-        {'id': 1, 'title': 't1', 'q': 1, 'done': false, 'due': '2026-02-26'});
+        {'id': 1, 'title': 't1', 'q': 1, 'done': false, 'due': '2026-02-26', 'min': 540});
+    expect((b['tasks'] as List).last['min'], 540);
+    expect((b['tasks'] as List).last['invite'], true);
+    expect(b['habits'], [
+      {'id': 7, 'emoji': 'e', 'name': 'Gym', 'label': 'Daily', 'color': 1, 'streak': '', 'fill': 3, 'done': true, 'min': 420}
+    ]);
+    expect(b['habitDays'], ['2026-02-26']);
+    expect(b['doneCounts'], [2, 0, 0, 0]);
     expect(b['counts'], [1, 1, 0, 0]);
     expect(b['days'], {'2026-02-26': 1});
-    expect(b['missed'], ['2026-02-20']);
-    expect(b.keys.toSet(), {'tasks', 'counts', 'names', 'days', 'missed'});
+    expect(b.keys.toSet(), {'tasks', 'counts', 'doneCounts', 'names', 'days', 'habits', 'habitDate', 'habitDays', 'look'});
   });
 }

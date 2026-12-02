@@ -7,8 +7,6 @@ import WidgetKit
 // Buttons need iOS 17; on iOS 16 the same widgets show without them and a tap
 // opens the app.
 
-private let accent = Color(red: 0.04, green: 0.52, blue: 1.0)
-
 func quadColor(_ q: Int) -> Color {
     switch q {
     case 1: return Color(red: 0.95, green: 0.31, blue: 0.13)
@@ -61,52 +59,55 @@ private struct DoneButton: View {
 
 private struct ActionButton: View {
     let label: String
-    let icon: String
     let action: String
+    let color: Color
     var body: some View {
         if #available(iOS 17.0, *) {
             Button(intent: OpenActionIntent(action: action)) {
-                Label(label, systemImage: icon).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                Text(label).tx(12, .semibold).lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, minHeight: 28)
+                    .card(color, radius: 10)
+                    .contentShape(Rectangle())
             }
-            .tint(accent)
+            .buttonStyle(.plain)
         }
     }
 }
 
+/// The Focus tab's card: the one task, outlined in its quadrant's colour.
 private struct HomeView: View {
     let entry: DtnEntry
-    let rows: Int
+    let more: Int // extra tasks listed under the card
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack {
-                Text("DO THIS TASK NOW").font(.system(size: 10, weight: .bold)).foregroundColor(accent)
-                Spacer(minLength: 2)
-                Text("\(entry.count)").font(.system(size: 12, weight: .bold)).foregroundColor(.secondary)
-            }
-            if entry.tasks.isEmpty {
-                Text("Nothing queued").font(.system(size: 15, weight: .semibold))
-            }
-            ForEach(entry.tasks.prefix(rows)) { task in
-                HStack(spacing: 8) {
-                    DoneButton(task: task)
-                    Text(task.title)
-                        .font(.system(size: rows == 1 ? 15 : 14, weight: .semibold))
-                        .lineLimit(rows == 1 ? 2 : 1)
-                    Spacer(minLength: 0)
+        let first = entry.tasks.first
+        let color = quadColor(first?.q ?? 3)
+        VStack(spacing: 8) {
+            VStack(spacing: 4) {
+                Text("DO THIS TASK NOW").tx(12, .bold).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                Text(first?.title ?? "Nothing queued").tx(16, .semibold)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                if let first {
+                    Text("Q\(first.q) · \(WidgetStore.board.name(first.q))").tx(10).foregroundColor(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    if let first {
+                        TaskTick(id: first.id, title: first.title, color: color, done: false, size: 28)
+                        ActionButton(label: "Start now", action: "start:\(first.id)", color: color)
+                    } else {
+                        ActionButton(label: "+ Add task", action: "add:0", color: color)
+                    }
                 }
             }
-            Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                if let first = entry.tasks.first {
-                    ActionButton(label: "Start", icon: "play.fill", action: "start:\(first.id)")
-                }
-                if rows > 1 || entry.tasks.isEmpty {
-                    ActionButton(label: "Add", icon: "plus", action: "add:0")
-                }
+            .padding(9)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .card(color, radius: 14)
+            ForEach(entry.tasks.dropFirst().prefix(more)) { t in
+                TaskRow(task: BoardTask(id: t.id, title: t.title, q: t.q, done: false, due: nil), font: 13)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -140,21 +141,18 @@ struct DtnWidgetEntryView: View {
                 }
                 Spacer(minLength: 0)
             }
-        case .systemSmall: HomeView(entry: entry, rows: 1)
-        case .systemMedium: HomeView(entry: entry, rows: 2)
-        default: HomeView(entry: entry, rows: 6)
+        case .systemLarge: HomeView(entry: entry, more: 5)
+        default: HomeView(entry: entry, more: 0)
         }
     }
 
     var body: some View {
-        if #available(iOS 17.0, *) {
-            content.containerBackground(for: .widget) {
-                if isAccessory { Color.clear } else { Color(.systemBackground) }
-            }
-        } else if isAccessory {
-            content
+        if !isAccessory {
+            content.chrome(WidgetStore.board.look)
+        } else if #available(iOS 17.0, *) {
+            content.containerBackground(for: .widget) { Color.clear }
         } else {
-            content.padding(16).background(Color(.systemBackground))
+            content
         }
     }
 }
@@ -168,5 +166,6 @@ struct DtnWidget: Widget {
             .description("Your top tasks. Complete, start or add right from the widget.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
                                 .accessoryInline, .accessoryCircular, .accessoryRectangular])
+            .contentMarginsDisabled()
     }
 }

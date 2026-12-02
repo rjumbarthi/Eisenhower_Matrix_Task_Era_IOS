@@ -13,21 +13,78 @@ struct WidgetTask: Codable, Identifiable {
     let q: Int
 }
 
-/// A task, or a calendar event (q == 0, negative id, not completable).
+/// A task, or a calendar event (q == 0, negative id).
 struct BoardTask: Codable, Identifiable, Hashable {
     let id: Int
     let title: String
     let q: Int
     var done: Bool
     let due: String? // local day, yyyy-MM-dd
+    var min: Int?    // minute of day, when timed
+    var invite: Bool?
+}
+
+struct BoardHabit: Codable, Identifiable, Hashable {
+    let id: Int
+    let emoji: String
+    let name: String
+    let label: String
+    let color: Int // ARGB
+    let streak: String
+    var fill: Int  // days checked of the last 7
+    var done: Bool // on Board.habitDate
+    var min: Int?
+}
+
+/// The app's Settings > Display.
+struct Look: Codable, Hashable {
+    var theme = 3 // 0 dark, 1 light, 2 glass, 3 system
+    var font = ""
+    var accent = 0xFF0A84FF
 }
 
 struct Board: Codable, Hashable {
     var tasks: [BoardTask] = []
-    var counts: [Int] = [0, 0, 0, 0] // open tasks per quadrant, beyond what `tasks` holds
+    var counts: [Int] = [0, 0, 0, 0]     // open tasks per quadrant, beyond what `tasks` holds
+    var doneCounts: [Int] = [0, 0, 0, 0] // completed, all time
     var names: [String] = ["Do", "Schedule", "Delegate", "Eliminate"]
-    var days: [String: Int] = [:]    // completions per day
-    var missed: [String] = []        // past days with something left undone
+    var days: [String: Int] = [:]        // completions per day this year
+    var habits: [BoardHabit] = []
+    var habitDate = ""                   // day `habits.done` refers to
+    var habitDays: [String] = []         // days this week with any habit checked
+    var look = Look()
+
+    func done(_ q: Int) -> Int { doneCounts.indices.contains(q - 1) ? doneCounts[q - 1] : 0 }
+    func progress(_ q: Int) -> Double {
+        let all = done(q) + open(q)
+        return all == 0 ? 0 : Double(done(q)) / Double(all)
+    }
+    /// A check-in counts only for the day it was made.
+    func habits(on date: Date) -> [BoardHabit] {
+        if habitDate == Board.key(date) { return habits }
+        return habits.map { var h = $0; h.done = false; return h }
+    }
+    /// Consecutive days with a completion, up to today (or yesterday).
+    func streak(_ date: Date) -> Int {
+        let cal = Calendar.current
+        var day = cal.startOfDay(for: date), n = 0
+        if days[Board.key(day), default: 0] == 0 { day = cal.date(byAdding: .day, value: -1, to: day) ?? day }
+        while days[Board.key(day), default: 0] > 0 {
+            n += 1
+            day = cal.date(byAdding: .day, value: -1, to: day) ?? day
+        }
+        return n
+    }
+    mutating func toggleHabit(_ id: Int, done: Bool) {
+        let today = Board.key(Date())
+        habits = habits(on: Date())
+        habitDate = today
+        guard let i = habits.firstIndex(where: { $0.id == id }), habits[i].done != done else { return }
+        habits[i].done = done
+        habits[i].fill = Swift.min(7, Swift.max(0, habits[i].fill + (done ? 1 : -1)))
+        habitDays.removeAll { $0 == today }
+        if habits.contains(where: { $0.done }) { habitDays.append(today) }
+    }
 
     func tasks(in q: Int) -> [BoardTask] {
         let all = tasks.filter { $0.q == q }
@@ -46,13 +103,15 @@ struct Board: Codable, Hashable {
         guard let i = tasks.firstIndex(where: { $0.id == id }), tasks[i].done != done else { return }
         tasks[i].done = done
         let q = tasks[i].q, today = Board.key(Date())
+        if q == 0 { return }
         if counts.indices.contains(q - 1) { counts[q - 1] = max(0, counts[q - 1] + (done ? -1 : 1)) }
+        if doneCounts.indices.contains(q - 1) { doneCounts[q - 1] = max(0, doneCounts[q - 1] + (done ? 1 : -1)) }
         days[today] = max(0, (days[today] ?? 0) + (done ? 1 : -1))
     }
 
     /// What one Live Activity shows; its state may not exceed 4 KB.
     func slice(_ quads: [Int]) -> Board {
-        var b = Board(counts: counts, names: names)
+        var b = Board(counts: counts, doneCounts: doneCounts, names: names, look: look)
         for q in quads {
             b.tasks += tasks(in: q).prefix(6).map {
                 BoardTask(id: $0.id, title: String($0.title.prefix(40)), q: q, done: $0.done, due: nil)
@@ -77,6 +136,14 @@ struct Board: Codable, Hashable {
             }
         }
         b.days = [today: 3]
+        b.doneCounts = [3, 4, 1, 1]
+        b.habitDate = today
+        b.habitDays = [today]
+        b.habits = [
+            BoardHabit(id: 1, emoji: "🏃", name: "Gym workout", label: "Mon · Wed · Fri", color: 0xFF7FBA00, streak: "🔥 4d", fill: 4, done: true),
+            BoardHabit(id: 2, emoji: "✍️", name: "Journaling", label: "Daily · 15 min", color: 0xFF0A84FF, streak: "🔥 2d", fill: 5, done: false),
+            BoardHabit(id: 3, emoji: "📚", name: "Read 30 min", label: "Daily", color: 0xFFFFB900, streak: "🔥 6d", fill: 6, done: false),
+        ]
         return b
     }
 }
@@ -89,7 +156,12 @@ enum WidgetStore {
         set { write("dtn_tasks", newValue) }
     }
     static var board: Board {
-        get { read("w_board") ?? Board() }
+        get {
+            var b: Board = read("w_board") ?? Board()
+            let ticked = Set(eventsDone)
+            for i in b.tasks.indices where b.tasks[i].q == 0 { b.tasks[i].done = ticked.contains(b.tasks[i].id) }
+            return b
+        }
         set { write("w_board", newValue) }
     }
     static var count: Int {
@@ -112,7 +184,15 @@ enum WidgetStore {
         defaults?.set(queued.isEmpty ? action : queued + "," + action, forKey: "dtn_actions")
     }
 
+    /// Events have no done state in the app, so their ticks live here.
+    private static var eventsDone: [Int] { read("w_events_done") ?? [] }
+
     static func setDone(_ id: Int, _ done: Bool) {
+        if id < 0 {
+            let others = eventsDone.filter { $0 != id }
+            write("w_events_done", Array((done ? others + [id] : others).suffix(300)))
+            return
+        }
         enqueue("\(done ? "done" : "undone"):\(id)")
         var b = board
         b.toggle(id, done: done)
@@ -121,6 +201,14 @@ enum WidgetStore {
             tasks.removeAll { $0.id == id }
             count -= 1
         }
+    }
+
+    static func setHabit(_ id: Int, _ done: Bool) {
+        // Carries the day: the app may only apply it tomorrow.
+        enqueue((done ? "hdone" : "hundone") + Board.key(Date()).replacingOccurrences(of: "-", with: "") + ":\(id)")
+        var b = board
+        b.toggleHabit(id, done: done)
+        board = b
     }
 
     /// Weeks/months paged in a calendar widget; returns to now the next day.
@@ -221,6 +309,27 @@ struct LiveToggleIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult {
         WidgetStore.setDone(taskId, done)
         await LiveMatrix.refresh()
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
+    }
+}
+
+@available(iOS 17.0, *)
+struct ToggleHabitIntent: AppIntent {
+    static var title: LocalizedStringResource = "Check in habit"
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "Habit") var habitId: Int
+    @Parameter(title: "Done") var done: Bool
+
+    init() {}
+    init(habitId: Int, done: Bool) {
+        self.habitId = habitId
+        self.done = done
+    }
+
+    func perform() async throws -> some IntentResult {
+        WidgetStore.setHabit(habitId, done)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }

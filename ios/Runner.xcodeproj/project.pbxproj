@@ -23,6 +23,8 @@
 		D7A1000000000000000000B3 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
 		D7A1000000000000000000B4 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
 		D7A1000000000000000000B5 /* MatrixWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A6 /* MatrixWidgets.swift */; };
+		D7A1000000000000000000B6 /* CaveatBrush-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A7 /* CaveatBrush-Regular.ttf */; };
+		D7A1000000000000000000B7 /* FingerPaint-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,6 +100,8 @@
 		D7A1000000000000000000A4 /* DtnWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DtnWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D7A1000000000000000000A5 /* WidgetActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetActions.swift; sourceTree = "<group>"; };
 		D7A1000000000000000000A6 /* MatrixWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatrixWidgets.swift; sourceTree = "<group>"; };
+		D7A1000000000000000000A7 /* CaveatBrush-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "CaveatBrush-Regular.ttf"; path = "../../assets/fonts/CaveatBrush-Regular.ttf"; sourceTree = "<group>"; };
+		D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "FingerPaint-Regular.ttf"; path = "../../assets/fonts/FingerPaint-Regular.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -215,6 +219,8 @@
 				D7A1000000000000000000A1 /* DtnWidget.swift */,
 				D7A1000000000000000000A5 /* WidgetActions.swift */,
 				D7A1000000000000000000A6 /* MatrixWidgets.swift */,
+				D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */,
+				D7A1000000000000000000A7 /* CaveatBrush-Regular.ttf */,
 				D7A1000000000000000000A2 /* Info.plist */,
 				D7A1000000000000000000A3 /* DtnWidget.entitlements */,
 			);
@@ -353,6 +359,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D7A1000000000000000000B6 /* CaveatBrush-Regular.ttf in Resources */,
+				D7A1000000000000000000B7 /* FingerPaint-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
