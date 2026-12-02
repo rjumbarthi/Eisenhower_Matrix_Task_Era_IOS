@@ -52,7 +52,8 @@ Map<String, dynamic> buildWidgetBoard({
           },
         },
       for (final e in events.where((e) => near(e.eventDate)).take(_cap))
-        {'id': -e.id, 'title': e.title, 'q': 0, 'done': false, 'due': widgetDayKey(e.eventDate!),
+        // Apple events already have negative ids; keep them clear of ours.
+        {'id': e.id > 0 ? -e.id : e.id - 1000000000, 'title': e.title, 'q': 0, 'done': false, 'due': widgetDayKey(e.eventDate!),
           if (e.isInvite) 'invite': true,
           if (parseSlot(e.timeSlot, today) case final s?) 'min': s.hour * 60 + s.minute},
     ],

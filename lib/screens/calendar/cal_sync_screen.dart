@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/providers/integrations_provider.dart';
 import '../../data/providers/feature_flags_provider.dart';
+import '../../services/apple_calendar_service.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/google_access_sheet.dart';
+import '../../widgets/kaal_toggle.dart';
 import '../../l10n/app_l10n.dart';
 
 class CalSyncScreen extends ConsumerStatefulWidget {
@@ -99,6 +101,10 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
           child: ListView(
             padding: EdgeInsets.fromLTRB(12, 0, 12, MediaQuery.of(context).padding.bottom + 24),
             children: [
+              if (appleCalendarSupported) ...[
+                const _AppleCalendarCard(),
+                const SizedBox(height: 10),
+              ],
               // Google Calendar connection card
               Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -215,6 +221,55 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _AppleCalendarCard extends ConsumerWidget {
+  const _AppleCalendarCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = KaalTheme.of(context);
+    final s = ref.watch(appleCalendarProvider);
+    final notifier = ref.read(appleCalendarProvider.notifier);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: const Color(0x120A84FF),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
+      ),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Apple Calendar', style: TextStyle(fontFamily: t.fontFamily, fontSize: 13,
+                fontWeight: FontWeight.w600, color: t.colors.ink)),
+            const SizedBox(height: 2),
+            Text(
+              s.error ??
+                  (s.enabled
+                      ? 'On · ${s.events.length} Apple events shown'
+                      : 'Shows your Apple events here, and adds TaskEra events to a separate TaskEra calendar. Your own events are never changed.'),
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: 11,
+                  color: s.error == null ? t.colors.ink3 : t.colors.textOrPlain(KaalColors.warn)),
+            ),
+          ]),
+        ),
+        const SizedBox(width: 10),
+        KaalToggle(
+          value: s.enabled,
+          onChanged: (on) async {
+            if (!on) return notifier.disconnect();
+            final ok = await notifier.connect();
+            if (ok || !context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Allow full calendar access for TaskEra in Settings > Privacy & Security > Calendars.'),
+              behavior: SnackBarBehavior.floating,
+            ));
+          },
+        ),
+      ]),
     );
   }
 }

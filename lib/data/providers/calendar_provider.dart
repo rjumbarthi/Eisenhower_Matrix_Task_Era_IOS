@@ -1,10 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../services/apple_calendar_service.dart';
 import '../database.dart';
 import 'database_provider.dart';
 
-/// Stream of all calendar events ordered by time slot.
-final calendarEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
+final _storedEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
   return ref.watch(appDatabaseProvider).calendarDao.watchAll();
+});
+
+/// All calendar events: TaskEra's own, then Apple Calendar's (read-only, id < 0).
+final calendarEventsProvider = Provider<AsyncValue<List<CalendarEvent>>>((ref) {
+  final apple = ref.watch(appleCalendarProvider.select((s) => s.events));
+  return ref.watch(_storedEventsProvider).whenData((own) => [...own, ...apple]);
 });
 
 /// All events, with client-side filter for a given date (yyyy-mm-dd string key).

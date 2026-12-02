@@ -10,6 +10,7 @@ import '../../data/providers/calendar_provider.dart';
 import '../../data/providers/conflicts_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../widgets/reminders_section.dart';
+import '../../services/apple_calendar_service.dart';
 import '../../services/sync_service.dart';
 import '../../data/providers/database_provider.dart';
 import '../../services/notification_service.dart';
@@ -85,7 +86,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     super.dispose();
   }
 
-  Future<void> _refresh() => ref.read(syncServiceProvider).syncAll();
+  Future<void> _refresh() => Future.wait([
+        ref.read(syncServiceProvider).syncAll(),
+        ref.read(appleCalendarProvider.notifier).refresh(),
+      ]);
 
   void _prev() => setState(() {
     if (!_monthView) {
@@ -731,14 +735,11 @@ class _WeekInsightBannerState extends ConsumerState<_WeekInsightBanner> {
 // ── DB → display model mapping ─────────────────────────────────────────────
 
 List<_Slot> _rowsToSlots(List<CalendarEvent> rows) {
-  final order = <String, int>{};
+  // By time of day; "All day", "Morning"… first.
+  final day = DateTime(2000);
   final map = <String, List<_Event>>{};
   for (final r in rows) {
-    map.putIfAbsent(r.timeSlot, () {
-      order[r.timeSlot] = order.length;
-      return [];
-    });
-    map[r.timeSlot]!.add(_Event(
+    map.putIfAbsent(r.timeSlot, () => []).add(_Event(
       id: r.id,
       title: r.title,
       subtitle: r.subtitle,
@@ -748,7 +749,7 @@ List<_Slot> _rowsToSlots(List<CalendarEvent> rows) {
     ));
   }
   final keys = map.keys.toList()
-    ..sort((a, b) => (order[a] ?? 0).compareTo(order[b] ?? 0));
+    ..sort((a, b) => (parseSlot(a, day) ?? day).compareTo(parseSlot(b, day) ?? day));
   return keys.map((k) => _Slot(time: k, events: map[k]!)).toList();
 }
 
@@ -929,6 +930,12 @@ class _EventBlock extends ConsumerWidget {
                   ),
                 ],
               ),
+              // Apple Calendar events are read-only here.
+              if (event.id < 0) ...[
+                SizedBox(height: 12),
+                Text('From Apple Calendar. Open the Calendar app to change it.',
+                    style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
+              ] else ...[
               SizedBox(height: 16),
               GestureDetector(
                 onTap: () {
@@ -963,6 +970,7 @@ class _EventBlock extends ConsumerWidget {
                   child: Text(AppL10n.of(ctx).deleteEvent, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(Color(0xFFFF8080)))),
                 ),
               ),
+              ],
             ],
           ),
         ),

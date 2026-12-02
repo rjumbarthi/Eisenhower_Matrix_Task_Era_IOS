@@ -38,6 +38,10 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>TaskEra shows your calendar events next to your tasks, and adds the events you create in TaskEra to a separate TaskEra calendar.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>TaskEra shows your calendar events next to your tasks, and adds the events you create in TaskEra to a separate TaskEra calendar.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>

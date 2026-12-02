@@ -94,6 +94,8 @@ List<ScheduledItem> buildSchedule(List<Task> tasks, List<CalendarEvent> events) 
   for (final e in events) {
     if (e.isOverdue) continue;
     final day = e.eventDate ?? now;
+    // Apple Calendar history (id < 0) is not a conflict to resolve.
+    if (e.id < 0 && day.isBefore(DateTime(now.year, now.month, now.day))) continue;
     final start = parseSlot(e.timeSlot, day);
     if (start == null) continue;
     final end = start.add(const Duration(minutes: 60));

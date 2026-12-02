@@ -25,6 +25,7 @@
 		D7A1000000000000000000B5 /* MatrixWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A6 /* MatrixWidgets.swift */; };
 		D7A1000000000000000000B6 /* CaveatBrush-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A7 /* CaveatBrush-Regular.ttf */; };
 		D7A1000000000000000000B7 /* FingerPaint-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */; };
+		D7A1000000000000000000B8 /* AppleCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A9 /* AppleCalendar.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -102,6 +103,7 @@
 		D7A1000000000000000000A6 /* MatrixWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatrixWidgets.swift; sourceTree = "<group>"; };
 		D7A1000000000000000000A7 /* CaveatBrush-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "CaveatBrush-Regular.ttf"; path = "../../assets/fonts/CaveatBrush-Regular.ttf"; sourceTree = "<group>"; };
 		D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "FingerPaint-Regular.ttf"; path = "../../assets/fonts/FingerPaint-Regular.ttf"; sourceTree = "<group>"; };
+		D7A1000000000000000000A9 /* AppleCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleCalendar.swift; path = AppleCalendar.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -195,6 +197,7 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
+				D7A1000000000000000000A9 /* AppleCalendar.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -481,6 +484,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
+				D7A1000000000000000000B8 /* AppleCalendar.swift in Sources */,
 				D7A1000000000000000000B4 /* WidgetActions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

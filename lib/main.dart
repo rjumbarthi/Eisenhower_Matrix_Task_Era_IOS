@@ -31,6 +31,7 @@ import 'data/providers/auth_provider.dart';
 import 'data/providers/ai_access_provider.dart';
 import 'services/ad_service.dart';
 import 'services/analytics_service.dart';
+import 'services/apple_calendar_service.dart';
 import 'services/sync_service.dart';
 import 'services/google_service.dart';
 import 'services/notification_service.dart';
@@ -329,7 +330,10 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _sync();
+    if (state == AppLifecycleState.resumed) {
+      _sync();
+      ref.read(appleCalendarProvider.notifier).refresh();
+    }
   }
 
   @override
