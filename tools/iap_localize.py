@@ -68,7 +68,7 @@ def main():
         for loc in [*T["locales"], *T["english"]]:
             try:
                 r = upsert("subscriptionGroupLocalizations", "subscriptionGroup", "subscriptionGroups",
-                           g["id"], ex, loc, {"name": name})
+                           g["id"], ex, loc, {"name": T["locales"].get(loc, {}).get("group_name", name)})
             except RuntimeError as e:
                 r, fails = f"FAIL {e}", fails + 1
             print(f"group {g['attributes']['referenceName']:<20} {loc:<8} {r}")
