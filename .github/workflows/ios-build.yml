@@ -56,6 +56,24 @@ jobs:
 
       - run: pip3 install --break-system-packages codemagic-cli-tools
 
+      - name: Verify Bundle ID
+        run: |
+          set -e
+
+          grep -n "PRODUCT_BUNDLE_IDENTIFIER" \
+            ios/Runner.xcodeproj/project.pbxproj
+
+      - name: Build Flutter iOS
+        run: |
+          set -e
+
+          # Build number comes from pubspec.yaml (version: X.Y.Z+N). Bump +N
+          # before each TestFlight upload — Apple rejects a repeated build number.
+          flutter build ios \
+            --release \
+            --no-codesign
+
+      # Runs after the Flutter build: use-profiles reads the Pods xcconfigs.
       # Fetches (or creates, when missing/invalid) App Store profiles for
       # com.port443.kaal and every com.port443.kaal.* id — i.e. the app and the
       # DtnWidget extension — via the API, then points each Xcode target at its
@@ -78,16 +96,8 @@ jobs:
           keychain initialize
           app-store-connect fetch-signing-files com.port443.kaal             --platform IOS --type IOS_APP_STORE             --certificate-key=@file:"$KEY" --create
           keychain add-certificates
-          xcode-project use-profiles --project ios/Runner.xcodeproj             --export-options-plist ios/ExportOptions.plist
+          xcode-project use-profiles --project ios/Runner.xcodeproj             --export-options-plist ios/ExportOptions.plist --verbose
           security find-identity -v -p codesigning
-          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles/"
-
-      - name: Verify Bundle ID
-        run: |
-          set -e
-
-          grep -n "PRODUCT_BUNDLE_IDENTIFIER" \
-            ios/Runner.xcodeproj/project.pbxproj
 
       - name: Verify ExportOptions.plist
         run: |
@@ -99,16 +109,6 @@ jobs:
           echo "ExportOptions.plist:"
           cat ios/ExportOptions.plist
 
-      - name: Build Flutter iOS
-        run: |
-          set -e
-
-          # Build number comes from pubspec.yaml (version: X.Y.Z+N). Bump +N
-          # before each TestFlight upload — Apple rejects a repeated build number.
-          flutter build ios \
-            --release \
-            --no-codesign
-
       - name: Archive Kaal
         run: |
           set -euo pipefail
@@ -118,8 +118,6 @@ jobs:
           echo "=== Signing identities ==="
           security find-identity -v -p codesigning
 
-          echo "=== Installed profiles ==="
-          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles/"
 
           echo "=== Runner Release signing settings ==="
 
