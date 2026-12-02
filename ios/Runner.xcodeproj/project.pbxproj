@@ -318,8 +318,8 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
-			);				D7A1000000000000000000E1 /* DtnWidget */,
-
+				D7A1000000000000000000E1 /* DtnWidget */,
+			);
 		};
 /* End PBXProject section */
 
