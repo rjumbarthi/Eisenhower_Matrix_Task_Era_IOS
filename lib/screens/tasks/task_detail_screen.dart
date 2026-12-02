@@ -9,6 +9,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../focus/focus_session_modal.dart';
 
@@ -37,10 +38,8 @@ String _fmtAlloc(int min) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const _kQuadNames  = {1: 'Q1 · Do Now', 2: 'Q2 · Schedule', 3: 'Q3 · Delegate', 4: 'Q4 · Eliminate'};
 const _kQuadColors = {1: KaalColors.q1, 2: KaalColors.q2, 3: KaalColors.q3, 4: KaalColors.q4};
 
-String _quadName(int q)  => _kQuadNames[q]  ?? 'Q1 · Do Now';
 Color  _quadColor(int q) => _kQuadColors[q] ?? KaalColors.q1;
 
 Color _quadBg(int q) => switch (q) {
@@ -290,7 +289,7 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final q         = task.quadrant;
-    final qName     = _quadName(q);
+    final qName     = context.quadLabel(q);
     final qCol      = _quadColor(q);
     final qBg       = _quadBg(q);
     final qBdr      = _quadBorder(q);

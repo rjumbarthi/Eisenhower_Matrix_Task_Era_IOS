@@ -50,6 +50,8 @@ class KaalSettingsState {
   // User-created task labels (beyond the fixed work/personal/health/finance/
   // learning presets in edit_task_screen.dart), added via the "+ New" chip.
   final List<String> customLabels;
+  // User-typed quadrant names Q1–Q4; '' = built-in name. Always 4 entries.
+  final List<String> quadNames;
 
   // Sensible per-theme brightness defaults: dark stays heavily dimmed, glass
   // medium, light barely washed so the wallpaper reads bright and airy.
@@ -99,6 +101,7 @@ class KaalSettingsState {
     this.qnames = 0,
     this.lang = 0,
     this.customLabels = const [],
+    this.quadNames = const ['', '', '', ''],
   });
 
   bool sw(String key) => toggles[key] ?? true;
@@ -130,6 +133,7 @@ class KaalSettingsState {
     theme: theme, accent: accent, font: font, numberFont: numberFont,
     fontSize: fontSize, lineSpacing: lineSpacing,
     layout: layout, qnames: qnames, lang: lang, customLabels: customLabels,
+    quadNames: quadNames,
   );
 
   KaalSettingsState copyWith({
@@ -137,7 +141,7 @@ class KaalSettingsState {
     double? glassOpacity,
     int? theme, int? accent, int? font, int? numberFont,
     int? fontSize, int? lineSpacing, int? layout, int? qnames, int? lang,
-    List<String>? customLabels,
+    List<String>? customLabels, List<String>? quadNames,
   }) => KaalSettingsState(
     wallpaperIndex: wallpaperIndex ?? this.wallpaperIndex,
     dimDark:  dimDark  ?? this.dimDark,
@@ -155,6 +159,7 @@ class KaalSettingsState {
     qnames: qnames ?? this.qnames,
     lang: lang ?? this.lang,
     customLabels: customLabels ?? this.customLabels,
+    quadNames: quadNames ?? this.quadNames,
   );
 }
 
@@ -177,6 +182,7 @@ class _K {
   static const qnames      = 'kaal.qnames';
   static const lang        = 'kaal.lang';
   static const customLabels = 'kaal.customLabels';
+  static const quadNames    = 'kaal.quadNames';
   static String toggle(String k) => 'kaal.toggle.$k';
 }
 
@@ -198,6 +204,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
     // Migrate the old single brightness value: if a user had set it before the
     // per-theme split, seed every theme bucket from it as a baseline.
     final legacyDim = p.getDouble(_K.wallpaperDim);
+    final quadNames = p.getStringList(_K.quadNames);
     return KaalSettingsState(
       wallpaperIndex: p.getInt(_K.wallpaper)       ?? d.wallpaperIndex,
       dimDark:  p.getDouble(_K.dimDark)  ?? legacyDim ?? d.dimDark,
@@ -217,6 +224,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       qnames:         p.getInt(_K.qnames)       ?? d.qnames,
       lang:           p.getInt(_K.lang)         ?? d.lang,
       customLabels:   p.getStringList(_K.customLabels) ?? d.customLabels,
+      quadNames:      quadNames != null && quadNames.length == 4 ? quadNames : d.quadNames,
     );
   }
 
@@ -236,7 +244,8 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       ..setInt(_K.layout,      s.layout)
       ..setInt(_K.qnames,      s.qnames)
       ..setInt(_K.lang,        s.lang)
-      ..setStringList(_K.customLabels, s.customLabels);
+      ..setStringList(_K.customLabels, s.customLabels)
+      ..setStringList(_K.quadNames, s.quadNames);
     for (final e in s.toggles.entries) {
       _p.setBool(_K.toggle(e.key), e.value);
     }
@@ -302,6 +311,13 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
 
   void setQnames(int i) {
     state = state.copyWith(qnames: i);
+    _persist(state);
+  }
+
+  // Four names, Q1–Q4; blank restores the built-in name.
+  void setQuadNames(List<String> names) {
+    assert(names.length == 4);
+    state = state.copyWith(quadNames: [for (final n in names) n.trim()]);
     _persist(state);
   }
 

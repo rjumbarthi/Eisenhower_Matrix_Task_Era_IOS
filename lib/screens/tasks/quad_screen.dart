@@ -9,6 +9,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../../l10n/app_l10n.dart';
 import '../focus/focus_session_modal.dart';
@@ -44,13 +45,6 @@ void _showTaskDoneSnack(BuildContext context, WidgetRef ref, int taskId, String 
 
 int _quadInt(String q) => switch (q) { 'q1' => 1, 'q2' => 2, 'q3' => 3, _ => 4 };
 
-String _quadLabel(String q) => switch (q) {
-      'q1' => 'Q1 · Do Now',
-      'q2' => 'Q2 · Schedule',
-      'q3' => 'Q3 · Delegate',
-      _ => 'Q4 · Eliminate',
-    };
-
 Color _quadColor(String q) => switch (q) {
       'q1' => KaalColors.q1,
       'q2' => KaalColors.q2,
@@ -69,7 +63,7 @@ class QuadScreen extends ConsumerWidget {
     final colors = KaalTheme.of(context).colors;
     final qi = _quadInt(quad);
     final color = _quadColor(quad);
-    final label = _quadLabel(quad);
+    final label = context.quadLabel(qi);
 
     final tasks = ref.watch(quadrantTasksProvider(qi)).valueOrNull ?? [];
 
@@ -194,12 +188,7 @@ class _FeaturedCard extends StatelessWidget {
     final hasScore = task.urgencyScore != null;
     final score = task.urgencyScore ?? 0;
     final scoreStr = score.toStringAsFixed(1);
-    final qLabel = _quadLabel(switch (task.quadrant) {
-      1 => 'q1',
-      2 => 'q2',
-      3 => 'q3',
-      _ => 'q4',
-    });
+    final qLabel = context.quadLabel(task.quadrant.clamp(1, 4));
     final meta = hasScore ? '$qLabel · Score $scoreStr/10' : qLabel;
 
     return Container(

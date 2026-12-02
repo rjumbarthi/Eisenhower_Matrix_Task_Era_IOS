@@ -6,6 +6,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
@@ -129,13 +130,13 @@ class AnalyticsScreen extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                _QuadBar(label: 'Q1 · Do Now',    value: quadFrac[0], count: qCounts[0], color: KaalColors.q1, colors: colors),
+                _QuadBar(label: context.quadLabel(1), value: quadFrac[0], count: qCounts[0], color: KaalColors.q1, colors: colors),
                 SizedBox(height: 8),
-                _QuadBar(label: 'Q2 · Schedule',  value: quadFrac[1], count: qCounts[1], color: KaalColors.q2, colors: colors),
+                _QuadBar(label: context.quadLabel(2), value: quadFrac[1], count: qCounts[1], color: KaalColors.q2, colors: colors),
                 SizedBox(height: 8),
-                _QuadBar(label: 'Q3 · Delegate',  value: quadFrac[2], count: qCounts[2], color: KaalColors.q3, colors: colors),
+                _QuadBar(label: context.quadLabel(3), value: quadFrac[2], count: qCounts[2], color: KaalColors.q3, colors: colors),
                 SizedBox(height: 8),
-                _QuadBar(label: 'Q4 · Eliminate', value: quadFrac[3], count: qCounts[3], color: KaalColors.q4, colors: colors),
+                _QuadBar(label: context.quadLabel(4), value: quadFrac[3], count: qCounts[3], color: KaalColors.q4, colors: colors),
               ],
             ),
           ),

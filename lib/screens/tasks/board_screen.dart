@@ -7,6 +7,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 
 // ── Screen ────────────────────────────────────────────────────────────────────
@@ -15,10 +16,10 @@ class BoardScreen extends ConsumerWidget {
   const BoardScreen({super.key});
 
   static const _cols = [
-    (quad: 1, label: 'Q1 · Do Now',    color: KaalColors.q1),
-    (quad: 2, label: 'Q2 · Schedule',  color: KaalColors.q2),
-    (quad: 3, label: 'Q3 · Delegate',  color: KaalColors.q3),
-    (quad: 4, label: 'Q4 · Eliminate', color: KaalColors.q4),
+    (quad: 1, color: KaalColors.q1),
+    (quad: 2, color: KaalColors.q2),
+    (quad: 3, color: KaalColors.q3),
+    (quad: 4, color: KaalColors.q4),
   ];
 
   @override
@@ -65,7 +66,7 @@ class BoardScreen extends ConsumerWidget {
               children: [
                 for (int i = 0; i < _cols.length; i++)
                   _BoardColumn(
-                    label: _cols[i].label,
+                    label: context.quadLabel(_cols[i].quad),
                     color: _cols[i].color,
                     tasks: tasksByQuad[i],
                     colors: colors,

@@ -20,6 +20,8 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		D7A1000000000000000000B1 /* DtnWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A1 /* DtnWidget.swift */; };
 		D7A1000000000000000000B2 /* DtnWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A4 /* DtnWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D7A1000000000000000000B3 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
+		D7A1000000000000000000B4 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -93,6 +95,7 @@
 		D7A1000000000000000000A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D7A1000000000000000000A3 /* DtnWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DtnWidget.entitlements; sourceTree = "<group>"; };
 		D7A1000000000000000000A4 /* DtnWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DtnWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D7A1000000000000000000A5 /* WidgetActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetActions.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -208,6 +211,7 @@
 			isa = PBXGroup;
 			children = (
 				D7A1000000000000000000A1 /* DtnWidget.swift */,
+				D7A1000000000000000000A5 /* WidgetActions.swift */,
 				D7A1000000000000000000A2 /* Info.plist */,
 				D7A1000000000000000000A3 /* DtnWidget.entitlements */,
 			);
@@ -466,6 +470,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
+				D7A1000000000000000000B4 /* WidgetActions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -474,6 +479,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D7A1000000000000000000B1 /* DtnWidget.swift in Sources */,
+				D7A1000000000000000000B3 /* WidgetActions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

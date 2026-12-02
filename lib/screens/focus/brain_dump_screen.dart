@@ -13,6 +13,7 @@ import '../../services/ai_service.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 
 class BrainDumpScreen extends ConsumerStatefulWidget {
@@ -736,10 +737,10 @@ class _QuadCard extends StatelessWidget {
   const _QuadCard({required this.quadKey, required this.items, required this.colors});
 
   static const _meta = {
-    'q1': ('Do Now',    Color(0xFFFF453A), Color(0x1FFF453A), Color(0x40FF453A)),
-    'q2': ('Schedule',  Color(0xFF0A84FF), Color(0x1F0A84FF), Color(0x400A84FF)),
-    'q3': ('Delegate',  Color(0xFFFF9F0A), Color(0x1FFF9F0A), Color(0x40FF9F0A)),
-    'q4': ('Eliminate', Color(0xFF8E8E93), Color(0x1F8E8E93), Color(0x408E8E93)),
+    'q1': (Color(0xFFFF453A), Color(0x1FFF453A), Color(0x40FF453A)),
+    'q2': (Color(0xFF0A84FF), Color(0x1F0A84FF), Color(0x400A84FF)),
+    'q3': (Color(0xFFFF9F0A), Color(0x1FFF9F0A), Color(0x40FF9F0A)),
+    'q4': (Color(0xFF8E8E93), Color(0x1F8E8E93), Color(0x408E8E93)),
   };
 
   @override
@@ -749,9 +750,9 @@ class _QuadCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: m.$3,
+        color: m.$2,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(width: 0.5, color: m.$4),
+        border: Border.all(width: 0.5, color: m.$3),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -759,25 +760,25 @@ class _QuadCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
             child: Text(
-              '${quadKey.toUpperCase()} — ${context.tr(m.$1)}',
+              '${quadKey.toUpperCase()} — ${context.quadName(int.parse(quadKey[1]))}',
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
-                color: colors.textOrPlain(m.$2),
+                color: colors.textOrPlain(m.$1),
                 height: 1,
               ),
             ),
           ),
           for (int i = 0; i < items.length; i++) ...[
-            Divider(height: 0.5, thickness: 0.5, color: m.$4),
+            Divider(height: 0.5, thickness: 0.5, color: m.$3),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: Row(
                 children: [
                   Container(width: 5, height: 5,
-                      decoration: BoxDecoration(color: m.$2, shape: BoxShape.circle)),
+                      decoration: BoxDecoration(color: m.$1, shape: BoxShape.circle)),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(items[i],

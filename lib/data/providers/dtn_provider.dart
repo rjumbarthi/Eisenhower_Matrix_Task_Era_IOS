@@ -22,16 +22,19 @@ List<Task> sortDtn(List<Task> tasks, {bool useScore = true}) {
 /// (cleared on app restart).
 final dtnSkipProvider = StateProvider<Set<int>>((ref) => <int>{});
 
-/// The single current "Do The Next" task (top of Q1–Q3 by priority), or null.
-final dtnTaskProvider = Provider<Task?>((ref) {
+/// Active Q1–Q3 tasks in "Do The Next" order (also feeds the iOS widgets).
+final dtnListProvider = Provider<List<Task>>((ref) {
   final q1 = ref.watch(quadrantTasksProvider(1)).valueOrNull ?? const [];
   final q2 = ref.watch(quadrantTasksProvider(2)).valueOrNull ?? const [];
   final q3 = ref.watch(quadrantTasksProvider(3)).valueOrNull ?? const [];
   final useScore = ref.watch(kaalSettingsProvider.select((s) => s.sw('scoreRec')));
   final skipped = ref.watch(dtnSkipProvider);
 
-  final sorted = sortDtn([...q1, ...q2, ...q3], useScore: useScore)
+  return sortDtn([...q1, ...q2, ...q3], useScore: useScore)
       .where((t) => !skipped.contains(t.id))
       .toList();
-  return sorted.isEmpty ? null : sorted.first;
 });
+
+/// The single current "Do The Next" task (top of Q1–Q3 by priority), or null.
+final dtnTaskProvider =
+    Provider<Task?>((ref) => ref.watch(dtnListProvider).firstOrNull);

@@ -32,10 +32,17 @@ const _svgProfile =
     '<circle cx="12" cy="7" r="4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
     '</svg>';
 
+// Line version of the app icon: list, check, calendar and note tiles.
 const _svgTasks =
     '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">'
-    '<polyline points="9 11 12 14 22 4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
-    '<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    '<rect x="1.5" y="1.5" width="10" height="10" rx="2.8" stroke="white" stroke-width="1.4"/>'
+    '<rect x="12.5" y="1.5" width="10" height="10" rx="2.8" stroke="white" stroke-width="1.4"/>'
+    '<rect x="1.5" y="12.5" width="10" height="10" rx="2.8" stroke="white" stroke-width="1.4"/>'
+    '<rect x="12.5" y="12.5" width="10" height="10" rx="2.8" stroke="white" stroke-width="1.4"/>'
+    '<path d="M4.3 4.9h.01M6.4 4.9h2.4M4.3 8.1h.01M6.4 8.1h2.4" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    '<path d="M15.2 6.7l1.7 1.8 3.1-3.7" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    '<path d="M1.8 16h9.4M4.4 19.2h.01M6.5 19.2h.01M8.6 19.2h.01" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    '<path d="M15 15.6h4M15 18h1.6M17.6 19.6l2.2-2.2" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'
     '</svg>';
 
 const _svgHabits =
@@ -245,7 +252,7 @@ class _NavItemState extends State<_NavItem> {
 
   // Focus renders at 26px (slightly larger, matching prototype); others at 20px.
   Widget get _icon {
-    final size   = widget.tab == KaalTab.focus ? 26.0 : 20.0;
+    final size   = switch (widget.tab) { KaalTab.focus => 26.0, KaalTab.tasks => 24.0, _ => 20.0 };
     final filter = ColorFilter.mode(_iconColor, BlendMode.srcIn);
 
     if (widget.tab == KaalTab.focus) {

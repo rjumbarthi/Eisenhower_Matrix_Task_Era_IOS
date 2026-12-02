@@ -13,6 +13,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_motion.dart';
 import '../../theme/kaal_shape.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../theme/kaal_type.dart';
 import '../../data/database.dart' show Task;
 import '../../data/providers/database_provider.dart';
@@ -738,13 +739,11 @@ class _QuadGrid extends ConsumerWidget {
     final q4 = ref.watch(quadrantTasksProvider(4)).valueOrNull ?? [];
     final done = ref.watch(doneTasksProvider).valueOrNull ?? [];
     final settings = ref.watch(kaalSettingsProvider);
-    final useCovey = settings.qnames == 0;
     final quadColorsOn = settings.sw('quadColors');
-    final l = AppL10n.of(context);
-    final action1 = useCovey ? l.doNow : l.urgent;
-    final action2 = useCovey ? l.scheduleLabel : l.important;
-    final action3 = l.delegate;
-    final action4 = useCovey ? l.eliminate : l.drop;
+    final action1 = context.quadName(1);
+    final action2 = context.quadName(2);
+    final action3 = context.quadName(3);
+    final action4 = context.quadName(4);
 
     double prog(List<Task> active, int quad) {
       final d = done.where((t) => t.quadrant == quad).length;

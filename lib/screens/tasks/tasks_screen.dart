@@ -15,6 +15,7 @@ import '../../routing/routes.dart';
 import '../../settings/kaal_settings.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../services/activity_log_service.dart';
 import '../../l10n/app_l10n.dart';
@@ -133,12 +134,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final colors = KaalTheme.of(context).colors;
     final l10n = AppL10n.of(context);
     final settings = ref.watch(kaalSettingsProvider);
-    final useCovey = settings.qnames == 0;
     final showLists = settings.sw('listsGrid');
     final lists = ref.watch(listsProvider).valueOrNull ?? [];
-    final qn = useCovey
-        ? {1: 'Q1 · ${l10n.doNow}', 2: 'Q2 · ${l10n.scheduleLabel}', 3: 'Q3 · ${l10n.delegate}', 4: 'Q4 · ${l10n.eliminate}'}
-        : {1: 'Q1 · ${l10n.urgent}', 2: 'Q2 · ${l10n.important}', 3: 'Q3 · ${l10n.delegate}', 4: 'Q4 · ${l10n.drop}'};
+    final qn = {for (var q = 1; q <= 4; q++) q: context.quadLabel(q)};
 
     final q1 = ref.watch(quadrantTasksProvider(1)).value?.map(_rowToTask).toList() ?? [];
     final q2 = ref.watch(quadrantTasksProvider(2)).value?.map(_rowToTask).toList() ?? [];
@@ -620,13 +618,18 @@ class _QuadSection extends StatelessWidget {
                       decoration: BoxDecoration(color: quadColor, shape: BoxShape.circle),
                     ),
                     SizedBox(width: 7),
-                    GestureDetector(
+                    Flexible(
+                      flex: 3,
+                      child: GestureDetector(
                       onTap: () => context.push('/tasks/quad/$quadKey'),
                       child: Text(
                         name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.textOrPlain(quadColor), height: 1),
                       ),
-                    ),
+                    )),
+                    const EditQuadNamesButton(),
                     if (aiBadge != null) ...[SizedBox(width: 6), aiBadge!],
                     const Spacer(),
                     Text(
@@ -1480,6 +1483,7 @@ class _QuadCard extends StatelessWidget {
                     Expanded(
                       child: Text(name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(quadColor), height: 1), overflow: TextOverflow.ellipsis),
                     ),
+                    const EditQuadNamesButton(),
                     Text('$count', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.textOrPlain(quadColor), height: 1)),
                   ],
                 ),

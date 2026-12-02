@@ -9,6 +9,7 @@ import '../../data/providers/habits_provider.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/goal_link_pickers.dart';
 import '../../l10n/app_l10n.dart';
@@ -465,7 +466,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                     children: List.generate(_quads.length, (i) => GestureDetector(
                       onTap: () => setState(() => _quadIdx = i),
                       child: _Chip(
-                        label: _quads[i].$1,
+                        label: context.quadLabel(i + 1),
                         color: _quads[i].$2,
                         active: _quadIdx == i,
                         colors: colors,

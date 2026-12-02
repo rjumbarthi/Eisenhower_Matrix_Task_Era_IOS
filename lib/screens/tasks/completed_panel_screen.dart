@@ -8,18 +8,12 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 
 // Quadrant → (group label, accent color). Order controls section order.
 const _quadOrder = [1, 2, 3, 4, 0];
-const _quadLabels = {
-  1: 'Q1 · DO NOW',
-  2: 'Q2 · SCHEDULE',
-  3: 'Q3 · DELEGATE',
-  4: 'Q4 · ELIMINATE',
-  0: 'BACKLOG',
-};
 
 Color _qColor(int q) => switch (q) {
       1 => KaalColors.q1,
@@ -144,7 +138,7 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
                       const SizedBox(height: 10),
                       for (final (q, list) in groups) ...[
                         _GroupLabel(
-                            label: _quadLabels[q] ?? 'OTHER',
+                            label: q == 0 ? 'BACKLOG' : context.quadLabel(q).toUpperCase(),
                             color: _qColor(q),
                             colors: colors),
                         const SizedBox(height: 4),

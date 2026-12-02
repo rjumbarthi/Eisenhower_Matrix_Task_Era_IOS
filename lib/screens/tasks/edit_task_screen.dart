@@ -9,6 +9,7 @@ import '../../settings/kaal_settings.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/reminders_section.dart';
 
@@ -22,9 +23,8 @@ class _EditSubtask {
 
 class _QChip {
   final int value;
-  final String label;
   final Color color;
-  const _QChip(this.value, this.label, this.color);
+  const _QChip(this.value, this.color);
 }
 
 class _PChip {
@@ -34,10 +34,10 @@ class _PChip {
 }
 
 const _quads = [
-  _QChip(1, 'Q1 · Do Now',    KaalColors.q1),
-  _QChip(2, 'Q2 · Schedule',  KaalColors.q2),
-  _QChip(3, 'Q3 · Delegate',  KaalColors.q3),
-  _QChip(4, 'Q4 · Eliminate', KaalColors.q4),
+  _QChip(1, KaalColors.q1),
+  _QChip(2, KaalColors.q2),
+  _QChip(3, KaalColors.q3),
+  _QChip(4, KaalColors.q4),
 ];
 
 const _priorities = [
@@ -89,7 +89,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
   bool get _isNew => widget.taskId == null;
   int? get _taskId => int.tryParse(widget.taskId ?? '');
 
-  String get _quadLabel => _quads.firstWhere((q) => q.value == _quad, orElse: () => _quads.first).label;
+  String get _quadLabel => context.quadLabel(_quad);
   Color  get _quadColor => _quads.firstWhere((q) => q.value == _quad, orElse: () => _quads.first).color;
 
   @override
@@ -175,13 +175,13 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
     // Quadrant detection
     if (RegExp(r'\bq1\b|urgent|asap|critical').hasMatch(lower)) {
-      newQuad = 1; parts.add('Q1 Do Now');
+      newQuad = 1; parts.add('Q1 ${context.quadName(1)}');
     } else if (RegExp(r'\bq2\b|schedule|plan|learn|review|study|prepare').hasMatch(lower)) {
-      newQuad = 2; parts.add('Q2 Schedule');
+      newQuad = 2; parts.add('Q2 ${context.quadName(2)}');
     } else if (RegExp(r'\bq3\b|delegate|forward|send|reply|ask').hasMatch(lower)) {
-      newQuad = 3; parts.add('Q3 Delegate');
+      newQuad = 3; parts.add('Q3 ${context.quadName(3)}');
     } else if (RegExp(r'\bq4\b|someday|later|eventually|maybe').hasMatch(lower)) {
-      newQuad = 4; parts.add('Q4 Eliminate');
+      newQuad = 4; parts.add('Q4 ${context.quadName(4)}');
     }
 
     // Priority detection
@@ -701,7 +701,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     spacing: 4, runSpacing: 4,
                     children: _quads.map((q) => GestureDetector(
                       onTap: () => setState(() => _quad = q.value),
-                      child: _HfChip(label: q.label, on: _quad == q.value, onColor: q.color),
+                      child: _HfChip(label: context.quadLabel(q.value), on: _quad == q.value, onColor: q.color),
                     )).toList(),
                   ),
                 ),

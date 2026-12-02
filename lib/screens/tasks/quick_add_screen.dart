@@ -8,6 +8,7 @@ import '../../data/providers/database_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 
 // ── Screen ────────────────────────────────────────────────────────────────────
@@ -144,16 +145,16 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
 
     if (RegExp(r'\bq1\b|urgent|asap|critical').hasMatch(lower)) {
       newQuad = 'q1';
-      parts.add('Q1 Do Now');
+      parts.add('Q1 ${context.quadName(1)}');
     } else if (RegExp(r'\bq2\b|schedule|plan|learn|review|study').hasMatch(lower)) {
       newQuad = 'q2';
-      parts.add('Q2 Schedule');
+      parts.add('Q2 ${context.quadName(2)}');
     } else if (RegExp(r'\bq3\b|delegate|forward|send|reply').hasMatch(lower)) {
       newQuad = 'q3';
-      parts.add('Q3 Delegate');
+      parts.add('Q3 ${context.quadName(3)}');
     } else if (RegExp(r'\bq4\b|someday|later|eventually').hasMatch(lower)) {
       newQuad = 'q4';
-      parts.add('Q4 Eliminate');
+      parts.add('Q4 ${context.quadName(4)}');
     }
 
     if (RegExp(r'\bp1\b|critical|deadline').hasMatch(lower)) {
@@ -188,10 +189,10 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   final List<_Subtask> _subtasks = [];
 
   static const _quads = [
-    ('q1', 'Q1 Do Now',    KaalColors.q1),
-    ('q2', 'Q2 Schedule',  KaalColors.q2),
-    ('q3', 'Q3 Delegate',  KaalColors.q3),
-    ('q4', 'Q4 Eliminate', KaalColors.q4),
+    ('q1', 1, KaalColors.q1),
+    ('q2', 2, KaalColors.q2),
+    ('q3', 3, KaalColors.q3),
+    ('q4', 4, KaalColors.q4),
   ];
 
   static const _priorities = [
@@ -326,7 +327,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                   spacing: 4, runSpacing: 4,
                   children: _quads.map((q) => GestureDetector(
                     onTap: () => setState(() => _quad = q.$1),
-                    child: _HfChip(label: q.$2, on: _quad == q.$1, onColor: q.$3),
+                    child: _HfChip(label: 'Q${q.$2} ${context.quadName(q.$2)}', on: _quad == q.$1, onColor: q.$3),
                   )).toList(),
                 ),
                 SizedBox(height: 10),

@@ -28,6 +28,7 @@ import '../../widgets/support_chat_panel.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 
 // ── SVG icon strings ──────────────────────────────────────────────────────────
 
@@ -871,6 +872,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _VtRow(label: AppL10n.of(context).quadrantNames, options: qnames, selected: s.qnames, colors: colors,
                 onTap: n.setQnames),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showEditQuadNames(context),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(context.tr('Edit quadrant names'),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1)),
+                  ),
+                  Icon(Icons.edit_outlined, size: 14, color: colors.ink3),
+                ]),
+              ),
+            ),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _SwRow(settingKey: 'quadColors', label: AppL10n.of(context).quadBgColors, colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),

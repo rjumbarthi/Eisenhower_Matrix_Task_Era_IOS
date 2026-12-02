@@ -14,6 +14,7 @@ import '../../l10n/app_l10n.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/quad_names.dart';
 import '../../services/activity_log_service.dart';
 import '../../services/ai_service.dart';
 import '../../data/providers/ai_access_provider.dart';
@@ -174,7 +175,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   bool       _pinned    = false;
   final Set<int> _selLabels  = {0}; // #idea
 
-  static const _quads  = ['Q1 · Do Now', 'Q2 · Schedule', 'Q3 · Delegate', 'Q4 · Eliminate', 'None'];
   static const _quadColors = [KaalColors.q1, KaalColors.q2, KaalColors.q3, KaalColors.q4, Color(0xFF8E8E93)];
   static const _labels = ['#idea', '#meeting', '#research', '#journal', '#braindump', '+ New'];
 
@@ -291,9 +291,9 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 child: Wrap(
                   spacing: 5, runSpacing: 5,
                   children: [
-                    for (int i = 0; i < _quads.length; i++)
+                    for (int i = 0; i < _quadColors.length; i++)
                       _ColorChip(
-                        label: _quads[i],
+                        label: i < 4 ? context.quadLabel(i + 1) : context.tr('None'),
                         selected: _quadIdx == i,
                         activeColor: _quadColors[i],
                         colors: colors,

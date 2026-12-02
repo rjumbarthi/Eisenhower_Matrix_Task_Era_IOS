@@ -3,6 +3,8 @@
 // Looked up by AppStrings.tr / context.tr. Keys must match the English source
 // text exactly; a missing key simply shows English.
 const Map<String, List<String>> uiStrings = {
+  "Edit quadrant names": ["象限名を編集","Quadrantennamen bearbeiten","사분면 이름 편집","Modifier les noms des quadrants","编辑象限名称","Editar nombres de cuadrantes","Editar nomes dos quadrantes","Modifica nomi dei quadranti","Kwadrantnamen bewerken","تعديل أسماء الأرباع"],
+  "Reset": ["リセット","Zurücksetzen","초기화","Réinitialiser","重置","Restablecer","Redefinir","Reimposta","Resetten","إعادة تعيين"],
   // ── Settings: About & legal ─────────────────────────────────────────────
   "About & Legal": ["概要と法的情報","Info & Rechtliches","정보 및 법적 고지","À propos et mentions légales","关于与法律","Acerca de y legal","Sobre e jurídico","Info e note legali","Over & juridisch","حول والشؤون القانونية"],
   "About TaskEra": ["TaskEraについて","Über TaskEra","TaskEra 정보","À propos de TaskEra","关于 TaskEra","Acerca de TaskEra","Sobre o TaskEra","Info su TaskEra","Over TaskEra","حول TaskEra"],

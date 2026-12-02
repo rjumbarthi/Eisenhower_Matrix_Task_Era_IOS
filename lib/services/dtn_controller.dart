@@ -38,6 +38,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
     };
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _consumePending();
+      Future.delayed(const Duration(seconds: 1), _consumeWidgetActions);
       _sync();
     });
   }
@@ -55,11 +56,40 @@ class _DtnControllerState extends ConsumerState<DtnController>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _consumePending();
+      // A widget button that opens the app can queue its action just after resume.
+      Future.delayed(const Duration(seconds: 1), _consumeWidgetActions);
       _sync();
     } else if (state == AppLifecycleState.paused) {
       // Remember we were just foregrounded, so a quick reopen after Android
       // kills us in the background skips the quote splash (feels like a resume).
       AppLaunchPrefs.recordActive(ref.read(sharedPreferencesProvider));
+    }
+  }
+
+  // Apply buttons tapped on the iOS widgets (Done / Start / Add).
+  Future<void> _consumeWidgetActions() async {
+    if (!mounted) return;
+    final actions = await DtnWidgetBridge.takeActions();
+    if (!mounted || actions.isEmpty) return;
+    final db = ref.read(appDatabaseProvider);
+    for (final (action, id) in actions) {
+      switch (action) {
+        case 'done':
+          await db.tasksDao.toggleDone(id, true);
+          if (!mounted) return;
+          if (ref.read(pomodoroProvider).taskId == id) {
+            ref.read(pomodoroProvider.notifier).reset();
+          }
+        case 'start':
+          final task = await db.tasksDao.getTask(id);
+          if (!mounted) return;
+          if (task == null || task.isDone) continue;
+          ref.read(pomodoroProvider.notifier)
+              .start(id, (task.timeAllocatedMin ?? 25) * 60);
+          widget.router.go('/tasks/taskdetail/$id');
+        case 'add':
+          widget.router.go('/tasks/quickadd');
+      }
     }
   }
 
@@ -69,6 +99,9 @@ class _DtnControllerState extends ConsumerState<DtnController>
     // while the app was closed — the live provider's in-memory state would
     // otherwise be stale until this runs.
     ref.read(pomodoroProvider.notifier).refreshFromDisk();
+
+    await _consumeWidgetActions();
+    if (!mounted) return;
 
     // Foreground action (app was open when the button was tapped).
     final action = NotificationService.consumePendingDtnAction();
@@ -132,9 +165,15 @@ class _DtnControllerState extends ConsumerState<DtnController>
         paused: pomo.taskId == task.id && !pomo.running && pomo.elapsedSecAtPause > 0,
         lockScreen: ref.read(kaalSettingsProvider).sw('dtnLockScreen'),
       );
-      await DtnWidgetBridge.update(title: task.title, meta: 'Q${task.quadrant}');
     } else {
       await svc.cancelDtn();
+    }
+    if (!mounted) return;
+    // The widget is independent of the notification setting.
+    if (task != null) {
+      await DtnWidgetBridge.update(
+          title: task.title, meta: 'Q${task.quadrant}', tasks: ref.read(dtnListProvider));
+    } else {
       await DtnWidgetBridge.clear();
     }
   }
@@ -144,7 +183,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
     // Refresh the card whenever the top task changes, the setting flips, or
     // the Pomodoro session's running state changes (so the Start/Pause button
     // on the card stays in sync with what the Timer screen is doing).
-    ref.listen<Task?>(dtnTaskProvider, (_, _) => _sync());
+    ref.listen<List<Task>>(dtnListProvider, (_, _) => _sync());
     ref.listen<bool>(
       kaalSettingsProvider.select((s) => s.sw('dtnNotif')),
       (_, _) => _sync(),
