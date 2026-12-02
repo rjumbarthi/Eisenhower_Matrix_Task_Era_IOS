@@ -1,7 +1,7 @@
 name: TaskEra macOS — App Store
 
 # Builds, signs and uploads the macOS app to App Store Connect (TestFlight).
-# Runs only in the kaal_app_IOS repo, which holds the Apple secrets.
+# Runs only in the Eisenhower_Matrix_Task_Era_IOS repo, which holds the Apple secrets.
 # Reuses the iOS secrets/vars:
 #   APPSTORE_CERTIFICATES_FILE_BASE64 / _PASSWORD  Apple Distribution .p12
 #   APPSTORE_API_PRIVATE_KEY + vars APPSTORE_API_KEY_ID / APPSTORE_ISSUER_ID
@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   build:
-    if: github.repository == 'rjumbarthi/kaal_app_IOS'
+    if: github.repository == 'rjumbarthi/Eisenhower_Matrix_Task_Era_IOS'
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -60,7 +60,7 @@ jobs:
           keychain initialize
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --platform MAC_OS --type MAC_APP_STORE \
-            --certificate-key=@file:"$KEY" --create
+            --certificate-key=@file:"$KEY" --create --strict-match-identifier
           INST="--type MAC_INSTALLER_DISTRIBUTION --certificate-key=@file:$KEY"
           if [ "$(app-store-connect certificates list $INST --json | jq length)" = 0 ]; then
             app-store-connect certificates create $INST --save

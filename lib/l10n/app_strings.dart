@@ -106,7 +106,7 @@ class AppStrings {
   String get numberFontStyle    => 'Number style';
 
   // ── Focus dashboard ─────────────────────────────────────────────────────────
-  String get doThisNow          => _t(['DO THIS NOW','今すぐやれ','JETZT TUN','지금 하세요','FAITES CECI','现在就做','HAZ ESTO AHORA','FAÇA AGORA','FAI ORA','DOE DIT NU','افعل الآن']);
+  String get doThisNow          => _t(['DO THIS TASK NOW','今すぐこのタスクを','DIESE AUFGABE JETZT','지금 이 작업을 하세요','FAITES CETTE TÂCHE','现在就做这个任务','HAZ ESTA TAREA AHORA','FAÇA ESTA TAREFA AGORA','FAI QUESTO COMPITO ORA','DOE DEZE TAAK NU','نفّذ هذه المهمة الآن']);
   String get noTasksDueToday    => _t(['No tasks due today','今日の期限タスクなし','Heute keine Aufgaben','오늘 마감 작업 없음',"Pas de tâches aujourd'hui",'今天没有到期任务','Sin tareas para hoy','Nenhuma tarefa para hoje','Nessuna attività per oggi','Geen taken voor vandaag','لا مهام اليوم']);
   String get noGoalsTapAdd      => _t(['No goals yet — tap to add','目標なし — タップして追加','Noch keine Ziele — tippen','목표 없음 — 탭하여 추가',"Pas d'objectifs — appuyez",'还没有目标 — 点击添加','Sin metas — toca para añadir','Sem metas — toque para adicionar','Nessun obiettivo — tocca','Geen doelen — tik om toe te voegen','لا أهداف — اضغط للإضافة']);
   String get active             => _t(['Active','アクティブ','Aktiv','활성','Actif','活跃','Activo','Ativo','Attivo','Actief','نشط']);

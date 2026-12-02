@@ -160,7 +160,7 @@ class PurchaseService {
       final res = await Supabase.instance.client.functions.invoke(
         'validate-purchase',
         body: {
-          'platform': Platform.isIOS ? 'ios' : 'android',
+          'platform': (Platform.isIOS || Platform.isMacOS) ? 'ios' : 'android',
           'productId': p.productID,
           'token': p.verificationData.serverVerificationData,
           'bundleId': AppConfig.bundleId,

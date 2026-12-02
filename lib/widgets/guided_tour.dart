@@ -47,23 +47,24 @@ bool maybeShowGuidedTour(BuildContext context, SharedPreferences prefs) {
   return true;
 }
 
-Future<void> showGuidedTour(BuildContext context) => showModalBottomSheet(
+Future<void> showGuidedTour(BuildContext context, {int start = 0}) => showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: const Color(0x8C000000),
-      builder: (_) => _TourSheet(hostContext: context),
+      builder: (_) => _TourSheet(hostContext: context, start: start),
     );
 
 class _TourSheet extends StatefulWidget {
   final BuildContext hostContext; // for navigating after the sheet closes
-  const _TourSheet({required this.hostContext});
+  final int start;
+  const _TourSheet({required this.hostContext, required this.start});
   @override
   State<_TourSheet> createState() => _TourSheetState();
 }
 
 class _TourSheetState extends State<_TourSheet> {
-  int _i = 0;
+  late int _i = widget.start;
 
   @override
   Widget build(BuildContext context) {
@@ -118,9 +119,13 @@ class _TourSheetState extends State<_TourSheet> {
                 ),
               const Spacer(),
               if (step.route != null)
-                _Btn(context.tr('Show me'), filled: false, onTap: () {
+                _Btn(context.tr('Show me'), filled: false, onTap: () async {
+                  // Resume the tour on the next step once the user comes back,
+                  // so "Show me" doesn't silently end it.
+                  final host = widget.hostContext, next = _i + 1;
                   close();
-                  widget.hostContext.push(step.route!);
+                  await host.push(step.route!);
+                  if (host.mounted && next < _steps.length) showGuidedTour(host, start: next);
                 }),
               const SizedBox(width: 8),
               _Btn(last ? context.tr('Get started') : context.tr('Next'), filled: true,
