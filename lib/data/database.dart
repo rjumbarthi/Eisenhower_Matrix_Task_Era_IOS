@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../services/review_prompt_service.dart';
 import 'db_connection.dart';
+import 'sync_store.dart';
 import 'tables/tasks_table.dart';
 import 'tables/habits_table.dart';
 import 'tables/goals_table.dart';
@@ -635,7 +636,7 @@ class DatabasesDao extends DatabaseAccessor<AppDatabase> with _$DatabasesDaoMixi
   daos: [TasksDao, HabitsDao, GoalsDao, NotesDao, CalendarDao, ListsDao, FocusDao, DatabasesDao],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(openDatabaseConnection());
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? openDatabaseConnection());
 
   // Returns a live stream of Task rows linked to a goal.
   Stream<List<Task>> watchLinkedTasks(int goalId) {
@@ -682,6 +683,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     // Fresh install: create all tables at current schema, skip onUpgrade entirely.
     onCreate: (m) => m.createAll(),
+    beforeOpen: (_) => SyncStore.install(this),
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(tasks, tasks.priority);

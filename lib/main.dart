@@ -319,6 +319,17 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // Pull the server Pro entitlement (Razorpay webhook / store validators) when
     // a session was restored on launch.
     refreshProEntitlement(ref);
+    _sync(); // a restored session fires no signedIn event
+  }
+
+  void _sync() {
+    final sync = ref.read(syncServiceProvider)..startRealtime();
+    unawaited(sync.syncAll());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _sync();
   }
 
   @override
