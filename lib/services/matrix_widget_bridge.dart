@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
-import '../data/database.dart' show CalendarEvent, Habit, HabitLog, Task;
+import '../data/database.dart' show CalendarEvent, CustomList, CustomListItem, Habit, HabitLog, Task;
 import '../data/providers/conflicts_provider.dart' show parseSlot;
 
 const _cap = 300;
@@ -21,6 +21,8 @@ Map<String, dynamic> buildWidgetBoard({
   required List<Habit> habits,
   required List<HabitLog> weekLogs,
   required Map<String, dynamic> look,
+  List<CustomList> lists = const [],
+  List<CustomListItem> listItems = const [],
   required DateTime now,
 }) {
   final today = DateTime(now.year, now.month, now.day);
@@ -80,6 +82,18 @@ Map<String, dynamic> buildWidgetBoard({
     'habitDate': widgetDayKey(now),
     'habitDays': {for (final l in weekLogs) widgetDayKey(l.logDate)}.toList(),
     'look': look,
+    'lists': [
+      for (final l in lists.take(30))
+        {
+          'id': l.id,
+          'title': l.title,
+          'emoji': l.emoji,
+          'items': [
+            for (final i in listItems.where((i) => i.listId == l.id).take(40))
+              {'id': i.id, 'title': i.content, 'done': i.isDone},
+          ],
+        },
+    ],
   };
 }
 
@@ -91,6 +105,7 @@ class MatrixWidgetBridge {
   static const _kinds = [
     'MatrixWidget', 'TaskListWidget', 'QuickAddWidget', 'TodayWidget',
     'WeekWidget', 'MonthWidget', 'YearWidget', 'HabitsWidget', 'QuadWidget',
+    'ChecklistWidget',
   ];
   static String? _last;
 

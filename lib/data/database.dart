@@ -507,6 +507,9 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
         ..orderBy([(i) => OrderingTerm(expression: i.sortOrder)]))
           .watch();
 
+  Stream<List<CustomListItem>> watchAllItems() =>
+      (select(customListItems)..orderBy([(i) => OrderingTerm(expression: i.sortOrder)])).watch();
+
   Future<int> createList(CustomListsCompanion entry) =>
       into(customLists).insert(entry);
 

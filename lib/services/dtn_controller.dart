@@ -6,6 +6,7 @@ import '../data/database.dart' show CalendarEvent, Task;
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/database_provider.dart';
 import '../data/providers/habits_provider.dart';
+import '../data/providers/lists_provider.dart';
 import '../data/providers/dtn_provider.dart';
 import '../data/providers/pomodoro_provider.dart';
 import '../data/providers/tasks_provider.dart';
@@ -105,6 +106,9 @@ class _DtnControllerState extends ConsumerState<DtnController>
           ref.read(pomodoroProvider.notifier)
               .start(id, (task.timeAllocatedMin ?? 25) * 60);
           widget.router.go('/tasks/taskdetail/$id');
+        case 'ldone' || 'lundone':
+          await db.listsDao.toggleItem(id, action == 'ldone');
+          if (!mounted) return;
         case 'undone':
           await db.tasksDao.toggleDone(id, false);
           if (!mounted) return;
@@ -187,6 +191,8 @@ class _DtnControllerState extends ConsumerState<DtnController>
       events: ref.read(calendarEventsProvider).valueOrNull ?? const [],
       quadNames: [for (var q = 1; q <= 4; q++) context.quadName(q)],
       habits: habits,
+      lists: ref.read(listsProvider).valueOrNull ?? const [],
+      listItems: ref.read(allListItemsProvider).valueOrNull ?? const [],
       weekLogs: logs,
       look: {
         'theme': ref.read(kaalSettingsProvider).theme,
@@ -239,6 +245,8 @@ class _DtnControllerState extends ConsumerState<DtnController>
     if (MatrixWidgetBridge.supported) {
       ref.listen<AsyncValue<List<Task>>>(allTasksProvider, (_, _) => _syncBoard());
       ref.listen(habitsProvider, (_, _) => _syncBoard());
+      ref.listen(listsProvider, (_, _) => _syncBoard());
+      ref.listen(allListItemsProvider, (_, _) => _syncBoard());
       ref.listen<AsyncValue<List<CalendarEvent>>>(
           calendarEventsProvider, (_, _) => _syncBoard());
       ref.listen(

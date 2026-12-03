@@ -33,6 +33,7 @@ void showAddReminderSheet(
   WidgetRef ref, {
   String? initialLabel,
   bool initialAlarm = false,
+  ReminderRepeat initialRepeat = ReminderRepeat.none,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -42,6 +43,7 @@ void showAddReminderSheet(
     builder: (_) => _AddReminderSheet(
       initialLabel: initialLabel,
       initialAlarm: initialAlarm,
+      initialRepeat: initialRepeat,
       onSave: (r) => ref.read(remindersProvider.notifier).add(r),
     ),
   );
@@ -213,10 +215,12 @@ class _AddReminderSheet extends StatefulWidget {
   final ValueChanged<Reminder> onSave;
   final String? initialLabel;
   final bool initialAlarm;
+  final ReminderRepeat initialRepeat;
   const _AddReminderSheet({
     required this.onSave,
     this.initialLabel,
     this.initialAlarm = false,
+    this.initialRepeat = ReminderRepeat.none,
   });
 
   @override
@@ -227,7 +231,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
   late final _ctrl = TextEditingController(text: widget.initialLabel ?? '');
   late DateTime _when = _defaultWhen();
   late bool _isAlarm = widget.initialAlarm;
-  ReminderRepeat _repeat = ReminderRepeat.none;
+  late ReminderRepeat _repeat = widget.initialRepeat;
 
   static DateTime _defaultWhen() {
     final n = DateTime.now().add(const Duration(hours: 1));

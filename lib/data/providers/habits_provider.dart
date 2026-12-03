@@ -48,3 +48,9 @@ final allHabitLogsInRangeProvider =
   final (from, to) = args;
   return ref.watch(appDatabaseProvider).habitsDao.watchAllLogsInRange(from, to);
 });
+
+/// Longest current streak, from the "14d" labels.
+int maxStreakDays(List<Habit> habits) => habits.fold(0, (best, h) {
+      final n = int.tryParse(RegExp(r'\d+').firstMatch(h.streakLabel)?[0] ?? '') ?? 0;
+      return n > best ? n : best;
+    });

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/database.dart' show CalendarEvent;
@@ -47,8 +46,6 @@ class _Slot {
 }
 
 
-const _monthNames = ['', 'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'];
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
@@ -60,20 +57,11 @@ class CalendarScreen extends ConsumerStatefulWidget {
 }
 
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
-  late int  _year;
-  late int  _month;
-  bool _monthView = true;
-  late int  _selected;
-
   Timer? _autoSync;
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _year     = now.year;
-    _month    = now.month;
-    _selected = now.day;
     // While the calendar is open, auto-sync every 5 minutes.
     _autoSync = Timer.periodic(const Duration(minutes: 5), (_) {
       if (mounted) _refresh();
@@ -91,40 +79,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ref.read(appleCalendarProvider.notifier).refresh(),
       ]);
 
-  void _prev() => setState(() {
-    if (!_monthView) {
-      final dt = DateTime(_year, _month, _selected).subtract(const Duration(days: 7));
-      _year = dt.year; _month = dt.month; _selected = dt.day;
-    } else {
-      if (_month == 1) { _month = 12; _year--; } else { _month--; }
-    }
-  });
-
-  void _next() => setState(() {
-    if (!_monthView) {
-      final dt = DateTime(_year, _month, _selected).add(const Duration(days: 7));
-      _year = dt.year; _month = dt.month; _selected = dt.day;
-    } else {
-      if (_month == 12) { _month = 1; _year++; } else { _month++; }
-    }
-  });
-
-  void _today() {
-    final now = DateTime.now();
-    setState(() { _year = now.year; _month = now.month; _selected = now.day; });
-  }
-
-  int get _todayDay {
-    final now = DateTime.now();
-    return (_year == now.year && _month == now.month) ? now.day : -1;
-  }
-
   // Compute per-day dot map from real events for the current month.
-  Map<int, List<Color>> _computeDots(List<CalendarEvent> events) {
+  Map<int, List<Color>> _computeDots(List<CalendarEvent> events, DateTime month) {
     final map = <int, List<Color>>{};
     for (final e in events) {
       final d = e.eventDate;
-      if (d == null || d.year != _year || d.month != _month) continue;
+      if (d == null || d.year != month.year || d.month != month.month) continue;
       map.putIfAbsent(d.day, () => []);
       final c = Color(e.colorValue);
       if (!map[d.day]!.contains(c)) map[d.day]!.add(c);
@@ -135,9 +95,42 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
+    final view = ref.watch(calendarViewProvider);
+    void select(DateTime d) =>
+        ref.read(calendarViewProvider.notifier).state = view.copyWith(day: d);
     final allEvents = ref.watch(calendarEventsProvider).valueOrNull ?? [];
-    final dots = _computeDots(allEvents);
-    final selectedDate = DateTime(_year, _month, _selected);
+    final selectedDate = DateUtils.dateOnly(view.day);
+    final dots = _computeDots(allEvents, view.day);
+    final now = DateTime.now();
+    // Event titles per day, when expanded.
+    final titles = <DateTime, List<CalendarEvent>>{};
+    if (view.expanded) {
+      for (final e in ref.watch(calendarViewEventsProvider)) {
+        titles.putIfAbsent(DateUtils.dateOnly(e.eventDate ?? now), () => []).add(e);
+      }
+      for (final l in titles.values) {
+        l.sort((a, b) => (parseSlot(a.timeSlot, now) ?? DateTime(2000))
+            .compareTo(parseSlot(b.timeSlot, now) ?? DateTime(2000)));
+      }
+    }
+    final grid = view.month
+        ? _CalGrid(
+            year: view.day.year, month: view.day.month,
+            todayDay: view.day.year == now.year && view.day.month == now.month ? now.day : -1,
+            selected: view.day.day,
+            dots: dots,
+            titles: titles,
+            colors: colors,
+            onTap: (d) => select(DateTime(view.day.year, view.day.month, d)),
+          )
+        : _WeekStrip(
+            selected: selectedDate,
+            today: now,
+            allEvents: allEvents,
+            titles: titles,
+            colors: colors,
+            onTap: select,
+          );
     final dayEvents = ref.watch(calendarEventsForDayProvider(selectedDate));
 
     // Live scheduling-conflict count (tasks + events), shared with the
@@ -149,32 +142,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _MonthNav(
-              year: _year, month: _month, monthView: _monthView,
-              colors: colors,
-              onPrev: _prev, onNext: _next, onToday: _today,
-              onToggle: (v) => setState(() => _monthView = v),
-              onConnections: () => context.push(KaalRoutes.calSync),
-            ),
             _WeekdayRow(colors: colors),
-            if (_monthView)
-              _CalGrid(
-                year: _year, month: _month,
-                todayDay: _todayDay, selected: _selected,
-                dots: dots,
-                colors: colors,
-                onTap: (d) => setState(() => _selected = d),
-              )
-            else
-              _WeekStrip(
-                selected: selectedDate,
-                today: DateTime.now(),
-                allEvents: allEvents,
-                colors: colors,
-                onTap: (dt) => setState(() {
-                  _year = dt.year; _month = dt.month; _selected = dt.day;
-                }),
-              ),
+            if (!view.expanded) grid,
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _refresh,
@@ -184,6 +153,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(0, 6, 0, 16),
                   children: [
+                    if (view.expanded) grid, // can be taller than the screen
                     _WeekInsightBanner(colors: colors),
                     SizedBox(height: 7),
                     _DayCard(
@@ -222,140 +192,36 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 }
 
-// ── Month nav row ─────────────────────────────────────────────────────────────
+// ── Event titles in an expanded day cell ──────────────────────────────────────
 
-class _MonthNav extends StatelessWidget {
-  final int year;
-  final int month;
-  final bool monthView;
-  final KaalColors colors;
-  final VoidCallback onPrev;
-  final VoidCallback onNext;
-  final VoidCallback onToday;
-  final VoidCallback onConnections;
-  final ValueChanged<bool> onToggle;
-
-  const _MonthNav({
-    required this.year, required this.month, required this.monthView,
-    required this.colors, required this.onPrev, required this.onNext,
-    required this.onToday, required this.onConnections, required this.onToggle,
-  });
-
-  static const _chevL = '<svg width="8" height="8" viewBox="0 0 22 22" fill="none" '
-      'stroke="white" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>';
-  static const _chevR = '<svg width="8" height="8" viewBox="0 0 22 22" fill="none" '
-      'stroke="white" stroke-width="2" stroke-linecap="round"><path d="M7 4l6 6-6 6"/></svg>';
+class _CellEvents extends StatelessWidget {
+  final List<CalendarEvent> events;
+  final int rows;
+  const _CellEvents({required this.events, required this.rows});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
-      child: Row(
-        children: [
-          _NavCircle(svg: _chevL, colors: colors, onTap: onPrev),
-          SizedBox(width: 5),
-          SizedBox(
-            width: 90,
-            child: Text(
-              '${_monthNames[month]} $year',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.ink, height: 1),
-            ),
+    final t = KaalTheme.of(context);
+    final shown = events.length > rows ? rows - 1 : events.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final e in events.take(shown))
+        Container(
+          margin: const EdgeInsets.fromLTRB(1, 1, 1, 0),
+          padding: const EdgeInsets.fromLTRB(3, 2, 2, 2),
+          decoration: BoxDecoration(
+            color: Color(e.colorValue).withAlpha(0x26),
+            borderRadius: BorderRadius.circular(3),
           ),
-          SizedBox(width: 5),
-          _NavCircle(svg: _chevR, colors: colors, onTap: onNext),
-          SizedBox(width: 5),
-          GestureDetector(
-            onTap: onToday,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
-              decoration: BoxDecoration(
-                color: KaalColors.accBg,
-                borderRadius: BorderRadius.circular(5),
-                border: Border.all(width: 0.5, color: const Color(0x400A84FF)),
-              ),
-              child: Text(AppL10n.of(context).today,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
-            ),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: onConnections,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(5),
-                border: Border.all(width: 0.5, color: colors.bdr),
-              ),
-              child: Text(AppL10n.of(context).connections, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
-            ),
-          ),
-          SizedBox(width: 5),
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(7),
-              border: Border.all(width: 0.5, color: colors.bdr),
-            ),
-            child: Row(
-              children: [
-                _ViewBtn(label: 'Month', active: monthView,  colors: colors, onTap: () => onToggle(true)),
-                SizedBox(width: 1),
-                _ViewBtn(label: 'Week',  active: !monthView, colors: colors, onTap: () => onToggle(false)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NavCircle extends StatelessWidget {
-  final String svg;
-  final KaalColors colors;
-  final VoidCallback onTap;
-  const _NavCircle({required this.svg, required this.colors, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 22, height: 22,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.transparent, border: Border.all(width: 0.5, color: colors.bdr)),
-        child: Center(child: SvgPicture.string(svg, width: 8, height: 8,
-            colorFilter: ColorFilter.mode(colors.ink2, BlendMode.srcIn))),
-      ),
-    );
-  }
-}
-
-class _ViewBtn extends StatelessWidget {
-  final String label;
-  final bool active;
-  final KaalColors colors;
-  final VoidCallback onTap;
-  const _ViewBtn({required this.label, required this.active, required this.colors, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
-        decoration: BoxDecoration(
-          color: active ? KaalColors.acc : Colors.transparent,
-          borderRadius: BorderRadius.circular(5),
+          child: Text(e.title, maxLines: 1, overflow: TextOverflow.clip, softWrap: false,
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: 8.5, color: t.colors.ink, height: 1.1)),
         ),
-        child: Text(label, style: TextStyle(
-          fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600,
-          color: active ? Colors.white : colors.ink3, height: 1,
-        )),
-      ),
-    );
+      if (events.length > shown)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text('+${events.length - shown}', textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: 8.5, color: t.colors.ink3, height: 1)),
+        ),
+    ]);
   }
 }
 
@@ -388,12 +254,13 @@ class _WeekStrip extends StatelessWidget {
   final DateTime selected;
   final DateTime today;
   final List<CalendarEvent> allEvents;
+  final Map<DateTime, List<CalendarEvent>> titles;
   final KaalColors colors;
   final ValueChanged<DateTime> onTap;
 
   const _WeekStrip({
     required this.selected, required this.today,
-    required this.allEvents, required this.colors, required this.onTap,
+    required this.allEvents, required this.titles, required this.colors, required this.onTap,
   });
 
   @override
@@ -404,8 +271,9 @@ class _WeekStrip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: List.generate(7, (i) {
-          final day        = sunday.add(Duration(days: i));
+          final day        = DateTime(sunday.year, sunday.month, sunday.day + i);
           final isToday    = day.year == today.year && day.month == today.month && day.day == today.day;
           final isSelected = day.year == selected.year && day.month == selected.month && day.day == selected.day;
           final dayDots    = allEvents.where((e) {
@@ -415,8 +283,10 @@ class _WeekStrip extends StatelessWidget {
 
           return Expanded(
             child: GestureDetector(
-              onTap: () => onTap(day),
-              child: SizedBox(
+              behavior: HitTestBehavior.opaque,
+            onTap: () => onTap(day),
+              child: Column(children: [
+SizedBox(
                 height: 28,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -452,6 +322,8 @@ class _WeekStrip extends StatelessWidget {
                   ],
                 ),
               ),
+_CellEvents(events: titles[day] ?? const [], rows: 6),
+]),
             ),
           );
         }),
@@ -468,12 +340,14 @@ class _CalGrid extends StatelessWidget {
   final int todayDay;
   final int selected;
   final Map<int, List<Color>> dots;
+  final Map<DateTime, List<CalendarEvent>> titles;
   final KaalColors colors;
   final ValueChanged<int> onTap;
 
   const _CalGrid({
     required this.year, required this.month, required this.todayDay,
-    required this.selected, required this.dots, required this.colors, required this.onTap,
+    required this.selected, required this.dots, required this.titles,
+    required this.colors, required this.onTap,
   });
 
   @override
@@ -492,6 +366,7 @@ class _CalGrid extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (int c = 0; c < 7; c++)
                     Expanded(child: _DayCell(
@@ -500,6 +375,7 @@ class _CalGrid extends StatelessWidget {
                       isToday: (r * 7 + c - offset + 1) == todayDay,
                       isSelected: (r * 7 + c - offset + 1) == selected,
                       dots: dots[r * 7 + c - offset + 1] ?? [],
+                      events: titles[DateTime(year, month, r * 7 + c - offset + 1)] ?? const [],
                       colors: colors,
                       onTap: onTap,
                     )),
@@ -518,13 +394,14 @@ class _DayCell extends StatelessWidget {
   final bool isToday;
   final bool isSelected;
   final List<Color> dots;
+  final List<CalendarEvent> events;
   final KaalColors colors;
   final ValueChanged<int> onTap;
 
   const _DayCell({
     required this.day, required this.daysInMonth, required this.isToday,
     required this.isSelected, required this.dots, required this.colors,
-    required this.onTap,
+    required this.events, required this.onTap,
   });
 
   @override
@@ -532,8 +409,10 @@ class _DayCell extends StatelessWidget {
     if (day < 1 || day > daysInMonth) return SizedBox(height: 28);
 
     return GestureDetector(
-      onTap: () => onTap(day),
-      child: SizedBox(
+      behavior: HitTestBehavior.opaque,
+            onTap: () => onTap(day),
+      child: Column(children: [
+SizedBox(
         height: 28,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -569,6 +448,8 @@ class _DayCell extends StatelessWidget {
           ],
         ),
       ),
+_CellEvents(events: events, rows: 3),
+]),
     );
   }
 }

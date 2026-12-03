@@ -17,6 +17,7 @@ struct TaskEraWidgets: WidgetBundle {
         TaskListWidget()
         MatrixWidget()
         if #available(iOS 17.0, *) { QuadWidget() }
+        if #available(iOS 17.0, *) { ChecklistWidget() }
         MoreWidgets().body
     }
 }
@@ -340,12 +341,13 @@ struct MatrixView: View {
 
 struct MatrixWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "MatrixWidget", provider: BoardProvider()) {
-            MatrixView(board: $0.board).chrome($0.board.look)
+        StaticConfiguration(kind: "MatrixWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .matrix, entry: entry) { MatrixView(board: entry.board) }
         }
         .configurationDisplayName("All Quadrants")
         .description("Your four quadrants. Tick tasks off in the large size.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge,
+                            .accessoryRectangular, .accessoryInline])
         .contentMarginsDisabled()
     }
 }
@@ -458,12 +460,13 @@ struct TaskListView: View {
 
 struct TaskListWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TaskListWidget", provider: BoardProvider()) {
-            TaskListView(entry: $0).chrome($0.board.look)
+        StaticConfiguration(kind: "TaskListWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .tasks, entry: entry) { TaskListView(entry: entry) }
         }
         .configurationDisplayName("Tasks")
         .description("Today, active, done and overdue, with your next tasks.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
         .contentMarginsDisabled()
     }
 }
@@ -500,12 +503,13 @@ struct QuickAddView: View {
 
 struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "QuickAddWidget", provider: BoardProvider()) {
-            QuickAddView(board: $0.board).chrome($0.board.look)
+        StaticConfiguration(kind: "QuickAddWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .add, entry: entry) { QuickAddView(board: entry.board) }
         }
         .configurationDisplayName("Quick Add")
         .description("Tap a quadrant to add a task to it.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryCircular])
         .contentMarginsDisabled()
     }
 }
@@ -603,12 +607,13 @@ struct TodayView: View {
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TodayWidget", provider: BoardProvider()) {
-            TodayView(entry: $0).chrome($0.board.look)
+        StaticConfiguration(kind: "TodayWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .today, entry: entry) { TodayView(entry: entry) }
         }
         .configurationDisplayName("Today's Plan")
         .description("Tasks, habits and events for today, in time order.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
         .contentMarginsDisabled()
     }
 }
@@ -713,12 +718,13 @@ struct HabitsView: View {
 
 struct HabitsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "HabitsWidget", provider: BoardProvider()) {
-            HabitsView(entry: $0).chrome($0.board.look)
+        StaticConfiguration(kind: "HabitsWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .habits, entry: entry) { HabitsView(entry: entry) }
         }
         .configurationDisplayName("Habits")
         .description("Check in, and see your streaks and week.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
         .contentMarginsDisabled()
     }
 }
@@ -921,12 +927,13 @@ struct MonthView: View {
 
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "WeekWidget", provider: BoardProvider()) {
-            WeekView(entry: $0).chrome($0.board.look)
+        StaticConfiguration(kind: "WeekWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .calendar, entry: entry) { WeekView(entry: entry) }
         }
         .configurationDisplayName("Calendar Week")
         .description("Your week, with tasks, events and invites to check off.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
         .contentMarginsDisabled()
     }
 }
@@ -1031,12 +1038,13 @@ struct MonthBars: View {
 
 struct YearWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "YearWidget", provider: BoardProvider()) {
-            YearView(entry: $0).chrome($0.board.look)
+        StaticConfiguration(kind: "YearWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .progress, entry: entry) { YearView(entry: entry) }
         }
         .configurationDisplayName("Progress")
         .description("Your streak, what you've finished, and quadrant balance.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryCircular, .accessoryInline])
         .contentMarginsDisabled()
     }
 }
@@ -1074,6 +1082,286 @@ struct MatrixLiveActivity: Widget {
             } minimal: {
                 Text("\(board.open(first) + board.open(first + 1))")
             }
+        }
+    }
+}
+
+// MARK: - Checklists (touch and hold > Edit Widget to choose)
+
+@available(iOS 17.0, *)
+struct ChecklistEntity: AppEntity {
+    let id: Int
+    let name: String
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Checklist" }
+    static var defaultQuery = ChecklistQuery()
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
+}
+
+@available(iOS 17.0, *)
+struct ChecklistQuery: EntityQuery {
+    private var all: [ChecklistEntity] {
+        (WidgetStore.board.lists ?? []).map { ChecklistEntity(id: $0.id, name: "\($0.emoji) \($0.title)") }
+    }
+    func entities(for identifiers: [Int]) async throws -> [ChecklistEntity] {
+        all.filter { identifiers.contains($0.id) }
+    }
+    func suggestedEntities() async throws -> [ChecklistEntity] { all }
+}
+
+@available(iOS 17.0, *)
+struct ChooseChecklistIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Choose checklist"
+    @Parameter(title: "Checklist") var list: ChecklistEntity?
+}
+
+struct ChecklistEntry: TimelineEntry {
+    let date: Date
+    let look: Look
+    let list: BoardList?
+}
+
+@available(iOS 17.0, *)
+struct ChecklistProvider: AppIntentTimelineProvider {
+    private func entry(_ board: Board, _ id: Int?) -> ChecklistEntry {
+        ChecklistEntry(date: Date(), look: board.look, list: board.list(id))
+    }
+    func placeholder(in context: Context) -> ChecklistEntry { entry(.sample, nil) }
+    func snapshot(for configuration: ChooseChecklistIntent, in context: Context) async -> ChecklistEntry {
+        context.isPreview ? entry(.sample, nil) : entry(WidgetStore.board, configuration.list?.id)
+    }
+    func timeline(for configuration: ChooseChecklistIntent, in context: Context) async -> Timeline<ChecklistEntry> {
+        Timeline(entries: [entry(WidgetStore.board, configuration.list?.id)], policy: .never)
+    }
+}
+
+@available(iOS 17.0, *)
+struct ChecklistView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ChecklistEntry
+
+    private var items: [BoardListItem] {
+        let all = entry.list?.items ?? []
+        return all.filter { !$0.done } + all.filter { $0.done }
+    }
+    private var doneCount: Int { items.filter { $0.done }.count }
+    private var accent: Color { Color(argb: entry.look.accent) }
+
+    private func toggle<Face: View>(_ item: BoardListItem, @ViewBuilder face: () -> Face) -> some View {
+        Button(intent: ToggleListItemIntent(itemId: item.id, done: !item.done)) {
+            face().contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel((item.done ? "Uncheck " : "Check ") + item.title)
+    }
+
+    private var home: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Title(text: entry.list.map { "\($0.emoji) \($0.title)" } ?? "Checklists",
+                  trailing: items.isEmpty ? "" : "\(doneCount)/\(items.count)")
+            if !items.isEmpty { Bar(value: Double(doneCount) / Double(items.count), color: accent) }
+            if items.isEmpty { Text("No items yet").tx(13).foregroundColor(.secondary) }
+            ForEach(items.prefix(family == .systemLarge ? 12 : 4)) { item in
+                toggle(item) {
+                    HStack(spacing: 7) {
+                        Tick(color: accent, done: item.done, size: 17)
+                        Text(item.title).tx(13).lineLimit(1).strikethrough(item.done)
+                            .foregroundColor(item.done ? .secondary : .primary)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+        }
+    }
+
+    private var lock: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if items.isEmpty { Text("No items yet").font(.system(size: 13, weight: .medium)) }
+            ForEach(items.prefix(3)) { item in
+                toggle(item) {
+                    HStack(spacing: 5) {
+                        Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(item.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var body: some View {
+        if family == .accessoryRectangular {
+            lock.containerBackground(for: .widget) { Color.clear }
+        } else {
+            home.chrome(entry.look)
+        }
+    }
+}
+
+@available(iOS 17.0, *)
+struct ChecklistWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "ChecklistWidget", intent: ChooseChecklistIntent.self, provider: ChecklistProvider()) {
+            ChecklistView(entry: $0)
+        }
+        .configurationDisplayName("Checklist")
+        .description("Tick off a checklist. Touch and hold, then Edit Widget to choose which.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+        .contentMarginsDisabled()
+    }
+}
+
+// MARK: - Lock Screen
+
+enum LockKind { case today, habits, tasks, matrix, calendar, add, progress }
+
+/// Home Screen content in the app's look, or the Lock Screen version of it.
+struct Surface<Home: View>: View {
+    @Environment(\.widgetFamily) private var family
+    let kind: LockKind
+    let entry: BoardEntry
+    @ViewBuilder let home: () -> Home
+
+    var body: some View {
+        switch family {
+        case .accessoryRectangular, .accessoryCircular, .accessoryInline:
+            if #available(iOS 17.0, *) {
+                LockView(kind: kind, entry: entry).containerBackground(for: .widget) { Color.clear }
+            } else {
+                LockView(kind: kind, entry: entry)
+            }
+        default:
+            home().chrome(entry.board.look)
+        }
+    }
+}
+
+/// One tickable Lock Screen line.
+struct LockRow: View {
+    let item: PlanItem
+    private var done: Bool { item.task?.done ?? item.habit?.done ?? false }
+    private var line: some View {
+        HStack(spacing: 5) {
+            Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 13, weight: .semibold))
+            Text(item.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+    }
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            if let t = item.task {
+                Button(intent: ToggleTaskIntent(taskId: t.id, done: !t.done)) { line }.buttonStyle(.plain)
+            } else if let h = item.habit {
+                Button(intent: ToggleHabitIntent(habitId: h.id, done: !h.done)) { line }.buttonStyle(.plain)
+            }
+        } else {
+            line
+        }
+    }
+}
+
+struct LockView: View {
+    @Environment(\.widgetFamily) private var family
+    let kind: LockKind
+    let entry: BoardEntry
+
+    private var board: Board { entry.board }
+
+    private var items: [PlanItem] {
+        switch kind {
+        case .today: return board.plan(entry.date)
+        case .habits: return board.plan(entry.date).filter { $0.habit != nil }
+        case .calendar: return board.plan(entry.date).filter { $0.task?.q == 0 }
+        default:
+            return board.tasks.filter { $0.q > 0 && !$0.done }.map {
+                PlanItem(id: "t\($0.id)", title: $0.title, meta: "", min: nil, task: $0, habit: nil)
+            }
+        }
+    }
+    private func isDone(_ p: PlanItem) -> Bool { p.task?.done ?? p.habit?.done ?? false }
+    private var left: Int { kind == .tasks ? board.openTotal : items.filter { !isDone($0) }.count }
+
+    private var summary: String {
+        switch kind {
+        case .habits: return "Habits \(items.count - left)/\(items.count)"
+        case .calendar: return left == 0 ? "No events today" : "\(left) event\(left == 1 ? "" : "s") today"
+        case .matrix: return (1...4).map { "Q\($0) \(board.open($0))" }.joined(separator: " · ")
+        case .progress: return "\(board.streak(entry.date))-day streak"
+        case .today: return items.first { !isDone($0) }?.title ?? "Nothing planned"
+        default: return "\(left) task\(left == 1 ? "" : "s")"
+        }
+    }
+
+    private func stack(_ symbol: String, _ text: String) -> some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                Image(systemName: symbol).font(.system(size: 13, weight: .semibold))
+                Text(text).font(.system(size: 18, weight: .bold)).minimumScaleFactor(0.6).lineLimit(1)
+            }
+        }
+    }
+
+    @ViewBuilder private var circle: some View {
+        switch kind {
+        case .today, .habits:
+            Gauge(value: Double(items.count - left), in: 0...Double(max(1, items.count))) {
+                Image(systemName: kind == .habits ? "heart.fill" : "checklist")
+            } currentValueLabel: {
+                Text("\(items.count - left)/\(items.count)")
+            }
+            .gaugeStyle(.accessoryCircular)
+        case .calendar: stack("calendar", "\(left)")
+        case .progress: stack("flame.fill", "\(board.streak(entry.date))")
+        case .add:
+            if #available(iOS 17.0, *) {
+                Button(intent: OpenActionIntent(action: "add:0")) {
+                    ZStack {
+                        AccessoryWidgetBackground()
+                        Image(systemName: "plus").font(.system(size: 24, weight: .bold))
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Add task")
+            } else {
+                stack("plus", "Task")
+            }
+        default: stack("checkmark.square", "\(left)")
+        }
+    }
+
+    private func count(_ q: Int) -> some View {
+        HStack(spacing: 4) {
+            Text(board.name(q)).font(.system(size: 12, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            Text("\(board.open(q))").font(.system(size: 14, weight: .bold))
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private var rectangle: some View {
+        if kind == .matrix {
+            VStack(spacing: 3) {
+                HStack(spacing: 8) { count(1); count(2) }
+                HStack(spacing: 8) { count(3); count(4) }
+            }
+        } else if items.isEmpty {
+            Text(kind == .calendar ? "No events today" : "Nothing planned").font(.system(size: 13, weight: .medium))
+        } else {
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(items.prefix(3)) { LockRow(item: $0) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline: Text(summary)
+        case .accessoryCircular: circle
+        default: rectangle
         }
     }
 }

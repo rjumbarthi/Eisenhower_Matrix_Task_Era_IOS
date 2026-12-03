@@ -8,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/providers/ai_access_provider.dart';
 import '../data/providers/auth_provider.dart';
-import '../data/database.dart' show Habit;
 import '../services/ad_service.dart';
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/habits_provider.dart';
@@ -81,6 +80,7 @@ import '../screens/settings/widget_preview_screen.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/calendar_top_bar.dart';
 import '../widgets/kaal_avatar.dart';
 import '../widgets/kaal_bottom_nav.dart';
 import '../widgets/top_ico_button.dart';
@@ -508,18 +508,6 @@ class _RouterShell extends ConsumerWidget {
     return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
   }
 
-  static int _maxStreakDays(List<Habit> habits) {
-    int best = 0;
-    for (final h in habits) {
-      final m = RegExp(r'(\d+)').firstMatch(h.streakLabel);
-      if (m != null) {
-        final n = int.tryParse(m.group(1)!) ?? 0;
-        if (n > best) best = n;
-      }
-    }
-    return best;
-  }
-
   String? _subtitle({
     required int streakDays,
     required int activeCount,
@@ -616,7 +604,7 @@ class _RouterShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final habits       = ref.watch(habitsProvider).valueOrNull ?? const [];
-    final streak       = _maxStreakDays(habits);
+    final streak       = maxStreakDays(habits);
     final allTasks     = ref.watch(allTasksProvider).valueOrNull ?? const [];
     final active       = allTasks.where((t) => !t.isDone).toList();
     final activeCount  = active.length;
@@ -643,6 +631,10 @@ class _RouterShell extends ConsumerWidget {
             noteCount:     notes.length,
           ),
           actions: _actions(context),
+          // The leaf match: a pushed sub-screen does not change the URI.
+          topBar: GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation == KaalRoutes.cal
+              ? CalendarTopBar(title: _title(context), actions: _actions(context))
+              : null,
           body: shell,
         );
 

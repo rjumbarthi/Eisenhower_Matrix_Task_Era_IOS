@@ -10,3 +10,8 @@ final listItemsProvider =
     StreamProvider.family<List<CustomListItem>, int>((ref, listId) {
   return ref.watch(appDatabaseProvider).listsDao.watchItems(listId);
 });
+
+/// Every checklist's items (for the widgets).
+final allListItemsProvider = StreamProvider<List<CustomListItem>>((ref) {
+  return ref.watch(appDatabaseProvider).listsDao.watchAllItems();
+});

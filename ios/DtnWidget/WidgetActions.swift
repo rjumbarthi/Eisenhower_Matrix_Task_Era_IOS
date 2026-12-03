@@ -36,6 +36,19 @@ struct BoardHabit: Codable, Identifiable, Hashable {
     var min: Int?
 }
 
+struct BoardListItem: Codable, Identifiable, Hashable {
+    let id: Int
+    let title: String
+    var done: Bool
+}
+
+struct BoardList: Codable, Identifiable, Hashable {
+    let id: Int
+    let title: String
+    let emoji: String
+    var items: [BoardListItem]
+}
+
 /// The app's Settings > Display.
 struct Look: Codable, Hashable {
     var theme = 3 // 0 dark, 1 light, 2 glass, 3 system
@@ -53,6 +66,12 @@ struct Board: Codable, Hashable {
     var habitDate = ""                   // day `habits.done` refers to
     var habitDays: [String] = []         // days this week with any habit checked
     var look = Look()
+    var lists: [BoardList]? = nil        // optional: absent until the updated app has run
+
+    func list(_ id: Int?) -> BoardList? {
+        let all = lists ?? []
+        return all.first { $0.id == id } ?? all.first { $0.items.contains { !$0.done } } ?? all.first
+    }
 
     func done(_ q: Int) -> Int { doneCounts.indices.contains(q - 1) ? doneCounts[q - 1] : 0 }
     func progress(_ q: Int) -> Double {
@@ -136,6 +155,10 @@ struct Board: Codable, Hashable {
             }
         }
         b.days = [today: 3]
+        b.lists = [BoardList(id: 1, title: "Grocery Shopping", emoji: "🛒", items: [
+            BoardListItem(id: 1, title: "Milk", done: false), BoardListItem(id: 2, title: "Eggs", done: false),
+            BoardListItem(id: 3, title: "Bread", done: true), BoardListItem(id: 4, title: "Fruit", done: false),
+        ])]
         b.doneCounts = [3, 4, 1, 1]
         b.habitDate = today
         b.habitDays = [today]
@@ -208,6 +231,17 @@ enum WidgetStore {
         enqueue((done ? "hdone" : "hundone") + Board.key(Date()).replacingOccurrences(of: "-", with: "") + ":\(id)")
         var b = board
         b.toggleHabit(id, done: done)
+        board = b
+    }
+
+    static func setListItem(_ id: Int, _ done: Bool) {
+        enqueue((done ? "ldone" : "lundone") + ":\(id)")
+        var b = board
+        var lists = b.lists ?? []
+        for l in lists.indices {
+            for i in lists[l].items.indices where lists[l].items[i].id == id { lists[l].items[i].done = done }
+        }
+        b.lists = lists
         board = b
     }
 
@@ -330,6 +364,27 @@ struct ToggleHabitIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         WidgetStore.setHabit(habitId, done)
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
+    }
+}
+
+@available(iOS 17.0, *)
+struct ToggleListItemIntent: AppIntent {
+    static var title: LocalizedStringResource = "Toggle checklist item"
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "Item") var itemId: Int
+    @Parameter(title: "Done") var done: Bool
+
+    init() {}
+    init(itemId: Int, done: Bool) {
+        self.itemId = itemId
+        self.done = done
+    }
+
+    func perform() async throws -> some IntentResult {
+        WidgetStore.setListItem(itemId, done)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }

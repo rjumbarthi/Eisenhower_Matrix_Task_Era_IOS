@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/database.dart' show Habit, SubHabit;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/habits_provider.dart';
+import '../../data/reminder.dart' show ReminderRepeat;
 import '../../services/activity_log_service.dart';
 import '../../l10n/app_l10n.dart';
 import '../../routing/routes.dart';
@@ -15,6 +16,8 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../util/platform_layout.dart';
 import '../../widgets/dual_pane.dart';
+import '../../widgets/kaal_sheet.dart';
+import '../../widgets/reminders_section.dart';
 import '../../data/providers/dual_pane_provider.dart';
 import 'habit_detail_screen.dart';
 
@@ -219,8 +222,9 @@ class _WeekStrip extends ConsumerWidget {
     final now   = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     // Monday of the current week (weekday: 1=Mon … 7=Sun)
-    final weekStart = today.subtract(Duration(days: today.weekday - 1));
-    final weekEnd   = weekStart.add(const Duration(days: 7));
+    final weekStart = DateTime(today.year, today.month, today.day - today.weekday + 1);
+    DateTime dayAt(int i) => DateTime(weekStart.year, weekStart.month, weekStart.day + i);
+    final weekEnd   = dayAt(7);
 
     final logs = ref.watch(habitWeekLogsProvider((weekStart, weekEnd))).valueOrNull ?? [];
     // Normalise each log date to midnight so Set lookup works correctly.
@@ -236,9 +240,9 @@ class _WeekStrip extends ConsumerWidget {
           for (int i = 0; i < 7; i++) ...[
             _DayCell(
               label:      _labels[i],
-              isDone:     doneDates.contains(weekStart.add(Duration(days: i))),
-              isToday:    weekStart.add(Duration(days: i)) == today,
-              isFuture:   weekStart.add(Duration(days: i)).isAfter(today),
+              isDone:     doneDates.contains(dayAt(i)),
+              isToday:    dayAt(i) == today,
+              onTap:      dayAt(i).isAfter(today) ? null : () => _showDaySheet(context, dayAt(i)),
               colors:     colors,
               checkSvg:   _checkSvg,
               plusSvg:    _plusSvg,
@@ -254,30 +258,29 @@ class _DayCell extends StatelessWidget {
   final String label;
   final bool isDone;
   final bool isToday;
-  final bool isFuture;
+  final VoidCallback? onTap;
   final KaalColors colors;
   final String checkSvg;
   final String plusSvg;
   const _DayCell({
     required this.label, required this.isDone, required this.isToday,
-    required this.isFuture, required this.colors,
+    this.onTap, required this.colors,
     required this.checkSvg, required this.plusSvg,
   });
 
   @override
   Widget build(BuildContext context) {
-    final circleColor = isFuture
-        ? Colors.transparent
-        : const Color(0x337FBA00);
-    final borderColor = isFuture
-        ? colors.bdr
-        : const Color(0x667FBA00);
+    final circleColor = isDone ? const Color(0x337FBA00) : Colors.transparent;
+    final borderColor = isDone ? const Color(0x667FBA00) : colors.bdr;
     final iconFilter = ColorFilter.mode(
-      isFuture ? colors.ink3 : colors.successFg,
+      isDone ? colors.successFg : colors.ink3,
       BlendMode.srcIn,
     );
 
     return Expanded(
+      child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
       child: Column(
         children: [
           Text(
@@ -298,7 +301,7 @@ class _DayCell extends StatelessWidget {
                 border: Border.all(width: 0.5, color: borderColor),
               ),
               child: Center(
-                child: isFuture
+                child: !isDone
                     ? SvgPicture.string(plusSvg, width: 8, height: 8,
                         colorFilter: iconFilter)
                     : SvgPicture.string(checkSvg, width: 8, height: 8,
@@ -307,6 +310,86 @@ class _DayCell extends StatelessWidget {
             ),
           ),
         ],
+      ),
+      ),
+    );
+  }
+}
+
+/// Check habits in or out for one day of the week strip.
+void _showDaySheet(BuildContext context, DateTime day) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: const Color(0x8C000000),
+    builder: (_) => _DaySheet(day: day),
+  );
+}
+
+class _DaySheet extends ConsumerWidget {
+  final DateTime day;
+  const _DaySheet({required this.day});
+
+  static const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = KaalTheme.of(context);
+    final habits = ref.watch(habitsProvider).valueOrNull ?? const <Habit>[];
+    final logs = ref.watch(habitWeekLogsProvider(
+        (day, DateTime(day.year, day.month, day.day + 1)))).valueOrNull ?? const [];
+    final done = {for (final l in logs) l.habitId};
+    return SafeArea(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
+        child: KaalSheetSurface(
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: t.colors.surf,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(width: 0.5, color: t.colors.bdr),
+            ),
+            child: SingleChildScrollView(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('${_days[day.weekday - 1]} · ${done.length}/${habits.length}',
+                    style: TextStyle(fontFamily: t.fontFamily, fontSize: 15,
+                        fontWeight: FontWeight.w700, color: t.colors.ink)),
+                const SizedBox(height: 8),
+                for (final h in habits)
+                  Semantics(
+                    button: true,
+                    checked: done.contains(h.id),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        final check = !done.contains(h.id);
+                        ref.read(appDatabaseProvider).habitsDao.toggleCheckedToday(
+                            h.id, check, (h.weeklyFilledCount + (check ? 1 : -1)).clamp(0, 7), on: day);
+                        ref.logActivity(
+                            'Habit "${h.name}" ${check ? 'checked' : 'unchecked'} for ${_days[day.weekday - 1]}',
+                            type: 'habit');
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        child: Row(children: [
+                          Text(h.emoji, style: const TextStyle(fontSize: 18, height: 1)),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(h.name, style: TextStyle(
+                              fontFamily: t.fontFamily, fontSize: 14, color: t.colors.ink))),
+                          Icon(done.contains(h.id) ? Icons.check_circle_rounded : Icons.circle_outlined,
+                              size: 26, color: Color(h.accentColorValue)),
+                        ]),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -325,7 +408,7 @@ class _StatsGrid extends ConsumerWidget {
     final activeCount = habits.length;
     final doneToday = habits.where((h) =>
         h.lastCheckedDate != null && _isSameDay(h.lastCheckedDate!, now)).length;
-    final maxStreak = habits.isEmpty ? 0 : habits.map((h) => h.weeklyFilledCount).reduce(max);
+    final maxStreak = maxStreakDays(habits);
     final weekPct = habits.isEmpty ? 0 :
         (habits.map((h) => h.weeklyFilledCount).reduce((a, b) => a + b) /
          (habits.length * 7) * 100).round();
@@ -393,10 +476,12 @@ class _StreakBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = KaalTheme.of(context).colors;
     final habits = ref.watch(habitsProvider).valueOrNull ?? [];
-    final maxFill = habits.isEmpty ? 0 : habits.map((h) => h.weeklyFilledCount).reduce(max);
+    final streak = maxStreakDays(habits);
     if (habits.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: GestureDetector(
+      onTap: () => context.push(KaalRoutes.habitsStats),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
         decoration: BoxDecoration(
@@ -417,7 +502,7 @@ class _StreakBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$maxFill-day streak!',
+                    streak == 0 ? 'Start a streak today' : '$streak-day streak!',
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFFB900)), height: 1),
                   ),
                   const SizedBox(height: 2),
@@ -429,8 +514,12 @@ class _StreakBanner extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 7),
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showAddReminderSheet(context, ref,
+                  initialLabel: '🔥 Check in your habits', initialRepeat: ReminderRepeat.daily),
+              child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
               decoration: BoxDecoration(
                 color: const Color(0x33FFB900),
                 borderRadius: BorderRadius.circular(7),
@@ -440,8 +529,10 @@ class _StreakBanner extends ConsumerWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFFB900)), height: 1),
               ),
             ),
+            ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -718,7 +809,21 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
               label: AppL10n.of(ctx).reschedule,
               color: Colors.white,
               colors: colors,
-              onTap: () => Navigator.of(sheetCtx).pop(),
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                ctx.push('/habits/addhabit/${habit.id}'); // days and time are set there
+              },
+            ),
+            _HabitMenuItem(
+              icon: Icons.notifications_none_rounded,
+              label: ctx.tr('Remind me'),
+              color: Colors.white,
+              colors: colors,
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                showAddReminderSheet(ctx, ref,
+                    initialLabel: '${habit.emoji} ${habit.name}', initialRepeat: ReminderRepeat.daily);
+              },
             ),
             _HabitMenuItem(
               icon: Icons.edit_outlined,

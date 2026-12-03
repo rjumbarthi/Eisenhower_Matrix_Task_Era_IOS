@@ -19,6 +19,11 @@ void main() {
             accentColorValue: 1, weeklyFilledCount: 3, lastCheckedDate: now, scheduledTime: 420, createdAt: now),
       ],
       weekLogs: [HabitLog(id: 1, habitId: 7, logDate: DateTime(2026, 2, 26), isSkipped: false)],
+      lists: [CustomList(id: 5, title: 'Shop', emoji: 'x', createdAt: now)],
+      listItems: [
+        const CustomListItem(id: 8, listId: 5, content: 'Milk', isDone: true, sortOrder: 0),
+        const CustomListItem(id: 9, listId: 6, content: 'other', isDone: false, sortOrder: 0),
+      ],
       events: [
         CalendarEvent(id: 9, title: 'mtg', subtitle: '', timeSlot: '9 AM', colorValue: 0,
             isOverdue: false, isInvite: true, eventDate: DateTime(2026, 2, 27), createdAt: now),
@@ -43,6 +48,9 @@ void main() {
     expect(b['doneCounts'], [2, 0, 0, 0]);
     expect(b['counts'], [1, 1, 0, 0]);
     expect(b['days'], {'2026-02-26': 1});
-    expect(b.keys.toSet(), {'tasks', 'counts', 'doneCounts', 'names', 'days', 'habits', 'habitDate', 'habitDays', 'look'});
+    expect(b.keys.toSet(), {'tasks', 'counts', 'doneCounts', 'names', 'days', 'habits', 'habitDate', 'habitDays', 'look', 'lists'});
+    expect(b['lists'], [
+      {'id': 5, 'title': 'Shop', 'emoji': 'x', 'items': [{'id': 8, 'title': 'Milk', 'done': true}]}
+    ]);
   });
 }

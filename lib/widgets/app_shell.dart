@@ -19,12 +19,14 @@ class AppShell extends ConsumerWidget {
   final String? subtitle;
   final List<Widget> actions;
   final Widget body;
+  final Widget? topBar; // replaces the standard top bar
 
   const AppShell({
     super.key,
     required this.title,
     required this.body,
     this.subtitle,
+    this.topBar,
     this.actions = const [],
   });
 
@@ -41,7 +43,7 @@ class AppShell extends ConsumerWidget {
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KaalTopBar(title: title, subtitle: subtitle, actions: actions),
+        topBar ?? KaalTopBar(title: title, subtitle: subtitle, actions: actions),
         Expanded(
           child: ColoredBox(
             color: colors.bg,
