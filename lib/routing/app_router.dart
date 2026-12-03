@@ -80,6 +80,7 @@ import '../screens/settings/widget_preview_screen.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import '../widgets/app_shell.dart';
+import '../widgets/swipe_nav.dart';
 import '../widgets/calendar_top_bar.dart';
 import '../widgets/kaal_avatar.dart';
 import '../widgets/kaal_bottom_nav.dart';
@@ -141,6 +142,10 @@ final _notesKey     = GlobalKey<NavigatorState>(debugLabel: 'notes');
 final _searchKey    = GlobalKey<NavigatorState>(debugLabel: 'search');
 final _settingsKey  = GlobalKey<NavigatorState>(debugLabel: 'settings');
 final _profileKey   = GlobalKey<NavigatorState>(debugLabel: 'profile');
+
+final _branchKeys = [
+  _focusKey, _tasksKey, _habitsKey, _calKey, _inboxKey, _notesKey, _searchKey, _settingsKey, _profileKey,
+];
 
 // Build the router with the computed initial location (see main.dart).
 // The redirect guard re-checks auth on every navigation so that the browser URL
@@ -618,6 +623,7 @@ class _RouterShell extends ConsumerWidget {
     final inviteCount  = todayEvents.where((e) => e.isInvite).length;
     final notes        = ref.watch(notesProvider).valueOrNull ?? const [];
     final tab = _tab;
+    if (tab.index <= KaalTab.notes.index) _lastBarTab = tab;
 
     AppShell appShell() => AppShell(
           title: _title(context),
@@ -654,7 +660,12 @@ class _RouterShell extends ConsumerWidget {
         tab: tab,
         child: Stack(
           children: [
-            Positioned.fill(child: appShell()),
+            Positioned.fill(
+              child: SwipeNav(
+                onSwipe: (dir, fromEdge) => _onSwipe(context, ref, dir, fromEdge),
+                child: appShell(),
+              ),
+            ),
             Align(
               alignment: Alignment.bottomCenter,
               child: KaalBottomNav(
@@ -672,6 +683,40 @@ class _RouterShell extends ConsumerWidget {
       ),
       ),
     );
+  }
+
+  // Search, Settings and Profile are opened from a tab; a swipe returns to it.
+  static KaalTab _lastBarTab = KaalTab.focus;
+
+  // Screens where a stray swipe would lose what was typed: left edge only.
+  static final _forms =
+      RegExp(r'/(edittask|quickadd|addhabit|editgoal|addslot|noteeditor|braindump|reflect|profile/edit)');
+
+  /// Sub-screens go to their parent, tabs to the next or previous tab.
+  void _onSwipe(BuildContext context, WidgetRef ref, int dir, bool fromEdge) {
+    final nav = _branchKeys[shell.currentIndex].currentState;
+    Route<dynamic>? top;
+    nav?.popUntil((r) {
+      top = r;
+      return true; // only looks
+    });
+    if (top is PopupRoute) return; // an open sheet or dialog
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      final at = router.routerDelegate.currentConfiguration.last.matchedLocation;
+      if (_forms.hasMatch(at) && !(fromEdge && dir < 0)) return;
+      FocusManager.instance.primaryFocus?.unfocus();
+      router.pop();
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    final tabs = KaalBottomNav.unlockedTabs(ref.read(kaalSettingsProvider));
+    final i = tabs.indexOf(_tab);
+    if (i < 0) {
+      context.go(_NavShell._routeForTab(tabs.contains(_lastBarTab) ? _lastBarTab : KaalTab.focus));
+    } else if (i + dir >= 0 && i + dir < tabs.length) {
+      context.go(_NavShell._routeForTab(tabs[i + dir]));
+    }
   }
 
   // System back at a tab root: never silently exits. If it's the user's chosen

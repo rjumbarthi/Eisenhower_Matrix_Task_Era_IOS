@@ -49,10 +49,10 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
   }
 
   static const _shortcutSteps = [
-    'Tap Open Shortcuts, then + for a new shortcut.',
+    'Delete the old "$appleNotesShortcut" shortcut if you made one, then tap Open Shortcuts and + for a new one.',
     'Add the action "Find Notes". Leave it without filters to get every note.',
-    'Add TaskEra\'s action "Import All Notes". Its Notes field should show the notes found; if it is empty, tap it and choose Notes.',
-    'Name the shortcut "$appleNotesShortcut" and tap play. Choose Always Allow when asked.',
+    'Add TaskEra\'s action "Import Apple Notes" right below it. It should read "Import Notes into TaskEra"; if Notes is empty, hold it, choose Select Variable, then tap the Notes result.',
+    'Name the shortcut "$appleNotesShortcut" and tap play. Choose Always Allow when asked. It tells you how many notes were sent.',
     'Come back to TaskEra. To stay up to date, add a daily automation in Shortcuts that runs it.',
   ];
 

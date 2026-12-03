@@ -86,6 +86,11 @@ class KaalBottomNav extends ConsumerWidget {
   // automatically by install age (see _applyTabUnlocks in main.dart) or manually
   // in Settings → Tabs. Locked tabs still show their icon (dimmed) so users know
   // what's coming; tapping one explains how to unlock it.
+  static List<KaalTab> unlockedTabs(KaalSettingsState s) => [
+        for (final t in KaalTab.values)
+          if (t.index <= KaalTab.notes.index && _enabled(s, t)) t,
+      ];
+
   static bool _enabled(KaalSettingsState s, KaalTab tab) => switch (tab) {
         KaalTab.habits   => s.sw('habits'),
         KaalTab.calendar => s.sw('calendar'),
