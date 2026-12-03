@@ -1,11 +1,11 @@
 -- Reads every Apple note for TaskEra. Changes nothing.
 -- Returns one {ids, names, texts, dates, locked} per folder.
 set out to {}
-set trash to {"Recently Deleted", "Zuletzt gelöscht", "Suppressions récentes", "Supprimés récemment", "Eliminado", "Eliminados", "Apagadas", "Apagados", "Eliminati di recente", "Recent verwijderd", "最近削除した項目", "최근 삭제된 항목", "最近删除", "المحذوفة مؤخرًا"}
+set skippedFolders to {"Recently Deleted", "Zuletzt gelöscht", "Suppressions récentes", "Supprimés récemment", "Eliminado", "Eliminados", "Apagadas", "Apagados", "Eliminati di recente", "Recent verwijderd", "最近削除した項目", "최근 삭제된 항목", "最近删除", "المحذوفة مؤخرًا"}
 with timeout of 3600 seconds
 	tell application "Notes"
 		repeat with f in (get folders)
-			if name of f is not in trash then
+			if name of f is not in skippedFolders then
 				try
 					tell (notes of f) to set {i, n, t, c, p} to {id, name, plaintext, creation date, password protected}
 				on error
