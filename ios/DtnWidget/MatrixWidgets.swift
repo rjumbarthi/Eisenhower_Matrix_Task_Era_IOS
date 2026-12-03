@@ -992,8 +992,8 @@ struct WeekWidget: Widget {
 
 struct MonthWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "MonthWidget", provider: BoardProvider()) {
-            Surface(kind: .calendar, entry: $0) { MonthView(entry: $0) }
+        StaticConfiguration(kind: "MonthWidget", provider: BoardProvider()) { entry in
+            Surface(kind: .calendar, entry: entry) { MonthView(entry: entry) }
         }
         .configurationDisplayName("Calendar Month")
         .description("The month, with today's tasks, events and invites to check off.")
