@@ -63,10 +63,12 @@ final class AppleNotes {
     return url
   }
 
-  static func add(title: String, body: String, created: Date) throws {
+  /// [copy]: 1, or 2 and up for further notes of the same name in one import.
+  static func add(title: String, body: String, created: Date?, copy: Int = 1) throws {
     try queue.sync {
       let data = try JSONSerialization.data(withJSONObject: [
-        "title": title, "body": body, "created": Int(created.timeIntervalSince1970),
+        "title": title, "body": body, "created": Int(created?.timeIntervalSince1970 ?? 0),
+        "copy": copy,
       ])
       // Names sort in arrival order, so a later version of a note wins.
       let name = String(format: "%015.0f-", Date().timeIntervalSince1970 * 1000) + UUID().uuidString + ".json"
@@ -106,5 +108,34 @@ struct ImportNoteIntent: AppIntent {
   func perform() async throws -> some IntentResult {
     try AppleNotes.add(title: noteTitle, body: text, created: created)
     return .result()
+  }
+}
+
+/// The whole library in one action: Find Notes > Import All Notes.
+@available(iOS 16.0, macOS 13.0, *)
+struct ImportAllNotesIntent: AppIntent {
+  static var title: LocalizedStringResource = "Import All Notes"
+  static var description = IntentDescription(
+    "Copies notes into TaskEra. Give it the result of Find Notes. Importing again updates the copies.")
+
+  @Parameter(title: "Notes") var notes: [String]
+
+  static var parameterSummary: some ParameterSummary {
+    Summary("Import \(\.$notes) into TaskEra")
+  }
+
+  func perform() async throws -> some IntentResult & ReturnsValue<Int> {
+    var copies: [String: Int] = [:]
+    var sent = 0
+    for note in notes {
+      // A note as text starts with its title.
+      let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !text.isEmpty else { continue }
+      let title = text.components(separatedBy: .newlines)[0].trimmingCharacters(in: .whitespaces)
+      copies[title, default: 0] += 1
+      try AppleNotes.add(title: title, body: text, created: nil, copy: copies[title] ?? 1)
+      sent += 1
+    }
+    return .result(value: sent)
   }
 }

@@ -35,6 +35,7 @@ struct BoardHabit: Codable, Identifiable, Hashable {
     let streak: String
     var fill: Int  // days checked of the last 7
     var done: Bool // on Board.habitDate
+    var bars: [Int]? // a day each, today last: 0 missed, 1 done, 2 skipped
     var min: Int?
 }
 
@@ -102,6 +103,10 @@ struct Board: Codable, Hashable {
         habitDate = today
         guard let i = habits.firstIndex(where: { $0.id == id }), habits[i].done != done else { return }
         habits[i].done = done
+        if var bars = habits[i].bars, !bars.isEmpty {
+            bars[bars.count - 1] = done ? 1 : 0
+            habits[i].bars = bars
+        }
         habits[i].fill = Swift.min(7, Swift.max(0, habits[i].fill + (done ? 1 : -1)))
         habitDays.removeAll { $0 == today }
         if habits.contains(where: { $0.done }) { habitDays.append(today) }

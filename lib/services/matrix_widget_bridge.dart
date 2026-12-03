@@ -23,6 +23,7 @@ Map<String, dynamic> buildWidgetBoard({
   required Map<String, dynamic> look,
   List<CustomList> lists = const [],
   List<CustomListItem> listItems = const [],
+  Map<int, List<int>> habitBars = const {},
   required DateTime now,
 }) {
   final today = DateTime(now.year, now.month, now.day);
@@ -75,6 +76,7 @@ Map<String, dynamic> buildWidgetBoard({
           'color': h.accentColorValue,
           'streak': h.streakLabel,
           'fill': h.weeklyFilledCount.clamp(0, 7),
+          if (habitBars[h.id] case final b?) 'bars': b.length > 23 ? b.sublist(b.length - 23) : b,
           'done': h.lastCheckedDate != null && widgetDayKey(h.lastCheckedDate!) == widgetDayKey(now),
           'min': ?h.scheduledTime,
         },

@@ -50,6 +50,8 @@ Future<int> importAppleNotes(
     final name = title.isEmpty ? text.split('\n').first : title;
     final hash = _hash(text);
     var key = '$created|$name';
+    final copy = raw['copy'] as int? ?? 1;
+    if (copy > 1) key = '$key#$copy';
     if (raw['uid'] != null) {
       for (var n = 2; !keys.add(key); n++) {
         key = '$created|$name#$n';
@@ -58,10 +60,11 @@ Future<int> importAppleNotes(
     parsed.add((key, name, text, created, hash));
   }
   for (final (key, name, text, created, hash) in parsed) {
-    final date = DateTime.fromMillisecondsSinceEpoch(created * 1000);
+    // 0: the Shortcut sent text only, without a date.
+    final date = created == 0 ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(created * 1000);
 
     var known = seen[key] as Map?;
-    if (known == null) {
+    if (known == null && created > 0) {
       // Renamed in Notes: same creation time and same text.
       final old = [for (final k in seen.keys)
         if (k.startsWith('$created|') && !keys.contains(k) && (seen[k] as Map)['hash'] == hash) k];
@@ -77,7 +80,9 @@ Future<int> importAppleNotes(
     if (known == null) {
       // Already imported on another of the user's devices.
       final twin = existing.where((n) =>
-          !claimed.contains(n.id) && n.title == name && n.createdAt.millisecondsSinceEpoch ~/ 1000 == created).firstOrNull;
+          !claimed.contains(n.id) && n.title == name && (created > 0
+              ? n.createdAt.millisecondsSinceEpoch ~/ 1000 == created
+              : n.timeLabel == 'Apple Notes')).firstOrNull;
       final id = twin?.id ??
           await db.notesDao.insertNote(NotesCompanion.insert(
             title: name,
@@ -127,6 +132,10 @@ class AppleNotesNotifier extends StateNotifier<bool> {
   bool _again = false;
   DateTime? _readAt;
 
+  /// Notes imported on this device so far.
+  late final received = ValueNotifier<int>(
+      (jsonDecode(_prefs.getString(_kSeen) ?? '{}') as Map).length);
+
   Future<void> setOn(bool on) async {
     await _prefs.setBool(_kOn, on);
     if (!mounted) return;
@@ -138,6 +147,7 @@ class AppleNotesNotifier extends StateNotifier<bool> {
     final seen = jsonDecode(_prefs.getString(_kSeen) ?? '{}') as Map<String, dynamic>;
     final added = await _db.transaction(() => importAppleNotes(_db, notes, seen));
     await _prefs.setString(_kSeen, jsonEncode(seen));
+    received.value = seen.length;
     return added;
   }
 
@@ -182,12 +192,17 @@ class AppleNotesNotifier extends StateNotifier<bool> {
   Future<void> _loop() async {
     do {
       _again = false;
-      if (!state) return;
+      // Off: what the Shortcut sends waits. Never switched: sending is consent.
+      if (!state && (appleNotesDirect || _prefs.containsKey(_kOn))) return;
       try {
         final notes =
             await _channel.invokeListMethod<Map<dynamic, dynamic>>('pending') ?? const [];
         if (notes.isEmpty) continue;
         await _store(notes);
+        if (!state) {
+          await _prefs.setBool(_kOn, true);
+          if (mounted) state = true;
+        }
         await _channel.invokeMethod<void>('done', [for (final n in notes) n['file']]);
         _again = true; // they come in batches
       } catch (e) {

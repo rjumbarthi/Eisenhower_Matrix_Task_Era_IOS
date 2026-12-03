@@ -52,6 +52,7 @@ enum NotesReader {
       if !isInstalled { try install() }
       let task = try NSUserAppleScriptTask(url: try folder().appendingPathComponent(file))
       task.execute(withAppleEvent: nil) { reply, error in
+        _ = task // alive until it has finished
         if let error = error as NSError? {
           // -1743: the user said no to "TaskEra wants to control Notes".
           let denied = "\(error) \(error.userInfo)".contains("-1743")
@@ -59,7 +60,7 @@ enum NotesReader {
             code: denied ? "denied" : "failed",
             message: denied
               ? "Turn on Notes for TaskEra in System Settings › Privacy & Security › Automation, then try again."
-              : error.localizedDescription)))
+              : "\(error.localizedDescription) (\(error.domain) \(error.code))")))
         } else {
           done(.success(parse(reply)))
         }

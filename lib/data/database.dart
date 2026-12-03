@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 
+import 'habit_math.dart';
 import '../services/review_prompt_service.dart';
 import 'db_connection.dart';
 import 'sync_store.dart';
@@ -149,45 +150,58 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
   Future<void> deleteSubHabitsForHabit(int habitId) =>
       (delete(subHabits)..where((s) => s.habitId.equals(habitId))).go();
 
-  Stream<Habit?> watchHabit(int id) =>
-      (select(habits)..where((h) => h.id.equals(id))).watchSingleOrNull();
+  Stream<Habit?> watchHabit(int id) => watchAllWithWeeklyFill()
+      .map((rows) => rows.where((h) => h.id == id).firstOrNull);
 
-  // Habits with weeklyFilledCount recomputed from the actual last-7-calendar-
-  // day log history, replacing the stored column — which only changes on an
-  // explicit check/uncheck and never decays as days roll past, so a habit
-  // checked 7 times would show a permanently-full bar even weeks later.
+  /// Every habit's log, by habit and day.
+  static Map<int, HabitDays> daysByHabit(List<HabitLog> logs) {
+    final out = <int, HabitDays>{};
+    for (final l in logs) {
+      final day = dayOf(l.logDate);
+      final days = out[l.habitId] ??= {};
+      days[day] = (days[day] ?? false) || !l.isSkipped; // done wins
+    }
+    return out;
+  }
+
+  // Habits with their streak, 7-day count and last check-in worked out from the
+  // log. The stored columns only change on a check-in on this device, so they
+  // never fall after missed days and miss check-ins synced from elsewhere.
   Stream<List<Habit>> watchAllWithWeeklyFill() {
     final controller = StreamController<List<Habit>>.broadcast();
     List<Habit>? latestHabits;
-    List<HabitLog>? latestLogs;
+    Map<int, HabitDays>? latestLogs;
+    Timer? midnight;
 
     void emit() {
-      final habitsRows = latestHabits;
-      final logsRows = latestLogs;
-      if (habitsRows == null || logsRows == null) return;
-      final counts = <int, int>{};
-      for (final log in logsRows) {
-        if (log.isSkipped) continue;
-        counts[log.habitId] = (counts[log.habitId] ?? 0) + 1;
-      }
+      final rows = latestHabits;
+      final logs = latestLogs;
+      if (rows == null || logs == null || controller.isClosed) return;
+      final now = DateTime.now();
+      final today = dayOf(now);
+      final weekAgo = DateTime(now.year, now.month, now.day - 6);
+      midnight?.cancel();
+      midnight = Timer(
+          DateTime(now.year, now.month, now.day + 1).difference(now) + const Duration(seconds: 1), emit);
       controller.add([
-        for (final h in habitsRows)
-          h.copyWith(weeklyFilledCount: counts[h.id] ?? 0),
+        for (final h in rows) () {
+          final log = logs[h.id] ?? const <DateTime, bool>{};
+          final streak = habitStreak(log, h.frequencyLabel, now);
+          final done = [for (final e in log.entries) if (e.value && !e.key.isAfter(today)) e.key];
+          return h.copyWith(
+            streakLabel: streak > 0 ? '🔥 ${streak}d' : '',
+            weeklyFilledCount: done.where((d) => !d.isBefore(weekAgo)).length,
+            lastCheckedDate: Value(done.isEmpty ? null : done.reduce((a, b) => a.isAfter(b) ? a : b)),
+          );
+        }(),
       ]);
     }
 
-    final today = DateTime.now();
-    final start = DateTime(today.year, today.month, today.day)
-        .subtract(const Duration(days: 6));
-    final end = DateTime(today.year, today.month, today.day)
-        .add(const Duration(days: 1));
-
-    late final StreamSubscription habitsSub;
-    late final StreamSubscription logsSub;
-    habitsSub = watchAll().listen((rows) { latestHabits = rows; emit(); });
-    logsSub = watchWeekLogs(start, end).listen((rows) { latestLogs = rows; emit(); });
+    final habitsSub = watchAll().listen((rows) { latestHabits = rows; emit(); });
+    final logsSub = select(habitLogs).watch().listen((rows) { latestLogs = daysByHabit(rows); emit(); });
 
     controller.onCancel = () {
+      midnight?.cancel();
       habitsSub.cancel();
       logsSub.cancel();
     };
@@ -200,45 +214,11 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
   Future<void> updateHabit(int id, HabitsCompanion companion) =>
       (update(habits)..where((h) => h.id.equals(id))).write(companion);
 
-  Future<int> _computeStreak(int habitId) async {
-    final now   = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    // All logs (done AND skipped). Skipped days protect the streak: they bridge
-    // a gap without breaking it and without counting toward the number.
-    final logs  = await (select(habitLogs)
-          ..where((l) => l.habitId.equals(habitId)))
-        .get();
-    if (logs.isEmpty) return 0;
-
-    // Map each logged day → isDone (true) / isSkipped (false). Prefer 'done' if a
-    // day somehow has both.
-    final byDay = <DateTime, bool>{};
-    for (final l in logs) {
-      final d = DateTime(l.logDate.year, l.logDate.month, l.logDate.day);
-      byDay[d] = (byDay[d] ?? false) || !l.isSkipped;
-    }
-
-    // A streak stays alive until the current day ends, so start at today if it's
-    // logged, otherwise at yesterday (grace). If neither is logged → broken.
-    // Walking back: a done day increments, a skipped day bridges, a day with no
-    // log (a real miss) ends the streak. This is why un-checking today restores
-    // the prior-day streak instead of wiping it, and why a skip never breaks it.
-    var cursor = today;
-    if (!byDay.containsKey(cursor)) {
-      cursor = today.subtract(const Duration(days: 1));
-      if (!byDay.containsKey(cursor)) return 0;
-    }
-
-    int streak = 0;
-    while (byDay.containsKey(cursor)) {
-      if (byDay[cursor]!) streak++; // done → count; skip → bridge (no increment)
-      cursor = cursor.subtract(const Duration(days: 1));
-    }
-    return streak;
-  }
-
   Future<void> _saveStreak(int id) async {
-    final n     = await _computeStreak(id);
+    final habit = await getHabit(id);
+    if (habit == null) return;
+    final logs = await (select(habitLogs)..where((l) => l.habitId.equals(id))).get();
+    final n = habitStreak(daysByHabit(logs)[id] ?? const {}, habit.frequencyLabel, DateTime.now());
     final label = n > 0 ? '🔥 ${n}d' : '';
     await (update(habits)..where((h) => h.id.equals(id)))
         .write(HabitsCompanion(streakLabel: Value(label)));

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/database.dart' show TasksCompanion;
+import '../../data/database.dart' show CalendarEventsCompanion, TasksCompanion;
 import '../../data/providers/conflicts_provider.dart';
 import '../../data/providers/database_provider.dart';
 import '../../l10n/app_l10n.dart';
@@ -30,14 +30,19 @@ class _ConflictsScreenState extends ConsumerState<ConflictsScreen> {
     if (diff == 1) return 'Tomorrow';
     if (diff == -1) return 'Yesterday';
     const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return wd[d.weekday - 1];
+    return diff > 0 && diff < 7 ? wd[d.weekday - 1] : '${wd[d.weekday - 1]} ${d.day}/${d.month}';
   }
 
-  Future<void> _moveTask(int taskId, DateTime newStart) async {
-    await ref.read(appDatabaseProvider).tasksDao.updateTask(
-          taskId,
-          TasksCompanion(dueDate: Value(newStart)),
-        );
+  Future<void> _move(ScheduledItem item, DateTime to) async {
+    final db = ref.read(appDatabaseProvider);
+    if (item.taskId case final id?) {
+      await db.tasksDao.updateTask(id, TasksCompanion(dueDate: Value(to)));
+    } else if (item.eventId case final id?) {
+      await db.calendarDao.updateEvent(id, CalendarEventsCompanion(
+        eventDate: Value(DateTime(to.year, to.month, to.day)),
+        timeSlot: Value(fmtTime(to)),
+      ));
+    }
     // Streams rebuild → conflicts recompute automatically.
   }
 
@@ -49,7 +54,9 @@ class _ConflictsScreenState extends ConsumerState<ConflictsScreen> {
 
     final all = ref.watch(conflictsProvider);
     final conflicts = all.where((c) => !_dismissed.contains(c.key)).toList();
-    final scheduledCount = ref.watch(scheduledItemsProvider).length;
+    final items = ref.watch(scheduledItemsProvider);
+    final scheduledCount = items.length;
+    final now = DateTime.now();
     final l = AppL10n.of(context);
 
     return Column(
@@ -102,7 +109,8 @@ class _ConflictsScreenState extends ConsumerState<ConflictsScreen> {
                   _ConflictCard(
                     colors: colors,
                     conflict: c,
-                    onMove: (taskId, newStart) => _moveTask(taskId, newStart),
+                    move: suggestMove(c, items, now),
+                    onMove: _move,
                     onDismiss: () => setState(() => _dismissed.add(c.key)),
                   ),
                   const SizedBox(height: 8),
@@ -126,12 +134,14 @@ class _ConflictsScreenState extends ConsumerState<ConflictsScreen> {
 class _ConflictCard extends StatelessWidget {
   final KaalColors colors;
   final TaskConflict conflict;
-  final void Function(int taskId, DateTime newStart) onMove;
+  final ({ScheduledItem item, DateTime start})? move;
+  final void Function(ScheduledItem item, DateTime newStart) onMove;
   final VoidCallback onDismiss;
 
   const _ConflictCard({
     required this.colors,
     required this.conflict,
+    required this.move,
     required this.onMove,
     required this.onDismiss,
   });
@@ -145,28 +155,7 @@ class _ConflictCard extends StatelessWidget {
     final a = conflict.a;
     final b = conflict.b;
 
-    // Resolution: prefer moving the later item if it's a task, else the earlier.
-    int? moveId;
-    DateTime? newStart;
-    String? moveLabel;
-    if (overlap) {
-      if (b.taskId != null) {
-        moveId = b.taskId;
-        newStart = a.end;
-        moveLabel = 'Move to ${fmtTime(a.end)}';
-      } else if (a.taskId != null) {
-        moveId = a.taskId;
-        newStart = b.end;
-        moveLabel = 'Move to ${fmtTime(b.end)}';
-      }
-    } else {
-      // back-to-back: add a 10-minute buffer before the later item.
-      if (b.taskId != null) {
-        moveId = b.taskId;
-        newStart = b.start.add(const Duration(minutes: 10));
-        moveLabel = 'Add 10m buffer';
-      }
-    }
+    final m = move;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -215,22 +204,33 @@ class _ConflictCard extends StatelessWidget {
           ),
           _ItemRow(colors: colors, sched: b),
           const SizedBox(height: 9),
+          if (m != null) ...[
+            Text(
+              'Next empty spot for "${m.item.title}"',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
+            ),
+            const SizedBox(height: 5),
+          ],
           Row(
             children: [
-              if (moveId != null && moveLabel != null) ...[
+              if (m != null) ...[
                 Expanded(
+                  flex: 2,
                   child: _ActionBtn(
-                    label: moveLabel,
+                    label: 'Move to ${_ConflictsScreenState._dayLabel(m.start)} ${fmtTime(m.start)}',
                     filled: true,
                     accent: overlap ? KaalColors.acc : accent,
-                    onTap: () => onMove(moveId!, newStart!),
+                    onTap: () => onMove(m.item, m.start),
                   ),
                 ),
                 const SizedBox(width: 5),
               ],
               Expanded(
                 child: _ActionBtn(
-                  label: moveId == null ? 'Dismiss' : 'Ignore',
+                  label: m == null ? 'Dismiss' : 'Ignore',
                   filled: false,
                   accent: accent,
                   onTap: onDismiss,

@@ -13,7 +13,8 @@ class ScheduledItem {
   final DateTime end;
   final Color color;
   final String meta;
-  final int? taskId; // non-null ⇒ movable (a task we can reschedule)
+  final int? taskId; // a task we can reschedule
+  final int? eventId; // a TaskEra event or invite we can reschedule
   const ScheduledItem({
     required this.title,
     required this.start,
@@ -21,7 +22,10 @@ class ScheduledItem {
     required this.color,
     required this.meta,
     this.taskId,
+    this.eventId,
   });
+
+  bool get movable => taskId != null || eventId != null;
 }
 
 /// A detected clash between two adjacent scheduled items.
@@ -105,6 +109,7 @@ List<ScheduledItem> buildSchedule(List<Task> tasks, List<CalendarEvent> events) 
       end: end,
       color: Color(e.colorValue),
       meta: '${fmtTime(start)}–${fmtTime(end)} · ${e.isInvite ? 'Invite' : 'Calendar'}',
+      eventId: e.id > 0 ? e.id : null, // Apple events are read-only here
     ));
   }
 
@@ -128,6 +133,37 @@ List<TaskConflict> detectConflicts(List<ScheduledItem> items) {
     }
   }
   return out;
+}
+
+/// The first empty spot for [item], after its own start and never in the past,
+/// with the same 10-minute gap [detectConflicts] wants. Starts between 8 AM and
+/// 9 PM; null if two weeks are full.
+DateTime? findFreeSlot(List<ScheduledItem> items, ScheduledItem item, DateTime now) {
+  const gap = Duration(minutes: 10);
+  final length = item.end.difference(item.start);
+  final busy = items.where((i) => !identical(i, item)).toList();
+  final from = item.start.isBefore(now) ? now : item.start;
+  for (var d = 0; d < 14; d++) {
+    for (var min = 8 * 60; min <= 21 * 60; min += 15) {
+      final start = DateTime(from.year, from.month, from.day + d, 0, min);
+      if (!start.isAfter(from)) continue;
+      final end = start.add(length);
+      if (busy.every((b) => !start.isBefore(b.end.add(gap)) || !end.add(gap).isAfter(b.start))) return start;
+    }
+  }
+  return null;
+}
+
+/// How to resolve [c]: which item to move, and to when. Tasks move before
+/// events, and the later item before the earlier. Null if nothing can move.
+({ScheduledItem item, DateTime start})? suggestMove(
+    TaskConflict c, List<ScheduledItem> items, DateTime now) {
+  for (final i in [c.b, c.a]..sort((x, y) => (x.taskId == null ? 1 : 0) - (y.taskId == null ? 1 : 0))) {
+    if (!i.movable) continue;
+    final start = findFreeSlot(items, i, now);
+    if (start != null) return (item: i, start: start);
+  }
+  return null;
 }
 
 /// All time-scheduled items (tasks + events) on the unified timeline.

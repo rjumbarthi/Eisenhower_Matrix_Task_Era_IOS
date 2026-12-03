@@ -26,7 +26,6 @@ class _AppleNotesSheet extends ConsumerStatefulWidget {
 
 class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
   bool _busy = false;
-  bool _steps = false;
   String _status = '';
 
   Future<void> _importAll() async {
@@ -50,11 +49,11 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
   }
 
   static const _shortcutSteps = [
-    'In Shortcuts, tap + and name the shortcut "$appleNotesShortcut".',
-    'Add "Find Notes". Choose a folder or limit if you don\'t want them all.',
-    'Add "Repeat with Each", using the notes found.',
-    'Inside the repeat, add TaskEra\'s "Import Note". For Title pick Repeat Item › Name, for Text pick Repeat Item › Body, and for Created pick Repeat Item › Creation Date.',
-    'Run it once and allow access. To keep notes up to date, add a daily automation that runs it immediately.',
+    'Tap Open Shortcuts, then + for a new shortcut.',
+    'Add the action "Find Notes". Leave it without filters to get every note.',
+    'Add TaskEra\'s action "Import All Notes". Its Notes field should show the notes found; if it is empty, tap it and choose Notes.',
+    'Name the shortcut "$appleNotesShortcut" and tap play. Choose Always Allow when asked.',
+    'Come back to TaskEra. To stay up to date, add a daily automation in Shortcuts that runs it.',
   ];
 
   @override
@@ -125,28 +124,14 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
                       style: style(12, colors.ink2)),
                 ] else ...[
                   const SizedBox(height: 14),
-                  Text('Import from your Mac',
-                      style: style(13, colors.ink, FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(
-                      'Open TaskEra on a Mac signed in to the same iCloud and TaskEra accounts, then choose Settings › Calendar & Inbox › Apple Notes › Import all notes. They appear here when TaskEra syncs.',
-                      style: style(12, colors.ink2)),
-                  const SizedBox(height: 12),
-                  Semantics(
-                    button: true,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _steps = !_steps),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(_steps ? 'Hide steps' : 'No Mac? Use Apple Shortcuts',
-                            style: style(12, colors.ink2, FontWeight.w600)),
-                      ),
-                    ),
+                  ValueListenableBuilder<int>(
+                    valueListenable: ref.read(appleNotesProvider.notifier).received,
+                    builder: (_, n, _) => Text(
+                        n == 0 ? 'No notes received yet' : '$n notes received',
+                        style: style(13, colors.ink, FontWeight.w600)),
                   ),
-                ],
-                if (_steps) ...[
-                  Text('Apple does not let apps read Notes on iPhone or iPad, but a shortcut you make can send them. Set it up once, then turn on the switch above:',
+                  const SizedBox(height: 4),
+                  Text('iOS lets apps receive notes only through the Shortcuts app. Set this up once; it takes about a minute:',
                       style: style(12, colors.ink2)),
                   const SizedBox(height: 6),
                   for (var i = 0; i < _shortcutSteps.length; i++)

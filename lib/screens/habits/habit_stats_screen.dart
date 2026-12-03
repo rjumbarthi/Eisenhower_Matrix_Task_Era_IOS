@@ -2,6 +2,7 @@ import 'dart:math' show max;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/habit_math.dart';
 import '../../data/providers/habits_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -136,10 +137,10 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
     ];
 
     // Stats
-    final longestStreak = habits.isEmpty ? 0 : habits.map((h) {
-      final m = RegExp(r'(\d+)d').firstMatch(h.streakLabel);
-      return m != null ? int.parse(m.group(1)!) : 0;
-    }).reduce(max);
+    final days = ref.watch(habitDaysProvider);
+    final longestStreak = habits.isEmpty ? 0 : habits
+        .map((h) => longestHabitStreak(days[h.id] ?? const {}, h.frequencyLabel))
+        .reduce(max);
 
     final totalCompletions = doneLogs.length;
 

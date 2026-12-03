@@ -10,6 +10,8 @@
 	<array>
 		<string>3DNDH5L226.com.port443.kaal</string>
 	</array>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
 	<key>com.apple.security.network.client</key>

@@ -65,4 +65,21 @@ void main() {
     // Another Mac adopts all four, the look-alikes included.
     expect(await importAppleNotes(db, all, {}), 0);
   });
+
+  test('undated notes from the one-step shortcut', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    for (final x in await db.notesDao.watchAll().first) {
+      await db.notesDao.deleteNote(x.id);
+    }
+    final all = [
+      {...n('A', 'A', 0), 'copy': 1}, {...n('B', 'B', 0), 'copy': 1}, // same (empty) text
+      {...n('A', 'A\ntwo', 0), 'copy': 2},
+    ];
+    final seen = <String, dynamic>{};
+    expect(await importAppleNotes(db, all, seen), 3);
+    expect(await importAppleNotes(db, all, seen), 0);
+    expect(await importAppleNotes(db, all, {}), 0); // adopted, e.g. after a reinstall
+    expect(await db.notesDao.watchAll().first, hasLength(3));
+  });
 }

@@ -15,6 +15,7 @@ import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../util/platform_layout.dart';
+import '../../widgets/habit_bars.dart';
 import '../../widgets/dual_pane.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../widgets/reminders_section.dart';
@@ -38,7 +39,7 @@ class _Habit {
     required this.streak,
     required this.streakColor,
     required this.accentColor,
-    required this.filled,
+    required this.bars,
     required this.checkedToday,
     this.subs = const [],
     this.subLabel = 'Sub-habits',
@@ -50,7 +51,7 @@ class _Habit {
   final String streak;
   final Color streakColor;
   final Color accentColor;
-  final int filled; // out of 7
+  final List<int> bars; // one per day
   final bool checkedToday;
   final List<_Sub> subs;
   final String subLabel;
@@ -61,7 +62,7 @@ class _Habit {
 bool _isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-_Habit _rowToHabit(Habit r, List<SubHabit> subs) => _Habit(
+_Habit _rowToHabit(Habit r, List<SubHabit> subs, List<int> bars) => _Habit(
       id: r.id,
       emoji: r.emoji,
       name: r.name,
@@ -69,7 +70,7 @@ _Habit _rowToHabit(Habit r, List<SubHabit> subs) => _Habit(
       streak: r.streakLabel,
       streakColor: Color(r.streakColorValue),
       accentColor: Color(r.accentColorValue),
-      filled: r.weeklyFilledCount,
+      bars: bars,
       checkedToday: r.lastCheckedDate != null && _isSameDay(r.lastCheckedDate!, DateTime.now()),
       subLabel: r.subLabel ?? 'Sub-habits',
       subs: subs.map((s) => _Sub(s.title, done: s.isDone)).toList(),
@@ -123,7 +124,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                           final r = rows[i];
                           final subs = ref.watch(subHabitsProvider(r.id)).value ?? [];
                           return _HabitCard(
-                            habit: _rowToHabit(r, subs),
+                            habit: _rowToHabit(r, subs, ref.watch(habitBarsProvider)[r.id] ?? const []),
                             index: i,
                             isExpanded: _isExpanded(i),
                             onExpand: () => _toggleExpanded(i),
@@ -670,23 +671,7 @@ class _HabitCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            // Progress bar: 7 segments
-            Row(
-              children: [
-                for (int i = 0; i < 7; i++) ...[
-                  Expanded(
-                    child: Container(
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: i < habit.filled ? ac.withAlpha(0xE5) : ac.withAlpha(0x1F),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  if (i < 6) const SizedBox(width: 2),
-                ],
-              ],
-            ),
+            HabitBars(bars: habit.bars, color: ac),
             // Expandable sub-habits
             if (isExpanded) ...[
               const SizedBox(height: 8),

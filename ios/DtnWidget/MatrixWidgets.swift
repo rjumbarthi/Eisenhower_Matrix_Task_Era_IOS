@@ -640,9 +640,11 @@ struct Segments: View {
     let habit: BoardHabit
     var body: some View {
         let c = Color(argb: habit.color)
-        HStack(spacing: 2) {
-            ForEach(0..<7, id: \.self) { i in
-                Capsule().fill(c.opacity(i < habit.fill ? 1 : 0.18)).frame(height: 3.5)
+        let bars = habit.bars ?? (0..<7).map { $0 < habit.fill ? 1 : 0 }
+        HStack(spacing: bars.count > 12 ? 1.2 : 2) {
+            ForEach(0..<max(7, bars.count), id: \.self) { i in
+                let b = i < bars.count ? bars[i] : 0
+                Capsule().fill(c.opacity(b == 1 ? 1 : b == 2 ? 0.45 : 0.18)).frame(height: 3.5)
             }
         }
     }

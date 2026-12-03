@@ -201,6 +201,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
       lists: ref.read(listsProvider).valueOrNull ?? const [],
       listItems: ref.read(allListItemsProvider).valueOrNull ?? const [],
       weekLogs: logs,
+      habitBars: ref.read(habitBarsProvider),
       look: {
         'theme': ref.read(kaalSettingsProvider).theme,
         'font': theme?.fontFamily ?? '',
@@ -252,6 +253,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
     if (MatrixWidgetBridge.supported) {
       ref.listen<AsyncValue<List<Task>>>(allTasksProvider, (_, _) => _syncBoard());
       ref.listen(habitsProvider, (_, _) => _syncBoard());
+      ref.listen(habitBarsProvider, (_, _) => _syncBoard());
       ref.listen(listsProvider, (_, _) => _syncBoard());
       ref.listen(allListItemsProvider, (_, _) => _syncBoard());
       ref.listen<AsyncValue<List<CalendarEvent>>>(

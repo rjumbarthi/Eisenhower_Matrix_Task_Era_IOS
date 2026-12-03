@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../database.dart';
+import '../habit_math.dart';
 import 'database_provider.dart';
 
 /// Stream of all habits (in insertion order).
@@ -47,6 +48,19 @@ final allHabitLogsInRangeProvider =
     StreamProvider.family<List<HabitLog>, (DateTime, DateTime)>((ref, args) {
   final (from, to) = args;
   return ref.watch(appDatabaseProvider).habitsDao.watchAllLogsInRange(from, to);
+});
+
+/// Every habit's log, by habit and day.
+final habitDaysProvider = Provider<Map<int, HabitDays>>((ref) {
+  final logs = ref.watch(allHabitLogsInRangeProvider((DateTime(2000), DateTime(2200)))).valueOrNull;
+  return HabitsDao.daysByHabit(logs ?? const []);
+});
+
+/// Progress bars of each habit. See [habitBars].
+final habitBarsProvider = Provider<Map<int, List<int>>>((ref) {
+  ref.watch(habitsProvider); // also changes at midnight
+  final now = DateTime.now();
+  return ref.watch(habitDaysProvider).map((id, days) => MapEntry(id, habitBars(days, now)));
 });
 
 /// Longest current streak, from the "14d" labels.

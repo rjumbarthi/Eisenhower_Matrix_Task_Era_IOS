@@ -10,6 +10,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
+import '../../widgets/habit_bars.dart';
 import '../../widgets/add_back_button.dart';
 
 enum FocusFilter { today, active, done, overdue }
@@ -343,12 +344,12 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-class _HabitRow extends StatelessWidget {
+class _HabitRow extends ConsumerWidget {
   final Habit habit;
   const _HabitRow(this.habit);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = KaalTheme.of(context).colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -392,6 +393,12 @@ class _HabitRow extends StatelessWidget {
                     color: colors.ink3,
                     height: 1.3,
                   ),
+                ),
+                const SizedBox(height: 5),
+                HabitBars(
+                  bars: ref.watch(habitBarsProvider)[habit.id] ?? const [],
+                  color: Color(habit.accentColorValue),
+                  height: 4,
                 ),
               ],
             ),
