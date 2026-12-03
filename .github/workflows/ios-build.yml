@@ -95,6 +95,7 @@ jobs:
           head -1 "$KEY" | grep -q "BEGIN RSA PRIVATE KEY" && openssl rsa -in "$KEY" -check -noout >/dev/null 2>&1             || { echo "Distribution key extraction failed"; exit 1; }
           keychain initialize
           app-store-connect fetch-signing-files com.port443.kaal             --platform IOS --type IOS_APP_STORE             --certificate-key=@file:"$KEY" --create
+          app-store-connect fetch-signing-files com.port443.kaal.ShareExt             --platform IOS --type IOS_APP_STORE             --certificate-key=@file:"$KEY" --create
           keychain add-certificates
           xcode-project use-profiles --project ios/Runner.xcodeproj             --export-options-plist ios/ExportOptions.plist --verbose
           security find-identity -v -p codesigning
