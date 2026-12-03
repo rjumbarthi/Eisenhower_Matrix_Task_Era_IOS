@@ -12,9 +12,11 @@ import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/habits_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../services/activity_log_service.dart';
+import '../../services/apple_notes_service.dart';
 import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/apple_notes_sheet.dart';
 import '../../widgets/dual_pane.dart';
 import '../../data/providers/dual_pane_provider.dart';
 import '../../l10n/app_l10n.dart';
@@ -141,6 +143,7 @@ class NotesScreen extends ConsumerWidget {
           backgroundColor: const Color(0xFF1C1C1E),
           onRefresh: () async {
             ref.invalidate(notesProvider);
+            ref.read(appleNotesProvider.notifier).refresh();
             await Future.delayed(const Duration(milliseconds: 400));
           },
           child: ListView(
@@ -211,6 +214,23 @@ class NotesScreen extends ConsumerWidget {
                 const SizedBox(height: 4),
               ],
             ],
+            // Deliberately quiet: last on the page, never a banner or prompt.
+            if (appleNotesSupported)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => showAppleNotesSheet(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Text(ref.watch(appleNotesProvider) ? 'Apple Notes' : 'Import from Apple Notes',
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
+                    ),
+                  ),
+                ),
+              ),
           ],
         )),
         Positioned(

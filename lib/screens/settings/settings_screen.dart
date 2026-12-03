@@ -14,6 +14,7 @@ import '../../data/providers/dtn_provider.dart';
 import '../../data/providers/feature_flags_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/integrations_provider.dart';
+import '../../services/apple_notes_service.dart';
 import '../../services/notification_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/providers/ai_access_provider.dart';
@@ -22,6 +23,7 @@ import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
+import '../../widgets/apple_notes_sheet.dart';
 import '../../widgets/google_access_sheet.dart';
 import '../../widgets/guided_tour.dart';
 import '../../widgets/support_chat_panel.dart';
@@ -995,6 +997,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   : (integrations.googleCalendarConnected ? AppL10n.of(context).connected : ''),
               rightColor: calendarEnabled ? colors.successFg : KaalColors.acc2,
               colors: colors, onTap: () => context.go(KaalRoutes.calSync)),
+          if (appleNotesSupported) ...[
+            Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+            _NavRow(label: 'Apple Notes', right: ref.watch(appleNotesProvider) ? 'On' : '',
+                rightColor: colors.successFg, colors: colors, onTap: () => showAppleNotesSheet(context)),
+          ],
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _NavRow(label: AppL10n.of(context).inboxLabel,
               right: inboxCount > 0 ? '$inboxCount new' : '',

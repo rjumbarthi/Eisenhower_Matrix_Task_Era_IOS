@@ -32,6 +32,7 @@ import 'data/providers/ai_access_provider.dart';
 import 'services/ad_service.dart';
 import 'services/analytics_service.dart';
 import 'services/apple_calendar_service.dart';
+import 'services/apple_notes_service.dart';
 import 'services/sync_service.dart';
 import 'services/google_service.dart';
 import 'services/notification_service.dart';
@@ -321,6 +322,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // a session was restored on launch.
     refreshProEntitlement(ref);
     _sync(); // a restored session fires no signedIn event
+    ref.read(appleNotesProvider); // starts listening
   }
 
   void _sync() {
@@ -333,6 +335,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _sync();
       ref.read(appleCalendarProvider.notifier).refresh();
+      ref.read(appleNotesProvider.notifier).refresh();
     }
   }
 

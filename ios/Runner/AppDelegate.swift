@@ -19,6 +19,7 @@ import flutter_local_notifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     AppleCalendar.register(engineBridge.applicationRegistrar.messenger())
+    AppleNotes.register(engineBridge.applicationRegistrar.messenger())
     FlutterMethodChannel(
       name: "taskera/live_matrix", binaryMessenger: engineBridge.applicationRegistrar.messenger()
     ).setMethodCallHandler { call, result in
