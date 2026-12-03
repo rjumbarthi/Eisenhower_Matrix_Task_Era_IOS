@@ -1,5 +1,8 @@
+#if os(iOS)
 import ActivityKit
+#endif
 import AppIntents
+import CoreText
 import SwiftUI
 import WidgetKit
 
@@ -10,6 +13,16 @@ import WidgetKit
 
 @main
 struct TaskEraWidgets: WidgetBundle {
+    init() {
+        #if os(macOS)
+        // UIAppFonts is iOS only.
+        for f in ["CaveatBrush-Regular", "FingerPaint-Regular"] {
+            guard let url = Bundle.main.url(forResource: f, withExtension: "ttf") else { continue }
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        #endif
+    }
+
     var body: some Widget {
         DtnWidget()
         TodayWidget()
@@ -29,7 +42,9 @@ struct MoreWidgets: WidgetBundle {
         MonthWidget()
         QuickAddWidget()
         YearWidget()
+        #if os(iOS)
         MatrixLiveActivity()
+        #endif
     }
 }
 
@@ -178,6 +193,7 @@ struct TaskTick: View {
     var body: some View {
         let face = Tick(color: color, done: done, size: size).contentShape(Circle())
         if #available(iOS 17.0, *) {
+            #if os(iOS)
             if live {
                 Button(intent: LiveToggleIntent(taskId: id, done: !done)) { face }
                     .buttonStyle(.plain).accessibilityLabel(label)
@@ -185,6 +201,10 @@ struct TaskTick: View {
                 Button(intent: ToggleTaskIntent(taskId: id, done: !done)) { face }
                     .buttonStyle(.plain).accessibilityLabel(label)
             }
+            #else
+            Button(intent: ToggleTaskIntent(taskId: id, done: !done)) { face }
+                .buttonStyle(.plain).accessibilityLabel(label)
+            #endif
         } else {
             face
         }
@@ -346,8 +366,7 @@ struct MatrixWidget: Widget {
         }
         .configurationDisplayName("All Quadrants")
         .description("Your four quadrants. Tick tasks off in the large size.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge,
-                            .accessoryRectangular, .accessoryInline])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge], lock: [.rectangular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -421,8 +440,8 @@ struct QuadWidget: Widget {
             QuadView(entry: $0).chrome($0.board.look)
         }
         .configurationDisplayName("One Quadrant")
-        .description("A single quadrant. Touch and hold, then Edit Widget to choose which.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .description("A single quadrant. Choose which in Edit Widget.")
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge]))
         .contentMarginsDisabled()
     }
 }
@@ -465,8 +484,7 @@ struct TaskListWidget: Widget {
         }
         .configurationDisplayName("Tasks")
         .description("Today, active, done and overdue, with your next tasks.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
-                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -508,8 +526,7 @@ struct QuickAddWidget: Widget {
         }
         .configurationDisplayName("Quick Add")
         .description("Tap a quadrant to add a task to it.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
-                            .accessoryCircular])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.circular]))
         .contentMarginsDisabled()
     }
 }
@@ -612,8 +629,7 @@ struct TodayWidget: Widget {
         }
         .configurationDisplayName("Today's Plan")
         .description("Tasks, habits and events for today, in time order.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
-                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -723,8 +739,7 @@ struct HabitsWidget: Widget {
         }
         .configurationDisplayName("Habits")
         .description("Check in, and see your streaks and week.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
-                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -932,8 +947,7 @@ struct WeekWidget: Widget {
         }
         .configurationDisplayName("Calendar Week")
         .description("Your week, with tasks, events and invites to check off.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
-                            .accessoryRectangular, .accessoryCircular, .accessoryInline])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -945,7 +959,7 @@ struct MonthWidget: Widget {
         }
         .configurationDisplayName("Calendar Month")
         .description("The month, with today's tasks, events and invites to check off.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge]))
         .contentMarginsDisabled()
     }
 }
@@ -1043,14 +1057,14 @@ struct YearWidget: Widget {
         }
         .configurationDisplayName("Progress")
         .description("Your streak, what you've finished, and quadrant balance.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
-                            .accessoryCircular, .accessoryInline])
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.circular, .inline]))
         .contentMarginsDisabled()
     }
 }
 
 // MARK: - Live Activity
 
+#if os(iOS)
 /// Two of these (Q1+Q2, Q3+Q4) form the Live Matrix: one is limited to 160 pt.
 struct MatrixLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -1085,6 +1099,8 @@ struct MatrixLiveActivity: Widget {
         }
     }
 }
+
+#endif
 
 // MARK: - Checklists (touch and hold > Edit Widget to choose)
 
@@ -1191,11 +1207,15 @@ struct ChecklistView: View {
     }
 
     var body: some View {
+        #if os(iOS)
         if family == .accessoryRectangular {
             lock.containerBackground(for: .widget) { Color.clear }
         } else {
             home.chrome(entry.look)
         }
+        #else
+        home.chrome(entry.look)
+        #endif
     }
 }
 
@@ -1206,8 +1226,8 @@ struct ChecklistWidget: Widget {
             ChecklistView(entry: $0)
         }
         .configurationDisplayName("Checklist")
-        .description("Tick off a checklist. Touch and hold, then Edit Widget to choose which.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+        .description("Tick off a checklist. Choose which in Edit Widget.")
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular]))
         .contentMarginsDisabled()
     }
 }
@@ -1224,6 +1244,7 @@ struct Surface<Home: View>: View {
     @ViewBuilder let home: () -> Home
 
     var body: some View {
+        #if os(iOS)
         switch family {
         case .accessoryRectangular, .accessoryCircular, .accessoryInline:
             if #available(iOS 17.0, *) {
@@ -1234,9 +1255,13 @@ struct Surface<Home: View>: View {
         default:
             home().chrome(entry.board.look)
         }
+        #else
+        home().chrome(entry.board.look)
+        #endif
     }
 }
 
+#if os(iOS)
 /// One tickable Lock Screen line.
 struct LockRow: View {
     let item: PlanItem
@@ -1365,3 +1390,4 @@ struct LockView: View {
         }
     }
 }
+#endif

@@ -48,4 +48,21 @@ void main() {
     await run([n('B', 'again')]);
     expect(await all(), isEmpty);
   });
+
+  test('a whole-library import keeps notes that look alike, and is repeatable', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    for (final x in await db.notesDao.watchAll().first) {
+      await db.notesDao.deleteNote(x.id);
+    }
+    Map<String, Object> u(String id, String title, String body) => {...n(title, body), 'uid': id};
+    final seen = <String, dynamic>{};
+    final all = [u('1', 'New Note', 'one'), u('2', 'New Note', 'two'), u('3', 'X', ''), u('4', 'Y', '')];
+    expect(await importAppleNotes(db, all, seen), 4);
+    expect(await importAppleNotes(db, all, seen), 0);
+    expect(await db.notesDao.watchAll().first, hasLength(4));
+
+    // Another Mac adopts all four, the look-alikes included.
+    expect(await importAppleNotes(db, all, {}), 0);
+  });
 }

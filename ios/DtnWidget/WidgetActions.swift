@@ -1,9 +1,11 @@
+#if os(iOS)
 import ActivityKit
+#endif
 import AppIntents
 import Foundation
 import WidgetKit
 
-// Compiled into BOTH the Runner and DtnWidget targets: an intent that opens the
+// Compiled into BOTH the Runner and DtnWidget targets, on iOS and macOS: an intent that opens the
 // app, or runs inside it, must exist in the app target too.
 // Keys mirror dtn_widget_bridge.dart and matrix_widget_bridge.dart.
 
@@ -172,7 +174,13 @@ struct Board: Codable, Hashable {
 }
 
 enum WidgetStore {
-    static let defaults = UserDefaults(suiteName: "group.com.port443.kaal")
+    #if os(macOS)
+    // A team-prefixed group: macOS may refuse "group." ones to an extension.
+    static let suite = "3DNDH5L226.com.port443.kaal"
+    #else
+    static let suite = "group.com.port443.kaal"
+    #endif
+    static let defaults = UserDefaults(suiteName: suite)
 
     static var tasks: [WidgetTask] {
         get { read("dtn_tasks") ?? [] }
@@ -205,6 +213,11 @@ enum WidgetStore {
     static func enqueue(_ action: String) {
         let queued = defaults?.string(forKey: "dtn_actions") ?? ""
         defaults?.set(queued.isEmpty ? action : queued + "," + action, forKey: "dtn_actions")
+        #if os(macOS)
+        // The Mac app is often running behind other windows: tell it now.
+        DistributedNotificationCenter.default().postNotificationName(
+            Notification.Name(suite), object: nil, userInfo: nil, deliverImmediately: true)
+        #endif
     }
 
     /// Events have no done state in the app, so their ticks live here.
@@ -257,6 +270,8 @@ enum WidgetStore {
 
 // MARK: - Live Activity
 
+#if os(iOS)
+
 @available(iOS 16.2, *)
 struct MatrixAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable { var board: Board }
@@ -285,9 +300,11 @@ enum LiveMatrix {
     }
 }
 
+#endif
+
 // MARK: - Intents
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct CompleteTaskIntent: AppIntent {
     static var title: LocalizedStringResource = "Complete task"
     static var isDiscoverable: Bool { false }
@@ -304,7 +321,7 @@ struct CompleteTaskIntent: AppIntent {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct ToggleTaskIntent: AppIntent {
     static var title: LocalizedStringResource = "Toggle task"
     static var isDiscoverable: Bool { false }
@@ -325,8 +342,9 @@ struct ToggleTaskIntent: AppIntent {
     }
 }
 
+#if os(iOS)
 /// Same, from the Live Activity: runs in the app, which may update activities.
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct LiveToggleIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Toggle task"
     static var isDiscoverable: Bool { false }
@@ -347,8 +365,9 @@ struct LiveToggleIntent: LiveActivityIntent {
         return .result()
     }
 }
+#endif
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct ToggleHabitIntent: AppIntent {
     static var title: LocalizedStringResource = "Check in habit"
     static var isDiscoverable: Bool { false }
@@ -369,7 +388,7 @@ struct ToggleHabitIntent: AppIntent {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct ToggleListItemIntent: AppIntent {
     static var title: LocalizedStringResource = "Toggle checklist item"
     static var isDiscoverable: Bool { false }
@@ -390,7 +409,7 @@ struct ToggleListItemIntent: AppIntent {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct ShiftCalendarIntent: AppIntent {
     static var title: LocalizedStringResource = "Change dates"
     static var isDiscoverable: Bool { false }
@@ -410,7 +429,7 @@ struct ShiftCalendarIntent: AppIntent {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct OpenActionIntent: AppIntent {
     static var title: LocalizedStringResource = "Open TaskEra"
     static var isDiscoverable: Bool { false }

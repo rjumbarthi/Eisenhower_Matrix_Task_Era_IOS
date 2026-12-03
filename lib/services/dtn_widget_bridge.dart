@@ -1,19 +1,17 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:home_widget/home_widget.dart';
 
 import '../data/database.dart' show Task;
 import '../util/platform_layout.dart';
 import 'matrix_widget_bridge.dart';
+import 'widget_io.dart';
 
 /// Pushes the current "Do This Task Now" task into the native home-screen widget
 /// (Android AppWidget / iOS WidgetKit) via the home_widget shared store.
-/// No-op on desktop/web where the plugin isn't available.
+/// No-op on Windows, Linux and web, where the plugin isn't available.
 class DtnWidgetBridge {
   DtnWidgetBridge._();
-
-  static const _appGroupId = 'group.com.port443.kaal'; // iOS App Group
 
   static Future<void> update({
     required String title,
@@ -21,20 +19,20 @@ class DtnWidgetBridge {
     String? focusToday,
     List<Task> tasks = const [],
   }) async {
-    if (kIsWeb || isDesktop) return;
+    if (kIsWeb || (isDesktop && !WidgetIO.isMac)) return;
     try {
-      await HomeWidget.setAppGroupId(_appGroupId);
-      await HomeWidget.saveWidgetData<String>('dtn_title', title);
-      await HomeWidget.saveWidgetData<String>('dtn_meta', meta);
+      await WidgetIO.init();
+      await WidgetIO.save('dtn_title', title);
+      await WidgetIO.save('dtn_meta', meta);
       // iOS interactive widgets — see ios/DtnWidget/WidgetActions.swift.
-      await HomeWidget.saveWidgetData<String>('dtn_tasks', jsonEncode([
+      await WidgetIO.save('dtn_tasks', jsonEncode([
         for (final t in tasks.take(6)) {'id': t.id, 'title': t.title, 'q': t.quadrant},
       ]));
-      await HomeWidget.saveWidgetData<String>('dtn_count', '${tasks.length}');
+      await WidgetIO.save('dtn_count', '${tasks.length}');
       if (focusToday != null) {
-        await HomeWidget.saveWidgetData<String>('dtn_focus_today', focusToday);
+        await WidgetIO.save('dtn_focus_today', focusToday);
       }
-      await HomeWidget.updateWidget(
+      await WidgetIO.reload(
         androidName: 'DtnWidgetProvider',
         iOSName: 'DtnWidget',
       );
@@ -46,14 +44,14 @@ class DtnWidgetBridge {
   static Future<void> clear() =>
       update(title: 'Nothing queued', meta: 'Do This Task Now');
 
-  /// Button taps made on an iOS widget since the app last looked, then clears them.
+  /// Button taps made on an iOS or macOS widget since the app last looked, then clears them.
   static Future<List<(String, int)>> takeActions() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return const [];
+    if (!MatrixWidgetBridge.supported) return const [];
     try {
-      await HomeWidget.setAppGroupId(_appGroupId);
-      final raw = await HomeWidget.getWidgetData<String>('dtn_actions');
+      await WidgetIO.init();
+      final raw = await WidgetIO.get('dtn_actions');
       if (raw == null || raw.isEmpty) return const [];
-      await HomeWidget.saveWidgetData<String>('dtn_actions', '');
+      await WidgetIO.save('dtn_actions', '');
       MatrixWidgetBridge.invalidate();
       return parseWidgetActions(raw);
     } catch (_) {

@@ -49,7 +49,7 @@ class WidgetPreviewScreen extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(12, 0, 12, safeBot + 24),
               children: [
-                if (MatrixWidgetBridge.supported) ...[
+                if (MatrixWidgetBridge.liveSupported) ...[
                   const _LiveMatrixRow(),
                   SizedBox(height: 8),
                 ],

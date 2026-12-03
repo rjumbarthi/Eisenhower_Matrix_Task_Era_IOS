@@ -2,17 +2,17 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:home_widget/home_widget.dart';
 
 import '../data/database.dart' show CalendarEvent, CustomList, CustomListItem, Habit, HabitLog, Task;
 import '../data/providers/conflicts_provider.dart' show parseSlot;
+import 'widget_io.dart';
 
 const _cap = 300;
 
 String widgetDayKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Everything the iOS widgets show. Shape mirrors `Board`
+/// Everything the iOS and macOS widgets show. Shape mirrors `Board`
 /// in ios/DtnWidget/WidgetActions.swift. [tasks] must be in display order.
 Map<String, dynamic> buildWidgetBoard({
   required List<Task> tasks,
@@ -97,7 +97,7 @@ Map<String, dynamic> buildWidgetBoard({
   };
 }
 
-/// Feeds the iOS widgets and controls the Lock Screen Live Matrix.
+/// Feeds the iOS and macOS widgets and controls the Lock Screen Live Matrix.
 class MatrixWidgetBridge {
   MatrixWidgetBridge._();
 
@@ -109,18 +109,22 @@ class MatrixWidgetBridge {
   ];
   static String? _last;
 
-  static bool get supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get supported => liveSupported || WidgetIO.isMac;
+
+  /// Live Activities: iPhone and iPad only.
+  static bool get liveSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   static Future<void> update(Map<String, dynamic> board) async {
     if (!supported) return;
     final json = jsonEncode(board);
     if (json == _last) return;
     try {
-      await HomeWidget.setAppGroupId('group.com.port443.kaal');
-      await HomeWidget.saveWidgetData<String>('w_board', json);
+      await WidgetIO.init();
+      await WidgetIO.save('w_board', json);
       _last = json;
+      if (WidgetIO.isMac) return await WidgetIO.reload(); // reloads them all
       for (final k in _kinds) {
-        await HomeWidget.updateWidget(iOSName: k);
+        await WidgetIO.reload(iOSName: k);
       }
       await _channel.invokeMethod<void>('refresh');
     } catch (e) {
@@ -132,7 +136,7 @@ class MatrixWidgetBridge {
   static void invalidate() => _last = null;
 
   static Future<bool> isLiveOn() async =>
-      supported && (await _channel.invokeMethod<bool>('isOn') ?? false);
+      liveSupported && (await _channel.invokeMethod<bool>('isOn') ?? false);
 
   /// Returns whether Live Matrix is on afterwards. Throws [PlatformException]
   /// if iOS refuses (Live Activities off in Settings, or iOS below 16.2).

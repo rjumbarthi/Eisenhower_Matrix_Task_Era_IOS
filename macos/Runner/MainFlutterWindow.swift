@@ -11,6 +11,7 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     AppleCalendar.register(flutterViewController.engine.binaryMessenger)
     AppleNotes.register(flutterViewController.engine.binaryMessenger)
+    WidgetChannel.register(flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }

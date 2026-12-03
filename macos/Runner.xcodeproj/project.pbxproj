@@ -30,6 +30,16 @@
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		D7A1000000000000000000B8 /* AppleCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A9 /* AppleCalendar.swift */; };
 		D7A1000000000000000000BA /* AppleNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000AA /* AppleNotes.swift */; };
+		D7A1000000000000000000B1 /* DtnWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A1 /* DtnWidget.swift */; };
+		D7A1000000000000000000B3 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
+		D7A1000000000000000000B4 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A5 /* WidgetActions.swift */; };
+		D7A1000000000000000000B5 /* MatrixWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A6 /* MatrixWidgets.swift */; };
+		D7A1000000000000000000B6 /* CaveatBrush-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A7 /* CaveatBrush-Regular.ttf */; };
+		D7A1000000000000000000B7 /* FingerPaint-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */; };
+		D7A1000000000000000000BB /* WidgetChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000AB /* WidgetChannel.swift */; };
+		D7A1000000000000000000B2 /* DtnWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A4 /* DtnWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D7A1000000000000000000BE /* NotesReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000AE /* NotesReader.swift */; };
+		D7A1000000000000000000BF /* ReadNotes.applescript in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000AF /* ReadNotes.applescript */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +57,13 @@
 			remoteGlobalIDString = 33CC111A2044C6BA0003C045;
 			remoteInfo = FLX;
 		};
+		D7A1000000000000000000E2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 33CC10E52044A3C60003C045 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7A1000000000000000000E1;
+			remoteInfo = DtnWidget;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -58,6 +75,17 @@
 			files = (
 			);
 			name = "Bundle Framework";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7A1000000000000000000D4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D7A1000000000000000000B2 /* DtnWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -84,6 +112,17 @@
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		D7A1000000000000000000A9 /* AppleCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleCalendar.swift; path = ../../ios/Runner/AppleCalendar.swift; sourceTree = "<group>"; };
 		D7A1000000000000000000AA /* AppleNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleNotes.swift; path = ../../ios/Runner/AppleNotes.swift; sourceTree = "<group>"; };
+		D7A1000000000000000000A1 /* DtnWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DtnWidget.swift"; path = "../../ios/DtnWidget/DtnWidget.swift"; sourceTree = "<group>"; };
+		D7A1000000000000000000A5 /* WidgetActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WidgetActions.swift"; path = "../../ios/DtnWidget/WidgetActions.swift"; sourceTree = "<group>"; };
+		D7A1000000000000000000A6 /* MatrixWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MatrixWidgets.swift"; path = "../../ios/DtnWidget/MatrixWidgets.swift"; sourceTree = "<group>"; };
+		D7A1000000000000000000A7 /* CaveatBrush-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "CaveatBrush-Regular.ttf"; path = "../../assets/fonts/CaveatBrush-Regular.ttf"; sourceTree = "<group>"; };
+		D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "FingerPaint-Regular.ttf"; path = "../../assets/fonts/FingerPaint-Regular.ttf"; sourceTree = "<group>"; };
+		D7A1000000000000000000AC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "Info.plist"; sourceTree = "<group>"; };
+		D7A1000000000000000000AD /* DtnWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "DtnWidget.entitlements"; path = "DtnWidget.entitlements"; sourceTree = "<group>"; };
+		D7A1000000000000000000AB /* WidgetChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WidgetChannel.swift"; path = "WidgetChannel.swift"; sourceTree = "<group>"; };
+		D7A1000000000000000000A4 /* DtnWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DtnWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D7A1000000000000000000AE /* NotesReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesReader.swift; sourceTree = "<group>"; };
+		D7A1000000000000000000AF /* ReadNotes.applescript */ = {isa = PBXFileReference; lastKnownFileType = text; path = ReadNotes.applescript; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +138,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7A1000000000000000000D2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -128,6 +174,7 @@
 			isa = PBXGroup;
 			children = (
 				33FAB671232836740065AC1E /* Runner */,
+				D7A1000000000000000000C1 /* DtnWidget */,
 				33CEB47122A05771004F2AC0 /* Flutter */,
 				331C80D6294CF71000263BE5 /* RunnerTests */,
 				33CC10EE2044A3C60003C045 /* Products */,
@@ -140,6 +187,7 @@
 			children = (
 				33CC10ED2044A3C60003C045 /* kaal_app.app */,
 				331C80D5294CF71000263BE5 /* RunnerTests.xctest */,
+				D7A1000000000000000000A4 /* DtnWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -174,6 +222,9 @@
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				D7A1000000000000000000A9 /* AppleCalendar.swift */,
 				D7A1000000000000000000AA /* AppleNotes.swift */,
+				D7A1000000000000000000AB /* WidgetChannel.swift */,
+				D7A1000000000000000000AE /* NotesReader.swift */,
+				D7A1000000000000000000AF /* ReadNotes.applescript */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
 				33CC11242044D66E0003C045 /* Resources */,
@@ -187,6 +238,20 @@
 			children = (
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D7A1000000000000000000C1 /* DtnWidget */ = {
+			isa = PBXGroup;
+			children = (
+				D7A1000000000000000000A1,
+				D7A1000000000000000000A5,
+				D7A1000000000000000000A6,
+				D7A1000000000000000000A7,
+				D7A1000000000000000000A8,
+				D7A1000000000000000000AC,
+				D7A1000000000000000000AD,
+			);
+			path = DtnWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -218,12 +283,14 @@
 				33CC10EA2044A3C60003C045 /* Frameworks */,
 				33CC10EB2044A3C60003C045 /* Resources */,
 				33CC110E2044A8840003C045 /* Bundle Framework */,
+				D7A1000000000000000000D4 /* Embed Foundation Extensions */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				33CC11202044C79F0003C045 /* PBXTargetDependency */,
+				D7A1000000000000000000E3 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -232,6 +299,23 @@
 			productName = Runner;
 			productReference = 33CC10ED2044A3C60003C045 /* kaal_app.app */;
 			productType = "com.apple.product-type.application";
+		};
+		D7A1000000000000000000E1 /* DtnWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D7A1000000000000000000F1;
+			buildPhases = (
+				D7A1000000000000000000D1 /* Sources */,
+				D7A1000000000000000000D2 /* Frameworks */,
+				D7A1000000000000000000D3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DtnWidget;
+			productName = DtnWidget;
+			productReference = D7A1000000000000000000A4 /* DtnWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -282,6 +366,7 @@
 			targets = (
 				33CC10EC2044A3C60003C045 /* Runner */,
 				331C80D4294CF70F00263BE5 /* RunnerTests */,
+				D7A1000000000000000000E1 /* DtnWidget */,
 				33CC111A2044C6BA0003C045 /* Flutter Assemble */,
 			);
 		};
@@ -301,6 +386,16 @@
 			files = (
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
+				D7A1000000000000000000BF /* ReadNotes.applescript in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7A1000000000000000000D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7A1000000000000000000B6,
+				D7A1000000000000000000B7,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -363,8 +458,21 @@
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				D7A1000000000000000000B8 /* AppleCalendar.swift in Sources */,
 				D7A1000000000000000000BA /* AppleNotes.swift in Sources */,
+				D7A1000000000000000000BB /* WidgetChannel.swift in Sources */,
+				D7A1000000000000000000BE /* NotesReader.swift in Sources */,
+				D7A1000000000000000000B4 /* WidgetActions.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7A1000000000000000000D1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7A1000000000000000000B1,
+				D7A1000000000000000000B3,
+				D7A1000000000000000000B5,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -380,6 +488,11 @@
 			isa = PBXTargetDependency;
 			target = 33CC111A2044C6BA0003C045 /* Flutter Assemble */;
 			targetProxy = 33CC111F2044C79F0003C045 /* PBXContainerItemProxy */;
+		};
+		D7A1000000000000000000E3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7A1000000000000000000E1 /* DtnWidget */;
+			targetProxy = D7A1000000000000000000E2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -675,6 +788,70 @@
 			};
 			name = Release;
 		};
+		D7A1000000000000000000F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = DtnWidget/DtnWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = DtnWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.port443.kaal.DtnWidget;
+				PRODUCT_NAME = DtnWidget;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D7A1000000000000000000F3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = DtnWidget/DtnWidget.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = DtnWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.port443.kaal.DtnWidget;
+				PRODUCT_NAME = DtnWidget;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		D7A1000000000000000000F4 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = DtnWidget/DtnWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = DtnWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.port443.kaal.DtnWidget;
+				PRODUCT_NAME = DtnWidget;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -714,6 +891,16 @@
 				33CC111C2044C6BA0003C045 /* Debug */,
 				33CC111D2044C6BA0003C045 /* Release */,
 				338D0CEB231458BD00FA5F75 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D7A1000000000000000000F1 /* Build configuration list for PBXNativeTarget "DtnWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D7A1000000000000000000F2 /* Debug */,
+				D7A1000000000000000000F3 /* Release */,
+				D7A1000000000000000000F4 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

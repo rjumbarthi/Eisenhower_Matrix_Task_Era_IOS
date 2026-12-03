@@ -7,8 +7,8 @@ import Foundation
   import FlutterMacOS
 #endif
 
-/// Apple offers no API for reading Notes, so notes arrive from a Shortcut that
-/// runs ImportNoteIntent. Each waits as one file until
+/// Apple offers no API for reading Notes. On macOS NotesReader reads them all;
+/// elsewhere they arrive from a Shortcut that runs ImportNoteIntent. Each of those waits as one file until
 /// lib/services/apple_notes_service.dart has stored it. Shared by iOS and macOS.
 final class AppleNotes {
   private static var channel: FlutterMethodChannel?
@@ -18,6 +18,24 @@ final class AppleNotes {
     let c = FlutterMethodChannel(name: "taskera/apple_notes", binaryMessenger: messenger)
     channel = c
     c.setMethodCallHandler { call, result in
+      #if os(macOS)
+        if call.method == "readAll" {
+          // Unasked, never prompt and never launch Notes.
+          if call.arguments as? Bool == true, !NotesReader.isInstalled || !NotesReader.notesIsOpen {
+            return result(nil)
+          }
+          return NotesReader.readAll { r in
+            DispatchQueue.main.async {
+              switch r {
+              case .success(let notes): result(notes)
+              case .failure(let e):
+                let f = e as? NotesReader.Failure
+                result(FlutterError(code: f?.code ?? "failed", message: f?.message ?? e.localizedDescription, details: nil))
+              }
+            }
+          }
+        }
+      #endif
       queue.async {
         var reply: Any?
         do {

@@ -11,6 +11,11 @@ name: TaskEra macOS — App Store
 
 on:
   workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to TestFlight (off = only check that macOS and iOS build)
+        type: boolean
+        default: true
   push:
     branches: [macos-app]
     paths: ["macos/**", "lib/**", "pubspec.*", ".github/workflows/macos-appstore.yml"]
@@ -61,6 +66,9 @@ jobs:
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --platform MAC_OS --type MAC_APP_STORE \
             --certificate-key=@file:"$KEY" --create --strict-match-identifier
+          app-store-connect fetch-signing-files "$BUNDLE_ID.DtnWidget" \
+            --platform MAC_OS --type MAC_APP_STORE \
+            --certificate-key=@file:"$KEY" --create --strict-match-identifier
           INST="--type MAC_INSTALLER_DISTRIBUTION --certificate-key=@file:$KEY"
           if [ "$(app-store-connect certificates list $INST --json | jq length)" = 0 ]; then
             app-store-connect certificates create $INST --save
@@ -70,6 +78,9 @@ jobs:
           keychain add-certificates
           xcode-project use-profiles --project macos/Runner.xcodeproj
           security find-identity -v
+
+      - name: Check the notes script compiles
+        run: osacompile -o "$RUNNER_TEMP/ReadNotes.scpt" macos/Runner/ReadNotes.applescript
 
       - name: Build app
         run: flutter build macos --release --build-number=${{ github.run_number }}
@@ -85,6 +96,14 @@ jobs:
           for k in application-identifier app-sandbox personal-information.calendars keychain-access-groups; do
             grep -q "$k" <<< "$ENT" || { echo "Missing entitlement: $k"; exit 1; }
           done
+          WIDGET="$APP/Contents/PlugIns/DtnWidget.appex"
+          codesign -dv --entitlements - "$WIDGET"
+          WENT=$(codesign -d --entitlements - "$WIDGET" 2>/dev/null)
+          if grep -q get-task-allow <<< "$WENT"; then echo "get-task-allow is set on the widget"; exit 1; fi
+          for k in application-identifier app-sandbox 3DNDH5L226.com.port443.kaal; do
+            grep -q "$k" <<< "$WENT" || { echo "Missing widget entitlement: $k"; exit 1; }
+          done
+          test -f "$APP/Contents/Resources/ReadNotes.applescript"
           INSTALLER=$(keychain list-certificates \
             | jq -r '.[] | select(.common_name | test("Installer")) | .common_name' | head -1)
           echo "Installer identity: $INSTALLER"
@@ -96,5 +115,10 @@ jobs:
           name: TaskEra-macos-pkg
           path: TaskEra.pkg
 
+      - name: Check that iOS builds
+        if: inputs.upload == false
+        run: flutter build ios --release --no-codesign
+
       - name: Upload to App Store Connect
+        if: inputs.upload != false
         run: app-store-connect publish --path TaskEra.pkg

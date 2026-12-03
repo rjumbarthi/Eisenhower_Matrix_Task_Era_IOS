@@ -38,6 +38,8 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>TaskEra copies your Apple notes into TaskEra when you ask it to. Your Apple notes are never changed.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>TaskEra shows your calendar events next to your tasks, and adds the events you create in TaskEra to a separate TaskEra calendar.</string>
 	<key>NSCalendarsUsageDescription</key>

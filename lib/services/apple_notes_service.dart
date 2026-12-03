@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -19,12 +20,24 @@ bool get appleNotesSupported =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
 
+/// macOS can read Notes itself; iPhone and iPad need the Shortcut.
+bool get appleNotesDirect => !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+
 String _hash(String s) => sha256.convert(utf8.encode(s)).toString();
 
 /// Copies Apple notes into [db]. [seen] remembers what was imported: key →
 /// {id, hash}. A note edited or deleted in TaskEra is left as it is.
-Future<void> importAppleNotes(
+/// Returns how many notes were added.
+///
+/// Notes with a 'uid' are the whole of Apple Notes, each once. Without, they
+/// come from the Shortcut and a repeat is a newer version of the same note.
+Future<int> importAppleNotes(
     AppDatabase db, List<Map<dynamic, dynamic>> incoming, Map<String, dynamic> seen) async {
+  var added = 0;
+  final existing = await db.notesDao.watchAll().first;
+  final claimed = {for (final v in seen.values) (v as Map)['id']};
+  final keys = <String>{}; // of a whole-library import
+  final parsed = <(String, String, String, int, String)>[];
   for (final raw in incoming) {
     final title = (raw['title'] as String? ?? '').trim();
     final created = raw['created'] as int? ?? 0;
@@ -36,14 +49,22 @@ Future<void> importAppleNotes(
     if (title.isEmpty && text.isEmpty) continue;
     final name = title.isEmpty ? text.split('\n').first : title;
     final hash = _hash(text);
-    final key = '$created|$name';
+    var key = '$created|$name';
+    if (raw['uid'] != null) {
+      for (var n = 2; !keys.add(key); n++) {
+        key = '$created|$name#$n';
+      }
+    }
+    parsed.add((key, name, text, created, hash));
+  }
+  for (final (key, name, text, created, hash) in parsed) {
     final date = DateTime.fromMillisecondsSinceEpoch(created * 1000);
 
     var known = seen[key] as Map?;
     if (known == null) {
       // Renamed in Notes: same creation time and same text.
       final old = [for (final k in seen.keys)
-        if (k.startsWith('$created|') && (seen[k] as Map)['hash'] == hash) k];
+        if (k.startsWith('$created|') && !keys.contains(k) && (seen[k] as Map)['hash'] == hash) k];
       if (old.length == 1) {
         known = seen.remove(old.single) as Map;
         seen[key] = known;
@@ -55,8 +76,8 @@ Future<void> importAppleNotes(
     }
     if (known == null) {
       // Already imported on another of the user's devices.
-      final twin = (await db.notesDao.watchAll().first).where((n) =>
-          n.title == name && n.createdAt.millisecondsSinceEpoch ~/ 1000 == created).firstOrNull;
+      final twin = existing.where((n) =>
+          !claimed.contains(n.id) && n.title == name && n.createdAt.millisecondsSinceEpoch ~/ 1000 == created).firstOrNull;
       final id = twin?.id ??
           await db.notesDao.insertNote(NotesCompanion.insert(
             title: name,
@@ -66,6 +87,8 @@ Future<void> importAppleNotes(
             updatedAt: Value(date), // keeps a first import below recent notes
           ));
       seen[key] = {'id': id, 'hash': hash};
+      claimed.add(id);
+      if (twin == null) added++;
       continue;
     }
     if (known['hash'] == hash) continue;
@@ -80,6 +103,7 @@ Future<void> importAppleNotes(
     }
     seen[key] = {'id': note.id, 'hash': hash};
   }
+  return added;
 }
 
 /// Whether Apple Notes import is on. Nothing is shown while it works.
@@ -101,6 +125,7 @@ class AppleNotesNotifier extends StateNotifier<bool> {
   final SharedPreferences _prefs;
   Future<void>? _running;
   bool _again = false;
+  DateTime? _readAt;
 
   Future<void> setOn(bool on) async {
     await _prefs.setBool(_kOn, on);
@@ -109,11 +134,47 @@ class AppleNotesNotifier extends StateNotifier<bool> {
     await refresh();
   }
 
+  Future<int> _store(List<Map<dynamic, dynamic>> notes) async {
+    final seen = jsonDecode(_prefs.getString(_kSeen) ?? '{}') as Map<String, dynamic>;
+    final added = await _db.transaction(() => importAppleNotes(_db, notes, seen));
+    await _prefs.setString(_kSeen, jsonEncode(seen));
+    return added;
+  }
+
+  /// macOS: imports all of Apple Notes. Returns (found, added), or null if
+  /// [quiet] and it would disturb the user. Throws [PlatformException].
+  Future<(int, int)?> importAll({bool quiet = false}) async {
+    while (_running != null) {
+      await _running;
+    }
+    final work = Completer<void>();
+    _running = work.future;
+    try {
+      final notes = await _channel.invokeListMethod<Map<dynamic, dynamic>>('readAll', quiet);
+      if (notes == null) return null;
+      _readAt = DateTime.now();
+      return (notes.length, await _store(notes));
+    } finally {
+      _running = null;
+      work.complete();
+    }
+  }
+
   /// Stores notes the Shortcut has sent. Off: they wait until it is turned on.
   Future<void> refresh() {
     if (_running != null) {
       _again = true;
       return _running!;
+    }
+    final last = _readAt;
+    if (appleNotesDirect && state &&
+        (last == null || DateTime.now().difference(last).inMinutes >= 15)) {
+      _readAt = DateTime.now();
+      // After the queue below, which sets _running first.
+      Future.microtask(() => importAll(quiet: true)).catchError((Object e) {
+        debugPrint('[apple notes] $e');
+        return null;
+      });
     }
     return _running = _loop().whenComplete(() => _running = null);
   }
@@ -126,9 +187,7 @@ class AppleNotesNotifier extends StateNotifier<bool> {
         final notes =
             await _channel.invokeListMethod<Map<dynamic, dynamic>>('pending') ?? const [];
         if (notes.isEmpty) continue;
-        final seen = jsonDecode(_prefs.getString(_kSeen) ?? '{}') as Map<String, dynamic>;
-        await _db.transaction(() => importAppleNotes(_db, notes, seen));
-        await _prefs.setString(_kSeen, jsonEncode(seen));
+        await _store(notes);
         await _channel.invokeMethod<void>('done', [for (final n in notes) n['file']]);
         _again = true; // they come in batches
       } catch (e) {

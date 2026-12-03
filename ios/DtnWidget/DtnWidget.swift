@@ -16,6 +16,23 @@ func quadColor(_ q: Int) -> Color {
     }
 }
 
+enum LockSize { case inline, circular, rectangular }
+
+/// Widget sizes; the Lock Screen ones exist on iPhone and iPad only.
+func sizes(_ home: [WidgetFamily], lock: [LockSize] = []) -> [WidgetFamily] {
+    #if os(iOS)
+    return home + lock.map { l -> WidgetFamily in
+        switch l {
+        case .inline: return .accessoryInline
+        case .circular: return .accessoryCircular
+        case .rectangular: return .accessoryRectangular
+        }
+    }
+    #else
+    return home
+    #endif
+}
+
 struct DtnEntry: TimelineEntry {
     let date: Date
     let tasks: [WidgetTask]
@@ -116,11 +133,16 @@ struct DtnWidgetEntryView: View {
     let entry: DtnEntry
 
     private var isAccessory: Bool {
-        family == .accessoryInline || family == .accessoryCircular || family == .accessoryRectangular
+        #if os(iOS)
+        return family == .accessoryInline || family == .accessoryCircular || family == .accessoryRectangular
+        #else
+        return false
+        #endif
     }
 
     @ViewBuilder private var content: some View {
         switch family {
+        #if os(iOS)
         case .accessoryInline:
             Text(entry.tasks.first?.title ?? "Nothing queued")
         case .accessoryCircular:
@@ -141,6 +163,7 @@ struct DtnWidgetEntryView: View {
                 }
                 Spacer(minLength: 0)
             }
+        #endif
         case .systemLarge: HomeView(entry: entry, more: 5)
         default: HomeView(entry: entry, more: 0)
         }
@@ -164,8 +187,7 @@ struct DtnWidget: Widget {
         StaticConfiguration(kind: kind, provider: DtnProvider()) { DtnWidgetEntryView(entry: $0) }
             .configurationDisplayName("Do This Task Now")
             .description("Your top tasks. Complete, start or add right from the widget.")
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
-                                .accessoryInline, .accessoryCircular, .accessoryRectangular])
+            .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.inline, .circular, .rectangular]))
             .contentMarginsDisabled()
     }
 }

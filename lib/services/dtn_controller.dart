@@ -18,6 +18,7 @@ import '../theme/kaal_theme.dart';
 import '../widgets/quad_names.dart';
 import 'dtn_widget_bridge.dart';
 import 'matrix_widget_bridge.dart';
+import 'widget_io.dart';
 import 'notification_service.dart';
 
 /// Keeps the ongoing "Do The Next" notification in sync with the current DTN
@@ -38,6 +39,12 @@ class _DtnControllerState extends ConsumerState<DtnController>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (WidgetIO.isMac) {
+      // A widget button pressed while the app runs behind other windows.
+      WidgetIO.channel.setMethodCallHandler((call) async {
+        if (call.method == 'changed') await _consumeWidgetActions();
+      });
+    }
     // Apply a notification tap the moment its callback fires (app alive), not
     // only on the next resume lifecycle — the two race and the resume often
     // wins before the payload is set, dropping the deep link.
