@@ -151,6 +151,16 @@ class AppleNotesNotifier extends StateNotifier<bool> {
     return added;
   }
 
+  /// Any platform: stores the copied text as a note, no Shortcut needed.
+  /// Returns false when the clipboard has no text.
+  Future<bool> pasteNote() async {
+    final text = ((await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '').trim();
+    if (text.isEmpty) return false;
+    final title = text.split('\n').first.trim();
+    await _store([{'title': title, 'body': text}]);
+    return true;
+  }
+
   /// macOS: imports all of Apple Notes. Returns (found, added), or null if
   /// [quiet] and it would disturb the user. Throws [PlatformException].
   Future<(int, int)?> importAll({bool quiet = false}) async {

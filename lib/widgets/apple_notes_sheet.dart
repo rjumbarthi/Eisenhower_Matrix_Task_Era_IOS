@@ -48,6 +48,11 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
     if (mounted) setState(() { _busy = false; _status = status; });
   }
 
+  Future<void> _paste() async {
+    final ok = await ref.read(appleNotesProvider.notifier).pasteNote();
+    if (mounted) setState(() => _status = ok ? 'Added to your notes.' : 'Nothing copied yet. Copy a note first.');
+  }
+
   static const _shortcutSteps = [
     'Delete the old "$appleNotesShortcut" shortcut if you made one, then tap Open Shortcuts and + for a new one.',
     'Add the action "Find Notes". Leave it without filters to get every note.',
@@ -130,8 +135,19 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
                         n == 0 ? 'No notes received yet' : '$n notes received',
                         style: style(13, colors.ink, FontWeight.w600)),
                   ),
+                  const SizedBox(height: 10),
+                  Row(children: [button('Paste the note I copied', _paste, fill: true)]),
                   const SizedBox(height: 4),
-                  Text('iOS lets apps receive notes only through the Shortcuts app. Set this up once; it takes about a minute:',
+                  Text(
+                      _status.isNotEmpty
+                          ? _status
+                          : 'Easiest: in Notes open a note, tap Share, and choose TaskEra. It arrives next time you open TaskEra. No Share option? Choose Copy instead, then tap this button.',
+                      style: style(12, colors.ink2)),
+                  const SizedBox(height: 12),
+                  Text('All notes at once',
+                      style: style(13, colors.ink, FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text('iOS lets apps receive many notes only through the Shortcuts app. Set this up once; it takes about a minute:',
                       style: style(12, colors.ink2)),
                   const SizedBox(height: 6),
                   for (var i = 0; i < _shortcutSteps.length; i++)

@@ -79,8 +79,23 @@ final class AppleNotes {
     DispatchQueue.main.async { channel?.invokeMethod("changed", arguments: nil) }
   }
 
+  /// Notes the Share extension left in the App Group move into the inbox.
+  private static func drainShared(into dir: URL) {
+    #if os(iOS)
+    let fm = FileManager.default
+    guard let shared = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.port443.kaal")?
+      .appendingPathComponent("ShareInbox", isDirectory: true),
+      let names = try? fm.contentsOfDirectory(atPath: shared.path) else { return }
+    for name in names.sorted() where name.hasSuffix(".json") {
+      let stamp = String(format: "%015.0f-", Date().timeIntervalSince1970 * 1000)
+      try? fm.moveItem(at: shared.appendingPathComponent(name), to: dir.appendingPathComponent(stamp + name))
+    }
+    #endif
+  }
+
   private static func pending() throws -> [[String: Any]] {
     let dir = try folder()
+    drainShared(into: dir)
     let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
       .filter { $0.hasSuffix(".json") }.sorted().prefix(200)
     return names.compactMap { name -> [String: Any]? in

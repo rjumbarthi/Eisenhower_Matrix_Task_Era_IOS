@@ -27,6 +27,8 @@
 		D7A1000000000000000000B7 /* FingerPaint-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */; };
 		D7A1000000000000000000B8 /* AppleCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A9 /* AppleCalendar.swift */; };
 		D7A1000000000000000000BA /* AppleNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000AA /* AppleNotes.swift */; };
+		D7A2000000000000000000B1 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A2000000000000000000A1 /* ShareViewController.swift */; };
+		D7A2000000000000000000B2 /* ShareExt.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D7A2000000000000000000A4 /* ShareExt.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +45,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = D7A1000000000000000000E1;
 			remoteInfo = DtnWidget;
+		};
+		D7A2000000000000000000E2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7A2000000000000000000E1;
+			remoteInfo = ShareExt;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -64,6 +73,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				D7A1000000000000000000B2 /* DtnWidget.appex in Embed Foundation Extensions */,
+				D7A2000000000000000000B2 /* ShareExt.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -106,6 +116,10 @@
 		D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "FingerPaint-Regular.ttf"; path = "../../assets/fonts/FingerPaint-Regular.ttf"; sourceTree = "<group>"; };
 		D7A1000000000000000000A9 /* AppleCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleCalendar.swift; path = AppleCalendar.swift; sourceTree = "<group>"; };
 		D7A1000000000000000000AA /* AppleNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleNotes.swift; path = AppleNotes.swift; sourceTree = "<group>"; };
+		D7A2000000000000000000A1 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		D7A2000000000000000000A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D7A2000000000000000000A3 /* ShareExt.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExt.entitlements; sourceTree = "<group>"; };
+		D7A2000000000000000000A4 /* ShareExt.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExt.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -127,6 +141,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D7A1000000000000000000D2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7A2000000000000000000D2 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -172,6 +193,7 @@
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				D7A1000000000000000000C1 /* DtnWidget */,
+				D7A2000000000000000000C1 /* ShareExt */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				FEB2BCD026A7A7C835E7608D /* Pods */,
 				0EFE11C6E8AFF99A09F198E4 /* Frameworks */,
@@ -184,6 +206,7 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				D7A1000000000000000000A4 /* DtnWidget.appex */,
+				D7A2000000000000000000A4 /* ShareExt.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -233,6 +256,16 @@
 			path = DtnWidget;
 			sourceTree = "<group>";
 		};
+		D7A2000000000000000000C1 /* ShareExt */ = {
+			isa = PBXGroup;
+			children = (
+				D7A2000000000000000000A1 /* ShareViewController.swift */,
+				D7A2000000000000000000A2 /* Info.plist */,
+				D7A2000000000000000000A3 /* ShareExt.entitlements */,
+			);
+			path = ShareExt;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -273,6 +306,7 @@
 			);
 			dependencies = (
 				D7A1000000000000000000E3 /* PBXTargetDependency */,
+				D7A2000000000000000000E3 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -297,6 +331,23 @@
 			name = DtnWidget;
 			productName = DtnWidget;
 			productReference = D7A1000000000000000000A4 /* DtnWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D7A2000000000000000000E1 /* ShareExt */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D7A2000000000000000000F1 /* Build configuration list for PBXNativeTarget "ShareExt" */;
+			buildPhases = (
+				D7A2000000000000000000D1 /* Sources */,
+				D7A2000000000000000000D2 /* Frameworks */,
+				D7A2000000000000000000D3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShareExt;
+			productName = ShareExt;
+			productReference = D7A2000000000000000000A4 /* ShareExt.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -338,6 +389,7 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				D7A1000000000000000000E1 /* DtnWidget */,
+				D7A2000000000000000000E1 /* ShareExt */,
 			);
 		};
 /* End PBXProject section */
@@ -367,6 +419,13 @@
 			files = (
 				D7A1000000000000000000B6 /* CaveatBrush-Regular.ttf in Resources */,
 				D7A1000000000000000000B7 /* FingerPaint-Regular.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7A2000000000000000000D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -503,6 +562,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D7A2000000000000000000D1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7A2000000000000000000B1 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -515,6 +582,11 @@
 			isa = PBXTargetDependency;
 			target = D7A1000000000000000000E1 /* DtnWidget */;
 			targetProxy = D7A1000000000000000000E2 /* PBXContainerItemProxy */;
+		};
+		D7A2000000000000000000E3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7A2000000000000000000E1 /* ShareExt */;
+			targetProxy = D7A2000000000000000000E2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -899,6 +971,74 @@
 			};
 			name = Profile;
 		};
+		D7A2000000000000000000F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExt/ShareExt.entitlements;
+				DEVELOPMENT_TEAM = 3DNDH5L226;
+				INFOPLIST_FILE = ShareExt/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.port443.kaal.ShareExt;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D7A2000000000000000000F3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExt/ShareExt.entitlements;
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = 3DNDH5L226;
+				INFOPLIST_FILE = ShareExt/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.port443.kaal.ShareExt;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D7A2000000000000000000F4 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ShareExt/ShareExt.entitlements;
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = 3DNDH5L226;
+				INFOPLIST_FILE = ShareExt/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.port443.kaal.ShareExt;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -938,6 +1078,16 @@
 				D7A1000000000000000000F2 /* Debug */,
 				D7A1000000000000000000F3 /* Release */,
 				D7A1000000000000000000F4 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D7A2000000000000000000F1 /* Build configuration list for PBXNativeTarget "ShareExt" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D7A2000000000000000000F2 /* Debug */,
+				D7A2000000000000000000F3 /* Release */,
+				D7A2000000000000000000F4 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

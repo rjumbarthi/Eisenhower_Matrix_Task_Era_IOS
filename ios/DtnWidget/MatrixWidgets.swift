@@ -366,7 +366,7 @@ struct MatrixWidget: Widget {
         }
         .configurationDisplayName("All Quadrants")
         .description("Your four quadrants. Tick tasks off in the large size.")
-        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge], lock: [.rectangular, .inline]))
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -418,8 +418,44 @@ struct QuadView: View {
         }
     }
     var body: some View {
+        #if os(iOS)
+        if family == .accessoryRectangular || family == .accessoryCircular || family == .accessoryInline {
+            if #available(iOS 17.0, *) { lock.containerBackground(for: .widget) { Color.clear } } else { lock }
+        } else { card.chrome(entry.board.look) }
+        #else
+        card.chrome(entry.board.look)
+        #endif
+    }
+
+    #if os(iOS)
+    @ViewBuilder private var lock: some View {
+        let open = entry.board.open(entry.q)
+        switch family {
+        case .accessoryInline: Text("Q\(entry.q) \(entry.board.name(entry.q)) \(open)")
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                VStack(spacing: 0) {
+                    Text("Q\(entry.q)").font(.system(size: 12, weight: .semibold))
+                    Text("\(open)").font(.system(size: 18, weight: .bold))
+                }
+            }
+        default:
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Q\(entry.q) · \(entry.board.name(entry.q)) · \(open)")
+                    .font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                ForEach(entry.board.tasks(in: entry.q).prefix(2)) {
+                    Text($0.title).font(.system(size: 13)).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+    #endif
+
+    private var card: some View {
         let tasks = entry.board.tasks(in: entry.q)
-        VStack(alignment: .leading, spacing: 5) {
+        return VStack(alignment: .leading, spacing: 5) {
             header
             Bar(value: entry.board.progress(entry.q), color: quadColor(entry.q)).padding(.bottom, 1)
             if tasks.isEmpty { Text("Nothing queued").tx(13).foregroundColor(.secondary) }
@@ -437,11 +473,11 @@ struct QuadView: View {
 struct QuadWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "QuadWidget", intent: ChooseQuadIntent.self, provider: QuadProvider()) {
-            QuadView(entry: $0).chrome($0.board.look)
+            QuadView(entry: $0)
         }
         .configurationDisplayName("One Quadrant")
         .description("A single quadrant. Choose which in Edit Widget.")
-        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge]))
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -526,7 +562,7 @@ struct QuickAddWidget: Widget {
         }
         .configurationDisplayName("Quick Add")
         .description("Tap a quadrant to add a task to it.")
-        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.circular]))
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -957,11 +993,11 @@ struct WeekWidget: Widget {
 struct MonthWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MonthWidget", provider: BoardProvider()) {
-            MonthView(entry: $0).chrome($0.board.look)
+            Surface(kind: .calendar, entry: $0) { MonthView(entry: $0) }
         }
         .configurationDisplayName("Calendar Month")
         .description("The month, with today's tasks, events and invites to check off.")
-        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge]))
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -1059,7 +1095,7 @@ struct YearWidget: Widget {
         }
         .configurationDisplayName("Progress")
         .description("Your streak, what you've finished, and quadrant balance.")
-        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.circular, .inline]))
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
@@ -1212,6 +1248,17 @@ struct ChecklistView: View {
         #if os(iOS)
         if family == .accessoryRectangular {
             lock.containerBackground(for: .widget) { Color.clear }
+        } else if family == .accessoryCircular {
+            Gauge(value: Double(doneCount), in: 0...Double(max(1, items.count))) {
+                Image(systemName: "checklist")
+            } currentValueLabel: {
+                Text("\(doneCount)/\(items.count)")
+            }
+            .gaugeStyle(.accessoryCircular)
+            .containerBackground(for: .widget) { Color.clear }
+        } else if family == .accessoryInline {
+            Text("\(entry.list?.title ?? "Checklist") \(doneCount)/\(items.count)")
+                .containerBackground(for: .widget) { Color.clear }
         } else {
             home.chrome(entry.look)
         }
@@ -1229,7 +1276,7 @@ struct ChecklistWidget: Widget {
         }
         .configurationDisplayName("Checklist")
         .description("Tick off a checklist. Choose which in Edit Widget.")
-        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular]))
+        .supportedFamilies(sizes([.systemSmall, .systemMedium, .systemLarge], lock: [.rectangular, .circular, .inline]))
         .contentMarginsDisabled()
     }
 }
