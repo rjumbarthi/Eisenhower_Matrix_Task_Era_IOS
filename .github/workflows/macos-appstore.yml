@@ -79,6 +79,12 @@ jobs:
           set -euo pipefail
           APP=build/macos/Build/Products/Release/TaskEra.app
           codesign -dv --entitlements - "$APP"
+          ENT=$(codesign -d --entitlements - "$APP" 2>/dev/null)
+          # A debugging entitlement must never reach the store; calendar access must.
+          if grep -q get-task-allow <<< "$ENT"; then echo "get-task-allow is set"; exit 1; fi
+          for k in application-identifier app-sandbox personal-information.calendars keychain-access-groups; do
+            grep -q "$k" <<< "$ENT" || { echo "Missing entitlement: $k"; exit 1; }
+          done
           INSTALLER=$(keychain list-certificates \
             | jq -r '.[] | select(.common_name | test("Installer")) | .common_name' | head -1)
           echo "Installer identity: $INSTALLER"
