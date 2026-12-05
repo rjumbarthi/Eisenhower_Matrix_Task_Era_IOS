@@ -801,6 +801,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             ]),
+            _SetSec(context.tr('Home screen widgets'), colors),
+            _SetCard(colors: colors, children: [
+              _VtRow(
+                label: context.tr('Widget style'),
+                options: const ['Glass', 'Solid'],
+                selected: s.sw('widgetGlass') ? 0 : 1,
+                colors: colors,
+                onTap: (i) => n.toggle('widgetGlass', i == 0),
+              ),
+              if (s.sw('widgetGlass')) ...[
+                Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+                _DimSliderRow(
+                  label: 'Widget opacity',
+                  lowGlyph: '○', highGlyph: '◼',
+                  value: s.widgetOpacity, colors: colors, onChanged: n.setWidgetOpacity,
+                ),
+              ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                child: Text(
+                  context.tr(s.sw('widgetGlass')
+                      ? "Glass follows your phone's wallpaper colors and light or dark mode."
+                      : "Solid uses the app's theme."),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3),
+                ),
+              ),
+            ]),
             _SetSec(AppL10n.of(context).typography, colors),
             _SetCard(colors: colors, children: [
               // 6 options with long names ("Caveat Brush", "Finger Paint") would

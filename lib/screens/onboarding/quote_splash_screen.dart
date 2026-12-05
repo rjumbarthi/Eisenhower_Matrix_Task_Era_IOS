@@ -68,14 +68,14 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
     if (!mounted) return;
     final prefs = ref.read(sharedPreferencesProvider);
     final isSignedIn = Supabase.instance.client.auth.currentUser != null;
-    // Flow: splash → sign in → onboarding → focus. Unauthenticated users sign in
-    // FIRST; onboarding runs only after they're authenticated (or chose skip).
-    if (!(AppLaunchPrefs.skipAuth(prefs) || isSignedIn)) {
-      context.go(KaalRoutes.signin);
+    // First run: slides → onboarding → sign up → Pro prompt → Tasks. Returning
+    // users who are signed out go to sign in.
+    if (!AppLaunchPrefs.onboardingDone(prefs)) {
+      context.go(AppLaunchPrefs.firstRunRoute(prefs));
       return;
     }
-    if (!AppLaunchPrefs.onboardingDone(prefs)) {
-      context.go(KaalRoutes.onboard);
+    if (!(AppLaunchPrefs.skipAuth(prefs) || isSignedIn)) {
+      context.go(KaalRoutes.signin);
       return;
     }
     // End-of-day reflection is NEVER shown on app open — it appears only when

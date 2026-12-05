@@ -192,7 +192,6 @@ class _DtnControllerState extends ConsumerState<DtnController>
     final logs = await ref.read(appDatabaseProvider).habitsDao
         .watchWeekLogs(monday, DateTime(monday.year, monday.month, monday.day + 7)).first;
     if (!mounted) return;
-    final theme = context.getInheritedWidgetOfExactType<KaalTheme>()?.data;
     await MatrixWidgetBridge.update(buildWidgetBoard(
       tasks: sortDtn(tasks, useScore: ref.read(kaalSettingsProvider).sw('scoreRec')),
       events: ref.read(calendarEventsProvider).valueOrNull ?? const [],
@@ -202,13 +201,33 @@ class _DtnControllerState extends ConsumerState<DtnController>
       listItems: ref.read(allListItemsProvider).valueOrNull ?? const [],
       weekLogs: logs,
       habitBars: ref.read(habitBarsProvider),
-      look: {
-        'theme': ref.read(kaalSettingsProvider).theme,
-        'font': theme?.fontFamily ?? '',
-        'accent': (theme?.colors.accent ?? KaalColors.acc).toARGB32(),
-      },
+      look: _widgetLook(),
       now: now,
     ));
+  }
+
+  /// Theme and backdrop every native widget draws with (WidgetActions.swift `Look`,
+  /// DtnWidgetProvider.kt).
+  Map<String, dynamic> _widgetLook() {
+    final s = ref.read(kaalSettingsProvider);
+    final theme = context.getInheritedWidgetOfExactType<KaalTheme>()?.data;
+    return {
+      'theme': s.theme,
+      'font': theme?.fontFamily ?? '',
+      'accent': (theme?.colors.accent ?? KaalColors.acc).toARGB32(),
+      'glass': s.sw('widgetGlass'),
+      'opacity': s.widgetOpacity,
+    };
+  }
+
+  Future<void> _syncDtnWidget() async {
+    final task = ref.read(dtnTaskProvider);
+    await DtnWidgetBridge.update(
+      title: task?.title ?? 'Nothing queued',
+      meta: task != null ? 'Q${task.quadrant}' : 'Do This Task Now',
+      tasks: task != null ? ref.read(dtnListProvider) : const [],
+      look: _widgetLook(),
+    );
   }
 
   // Show or cancel the ongoing card to match current state.
@@ -236,12 +255,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
     await _syncBoard();
     if (!mounted) return;
     // The widget is independent of the notification setting.
-    if (task != null) {
-      await DtnWidgetBridge.update(
-          title: task.title, meta: 'Q${task.quadrant}', tasks: ref.read(dtnListProvider));
-    } else {
-      await DtnWidgetBridge.clear();
-    }
+    await _syncDtnWidget();
   }
 
   @override
@@ -259,10 +273,17 @@ class _DtnControllerState extends ConsumerState<DtnController>
       ref.listen<AsyncValue<List<CalendarEvent>>>(
           calendarEventsProvider, (_, _) => _syncBoard());
       ref.listen(
-          kaalSettingsProvider.select((s) => (s.quadNames.join('|'), s.qnames, s.lang, s.theme, s.font, s.accent)),
-          // After the rebuild, so the new theme is the one read.
-          (_, _) => WidgetsBinding.instance.addPostFrameCallback((_) => _syncBoard()));
+          kaalSettingsProvider.select((s) => (s.quadNames.join('|'), s.qnames, s.lang)),
+          (_, _) => _syncBoard());
     }
+    ref.listen(
+        kaalSettingsProvider.select((s) => (s.theme, s.font, s.accent, s.sw('widgetGlass'), s.widgetOpacity)),
+        // After the rebuild, so the new theme is the one read.
+        (_, _) => WidgetsBinding.instance.addPostFrameCallback((_) async {
+              if (!mounted) return;
+              await _syncBoard();
+              if (mounted) await _syncDtnWidget();
+            }));
     ref.listen<bool>(
       kaalSettingsProvider.select((s) => s.sw('dtnNotif')),
       (_, _) => _sync(),

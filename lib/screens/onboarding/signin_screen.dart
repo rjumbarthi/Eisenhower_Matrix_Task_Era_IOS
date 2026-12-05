@@ -628,7 +628,9 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             AppLaunchPrefs.markSkipAuth(prefs);
                             // Local-storage users run through onboarding too; the
                             // mandatory Pro upsell is shown right after it.
-                            context.go(KaalRoutes.onboard);
+                            context.go(AppLaunchPrefs.onboardingDone(prefs)
+                                ? '${KaalRoutes.paywall}?from=onboard'
+                                : KaalRoutes.onboard);
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(

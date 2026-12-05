@@ -57,13 +57,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
 
   AuthService get _auth => ref.read(authServiceProvider);
 
+  // First run is onboarding → sign up → Pro prompt; an account made before
+  // onboarding (older flow) still goes through it.
+  String get _next => AppLaunchPrefs.onboardingDone(ref.read(sharedPreferencesProvider))
+      ? '${KaalRoutes.paywall}?from=onboard'
+      : KaalRoutes.onboard;
+
   bool get _backendConfigured =>
       !AppConfig.supabaseUrl.contains('YOUR_PROJECT_REF') &&
       !AppConfig.supabaseAnonKey.contains('YOUR_SUPABASE');
 
   Future<void> _run(Future<void> Function() fn, {String? successRoute}) async {
     if (!_backendConfigured) {
-      if (mounted) context.go(successRoute ?? KaalRoutes.onboard);
+      if (mounted) context.go(successRoute ?? _next);
       return;
     }
     setState(() { _loading = true; _error = null; });
@@ -102,7 +108,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
       return;
     }
     if (!_backendConfigured) {
-      if (mounted) context.go(KaalRoutes.onboard);
+      if (mounted) context.go(_next);
       return;
     }
     setState(() { _loading = true; _error = null; });
@@ -111,7 +117,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
       if (!mounted) return;
       if (res.session != null) {
         AppLaunchPrefs.clearSkipAuth(ref.read(sharedPreferencesProvider));
-        context.go(KaalRoutes.onboard);
+        context.go(_next);
       } else {
         setState(() { _loading = false; _confirmationPending = true; });
       }
@@ -123,7 +129,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
   Future<void> _sendOtp() async {
     if (!_consentOk()) return;
     if (!_backendConfigured) {
-      if (mounted) context.go(KaalRoutes.onboard);
+      if (mounted) context.go(_next);
       return;
     }
     if (_email.text.trim().isEmpty) {
@@ -147,7 +153,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
     if (!_consentOk()) return;
     return _run(
       () => _auth.verifyOtp(_email.text, _otp.text),
-      successRoute: KaalRoutes.onboard,
+      successRoute: _next,
     );
   }
 
@@ -161,7 +167,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
     if (!_consentOk()) return;
     return _run(
       () => _auth.signInWithGoogle(),
-      successRoute: KaalRoutes.onboard,
+      successRoute: _next,
     );
   }
 
@@ -169,7 +175,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
     if (!_consentOk()) return;
     return _run(
       () => _auth.signInWithMicrosoft(),
-      successRoute: KaalRoutes.onboard,
+      successRoute: _next,
     );
   }
 
@@ -177,7 +183,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
     if (!_consentOk()) return;
     return _run(
       () => _auth.signInWithApple(),
-      successRoute: KaalRoutes.onboard,
+      successRoute: _next,
     );
   }
 

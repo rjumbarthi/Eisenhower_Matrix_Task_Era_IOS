@@ -7,36 +7,45 @@ import '../routing/routes.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 
-/// First-run guided tour: one card per "how do I add X", each with a
-/// "Show me" button that opens the real screen. Shown once automatically
-/// (see [maybeShowGuidedTour]) and replayable from Settings.
+/// First-run guided tour: walks the real screens one step at a time. Each step
+/// moves the app to its screen while a dimmed layer blocks taps, so nothing is
+/// added or changed until the tour ends. Shown once automatically on the Tasks
+/// tab (see [maybeShowGuidedTour]) and replayable from Settings.
 const _kTourSeen = 'kaal.tourSeen';
 
 class _Step {
   final IconData icon;
-  final String title, body;
-  final String? route;
-  const _Step(this.icon, this.title, this.body, [this.route]);
+  final String title, body, route;
+  const _Step(this.icon, this.title, this.body, this.route);
 }
 
+// Goals (a Focus sub-screen) is followed by Focus itself, and the tour ends on
+// Tasks, so every tab is back at its root afterwards.
 const _steps = [
-  _Step(Icons.waving_hand_rounded, 'Welcome to TaskEra',
-      'A quick tour of how to add things. Tap Show me on any step to try it now.'),
-  _Step(Icons.check_box_outlined, 'Add a task',
-      'On the Tasks tab, tap + and choose Task. Type a title, pick a quadrant, then tap Save.',
-      KaalRoutes.tasksQuickAdd),
-  _Step(Icons.flag_outlined, 'Set a goal',
-      'On the Focus tab, open Goals and tap +. Name your goal and tap Save.',
-      '/focus/editgoal'),
-  _Step(Icons.favorite_border_rounded, 'Build a habit',
-      'Open the Habits tab (the heart) and tap +. Choose how often, then check it off each day.',
-      KaalRoutes.habitsAddHabit),
-  _Step(Icons.calendar_month_outlined, 'Calendar and invites',
-      'Open the Calendar tab and tap + to block time. Connect Google or Outlook to see your invites and reply to them.',
-      KaalRoutes.calSync),
-  _Step(Icons.sticky_note_2_outlined, 'Write a note',
-      'Open the Notes tab and tap + to start writing.',
-      KaalRoutes.notesEditor),
+  _Step(Icons.grid_view_rounded, 'Tasks',
+      'Your tasks, sorted into four quadrants. Tap + here to add one after the tour.',
+      KaalRoutes.tasks),
+  _Step(Icons.favorite_border_rounded, 'Habits',
+      'Daily and weekly habits with streaks. Check one off each day.',
+      KaalRoutes.habits),
+  _Step(Icons.calendar_month_outlined, 'Calendar',
+      'Tasks and meetings on one timeline. Connect Google or Outlook from here.',
+      KaalRoutes.cal),
+  _Step(Icons.sticky_note_2_outlined, 'Notes',
+      'Ideas, lists and imported notes. Turn any note into a task.',
+      KaalRoutes.notes),
+  _Step(Icons.flag_outlined, 'Goals',
+      'Bigger goals with milestones. Link tasks to see your progress.',
+      KaalRoutes.goals),
+  _Step(Icons.bolt_rounded, 'Do This Task Now',
+      'The Focus tab shows the one task to do next. Start a timer right from the card.',
+      KaalRoutes.focus),
+  _Step(Icons.insights_rounded, 'Analytics',
+      'Where your time goes: completion by quadrant, focus time and trends.',
+      KaalRoutes.tasksAnalytics),
+  _Step(Icons.history_rounded, 'History',
+      'Everything you have finished and changed, day by day.',
+      '/tasks/logs'),
 ];
 
 /// Shows the tour once per install. Returns true if it was shown.
@@ -47,93 +56,116 @@ bool maybeShowGuidedTour(BuildContext context, SharedPreferences prefs) {
   return true;
 }
 
-Future<void> showGuidedTour(BuildContext context, {int start = 0}) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: const Color(0x8C000000),
-      builder: (_) => _TourSheet(hostContext: context, start: start),
-    );
+OverlayEntry? _entry;
 
-class _TourSheet extends StatefulWidget {
-  final BuildContext hostContext; // for navigating after the sheet closes
-  final int start;
-  const _TourSheet({required this.hostContext, required this.start});
-  @override
-  State<_TourSheet> createState() => _TourSheetState();
+/// Starts the tour (no-op while one is already running).
+void showGuidedTour(BuildContext context) {
+  if (_entry != null) return;
+  final router = GoRouter.of(context);
+  // Root overlay, not a route: it stays on top while the steps switch tabs.
+  final overlay = Overlay.of(context, rootOverlay: true);
+  void end() {
+    _entry?.remove();
+    _entry = null;
+    router.go(KaalRoutes.tasks);
+  }
+  _entry = OverlayEntry(builder: (_) => _Tour(onStep: (i) => router.go(_steps[i].route), onEnd: end));
+  overlay.insert(_entry!);
+  router.go(_steps.first.route);
 }
 
-class _TourSheetState extends State<_TourSheet> {
-  late int _i = widget.start;
+class _Tour extends StatefulWidget {
+  final ValueChanged<int> onStep;
+  final VoidCallback onEnd;
+  const _Tour({required this.onStep, required this.onEnd});
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  int _i = 0;
+
+  void _go(int i) {
+    setState(() => _i = i);
+    widget.onStep(i);
+  }
 
   @override
   Widget build(BuildContext context) {
     final font = KaalTheme.of(context).fontFamily;
     final step = _steps[_i];
     final last = _i == _steps.length - 1;
-    void close() => Navigator.of(context).pop();
 
-    // Fixed-dark surface (like the + chooser sheet), so text stays white.
-    return SafeArea(
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1C1C24),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(width: 0.5, color: const Color(0x1AFFFFFF)),
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(children: [
+        // Light enough to see the screen behind; absorbs every tap on it.
+        const Positioned.fill(child: AbsorbPointer(child: ColoredBox(color: Color(0x66000000)))),
+        Positioned(
+          left: 0, right: 0, bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+              // Fixed-dark surface (like the + chooser sheet), so text stays white.
+              decoration: BoxDecoration(
+                color: const Color(0xFF1C1C24),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(width: 0.5, color: const Color(0x1AFFFFFF)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Text(context.trf('Step {n} of {total}', {'n': _i + 1, 'total': _steps.length}),
+                        style: TextStyle(fontFamily: font, fontSize: 11, color: const Color(0x99FFFFFF))),
+                    const Spacer(),
+                    if (!last)
+                      GestureDetector(
+                        onTap: widget.onEnd,
+                        child: Text(context.tr('Skip tour'),
+                            style: TextStyle(fontFamily: font, fontSize: 12, color: const Color(0xB3FFFFFF))),
+                      ),
+                  ]),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Icon(step.icon, size: 24, color: KaalColors.acc2),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(context.tr(step.title),
+                          style: TextStyle(fontFamily: font, fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                    ),
+                  ]),
+                  const SizedBox(height: 6),
+                  Text(context.tr(step.body),
+                      style: TextStyle(fontFamily: font, fontSize: 13.5, height: 1.45, color: const Color(0xD9FFFFFF))),
+                  const SizedBox(height: 16),
+                  Row(children: [
+                    for (var d = 0; d < _steps.length; d++)
+                      Container(
+                        width: d == _i ? 16 : 6, height: 6,
+                        margin: const EdgeInsets.only(right: 4),
+                        decoration: BoxDecoration(
+                          color: d == _i ? KaalColors.acc : const Color(0x40FFFFFF),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    const Spacer(),
+                    if (_i > 0) ...[
+                      _Btn(context.tr('Back'), filled: false, onTap: () => _go(_i - 1)),
+                      const SizedBox(width: 8),
+                    ],
+                    _Btn(last ? context.tr('Get started') : context.tr('Next'), filled: true,
+                        onTap: last ? widget.onEnd : () => _go(_i + 1)),
+                  ]),
+                ],
+              ),
+            ),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Text(context.trf('Step {n} of {total}', {'n': _i + 1, 'total': _steps.length}),
-                  style: TextStyle(fontFamily: font, fontSize: 11, color: const Color(0x99FFFFFF))),
-              const Spacer(),
-              if (!last)
-                GestureDetector(
-                  onTap: close,
-                  child: Text(context.tr('Skip tour'),
-                      style: TextStyle(fontFamily: font, fontSize: 12, color: const Color(0xB3FFFFFF))),
-                ),
-            ]),
-            const SizedBox(height: 14),
-            Icon(step.icon, size: 30, color: KaalColors.acc2),
-            const SizedBox(height: 10),
-            Text(context.tr(step.title),
-                style: TextStyle(fontFamily: font, fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-            const SizedBox(height: 6),
-            Text(context.tr(step.body),
-                style: TextStyle(fontFamily: font, fontSize: 13.5, height: 1.45, color: const Color(0xD9FFFFFF))),
-            const SizedBox(height: 16),
-            Row(children: [
-              for (var d = 0; d < _steps.length; d++)
-                Container(
-                  width: d == _i ? 16 : 6, height: 6,
-                  margin: const EdgeInsets.only(right: 4),
-                  decoration: BoxDecoration(
-                    color: d == _i ? KaalColors.acc : const Color(0x40FFFFFF),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              const Spacer(),
-              if (step.route != null)
-                _Btn(context.tr('Show me'), filled: false, onTap: () async {
-                  // Resume the tour on the next step once the user comes back,
-                  // so "Show me" doesn't silently end it.
-                  final host = widget.hostContext, next = _i + 1;
-                  close();
-                  await host.push(step.route!);
-                  if (host.mounted && next < _steps.length) showGuidedTour(host, start: next);
-                }),
-              const SizedBox(width: 8),
-              _Btn(last ? context.tr('Get started') : context.tr('Next'), filled: true,
-                  onTap: last ? close : () => setState(() => _i++)),
-            ]),
-          ],
-        ),
-      ),
+      ]),
     );
   }
 }

@@ -34,6 +34,14 @@ abstract final class AppLaunchPrefs {
   static Future<void> markLanguageChosen(SharedPreferences p) =>
       p.setBool(_langChosen, true);
 
+  // First-install feature slides — shown once, before onboarding.
+  static const _introSeen = 'kaal.introSeen';
+  static bool introSeen(SharedPreferences p) => p.getBool(_introSeen) ?? false;
+  static Future<void> markIntroSeen(SharedPreferences p) => p.setBool(_introSeen, true);
+
+  /// Next stop for a first-run user who hasn't finished onboarding.
+  static String firstRunRoute(SharedPreferences p) => introSeen(p) ? '/onboard' : '/intro';
+
   static bool onboardingDone(SharedPreferences p) => p.getBool(_onboardingDone) ?? false;
   static bool skipAuth(SharedPreferences p)       => p.getBool(_skipAuth)       ?? false;
 

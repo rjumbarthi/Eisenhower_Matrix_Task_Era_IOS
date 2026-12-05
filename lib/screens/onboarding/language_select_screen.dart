@@ -60,8 +60,10 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
   }
 
   Future<void> _continue() async {
-    await AppLaunchPrefs.markLanguageChosen(ref.read(sharedPreferencesProvider));
-    if (mounted) context.go(KaalRoutes.quote);
+    final prefs = ref.read(sharedPreferencesProvider);
+    await AppLaunchPrefs.markLanguageChosen(prefs);
+    if (!mounted) return;
+    context.go(AppLaunchPrefs.onboardingDone(prefs) ? KaalRoutes.quote : AppLaunchPrefs.firstRunRoute(prefs));
   }
 
   @override

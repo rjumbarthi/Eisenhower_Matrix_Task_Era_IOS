@@ -85,7 +85,10 @@ private struct Chrome: ViewModifier {
     @Environment(\.colorScheme) private var system
     let look: Look
 
+    private var glass: Bool { look.glass ?? true }
+
     private var scheme: ColorScheme {
+        if glass { return system }
         switch look.theme {
         case 0, 2: return .dark
         case 1: return .light
@@ -94,7 +97,14 @@ private struct Chrome: ViewModifier {
     }
     private var backdrop: LinearGradient {
         let c: [Color]
-        if scheme == .light {
+        if glass {
+            // WidgetKit can't show the wallpaper behind a full-color widget; this keeps the
+            // card light and accent-tinted. The Home Screen's Tinted and Clear styles
+            // (iOS 18+) replace it with the system's wallpaper glass.
+            let o = min(max(look.opacity ?? 0.35, 0), 1)
+            let base = scheme == .light ? Color.white : Color.black
+            c = [Color(argb: look.accent).opacity(0.12 + 0.2 * (1 - o)), base.opacity(0.4 + 0.6 * o)]
+        } else if scheme == .light {
             c = [Color(argb: 0xFFFBFCFF), Color(argb: 0xFFF3F8FF)]
         } else if look.theme == 0 {
             c = [Color(argb: 0xFF0A0A0C), Color(argb: 0xFF0A0A0C)]

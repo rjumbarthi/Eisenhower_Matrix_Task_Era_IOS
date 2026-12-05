@@ -133,7 +133,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         AppLaunchPrefs.clearSkipAuth(ref.read(sharedPreferencesProvider));
         context.go(KaalRoutes.signup);
       } else if (postOnboard) {
-        context.go(KaalRoutes.focus);
+        context.go(KaalRoutes.tasks);
       } else {
         context.pop();
       }

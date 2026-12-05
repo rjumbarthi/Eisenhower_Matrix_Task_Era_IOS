@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/database.dart';
 import '../../data/providers/database_provider.dart';
@@ -82,9 +83,13 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     }
 
     await AppLaunchPrefs.completeOnboarding(prefs);
-    // Hand off to the relocated Pro upsell. The paywall reads the skipAuth flag
-    // to decide mandatory (local-storage users) vs optional (signed-up users).
-    if (mounted) context.go('${KaalRoutes.paywall}?from=onboard');
+    if (!mounted) return;
+    // Account next, then the Pro prompt. The paywall reads the skipAuth flag to
+    // decide mandatory (local-storage users) vs optional (signed-up users).
+    final hasAccount = Supabase.instance.client.auth.currentUser != null;
+    context.go(hasAccount || AppLaunchPrefs.skipAuth(prefs)
+        ? '${KaalRoutes.paywall}?from=onboard'
+        : KaalRoutes.signup);
   }
 
   @override

@@ -21,6 +21,8 @@ import '../../services/activity_log_service.dart';
 import '../../l10n/app_l10n.dart';
 import '../../l10n/app_strings.dart';
 import '../../widgets/dual_pane.dart';
+import '../../widgets/guided_tour.dart';
+import '../../settings/prefs_provider.dart';
 import '../../data/providers/dual_pane_provider.dart';
 import 'task_detail_screen.dart';
 
@@ -128,6 +130,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   bool _q4Open = true;
   bool _compOpen = false;
   bool _pruneVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // First run lands here after the Pro prompt; the guided tour starts once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowGuidedTour(context, ref.read(sharedPreferencesProvider));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

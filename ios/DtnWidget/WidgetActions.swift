@@ -57,6 +57,9 @@ struct Look: Codable, Hashable {
     var theme = 3 // 0 dark, 1 light, 2 glass, 3 system
     var font = ""
     var accent = 0xFF0A84FF
+    // Settings > Display > Home screen widgets. Optional: absent in boards an older app wrote.
+    var glass: Bool? = nil   // true: translucent, follows the phone's light/dark mode
+    var opacity: Double? = nil
 }
 
 struct Board: Codable, Hashable {

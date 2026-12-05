@@ -18,6 +18,7 @@ class DtnWidgetBridge {
     required String meta,
     String? focusToday,
     List<Task> tasks = const [],
+    Map<String, dynamic> look = const {},
   }) async {
     if (kIsWeb || (isDesktop && !WidgetIO.isMac)) return;
     try {
@@ -29,6 +30,10 @@ class DtnWidgetBridge {
         for (final t in tasks.take(6)) {'id': t.id, 'title': t.title, 'q': t.quadrant},
       ]));
       await WidgetIO.save('dtn_count', '${tasks.length}');
+      // Read by the Android widget (DtnWidgetProvider.kt); iOS gets `look` in the board.
+      for (final e in look.entries) {
+        await WidgetIO.save('look_${e.key}', '${e.value}');
+      }
       if (focusToday != null) {
         await WidgetIO.save('dtn_focus_today', focusToday);
       }
@@ -40,9 +45,6 @@ class DtnWidgetBridge {
       // Widget bridge is best-effort; never break the app over it.
     }
   }
-
-  static Future<void> clear() =>
-      update(title: 'Nothing queued', meta: 'Do This Task Now');
 
   /// Button taps made on an iOS or macOS widget since the app last looked, then clears them.
   static Future<List<(String, int)>> takeActions() async {
