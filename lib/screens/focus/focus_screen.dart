@@ -19,6 +19,7 @@ import '../../data/database.dart' show Task;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../data/providers/tasks_provider.dart';
+import '../../data/providers/quests_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../widgets/quadrant_card.dart';
 import '../../widgets/task_meta_row.dart';
@@ -120,6 +121,8 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
           utilGrid,
           SizedBox(height: 5),
           const _ProgressCard(),
+          SizedBox(height: 5),
+          const _QuestsCard(),
         ],
       ),
     );
@@ -1190,7 +1193,6 @@ class _ProgressCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = KaalTheme.of(context).colors;
     final l     = AppL10n.of(context);
 
     final q1 = ref.watch(quadrantTasksProvider(1)).valueOrNull ?? [];
@@ -1208,6 +1210,44 @@ class _ProgressCard extends ConsumerWidget {
     final total = activeCount + doneToday;
     final pct = total > 0 ? doneToday / total : 0.0;
 
+    return _ProgressStrip(
+      label: l.todaysProgress,
+      center: '$doneToday / $total ${l.tasks.toLowerCase()}',
+      pct: pct,
+    );
+  }
+}
+
+/// Daily quests strip — same look as Today's progress; opens Daily Quests.
+class _QuestsCard extends ConsumerWidget {
+  const _QuestsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final quests = ref.watch(dailyQuestsProvider).valueOrNull ?? const [];
+    if (quests.isEmpty) return const SizedBox.shrink();
+    final done = quests.where((q) => q.done).length;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.go(KaalRoutes.dailyQuests),
+      child: _ProgressStrip(
+        label: context.tr('Daily quests'),
+        center: '$done / ${quests.length} ${context.tr('quests')}',
+        pct: done / quests.length,
+      ),
+    );
+  }
+}
+
+class _ProgressStrip extends StatelessWidget {
+  final String label;
+  final String center;
+  final double pct;
+  const _ProgressStrip({required this.label, required this.center, required this.pct});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = KaalTheme.of(context).colors;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
       decoration: BoxDecoration(
@@ -1220,7 +1260,7 @@ class _ProgressCard extends ConsumerWidget {
           Row(
             children: [
               Text(
-                l.todaysProgress.toUpperCase(),
+                label.toUpperCase(),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
@@ -1232,7 +1272,7 @@ class _ProgressCard extends ConsumerWidget {
               ),
               Expanded(
                 child: Text(
-                  '$doneToday / $total ${l.tasks.toLowerCase()}',
+                  center,
                   style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 11,

@@ -48,6 +48,7 @@ import '../screens/focus/pomodoro_screen.dart';
 import '../screens/focus/eod_reflect_screen.dart';
 import '../screens/focus/predictive_ai_screen.dart';
 import '../screens/focus/weekly_review_screen.dart';
+import '../screens/focus/daily_quests_screen.dart';
 import '../screens/habits/add_habit_screen.dart';
 import '../screens/habits/habit_detail_screen.dart';
 import '../screens/habits/habit_stats_screen.dart';
@@ -230,6 +231,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
                 GoRoute(path: 'editgoal/:id',pageBuilder: (context, s) => slideRightPage(child: EditGoalScreen(goalId: s.pathParameters['id'] ?? ''), state: s)),
                 GoRoute(path: 'pomodoro',    pageBuilder: (context, s) => slideRightPage(child: const PomodoroScreen(),                    state: s)),
                 GoRoute(path: 'braindump',   pageBuilder: (context, s) => slideRightPage(child: const BrainDumpScreen(),                  state: s)),
+                GoRoute(path: 'quests',      pageBuilder: (context, s) => slideRightPage(child: const DailyQuestsScreen(),               state: s)),
                 GoRoute(path: 'predictive',  pageBuilder: (context, s) => slideRightPage(child: const PredictiveAiScreen(),                state: s)),
                 GoRoute(path: 'reflect',     pageBuilder: (context, s) => slideRightPage(child: const EodReflectScreen(),    state: s)),
                 GoRoute(path: 'taskdetail/:id', pageBuilder: (context, s) => slideRightPage(child: TaskDetailScreen(taskId: s.pathParameters['id'] ?? ''), state: s)),

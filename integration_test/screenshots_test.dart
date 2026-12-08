@@ -138,6 +138,7 @@ void main() {
       ('19_focus_weeklyfocus', KaalRoutes.weeklyReview),
       ('1a_focus_taskdetail', '/focus/taskdetail/$taskId'),
       ('1b_focus_list_today', KaalRoutes.focusList),
+      ('1q_focus_quests', KaalRoutes.dailyQuests),
       ('1c_focus_list_active', '${KaalRoutes.focusList}?f=active'),
       ('1d_focus_list_done', '${KaalRoutes.focusList}?f=done'),
       ('1e_focus_list_overdue', '${KaalRoutes.focusList}?f=overdue'),
@@ -200,6 +201,11 @@ void main() {
 
     var ok = 0;
     final failed = <String>[];
+    // --dart-define=SHOT_ONLY=10_focus,11_ captures just matching prefixes.
+    const only = String.fromEnvironment('SHOT_ONLY');
+    if (only.isNotEmpty) {
+      shots.retainWhere((s) => only.split(',').any(s.$1.startsWith));
+    }
     for (final (name, location) in shots) {
       try {
         router.go(location);

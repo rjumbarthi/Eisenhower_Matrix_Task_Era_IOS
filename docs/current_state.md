@@ -21,3 +21,5 @@
   release builds); awaiting main repoint.
 - Phase 2 XP engine: server live (011); client `totalXpProvider` + quadratic level curve
   (`lib/data/providers/xp_provider.dart`). No XP UI until Phase 5 dashboard.
+- Phase 3 Daily Quests screen: `/focus/quests` + Focus entry strip under Today's progress.
+  Quests built on-device (lib/domain/quests), no bonus XP, no server change. Awaiting review.

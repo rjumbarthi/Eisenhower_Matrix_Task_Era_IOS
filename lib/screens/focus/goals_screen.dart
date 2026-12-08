@@ -8,7 +8,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/database_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
-import '../../widgets/add_back_button.dart';
+import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/goal_meta_label.dart';
 import '../../widgets/goal_link_pickers.dart';
 import '../../l10n/app_l10n.dart';
@@ -103,7 +103,7 @@ class GoalsScreen extends ConsumerWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _SubHeader(subtitle: goalsSubtitle),
+            KaalSubHeader(title: context.tr('Goals'), subtitle: goalsSubtitle),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
@@ -223,52 +223,6 @@ class GoalsScreen extends ConsumerWidget {
             )
           : null,
       emptyRight: (_) => DualPaneEmpty(label: context.tr('Select a goal'), color: colors.ink3),
-    );
-  }
-}
-
-// ── Sub-header ────────────────────────────────────────────────────────────────
-
-class _SubHeader extends StatelessWidget {
-  final String subtitle;
-  const _SubHeader({required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = KaalTheme.of(context).colors;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 16, 6),
-      child: Row(
-        children: [
-          AddBackButton(onTap: () => context.pop()),
-          const SizedBox(width: 2),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.tr('Goals'),
-                style: TextStyle(
-                  fontFamily: KaalTheme.of(context).type.numberFontFamily,
-                  fontVariations: [FontVariation('wght', 600)],
-                  fontSize: 19,
-                  letterSpacing: -0.5,
-                  color: colors.ink,
-                  height: 1.1,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 12,
-                  color: colors.ink3,
-                  height: 1.3,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
