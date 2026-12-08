@@ -120,7 +120,8 @@ class _HeroCard extends ConsumerWidget {
       GestureDetector(
         onTap: onTap,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const KaalAvatar(size: 44),
+          _FramedAvatar(frame: user == null ? null
+              : avatarFrameForLevel(levelForXp(ref.watch(totalXpProvider).value ?? 0))),
           SizedBox(width: 10),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(display,
@@ -158,6 +159,23 @@ class _HeroCard extends ConsumerWidget {
           ),
         ),
     ]);
+  }
+}
+
+/// Profile avatar with the level-earned ring (Phase 7); plain below level 5.
+class _FramedAvatar extends StatelessWidget {
+  final int? frame;
+  const _FramedAvatar({required this.frame});
+
+  @override
+  Widget build(BuildContext context) {
+    if (frame == null) return const KaalAvatar(size: 44);
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+          shape: BoxShape.circle, border: Border.all(width: 2, color: kKaalAvatarColors[frame!])),
+      child: const KaalAvatar(size: 40),
+    );
   }
 }
 

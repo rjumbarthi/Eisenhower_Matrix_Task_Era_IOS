@@ -17,4 +17,9 @@ void main() {
       expect(levelProgress(xpForLevel(l)), 0);
     }
   });
+
+  test('avatar frame tiers unlock at 5, 10, 20, 30 and only go up', () {
+    expect(avatarFrameForLevel(4), isNull);
+    expect([5, 9, 10, 19, 20, 29, 30, 99].map(avatarFrameForLevel), [2, 2, 1, 1, 3, 3, 4, 4]);
+  });
 }

@@ -71,3 +71,14 @@ double levelProgress(int totalXp) {
   final start = xpForLevel(level), end = xpForLevel(level + 1);
   return (totalXp - start) / (end - start);
 }
+
+/// Avatar frame earned by level (Phase 7). Unlocks only — nothing is sold and
+/// nothing already available is locked. Returns the palette index into
+/// `kKaalAvatarColors`, or null below the first tier.
+int? avatarFrameForLevel(int level) {
+  const tiers = [(30, 4), (20, 3), (10, 1), (5, 2)]; // (min level, colour idx)
+  for (final (min, idx) in tiers) {
+    if (level >= min) return idx;
+  }
+  return null;
+}
