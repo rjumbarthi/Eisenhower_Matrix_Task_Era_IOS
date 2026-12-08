@@ -16,6 +16,19 @@ final totalXpProvider = StreamProvider<int>((ref) {
       .map((rows) => rows.isEmpty ? 0 : (rows.first['total_xp'] as num).toInt());
 });
 
+/// Server-authoritative Reward Points balance (migration 012: `user_rp`,
+/// written only by the `rp_award` trigger). Separate currency from XP.
+final rpBalanceProvider = StreamProvider<int>((ref) {
+  ref.watch(authStateProvider);
+  final uid = Supabase.instance.client.auth.currentUser?.id;
+  if (uid == null) return Stream.value(0);
+  return Supabase.instance.client
+      .from('user_rp')
+      .stream(primaryKey: ['user_id'])
+      .eq('user_id', uid)
+      .map((rows) => rows.isEmpty ? 0 : (rows.first['balance'] as num).toInt());
+});
+
 /// Total XP needed to REACH [level]. Level 1 starts at 0 XP.
 ///
 /// Must be 0 for level 1 and strictly increasing. Earning reference (xp_rules):

@@ -15,6 +15,8 @@ import '../../data/providers/ai_access_provider.dart';
 import '../../data/providers/notes_provider.dart';
 import '../../data/providers/calendar_provider.dart';
 import '../../data/providers/goals_provider.dart';
+import '../../data/providers/xp_provider.dart';
+import '../../widgets/progress_ring.dart';
 import '../../routing/routes.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
@@ -63,6 +65,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SizedBox(height: 8),
         _StreakBanner(colors: colors),
         SizedBox(height: 16),
+        _ProgressionCard(colors: colors), // self-spaces / hides when signed out
         _ReviewAchievementsStats(colors: colors),
         SizedBox(height: 16),
         _LifetimeStatsCard(colors: colors),
@@ -1149,6 +1152,54 @@ class _LifetimeStatsCard extends ConsumerWidget {
           _StatCell('$activeDays', 'Active days', colors.ink, colors),
         ]),
       ]),
+    );
+  }
+}
+
+// ── Level + XP + Reward Points (server-authoritative, signed-in only) ─────────
+
+class _ProgressionCard extends ConsumerWidget {
+  final KaalColors colors;
+  const _ProgressionCard({required this.colors});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(currentUserProvider) == null) return const SizedBox.shrink();
+    final xp = ref.watch(totalXpProvider).value ?? 0;
+    final rp = ref.watch(rpBalanceProvider).value ?? 0;
+    final level = levelForXp(xp);
+    final toNext = xpForLevel(level + 1) - xp;
+    final font = KaalTheme.of(context).fontFamily;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(width: 0.5, color: colors.bdr),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(context.tr('PROGRESS'),
+              style: TextStyle(fontFamily: font, fontSize: 9, fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5, color: colors.ink3, height: 1)),
+          const SizedBox(height: 12),
+          Row(children: [
+            ProgressRing(
+              value: levelProgress(xp),
+              size: 44,
+              color: KaalColors.acc,
+              center: Text('$level',
+                  style: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w700,
+                      color: colors.ink, height: 1)),
+            ),
+            const SizedBox(width: 12),
+            _StatCell('$xp', context.trf('{n} XP to level {l}', {'n': '$toNext', 'l': '${level + 1}'}),
+                KaalColors.acc, colors),
+            _StatCell('$rp', context.tr('Reward points'), KaalColors.q2, colors),
+          ]),
+        ]),
+      ),
     );
   }
 }

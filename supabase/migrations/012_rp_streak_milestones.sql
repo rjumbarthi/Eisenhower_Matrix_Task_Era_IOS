@@ -144,3 +144,5 @@ revoke all on all functions in schema private from public, anon, authenticated;
 
 create trigger rp_award after insert or update on public.sync_items
   for each row execute function private.rp_on_sync();
+
+alter publication supabase_realtime add table public.user_rp;
