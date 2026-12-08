@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../data/providers/rewards_provider.dart';
 import '../../data/providers/xp_provider.dart';
 import '../../l10n/app_l10n.dart';
+import '../../services/analytics_service.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/kaal_pill.dart';
@@ -129,6 +130,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     setState(() { _busy = true; _error = null; });
     try {
       final url = await openAffiliateOffer(widget.offer.id);
+      AnalyticsService.instance.capture('partner_deal_opened', props: {'offer_id': widget.offer.id});
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } on RedeemFailure catch (e) {
       setState(() => _error = _errorText[e.code]);
@@ -142,6 +144,8 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     try {
       final code = await redeemOffer(widget.offer.id, _key);
       ref.invalidate(myRedemptionsProvider);
+      AnalyticsService.instance.capture('reward_redeemed',
+          props: {'offer_id': widget.offer.id, 'rp_cost': widget.offer.rpCost});
       setState(() => _code = code);
     } on RedeemFailure catch (e) {
       setState(() => _error = _errorText[e.code]);

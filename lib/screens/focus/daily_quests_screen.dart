@@ -6,6 +6,7 @@ import '../../data/providers/quests_provider.dart';
 import '../../domain/quests/daily_quests.dart';
 import '../../l10n/app_l10n.dart';
 import '../../routing/routes.dart';
+import '../../services/analytics_service.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/dual_pane.dart';
@@ -52,6 +53,7 @@ class DailyQuestsScreen extends ConsumerWidget {
     final selectedQuest = quests.where((q) => q.kind == selected).firstOrNull;
 
     void open(Quest q) {
+      AnalyticsService.instance.capture('quest_opened', props: {'kind': q.kind.name, 'done': q.done});
       if (DualPane.isActive(context)) {
         ref.read(questPaneProvider.notifier).state = q.kind;
       } else {
