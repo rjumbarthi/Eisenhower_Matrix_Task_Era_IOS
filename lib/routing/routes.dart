@@ -73,6 +73,7 @@ abstract final class KaalRoutes {
   static const profile      = '/profile';
   static const profileEdit  = '/profile/edit';
   static const referral     = '/profile/referral';
+  static const rewards      = '/profile/rewards';
   static const weeklyReview = '/profile/weeklyreview';
 
   // Root-level modals (accessible from any tab via root navigator)

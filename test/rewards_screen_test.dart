@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kaal_app/data/providers/rewards_provider.dart';
+import 'package:kaal_app/data/providers/xp_provider.dart';
+import 'package:kaal_app/l10n/app_l10n.dart';
+import 'package:kaal_app/l10n/app_strings.dart';
+import 'package:kaal_app/screens/profile/rewards_screen.dart';
+import 'package:kaal_app/settings/prefs_provider.dart';
+import 'package:kaal_app/theme/kaal_colors.dart';
+import 'package:kaal_app/theme/kaal_motion.dart';
+import 'package:kaal_app/theme/kaal_shape.dart';
+import 'package:kaal_app/theme/kaal_theme.dart';
+import 'package:kaal_app/theme/kaal_type.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final offer = Offer(id: 'o1', title: 'Running shoes', merchant: 'Shop', discount: '20% off',
+    rpCost: 300, validTo: DateTime(2027));
+
+Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
+    List<Redemption> mine = const [], int rp = 0}) async {
+  t.view.physicalSize = const Size(390, 844);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  await t.pumpWidget(ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      offersProvider.overrideWith((_) => offers.when(
+          data: (d) => Future.value(d), loading: () => Future.any([]), error: (e, s) => Future.error(e, s))),
+      myRedemptionsProvider.overrideWith((_) async => mine),
+      rpBalanceProvider.overrideWith((_) => Stream.value(rp)),
+    ],
+    child: MaterialApp(
+      builder: (_, child) => AppL10n(
+        strings: const AppStrings(0),
+        child: KaalTheme(
+          data: KaalThemeData(colors: KaalColors.dark, type: KaalType(), shape: const KaalShape(),
+              motion: const KaalMotion(), mode: KaalThemeMode.dark),
+          child: child!,
+        ),
+      ),
+      home: const Scaffold(body: RewardsScreen()),
+    ),
+  ));
+  await t.pump();
+  await t.pump();
+}
+
+void main() {
+  testWidgets('empty catalog', (t) async {
+    await pump(t, offers: const AsyncData([]));
+    expect(find.text('No rewards yet. Keep your streaks going.'), findsOneWidget);
+  });
+
+  testWidgets('error', (t) async {
+    await pump(t, offers: AsyncError(Exception('x'), StackTrace.empty));
+    expect(find.text("Couldn't load rewards"), findsOneWidget);
+  });
+
+  testWidgets('offers, balance and own codes', (t) async {
+    await pump(t, offers: AsyncData([offer]), rp: 450,
+        mine: [Redemption(offerTitle: 'Old deal', code: 'ABC-123', rpCost: 100, at: DateTime(2026))]);
+    expect(find.text('450 RP available'), findsOneWidget);
+    expect(find.text('Running shoes'), findsOneWidget);
+    expect(find.text('300 RP'), findsOneWidget);
+    expect(find.text('ABC-123'), findsOneWidget);
+  });
+
+  testWidgets('tapping an offer opens the redeem sheet', (t) async {
+    await pump(t, offers: AsyncData([offer]), rp: 450);
+    await t.tap(find.text('Running shoes'));
+    await t.pumpAndSettle();
+    expect(find.text('Redeem'), findsOneWidget);
+  });
+
+  test('idempotency keys are unique and server-valid length', () {
+    final a = newIdempotencyKey(), b = newIdempotencyKey();
+    expect(a, isNot(b));
+    expect(a.length, inInclusiveRange(8, 100));
+  });
+}

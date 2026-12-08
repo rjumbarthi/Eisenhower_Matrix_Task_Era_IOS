@@ -72,6 +72,7 @@ import '../screens/settings/report_feedback_screen.dart';
 import '../screens/paywall_screen.dart';
 import '../screens/profile/edit_profile_screen.dart';
 import '../screens/profile/referral_screen.dart';
+import '../screens/profile/rewards_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/settings/notification_center_screen.dart';
 import '../screens/settings/messages_screen.dart';
@@ -398,6 +399,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
                   NoTransitionPage<void>(key: state.pageKey, child: const ProfileScreen()),
               routes: [
                 GoRoute(path: 'edit',         pageBuilder: (c, s) => slideRightPage(child: const EditProfileScreen(),   state: s)),
+                GoRoute(path: 'rewards',      pageBuilder: (c, s) => slideRightPage(child: const RewardsScreen(),       state: s)),
                 GoRoute(path: 'weeklyreview', pageBuilder: (c, s) => slideRightPage(child: const WeeklyReviewScreen(),  state: s)),
               ],
             ),

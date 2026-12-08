@@ -16,6 +16,7 @@ import '../../data/providers/notes_provider.dart';
 import '../../data/providers/calendar_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../data/providers/xp_provider.dart';
+import '../../data/providers/feature_flags_provider.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/progress_bar.dart';
 import '../../routing/routes.dart';
@@ -1190,8 +1191,11 @@ class _ProgressionCard extends ConsumerWidget {
     final level = levelForXp(xp);
     final toNext = xpForLevel(level + 1) - xp;
     final font = KaalTheme.of(context).fontFamily;
+    final rewardsOn = ref.watch(featureEnabledProvider('rewards'));
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
+      child: GestureDetector(
+      onTap: rewardsOn ? () => context.push(KaalRoutes.rewards) : null,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
@@ -1220,6 +1224,7 @@ class _ProgressionCard extends ConsumerWidget {
           ]),
           for (final skill in kSkills) _SkillRow(skill: skill, xp: skills[skill] ?? 0, colors: colors),
         ]),
+      ),
       ),
     );
   }
