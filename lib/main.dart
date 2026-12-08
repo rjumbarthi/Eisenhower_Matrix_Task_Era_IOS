@@ -37,9 +37,12 @@ import 'services/sync_service.dart';
 import 'services/google_service.dart';
 import 'services/notification_service.dart';
 import 'services/dtn_controller.dart';
+import 'services/crash_reporting.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // First, so the error handlers installed below chain to Sentry's.
+  await initCrashReporting();
 
   if (isDesktop) {
     // window_manager channel is not re-registered after hot restart on Windows
@@ -78,12 +81,14 @@ void main() async {
   };
   // Belt-and-suspenders: also suppress via PlatformDispatcher for async errors
   // that bypass FlutterError.onError entirely.
+  final prevPlatformOnError = WidgetsBinding.instance.platformDispatcher.onError;
   WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
     if (error is MissingPluginException &&
         error.toString().contains('window_manager')) {
       return true;
     }
-    return false;
+    // Chain, don't replace: Sentry's async-error hook lives here.
+    return prevPlatformOnError?.call(error, stack) ?? false;
   };
 
   // ── Supabase (auth + cloud DB + edge functions) ──────────────────────────
@@ -155,6 +160,7 @@ void main() async {
   await AnalyticsService.instance.init(prefs);
   final analyticsUid = Supabase.instance.client.auth.currentUser?.id;
   if (analyticsUid != null) AnalyticsService.instance.identify(analyticsUid);
+  setCrashUser(analyticsUid);
 
   // ── Notifications ────────────────────────────────────────────────────────
   await NotificationService.instance.init();
@@ -369,6 +375,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
           AnalyticsService.instance
               .identify(Supabase.instance.client.auth.currentUser?.id ?? '');
           AnalyticsService.instance.capture('signed_in');
+          setCrashUser(Supabase.instance.client.auth.currentUser?.id);
           final sync = ref.read(syncServiceProvider);
           refreshProEntitlement(ref);
           // Safety net: when sign-in completes (e.g. the Google OAuth deep link
@@ -389,6 +396,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
         if (state.event == AuthChangeEvent.signedOut) {
           AnalyticsService.instance.capture('signed_out');
           AnalyticsService.instance.resetIdentity();
+          setCrashUser(null);
           refreshProEntitlement(ref); // clears the server entitlement flag
           ref.read(syncServiceProvider).stopRealtime();
           // Drop the previous user's Google API tokens so the next account can't

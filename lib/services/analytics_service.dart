@@ -57,6 +57,7 @@ class AnalyticsService {
 
   /// Honor the Settings → Privacy opt-out.
   void setEnabled(bool value) => _enabled = value;
+  bool get enabled => _enabled;
 
   /// Tie subsequent events to the signed-in user.
   void identify(String userId) {
