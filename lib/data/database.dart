@@ -663,6 +663,34 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// SQLite ships with foreign keys OFF per connection, so every
+  /// `onDelete: cascade` in lib/data/tables was silently ignored and deletes
+  /// left orphans behind. Remove those orphans (sync triggers are installed
+  /// first, so other devices drop them too), then turn enforcement on.
+  // ponytail: cleanup runs every open; it's a no-op once clean. Move behind a
+  // sync_state flag if launch time ever shows it.
+  Future<void> enforceForeignKeys() async {
+    const children = {
+      'subtasks': ('task_id', 'tasks'),
+      'sub_habits': ('habit_id', 'habits'),
+      'habit_logs': ('habit_id', 'habits'),
+      'goal_task_links': ('goal_id', 'goals'),
+      'goal_habit_links': ('goal_id', 'goals'),
+      'note_tags': ('note_id', 'notes'),
+      'note_task_links': ('note_id', 'notes'),
+      'custom_list_items': ('list_id', 'custom_lists'),
+      'db_properties': ('database_id', 'kaal_databases'),
+      'db_rows': ('database_id', 'kaal_databases'),
+    };
+    for (final MapEntry(key: table, value: (col, parent)) in children.entries) {
+      await customStatement(
+          'DELETE FROM $table WHERE "$col" NOT IN (SELECT id FROM $parent)');
+    }
+    await customStatement('UPDATE custom_lists SET parent_id = NULL WHERE parent_id IS NOT NULL '
+        'AND parent_id NOT IN (SELECT id FROM custom_lists)');
+    await customStatement('PRAGMA foreign_keys = ON');
+  }
+
   @override
   int get schemaVersion => 16;
 
@@ -670,7 +698,10 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     // Fresh install: create all tables at current schema, skip onUpgrade entirely.
     onCreate: (m) => m.createAll(),
-    beforeOpen: (_) => SyncStore.install(this),
+    beforeOpen: (_) async {
+      await SyncStore.install(this);
+      await enforceForeignKeys();
+    },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(tasks, tasks.priority);

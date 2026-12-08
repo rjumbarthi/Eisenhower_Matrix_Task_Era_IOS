@@ -162,4 +162,34 @@ void main() {
     expect(server.rows, hasLength(1));
     expect((await mac.db.select(mac.db.tasks).getSingle()).notes, isNull);
   });
+
+  test('deleting a task cascades to its subtasks on every device', () async {
+    final t = await phone.add('parent');
+    await phone.db.tasksDao
+        .insertSubtask(SubtasksCompanion(taskId: Value(t), title: const Value('child')));
+    await phone.sync();
+    await mac.sync();
+    expect(await mac.db.select(mac.db.subtasks).get(), hasLength(1));
+
+    await phone.db.tasksDao.deleteTask(t);
+    expect(await phone.db.select(phone.db.subtasks).get(), isEmpty);
+    await phone.sync();
+    await mac.sync();
+    expect(await mac.db.select(mac.db.subtasks).get(), isEmpty);
+    expect(server.rows.values.where((r) => r.$1.kind == 'subtasks').single.$1.deleted, isTrue);
+  });
+
+  test('orphans left while foreign keys were off are cleaned up on open', () async {
+    final t = await phone.add('parent');
+    await phone.db.tasksDao
+        .insertSubtask(SubtasksCompanion(taskId: Value(t), title: const Value('orphan')));
+    await phone.db.customStatement('PRAGMA foreign_keys = OFF'); // simulate old builds
+    await phone.db.customStatement('DELETE FROM tasks WHERE id = ?', [t]);
+    expect(await phone.db.select(phone.db.subtasks).get(), hasLength(1));
+
+    await phone.db.enforceForeignKeys();
+    expect(await phone.db.select(phone.db.subtasks).get(), isEmpty);
+    final fk = await phone.db.customSelect('PRAGMA foreign_keys').getSingle();
+    expect(fk.data.values.single, 1);
+  });
 }
