@@ -29,6 +29,21 @@ final rpBalanceProvider = StreamProvider<int>((ref) {
       .map((rows) => rows.isEmpty ? 0 : (rows.first['balance'] as num).toInt());
 });
 
+/// Life skills, in display order. Keys match the `user_skill_xp` view
+/// (migration 013), which splits the XP ledger by rule — skills always sum
+/// to total XP.
+const kSkills = ['planning', 'execution', 'consistency', 'focus', 'achievement'];
+
+/// XP per skill. Views have no realtime, so refetch whenever total XP moves.
+final skillXpProvider = FutureProvider<Map<String, int>>((ref) async {
+  ref.watch(totalXpProvider);
+  final uid = Supabase.instance.client.auth.currentUser?.id;
+  if (uid == null) return const {};
+  final rows = await Supabase.instance.client
+      .from('user_skill_xp').select('skill, xp').eq('user_id', uid);
+  return {for (final r in rows) r['skill'] as String: (r['xp'] as num).toInt()};
+});
+
 /// Total XP needed to REACH [level]. Level 1 starts at 0 XP.
 ///
 /// Must be 0 for level 1 and strictly increasing. Earning reference (xp_rules):

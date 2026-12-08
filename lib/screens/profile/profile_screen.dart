@@ -17,6 +17,7 @@ import '../../data/providers/calendar_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../data/providers/xp_provider.dart';
 import '../../widgets/progress_ring.dart';
+import '../../widgets/progress_bar.dart';
 import '../../routing/routes.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
@@ -1167,6 +1168,7 @@ class _ProgressionCard extends ConsumerWidget {
     if (ref.watch(currentUserProvider) == null) return const SizedBox.shrink();
     final xp = ref.watch(totalXpProvider).value ?? 0;
     final rp = ref.watch(rpBalanceProvider).value ?? 0;
+    final skills = ref.watch(skillXpProvider).value ?? const <String, int>{};
     final level = levelForXp(xp);
     final toNext = xpForLevel(level + 1) - xp;
     final font = KaalTheme.of(context).fontFamily;
@@ -1198,8 +1200,47 @@ class _ProgressionCard extends ConsumerWidget {
                 KaalColors.acc, colors),
             _StatCell('$rp', context.tr('Reward points'), KaalColors.q2, colors),
           ]),
+          for (final skill in kSkills) _SkillRow(skill: skill, xp: skills[skill] ?? 0, colors: colors),
         ]),
       ),
+    );
+  }
+}
+
+const _skillNames = {
+  'planning': 'Planning', 'execution': 'Execution', 'consistency': 'Consistency',
+  'focus': 'Focus', 'achievement': 'Achievement',
+};
+const _skillColors = {
+  'planning': KaalColors.q2, 'execution': KaalColors.acc, 'consistency': KaalColors.q3,
+  'focus': KaalColors.acc2, 'achievement': KaalColors.q4,
+};
+
+/// One life skill: name, level (same curve as the overall level), bar.
+class _SkillRow extends StatelessWidget {
+  final String skill;
+  final int xp;
+  final KaalColors colors;
+  const _SkillRow({required this.skill, required this.xp, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final font = KaalTheme.of(context).fontFamily;
+    final color = _skillColors[skill]!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Text(context.tr(_skillNames[skill]!),
+              style: TextStyle(fontFamily: font, fontSize: 11, color: colors.ink2, height: 1.3)),
+          const Spacer(),
+          Text(context.trf('Lv {n}', {'n': '${levelForXp(xp)}'}),
+              style: TextStyle(fontFamily: font, fontSize: 11, fontWeight: FontWeight.w600,
+                  color: colors.textOrPlain(color), height: 1.3)),
+        ]),
+        const SizedBox(height: 4),
+        KaalProgressBar(value: levelProgress(xp), color: color),
+      ]),
     );
   }
 }
