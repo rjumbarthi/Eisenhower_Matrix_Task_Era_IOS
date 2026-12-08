@@ -10,12 +10,12 @@
   migration 010, data-model design, these docs.
 
 ## Production (Supabase `dutlcoxtxmnqektttffg`)
-- Applied: 001–008, **009** (store_txn_id).
+- Applied: 001–008, **009** (store_txn_id), **010** (first_seen_at, feedback, link RLS).
 - Deployed: **ai-proxy** with Pro gate (verified: anon → 403).
-- **Not yet:** migration **010**; `validate-purchase` deploy (blocked until the
+- **Not yet:** `validate-purchase` deploy (blocked until the
   `GOOGLE_PLAY_SERVICE_ACCOUNT` secret is set); `OPENAI_API_KEY` unset.
 
 ## Phase status
 - Phase 0 audit: done.
-- Phase 1 foundation: code done on `phase1/foundation`; awaiting 010 apply,
-  crash-reporting vendor decision, main repoint.
+- Phase 1 foundation: code done on `phase1/foundation`; Sentry wired (needs DSN in
+  release builds); awaiting main repoint.
