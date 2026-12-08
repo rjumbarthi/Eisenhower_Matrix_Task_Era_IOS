@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/providers/rewards_provider.dart';
 import '../../data/providers/xp_provider.dart';
@@ -90,8 +91,10 @@ class _OfferCard extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 8),
-          KaalPill(label: context.trf('{n} RP', {'n': offer.rpCost}),
-              color: affordable ? t.colors.accent : t.colors.ink3),
+          offer.isAffiliate
+              ? KaalPill(label: context.tr('Partner deal'), color: t.colors.successFg)
+              : KaalPill(label: context.trf('{n} RP', {'n': offer.rpCost}),
+                  color: affordable ? t.colors.accent : t.colors.ink3),
         ]),
       ),
     );
@@ -121,6 +124,18 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     'sold_out': 'This reward is sold out.',
     'network': 'Something went wrong. Try again.',
   };
+
+  Future<void> _openDeal() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final url = await openAffiliateOffer(widget.offer.id);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } on RedeemFailure catch (e) {
+      setState(() => _error = _errorText[e.code]);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _redeem() async {
     setState(() { _busy = true; _error = null; });
@@ -160,7 +175,8 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
               Text(o.description!, style: t.type.label.copyWith(color: t.colors.ink3)),
             ],
             const SizedBox(height: 12),
-            Row(children: [KaalPill(label: context.trf('{n} RP', {'n': o.rpCost}), color: c)]),
+            if (!o.isAffiliate)
+              Row(children: [KaalPill(label: context.trf('{n} RP', {'n': o.rpCost}), color: c)]),
             const SizedBox(height: 16),
             if (_code != null) ...[
               Text(context.tr('Your code'), style: t.type.label.copyWith(color: t.colors.ink3)),
@@ -174,8 +190,10 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
                 Text(context.tr(_error!), style: t.type.label.copyWith(color: t.colors.textOrPlain(KaalColors.q1))),
                 const SizedBox(height: 8),
               ],
-              _Button(label: context.tr(_busy ? 'Redeeming…' : 'Redeem'), color: c,
-                  onTap: _busy ? null : _redeem),
+              o.isAffiliate
+                  ? _Button(label: context.tr('Open deal'), color: c, onTap: _busy ? null : _openDeal)
+                  : _Button(label: context.tr(_busy ? 'Redeeming…' : 'Redeem'), color: c,
+                      onTap: _busy ? null : _redeem),
             ],
           ]),
         ),

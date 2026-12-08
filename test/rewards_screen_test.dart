@@ -75,6 +75,17 @@ void main() {
     expect(find.text('Redeem'), findsOneWidget);
   });
 
+  testWidgets('affiliate deal shows a partner pill and Open deal', (t) async {
+    final deal = Offer(id: 'o2', title: 'Gym pass', merchant: 'Gym', discount: '15% off',
+        rpCost: 1, validTo: DateTime(2027), isAffiliate: true);
+    await pump(t, offers: AsyncData([deal]));
+    expect(find.text('Partner deal'), findsOneWidget);
+    await t.tap(find.text('Gym pass'));
+    await t.pumpAndSettle();
+    expect(find.text('Open deal'), findsOneWidget);
+    expect(find.text('Redeem'), findsNothing);
+  });
+
   test('idempotency keys are unique and server-valid length', () {
     final a = newIdempotencyKey(), b = newIdempotencyKey();
     expect(a, isNot(b));

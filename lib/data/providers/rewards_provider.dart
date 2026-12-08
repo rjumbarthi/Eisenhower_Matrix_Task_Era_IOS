@@ -14,8 +14,11 @@ class Offer {
   final String? description;
   final int rpCost;
   final DateTime validTo;
+  /// Free partner deal opened via a tracked link (migration 015); rpCost unused.
+  final bool isAffiliate;
   const Offer({required this.id, required this.title, required this.merchant,
-      required this.discount, this.description, required this.rpCost, required this.validTo});
+      required this.discount, this.description, required this.rpCost, required this.validTo,
+      this.isAffiliate = false});
 }
 
 class Redemption {
@@ -30,7 +33,7 @@ final offersProvider = FutureProvider<List<Offer>>((ref) async {
   if (Supabase.instance.client.auth.currentUser == null) return const [];
   final rows = await Supabase.instance.client
       .from('offers')
-      .select('id, title, description, discount_label, rp_cost, valid_to, merchants(name)')
+      .select('id, title, description, discount_label, rp_cost, valid_to, affiliate_url, merchants(name)')
       .order('rp_cost');
   return [
     for (final r in rows)
@@ -42,6 +45,7 @@ final offersProvider = FutureProvider<List<Offer>>((ref) async {
         discount: r['discount_label'] as String,
         rpCost: (r['rp_cost'] as num).toInt(),
         validTo: DateTime.parse(r['valid_to'] as String),
+        isAffiliate: r['affiliate_url'] != null,
       ),
   ];
 });
@@ -89,6 +93,19 @@ Future<String> redeemOffer(String offerId, String idempotencyKey) async {
     final res = await Supabase.instance.client.rpc('redeem_offer',
         params: {'p_offer': offerId, 'p_idempotency_key': idempotencyKey});
     return (res as Map)['code'] as String;
+  } on PostgrestException catch (e) {
+    throw RedeemFailure(kRedeemErrors.contains(e.message) ? e.message : 'network');
+  } catch (_) {
+    throw const RedeemFailure('network');
+  }
+}
+
+/// Logs the click server-side and returns the partner link tagged with the
+/// click id (`subid`) for attribution. Throws [RedeemFailure] like [redeemOffer].
+Future<String> openAffiliateOffer(String offerId) async {
+  try {
+    return await Supabase.instance.client
+        .rpc('open_affiliate_offer', params: {'p_offer': offerId}) as String;
   } on PostgrestException catch (e) {
     throw RedeemFailure(kRedeemErrors.contains(e.message) ? e.message : 'network');
   } catch (_) {
