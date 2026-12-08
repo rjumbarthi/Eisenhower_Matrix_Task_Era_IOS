@@ -25,9 +25,11 @@
 //          APPLE_IAP_PRIVATE_KEY='-----BEGIN PRIVATE KEY-----...' APPLE_BUNDLE_ID=...
 //          GOOGLE_PLAY_SERVICE_ACCOUNT='{...}' (Play, JSON)
 //
-// NOTE: ANDROID VALIDATION IS A SCAFFOLD — wire the Google Play Developer API
-// (androidpublisher purchases.subscriptions.get) before going live; until then
-// it grants optimistically and logs a warning.
+// FAIL CLOSED: if a store's secrets are missing we return 503 and write
+// NOTHING — no unverified grant, and no wrongful revoke of a real subscriber.
+//
+// ONE PURCHASE, ONE ACCOUNT: each entitlement records the store transaction id
+// (Apple originalTransactionId / Play purchase token). See resolveTxnOwnership.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -46,10 +48,13 @@ interface Entitlement {
   status: "active" | "cancelled" | "grace_period" | "billing_retry" | "expired" | "revoked";
   currentPeriodEnd: string | null;
   willRenew: boolean;
-  debug?: string;
+  txnId?: string;        // store-side id that identifies this purchase
+  configError?: boolean; // our secrets are missing — don't touch the DB
+  debug?: string;        // logged server-side only, never stored or returned
 }
 
 const EXPIRED: Entitlement = { valid: false, status: "expired", currentPeriodEnd: null, willRenew: false };
+const CONFIG_ERROR: Entitlement = { ...EXPIRED, configError: true };
 
 function b64url(s: string): string {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -106,6 +111,10 @@ async function appStoreServerJwt(bundleIdOverride?: string): Promise<string> {
 // id; the entitlement decision comes from Apple's authoritative
 // /inApps/v1/subscriptions lookup (real subscription status + auto-renew).
 async function verifyApple(transactionJws: string, productId: string, bundleId?: string): Promise<Entitlement> {
+  if (!Deno.env.get("APPLE_IAP_KEY_ID") || !Deno.env.get("APPLE_IAP_ISSUER_ID") || !Deno.env.get("APPLE_IAP_PRIVATE_KEY")) {
+    console.error("[validate-purchase] APPLE_IAP_* secrets not set — refusing to validate");
+    return CONFIG_ERROR;
+  }
   try {
     const decoded = decodeJwsPayload(transactionJws);
     const originalTransactionId = decoded.originalTransactionId ?? decoded.transactionId;
@@ -151,15 +160,16 @@ async function verifyApple(transactionJws: string, productId: string, bundleId?:
     const expiresMs = Number(latestTxn.expiresDate ?? 0);
     const willRenew = latestRenewal?.autoRenewStatus === 1;
     const currentPeriodEnd = expiresMs ? new Date(expiresMs).toISOString() : null;
+    const txnId = String(latestTxn.originalTransactionId ?? originalTransactionId);
 
     // Apple subscription status: 1 active, 2 expired, 3 billing retry, 4 billing grace period, 5 revoked.
     switch (latestTxn.status) {
-      case 1: return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew };
-      case 3: return { valid: true, status: "billing_retry", currentPeriodEnd, willRenew };
-      case 4: return { valid: true, status: "grace_period", currentPeriodEnd, willRenew };
-      case 5: return { valid: false, status: "revoked", currentPeriodEnd, willRenew: false };
+      case 1: return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew, txnId };
+      case 3: return { valid: true, status: "billing_retry", currentPeriodEnd, willRenew, txnId };
+      case 4: return { valid: true, status: "grace_period", currentPeriodEnd, willRenew, txnId };
+      case 5: return { valid: false, status: "revoked", currentPeriodEnd, willRenew: false, txnId };
       case 2:
-      default: return { valid: false, status: "expired", currentPeriodEnd, willRenew };
+      default: return { valid: false, status: "expired", currentPeriodEnd, willRenew, txnId };
     }
   } catch (e) {
     console.error("[validate-purchase] Apple verify threw", e);
@@ -201,8 +211,8 @@ async function googleAccessToken(sa: { client_email: string; private_key: string
 async function verifyAndroid(productId: string, token: string, packageOverride?: string): Promise<Entitlement> {
   const saRaw = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT");
   if (!saRaw) {
-    console.warn("[validate-purchase] Play service account not set — granting optimistically (UNVERIFIED)");
-    return { valid: true, status: "active", currentPeriodEnd: null, willRenew: true };
+    console.error("[validate-purchase] GOOGLE_PLAY_SERVICE_ACCOUNT not set — refusing to validate");
+    return CONFIG_ERROR;
   }
   try {
     const sa = JSON.parse(saRaw);
@@ -218,15 +228,34 @@ async function verifyAndroid(productId: string, token: string, packageOverride?:
     const expired = expiresMs > 0 && expiresMs <= Date.now();
     const currentPeriodEnd = expiresMs ? new Date(expiresMs).toISOString() : null;
     const willRenew = sub.autoRenewing === true;
+    // A renewal keeps its token; an upgrade/re-subscribe links back to the old one.
+    const txnId = String(sub.linkedPurchaseToken ?? token);
     if (sub.paymentState === 0) {
-      return { valid: false, status: "billing_retry", currentPeriodEnd, willRenew };
+      return { valid: false, status: "billing_retry", currentPeriodEnd, willRenew, txnId };
     }
-    if (expired) return { valid: false, status: "expired", currentPeriodEnd, willRenew };
-    return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew };
+    if (expired) return { valid: false, status: "expired", currentPeriodEnd, willRenew, txnId };
+    return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew, txnId };
   } catch (e) {
     console.error("[validate-purchase] Android verify failed", e);
     return EXPIRED;
   }
+}
+
+// One store purchase may unlock Pro on ONE account at a time.
+// Policy: TRANSFER — the newest account to validate the purchase gets Pro and
+// any other account holding it loses Pro (realtime pushes the revoke).
+// This matches store "Restore purchases" expectations (reinstall / new
+// account keeps working) while stopping concurrent sharing.
+// Returns true if the caller must be refused (unused under TRANSFER; the
+// BLOCK alternative would return true when another account holds it).
+async function resolveTxnOwnership(txnId: string, userId: string): Promise<boolean> {
+  const { error } = await admin
+    .from("pro_entitlements")
+    .update({ is_pro: false, status: "revoked", source: "transferred", updated_at: new Date().toISOString() })
+    .eq("store_txn_id", txnId)
+    .neq("user_id", userId);
+  if (error) throw error;
+  return false;
 }
 
 Deno.serve(async (req) => {
@@ -253,8 +282,26 @@ Deno.serve(async (req) => {
       ? await verifyApple(token, productId ?? "", bundleId)
       : await verifyAndroid(productId ?? "", token, bundleId);
 
+    if (entitlement.configError) {
+      return new Response(JSON.stringify({ is_pro: false, error: "store validation not configured" }), {
+        status: 503,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    if (entitlement.debug) console.warn("[validate-purchase]", userId, entitlement.debug);
+
     // Every shipping build is com.port443.kaal, whose entitlements live in `public`.
     const db = admin;
+
+    if (entitlement.valid && entitlement.txnId) {
+      const blocked = await resolveTxnOwnership(entitlement.txnId, userId);
+      if (blocked) {
+        return new Response(JSON.stringify({ is_pro: false, error: "purchase belongs to another account" }), {
+          status: 409,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     const { error } = await db.from("pro_entitlements").upsert(
       {
@@ -264,21 +311,21 @@ Deno.serve(async (req) => {
         current_period_end: entitlement.currentPeriodEnd,
         will_renew: entitlement.willRenew,
         provider: platform === "ios" ? "appstore" : "play",
-        source: entitlement.debug ?? "store", // TEMP diagnostic; revert to 'store' once confirmed working
+        source: "store",
+        store_txn_id: entitlement.txnId ?? null,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "user_id" },
     );
     if (error) {
       console.error("[validate-purchase] DB upsert failed", error);
-      return new Response(`DB error: ${error.message}`, { status: 500, headers: cors });
+      return new Response("DB error", { status: 500, headers: cors });
     }
 
     return new Response(JSON.stringify({
       is_pro: entitlement.valid,
       status: entitlement.status,
       current_period_end: entitlement.currentPeriodEnd,
-      debug: entitlement.debug,
     }), {
       headers: { ...cors, "Content-Type": "application/json" },
     });

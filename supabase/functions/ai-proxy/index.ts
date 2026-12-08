@@ -7,6 +7,28 @@
 //          supabase secrets set OPENAI_API_KEY=sk-...
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { grantsPro } from "../_shared/pro.ts";
+
+// Managed keys cost us money, so only a signed-in user with an active Pro
+// entitlement may use them. The check runs with the CALLER's JWT under the
+// existing "read own entitlement" RLS policy — no service-role key needed.
+async function callerHasPro(req: Request): Promise<boolean> {
+  const auth = req.headers.get("Authorization") ?? "";
+  if (!auth.startsWith("Bearer ")) return false;
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: auth } },
+  });
+  const { data: { user } } = await sb.auth.getUser(auth.slice(7));
+  if (!user) return false; // anon key / expired session
+  const { data } = await sb
+    .from("pro_entitlements")
+    .select("is_pro,status,current_period_end")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  return grantsPro(data);
+}
+// ponytail: no per-user rate limit for Pro users yet; add an ai_usage counter if spend spikes.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -105,6 +127,12 @@ Deno.serve(async (req) => {
         ? await callClaude(prompt, apiKey as string)
         : await callOpenAI(prompt, apiKey as string);
     } else {
+      if (!(await callerHasPro(req))) {
+        return new Response(JSON.stringify({ error: "Pro required" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       // Managed keys: try Claude first, fall back to OpenAI.
       try {
         result = await callClaude(prompt);

@@ -248,7 +248,7 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
         iOS: DarwinInitializationSettings(
             requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
       ));
-      await plugin.cancel(1100 + (id % 100));
+      await plugin.cancel(taskDueNotifId(id));
     } catch (_) {/* best-effort */}
     return;
   }
@@ -268,7 +268,7 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
         iOS: DarwinInitializationSettings(
             requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
       ));
-      await plugin.cancel(2100 + (id % 100));
+      await plugin.cancel(habitCheckInNotifId(id));
     } catch (_) {/* best-effort */}
     return;
   }
@@ -308,16 +308,36 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
 // ── Notification ID allocation ────────────────────────────────────────────────
 // 1000  tasks morning briefing
 // 1050  tasks overdue digest
-// 1100–1199  per-task due reminders  (1100 + taskId % 100)
 // 2001  habits streak at risk 9pm
-// 2100–2199  per-habit check-in 8am  (2100 + habitId % 100)
 // 3000  goals weekly Friday check-in
 // 3001  weekly review Sunday reminder
-// 3100–3199  goal deadline 7-day  (3100 + goalId % 100)
-// 3200–3299  goal deadline 1-day  (3200 + goalId % 100)
-// 4000–4099  calendar 15-min      (4000 + eventId % 100)
 // 5000  inbox daily digest 8:30am
 // 6000  pomodoro complete (immediate show)
+// 7000  Do-The-Next (kDtnNotifId)               — not owned by rescheduleAll
+// 9000–9999  user reminders + snoozes           — not owned by rescheduleAll
+// Per-entity alarms: one band per kind (band + entity id). Bands never
+// overlap, so two entities can no longer overwrite each other's alarm.
+// ponytail: assumes local entity ids < 1,000,000; widen _kIdBand if that changes.
+const _kIdBand = 1000000;
+int taskDueNotifId(int taskId)     => 1 * _kIdBand + taskId;
+int habitCheckInNotifId(int id)    => 2 * _kIdBand + id;
+int goalWarn7dNotifId(int goalId)  => 3 * _kIdBand + goalId;
+int goalWarn1dNotifId(int goalId)  => 4 * _kIdBand + goalId;
+int eventPreNotifId(int eventId)   => 5 * _kIdBand + eventId;
+// Scheduled only when an invite is accepted, never rebuilt by rescheduleAll.
+int eventStartNotifId(int eventId) => 6 * _kIdBand + eventId;
+
+/// True for every id [NotificationService.rescheduleAll] rebuilds from the DB
+/// and may therefore cancel. User reminders, snoozes, DTN, pomodoro and
+/// accepted-invite start alarms are deliberately excluded.
+bool isBulkScheduledNotifId(int id) {
+  const fixed = {1000, 1050, 2001, 3000, 3001, 5000};
+  if (fixed.contains(id)) return true;
+  if (id >= _kIdBand && id < 6 * _kIdBand) return true;
+  // Legacy `base + id % 100` slots from builds ≤ 1.0.9+55 — cleaned up once.
+  return (id >= 1100 && id < 1200) || (id >= 2100 && id < 2200) ||
+         (id >= 3100 && id < 3300) || (id >= 4000 && id < 4100);
+}
 
 class NotificationService {
   NotificationService._();
@@ -773,7 +793,7 @@ class NotificationService {
     final remind = task.dueDate!.subtract(const Duration(hours: 1));
     if (!remind.isAfter(DateTime.now())) return;
     await _plugin.zonedSchedule(
-      1100 + (task.id % 100),
+      taskDueNotifId(task.id),
       task.title, 'Due in 1 hour',
       tz.TZDateTime.from(remind, tz.local),
       NotificationDetails(
@@ -824,7 +844,7 @@ class NotificationService {
     if (!_ready) return;
     for (final h in uncheckedHabits) {
       await _plugin.zonedSchedule(
-        2100 + (h.id % 100),
+        habitCheckInNotifId(h.id),
         '🔥 ${h.name}',
         'Check in to keep your streak alive',
         _nextDaily(8, 0),
@@ -889,7 +909,7 @@ class NotificationService {
     final t = goal.deadline!.subtract(const Duration(days: 7));
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
-      3100 + (goal.id % 100),
+      goalWarn7dNotifId(goal.id),
       '${goal.emoji} Goal deadline in 7 days', goal.title,
       tz.TZDateTime.from(t, tz.local),
       _chGoals,
@@ -903,7 +923,7 @@ class NotificationService {
     final t = goal.deadline!.subtract(const Duration(days: 1));
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
-      3200 + (goal.id % 100),
+      goalWarn1dNotifId(goal.id),
       '${goal.emoji} Goal deadline tomorrow!', goal.title,
       tz.TZDateTime.from(t, tz.local),
       _chGoals, high: true,
@@ -919,7 +939,7 @@ class NotificationService {
     final t = event.eventDate!.subtract(const Duration(minutes: 15));
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
-      4000 + (event.id % 100),
+      eventPreNotifId(event.id),
       '📅 ${event.title}', 'Starting in 15 minutes',
       tz.TZDateTime.from(t, tz.local),
       _chCalendar, high: true,
@@ -934,7 +954,7 @@ class NotificationService {
     final t = event.eventDate!;
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
-      4100 + (event.id % 100),
+      eventStartNotifId(event.id),
       '📅 ${event.title}', 'Starting now',
       tz.TZDateTime.from(t, tz.local),
       _chCalendar, high: true,
@@ -990,14 +1010,14 @@ class NotificationService {
 
   // ── Cancel helpers ────────────────────────────────────────────────────────
 
-  Future<void> cancelTaskReminder(int taskId)  => _plugin.cancel(1100 + (taskId % 100));
+  Future<void> cancelTaskReminder(int taskId)  => _plugin.cancel(taskDueNotifId(taskId));
   Future<void> cancelGoalReminders(int goalId) async {
-    await _plugin.cancel(3100 + (goalId % 100));
-    await _plugin.cancel(3200 + (goalId % 100));
+    await _plugin.cancel(goalWarn7dNotifId(goalId));
+    await _plugin.cancel(goalWarn1dNotifId(goalId));
   }
   Future<void> cancelEventReminder(int eventId) async {
-    await _plugin.cancel(4000 + (eventId % 100)); // 15-min pre
-    await _plugin.cancel(4100 + (eventId % 100)); // at-start
+    await _plugin.cancel(eventPreNotifId(eventId));   // 15-min pre
+    await _plugin.cancel(eventStartNotifId(eventId)); // at-start
   }
   Future<void> cancelAll() => _plugin.cancelAll();
 
@@ -1017,8 +1037,14 @@ class NotificationService {
   }) async {
     if (!_ready) return;
 
-    // Cancel stale alarms before rebuilding from current DB state.
-    await _plugin.cancelAll();
+    // Cancel stale alarms before rebuilding from current DB state — only the
+    // ones this method owns. A blanket cancelAll() here used to wipe the
+    // user's own reminders/alarms and the DTN notification on every launch.
+    try {
+      for (final p in await _plugin.pendingNotificationRequests()) {
+        if (isBulkScheduledNotifId(p.id)) await _plugin.cancel(p.id);
+      }
+    } catch (_) {/* platform without a pending list: nothing to clean */}
 
     final now      = DateTime.now();
     final today    = DateTime(now.year, now.month, now.day);
