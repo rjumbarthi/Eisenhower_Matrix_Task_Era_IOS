@@ -64,7 +64,7 @@ class MicrosoftService {
 
       final code = Uri.parse(result).queryParameters['code'];
       if (code == null) return false;
-      return _exchangeCode(code, verifier);
+      return await _exchangeCode(code, verifier);
     } catch (_) {
       return false;
     }

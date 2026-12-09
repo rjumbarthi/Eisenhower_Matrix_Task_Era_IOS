@@ -61,7 +61,7 @@ class LinearService {
       );
       if (res.statusCode != 200) return false;
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      return OAuthHelper.store(_s,
+      return await OAuthHelper.store(_s,
           key: _keyAccess, token: data['access_token'] as String?,
           refreshKey: _keyRefresh, refresh: data['refresh_token'] as String?);
     } catch (_) {

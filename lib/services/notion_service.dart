@@ -57,7 +57,7 @@ class NotionService {
       final token =
           (jsonDecode(res.body) as Map<String, dynamic>)['access_token']
               as String?;
-      return OAuthHelper.store(_s, key: _key, token: token);
+      return await OAuthHelper.store(_s, key: _key, token: token);
     } catch (_) {
       return false;
     }

@@ -56,7 +56,7 @@ class SlackService {
       final token = (body['access_token'] ??
           (body['authed_user'] as Map?)
               ?['access_token']) as String?;
-      return OAuthHelper.store(_s, key: _key, token: token);
+      return await OAuthHelper.store(_s, key: _key, token: token);
     } catch (_) {
       return false;
     }
