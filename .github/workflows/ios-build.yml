@@ -1,4 +1,4 @@
-name: Kaal iOS wBuild
+name: TaskEra iOS wBuild
 
 on:
   workflow_dispatch:
