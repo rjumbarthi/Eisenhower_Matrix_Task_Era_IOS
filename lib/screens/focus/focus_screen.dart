@@ -20,6 +20,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/quests_provider.dart';
+import '../../data/providers/xp_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../widgets/quadrant_card.dart';
 import '../../widgets/task_meta_row.dart';
@@ -123,6 +124,8 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
           const _ProgressCard(),
           SizedBox(height: 5),
           const _QuestsCard(),
+          const SizedBox(height: 5),
+          const _LevelCard(),
         ],
       ),
     );
@@ -1234,6 +1237,25 @@ class _QuestsCard extends ConsumerWidget {
         label: context.tr('Daily quests'),
         center: '$done / ${quests.length} ${context.tr('quests')}',
         pct: done / quests.length,
+      ),
+    );
+  }
+}
+
+/// Level + XP toward the next level; opens Your progress.
+class _LevelCard extends ConsumerWidget {
+  const _LevelCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(progressionProvider);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.go(KaalRoutes.progress),
+      child: _ProgressStrip(
+        label: context.trf('Level {n}', {'n': p.level}),
+        center: context.trf('{n} XP to level {l}', {'n': p.toNextLevel, 'l': p.level + 1}),
+        pct: p.levelPct,
       ),
     );
   }

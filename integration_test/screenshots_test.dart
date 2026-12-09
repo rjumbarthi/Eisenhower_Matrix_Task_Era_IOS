@@ -139,6 +139,7 @@ void main() {
       ('1a_focus_taskdetail', '/focus/taskdetail/$taskId'),
       ('1b_focus_list_today', KaalRoutes.focusList),
       ('1q_focus_quests', KaalRoutes.dailyQuests),
+      ('1p_focus_progress', KaalRoutes.progress),
       ('1c_focus_list_active', '${KaalRoutes.focusList}?f=active'),
       ('1d_focus_list_done', '${KaalRoutes.focusList}?f=done'),
       ('1e_focus_list_overdue', '${KaalRoutes.focusList}?f=overdue'),

@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../domain/progression/local_xp.dart';
 import 'auth_provider.dart';
+import 'database_provider.dart';
+import 'goals_provider.dart';
+import 'habits_provider.dart';
+import 'tasks_provider.dart';
 
 /// Server-authoritative XP total (migration 011: `user_xp`, written only by the
 /// `xp_award` trigger on `sync_items`). Read-only here — the app never awards XP.
@@ -82,3 +87,40 @@ int? avatarFrameForLevel(int level) {
   }
   return null;
 }
+
+/// Everything the progress UI shows, from one place.
+class Progression {
+  final int totalXp;
+  final Map<String, int> skills;
+  final int rp;
+  /// True when the numbers come from the server (signed in). Local-storage
+  /// users get on-device XP and no RP — RP needs server-verified streaks.
+  final bool synced;
+  const Progression({required this.totalXp, required this.skills, required this.rp, required this.synced});
+
+  int get level => levelForXp(totalXp);
+  int get toNextLevel => xpForLevel(level + 1) - totalXp;
+  double get levelPct => levelProgress(totalXp);
+}
+
+final _allFocusSessionsProvider = StreamProvider((ref) =>
+    ref.watch(appDatabaseProvider).focusDao.watchSessionsInRange(DateTime(2000), DateTime(2200)));
+
+final progressionProvider = Provider<Progression>((ref) {
+  if (ref.watch(currentUserProvider) != null) {
+    return Progression(
+      totalXp: ref.watch(totalXpProvider).valueOrNull ?? 0,
+      skills: ref.watch(skillXpProvider).valueOrNull ?? const {},
+      rp: ref.watch(rpBalanceProvider).valueOrNull ?? 0,
+      synced: true,
+    );
+  }
+  final skills = computeLocalSkillXp(
+    tasks: ref.watch(allTasksProvider).valueOrNull ?? const [],
+    habitLogs: ref.watch(allHabitLogsInRangeProvider((DateTime(2000), DateTime(2200)))).valueOrNull ?? const [],
+    focusSessions: ref.watch(_allFocusSessionsProvider).valueOrNull ?? const [],
+    goals: ref.watch(goalsProvider).valueOrNull ?? const [],
+  );
+  return Progression(
+      totalXp: skills.values.fold(0, (a, b) => a + b), skills: skills, rp: 0, synced: false);
+});

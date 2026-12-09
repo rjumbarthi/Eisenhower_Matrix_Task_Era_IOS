@@ -73,6 +73,7 @@ import '../screens/paywall_screen.dart';
 import '../screens/profile/edit_profile_screen.dart';
 import '../screens/profile/referral_screen.dart';
 import '../screens/profile/rewards_screen.dart';
+import '../screens/focus/progress_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/settings/notification_center_screen.dart';
 import '../screens/settings/messages_screen.dart';
@@ -233,6 +234,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
                 GoRoute(path: 'pomodoro',    pageBuilder: (context, s) => slideRightPage(child: const PomodoroScreen(),                    state: s)),
                 GoRoute(path: 'braindump',   pageBuilder: (context, s) => slideRightPage(child: const BrainDumpScreen(),                  state: s)),
                 GoRoute(path: 'quests',      pageBuilder: (context, s) => slideRightPage(child: const DailyQuestsScreen(),               state: s)),
+                GoRoute(path: 'progress',    pageBuilder: (context, s) => slideRightPage(child: const ProgressScreen(),                  state: s)),
                 GoRoute(path: 'predictive',  pageBuilder: (context, s) => slideRightPage(child: const PredictiveAiScreen(),                state: s)),
                 GoRoute(path: 'reflect',     pageBuilder: (context, s) => slideRightPage(child: const EodReflectScreen(),    state: s)),
                 GoRoute(path: 'taskdetail/:id', pageBuilder: (context, s) => slideRightPage(child: TaskDetailScreen(taskId: s.pathParameters['id'] ?? ''), state: s)),
