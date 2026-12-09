@@ -121,8 +121,8 @@ class _BoardColumn extends StatelessWidget {
             ),
           ),
 
-          // Task cards
-          Container(
+          // Task cards — scroll inside the column so long lists don't overflow
+          Flexible(child: SingleChildScrollView(child: Container(
             decoration: BoxDecoration(
               color: Colors.transparent,
               border: Border(
@@ -138,7 +138,7 @@ class _BoardColumn extends StatelessWidget {
                 : Column(
                     children: tasks.map((task) => _BoardTaskCard(task: task, quadColor: color, colors: colors)).toList(),
                   ),
-          ),
+          ))),
 
           // + Add button
           GestureDetector(

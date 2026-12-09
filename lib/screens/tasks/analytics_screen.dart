@@ -357,7 +357,7 @@ class _BarChartPainter extends CustomPainter {
 
     for (int i = 0; i < values.length; i++) {
       final x = i * (barW + gap);
-      final barH = (values[i] / max) * size.height;
+      final barH = max > 0 ? (values[i] / max) * size.height : 0.0; // all-zero week → empty bars, not NaN
       final bgRect = RRect.fromRectAndRadius(Rect.fromLTWH(x, 0, barW, size.height), const Radius.circular(3));
       final barRect = RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height - barH, barW, barH), const Radius.circular(3));
       canvas.drawRRect(bgRect, Paint()..color = bgColor);
