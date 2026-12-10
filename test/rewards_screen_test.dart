@@ -55,7 +55,7 @@ Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
 void main() {
   testWidgets('empty catalog', (t) async {
     await pump(t, offers: const AsyncData([]));
-    expect(find.text('No rewards yet. Weekly challenges keep earning you points.'), findsOneWidget);
+    expect(find.text('No rewards available yet. Keep earning — your points are saved until they arrive.'), findsOneWidget);
   });
 
   testWidgets('error', (t) async {
@@ -146,5 +146,17 @@ void main() {
     await pump(t, offers: AsyncData([near]), rp: 10,
         cats: const {'walking_running': ('Walking & running', ['walk', 'run'])}, habitCats: {'read'});
     expect(find.text('FOR YOUR HABITS'), findsNothing);
+  });
+
+  testWidgets('first-timers see how it works; it goes away after a redemption', (t) async {
+    await pump(t, offers: const AsyncData([]));
+    expect(find.text('HOW IT WORKS'), findsOneWidget);
+    expect(find.textContaining('Points are never cash.'), findsOneWidget);
+  });
+
+  testWidgets('no explainer once something was redeemed', (t) async {
+    await pump(t, offers: const AsyncData([]),
+        mine: [Redemption(offerTitle: 'Mat', code: 'ABC', rpCost: 10, at: DateTime(2026, 12, 1))]);
+    expect(find.text('HOW IT WORKS'), findsNothing);
   });
 }

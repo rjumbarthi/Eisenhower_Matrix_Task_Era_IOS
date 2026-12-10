@@ -17,6 +17,7 @@ import '../../widgets/kaal_pill.dart';
 import '../../widgets/kaal_pressable.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../widgets/kaal_sub_header.dart';
+import '../../widgets/tinted_card.dart';
 import 'community_screen.dart' show ShareToCommunityButton;
 
 /// Phase 8: spend Reward Points on partner discounts. Reached from the RP
@@ -55,7 +56,8 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
                 children: [
-                  if (list.isEmpty) _Message(text: context.tr('No rewards yet. Weekly challenges keep earning you points.')),
+                  if (mine.isEmpty) ...[const _HowItWorks(), const SizedBox(height: 12)],
+                  if (list.isEmpty) _Message(text: context.tr('No rewards available yet. Keep earning — your points are saved until they arrive.')),
                   if (forYou.isNotEmpty && _category == null) ...[
                     _Caps(context.tr('FOR YOUR HABITS')),
                     for (final o in forYou) ...[
@@ -468,6 +470,46 @@ class _Spinner extends StatelessWidget {
         width: 20, height: 20,
         child: CircularProgressIndicator(strokeWidth: 2, color: KaalTheme.of(context).colors.ink3),
       );
+}
+
+/// Three-step explainer for people who haven't redeemed anything yet.
+class _HowItWorks extends StatelessWidget {
+  const _HowItWorks();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KaalTheme.of(context);
+    Widget step(int n, String title, String body, [Map<String, Object> args = const {}]) => Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 22, height: 22, alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: 0.5, color: t.colors.accent)),
+              child: Text('$n', style: t.type.label.copyWith(color: t.colors.accent)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.tr(title), style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
+              const SizedBox(height: 2),
+              Text(context.trf(body, args), style: t.type.body.copyWith(color: t.colors.ink2, height: 1.35)),
+            ])),
+          ]),
+        );
+    return CardSection(title: context.tr('HOW IT WORKS'), children: [
+      step(1, 'Earn points',
+          'Complete weekly challenges: work out on 3 or more days, or finish important tasks. Up to {n} points a week, plus a monthly bonus.',
+          {'n': kMaxWeeklyRp}),
+      step(2, 'Track them',
+          "Your points show at the top of this screen. This week's progress is in Daily quests."),
+      step(3, 'Spend them',
+          'Swap points for discounts and products from partners. Points are never cash.'),
+      const SizedBox(height: 12),
+      GestureDetector(
+        onTap: () => context.push(KaalRoutes.rewardRules),
+        child: Text(context.tr('See all the rules'), style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
+      ),
+    ]);
+  }
 }
 
 class _Message extends StatelessWidget {

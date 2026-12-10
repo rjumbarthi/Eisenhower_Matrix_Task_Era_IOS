@@ -16,6 +16,8 @@ import '../../data/providers/notes_provider.dart';
 import '../../data/providers/calendar_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../data/providers/xp_provider.dart';
+import '../../data/providers/feature_flags_provider.dart';
+import '../../widgets/tinted_card.dart';
 import '../../widgets/progress_ring.dart';
 import '../../routing/routes.dart';
 import '../../settings/prefs_provider.dart';
@@ -66,6 +68,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _StreakBanner(colors: colors),
         SizedBox(height: 16),
         _ProgressionCard(colors: colors), // self-spaces
+        const _RewardsLink(), // self-spaces / hides when rewards are off
         _ReviewAchievementsStats(colors: colors),
         SizedBox(height: 16),
         _LifetimeStatsCard(colors: colors),
@@ -1218,6 +1221,26 @@ class _ProgressionCard extends ConsumerWidget {
             ]),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+// ── Rewards store entry (signed in + `rewards` flag on) ───────────────────────
+
+class _RewardsLink extends ConsumerWidget {
+  const _RewardsLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(progressionProvider).synced && ref.watch(featureEnabledProvider('rewards'));
+    if (!on) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: LinkRow(
+        icon: Icons.card_giftcard_rounded,
+        label: context.tr('Rewards'),
+        onTap: () => context.push(KaalRoutes.rewards),
       ),
     );
   }
