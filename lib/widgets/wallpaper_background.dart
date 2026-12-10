@@ -35,7 +35,8 @@ class WallpaperBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KaalTheme.of(context);
     final path = _assetPath;
-    if (path == null) {
+    // Wallpapers belong to the Glass theme; Dark and Light are solid.
+    if (path == null || theme.mode != KaalThemeMode.glass) {
       return ColoredBox(color: theme.colors.appBg);
     }
 

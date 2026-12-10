@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/kaal_sheet.dart';
 import '../../widgets/ai_insight_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -417,21 +418,23 @@ class _NoteMenuSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final c = KaalTheme.of(context).colors;
+    return KaalSheetSurface(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: Container(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
-        color: const Color(0xFF1C1C1E),
+        color: c.surf,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border.all(width: 0.5, color: const Color(0x33FFFFFF)),
+        border: Border.all(width: 0.5, color: c.bdr),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2))),
+              decoration: BoxDecoration(color: c.ink4, borderRadius: BorderRadius.circular(2))),
           Text(note.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-              // Fixed-dark sheet — never colors.ink (near-black on light theme).
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: c.ink, height: 1)),
           const SizedBox(height: 14),
           _MenuItem(icon: Icons.edit_rounded, label: context.tr('Edit note'), colors: colors, onTap: onEdit),
           _MenuItem(
@@ -457,6 +460,7 @@ class _NoteMenuSheet extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -472,8 +476,7 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Fixed-dark sheet (_NoteMenuSheet) — never colors.ink2 here.
-    final color = textColor ?? const Color(0xCCFFFFFF);
+    final color = textColor ?? KaalTheme.of(context).colors.ink2;
     return GestureDetector(
       onTap: onTap,
       child: Container(

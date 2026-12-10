@@ -437,6 +437,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
       glassOpacity: s.glassOpacity,
       contrastText: s.sw('contrastText'),
       glassBlur: s.sw('glassBlur'),
+      brightness: s.appBrightness,
     );
 
     return KaalTheme(

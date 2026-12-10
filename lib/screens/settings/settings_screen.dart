@@ -23,6 +23,7 @@ import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
+import '../../widgets/appearance_controls.dart';
 import '../../widgets/apple_notes_sheet.dart';
 import '../../widgets/google_access_sheet.dart';
 import '../../widgets/guided_tour.dart';
@@ -291,26 +292,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _open = _open == i ? null : i);
   }
 
-  // Shown when Dark/Light is picked — points the user at the wallpaper-brightness
-  // slider directly below the theme row (each theme stores its own brightness).
-  void _showBrightnessHint(int themeIdx) {
-    final name = themeIdx == 0 ? '🌙 Dark' : '☀️ Light';
-    final navBottom = MediaQuery.viewPaddingOf(context).bottom + 50 + 8;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(
-          '$name theme on · adjust wallpaper brightness below to suit',
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white),
-        ),
-        backgroundColor: const Color(0xFF1C1C1E),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: EdgeInsets.fromLTRB(12, 0, 12, navBottom),
-        duration: const Duration(seconds: 3),
-      ));
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors       = KaalTheme.of(context).colors;
@@ -326,7 +307,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
         if (!isPro) _sgrpKaalPro(colors),
-        _sgrpDisplay(colors, settings, notifier),
         _sgrpTabs(colors, settings, notifier),
         _sgrpTasks(colors, settings, notifier),
         _sgrpCalInbox(colors, settings, notifier, integrations),
@@ -334,6 +314,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpIntegrations(colors),
         _sgrpSyncData(colors),
         _sgrpNotifications(colors, settings, notifier),
+        _sgrpDisplay(colors, settings, notifier),
         _sgrpAboutLegal(colors),
         _sgrpMessageTeam(colors),
         if (isPro) _sgrpKaalPro(colors),
@@ -656,15 +637,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _sgrpDisplay(KaalColors colors, KaalSettingsState s, KaalSettingsNotifier n) {
-    const themes      = ['🌙 Dark', '☀️ Light', '🪟 Glass', '📱 System'];
     const fonts       = ['System', 'Serif', 'Rounded', 'Mono', 'Caveat Brush', 'Finger Paint'];
     const numberFonts = ['Serif', 'Sans', 'Caveat Brush', 'Finger Paint'];
     const fontSizes   = ['Sm', 'Md', 'Lg', 'XL'];
     const lineSpacings = ['Compact', 'Normal', 'Relaxed'];
-    const accents     = [Color(0xFF0A84FF), Color(0xFF7FBA00), Color(0xFFFF6B00),
-      Color(0xFFBF5AF2), Color(0xFFFF2D55), Color(0xFF00BCD4), Color(0xFF155EEF)];
-    // Labels match KaalSettingsState._wallpapers order exactly (6 entries)
-    const wpLabels = ['Ocean', 'Aurora', 'Beach', 'Night Sky', 'Tree'];
 
     return _Sgrp(
       isOpen: _open == 1,
@@ -684,126 +660,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ]),
             _SetSec(AppL10n.of(context).themeAndAppearance, colors),
             _SetCard(colors: colors, children: [
-              _VtRow(label: AppL10n.of(context).themeAndAppearance, options: themes, selected: s.theme, colors: colors,
-                  onTap: (i) {
-                    final changed = i != s.theme;
-                    n.setTheme(i);
-                    // Dark & Light each keep their own wallpaper-brightness; nudge
-                    // the user to the slider right below so it matches the new look.
-                    if (changed && (i == 0 || i == 1)) _showBrightnessHint(i);
-                  }),
+              VtRow(label: AppL10n.of(context).themeAndAppearance, options: kThemeOptions, selected: s.theme,
+                  colors: colors, onTap: n.setTheme),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _DimSliderRow(value: s.wallpaperDim, colors: colors, onChanged: n.setWallpaperDim),
+              DimSliderRow(value: s.appBrightness, colors: colors, onChanged: n.setAppBrightness,
+                  lowGlyph: '○', highGlyph: '☀'),
+              // Wallpaper exists only on Glass; Dark and Light are solid.
+              if (KaalTheme.of(context).mode == KaalThemeMode.glass) ...[
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _DimSliderRow(
-                label: context.tr('Glass opacity'),
-                lowGlyph: '○', highGlyph: '◼',
-                value: s.glassOpacity, colors: colors, onChanged: n.setGlassOpacity,
-              ),
+                WallpaperPicker(selected: s.wallpaperIndex, onTap: n.setWallpaper, colors: colors),
+                DimSliderRow(label: 'Wallpaper dim', value: s.wallpaperDim, colors: colors, onChanged: n.setWallpaperDim),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _VtRow(
-                label: context.tr('Glass effect'),
-                options: const ['Clear', 'Frosted'],
-                selected: s.sw('glassBlur') ? 1 : 0,
-                colors: colors,
-                onTap: (i) => n.toggle('glassBlur', i == 1),
-              ),
+                DimSliderRow(label: 'Glass opacity', lowGlyph: '○', highGlyph: '◼',
+                    value: s.glassOpacity, colors: colors, onChanged: n.setGlassOpacity),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _VtRow(
-                label: context.tr('Text contrast'),
-                options: const ['Standard', 'High'],
-                selected: s.sw('contrastText') ? 1 : 0,
-                colors: colors,
-                onTap: (i) => n.toggle('contrastText', i == 1),
-              ),
+                VtRow(label: 'Glass effect', options: const ['Clear', 'Frosted'],
+                    selected: s.sw('glassBlur') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('glassBlur', i == 1)),
+              ],
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(AppL10n.of(context).accentColour,
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1)),
-                  SizedBox(height: 10),
-                  Row(
-                    children: [
-                      for (int i = 0; i < accents.length; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
-                            onTap: () => n.setAccent(i),
-                            child: Container(
-                              width: 22, height: 22,
-                              decoration: BoxDecoration(
-                                color: accents[i],
-                                shape: BoxShape.circle,
-                                border: s.accent == i
-                                    ? Border.all(width: 2, color: Colors.white)
-                                    : null,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ]),
-              ),
+              VtRow(label: 'Text contrast', options: const ['Standard', 'High'],
+                  selected: s.sw('contrastText') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('contrastText', i == 1)),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _VtRow(
-                label: context.tr('Text style'),
-                options: const ['Colored text', 'Plain text'],
-                selected: s.sw('plainText') ? 1 : 0,
-                colors: colors,
-                onTap: (i) => n.toggle('plainText', i == 1),
-              ),
+              AccentSwatches(selected: s.accent, onTap: n.setAccent, colors: colors),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              SizedBox(
-                height: 108,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  separatorBuilder: (_, _) => SizedBox(width: 8),
-                  itemCount: wpLabels.length,
-                  itemBuilder: (context, i) {
-                    final sel = s.wallpaperIndex == i;
-                    return GestureDetector(
-                      onTap: () => n.setWallpaper(i),
-                      child: SizedBox(
-                        width: 58,
-                        child: Column(children: [
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  border: sel
-                                      ? Border.all(width: 2, color: Colors.white)
-                                      : Border.all(width: 0.5, color: colors.bdr0),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: _WpThumb(index: i),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 5),
-                          Text(wpLabels[i],
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                                fontWeight: sel ? FontWeight.w600 : FontWeight.w400,
-                                color: sel ? Colors.white : colors.ink3,
-                                height: 1,
-                              )),
-                        ]),
-                      ),
-                    );
-                  },
-                ),
-              ),
+              VtRow(label: 'Text style', options: const ['Colored text', 'Plain text'],
+                  selected: s.sw('plainText') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('plainText', i == 1)),
             ]),
             _SetSec(context.tr('Home screen widgets'), colors),
             _SetCard(colors: colors, children: [
-              _VtRow(
+              VtRow(
                 label: context.tr('Widget style'),
                 options: const ['Glass', 'Solid'],
                 selected: s.sw('widgetGlass') ? 0 : 1,
@@ -812,7 +697,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               if (s.sw('widgetGlass')) ...[
                 Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-                _DimSliderRow(
+                DimSliderRow(
                   label: 'Widget opacity',
                   lowGlyph: '○', highGlyph: '◼',
                   value: s.widgetOpacity, colors: colors, onChanged: n.setWidgetOpacity,
@@ -833,7 +718,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // 6 options with long names ("Caveat Brush", "Finger Paint") would
               // overflow a single _VtRow (equal-width Expanded cells) — split
               // into two balanced rows of 3 instead.
-              _VtRow(label: AppL10n.of(context).fontStyle, options: fonts.sublist(0, 3),
+              VtRow(label: AppL10n.of(context).fontStyle, options: fonts.sublist(0, 3),
                   selected: s.font < 3 ? s.font : -1, colors: colors, onTap: n.setFont),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -865,13 +750,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ]),
               ),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _VtRow(label: AppL10n.of(context).numberFontStyle, options: numberFonts, selected: s.numberFont, colors: colors,
+              VtRow(label: AppL10n.of(context).numberFontStyle, options: numberFonts, selected: s.numberFont, colors: colors,
                   onTap: n.setNumberFont),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _VtRow(label: AppL10n.of(context).fontSizeLabel, options: fontSizes, selected: s.fontSize, colors: colors,
+              VtRow(label: AppL10n.of(context).fontSizeLabel, options: fontSizes, selected: s.fontSize, colors: colors,
                   onTap: n.setFontSize),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _VtRow(label: AppL10n.of(context).lineSpacing, options: lineSpacings, selected: s.lineSpacing, colors: colors,
+              VtRow(label: AppL10n.of(context).lineSpacing, options: lineSpacings, selected: s.lineSpacing, colors: colors,
                   onTap: n.setLineSpacing),
             ]),
           ],
@@ -896,10 +781,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: Column(children: [
           _SetSec(AppL10n.of(context).tasksView, colors),
           _SetCard(colors: colors, children: [
-            _VtRow(label: AppL10n.of(context).layoutLabel, options: layouts, selected: s.layout, colors: colors,
+            VtRow(label: AppL10n.of(context).layoutLabel, options: layouts, selected: s.layout, colors: colors,
                 onTap: n.setLayout),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _VtRow(label: AppL10n.of(context).quadrantNames, options: qnames, selected: s.qnames, colors: colors,
+            VtRow(label: AppL10n.of(context).quadrantNames, options: qnames, selected: s.qnames, colors: colors,
                 onTap: n.setQnames),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -985,7 +870,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             // hour it may appear (it only shows on app exit at/after this time).
             if (rows[i].$1 == 'eodReflect' && s.sw('eodReflect')) ...[
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              _VtRow(
+              VtRow(
                 label: l.eodReflectTime,
                 options: _eodHourLabels,
                 selected: _eodHourOptions.indexOf(_eodHour).clamp(0, _eodHourOptions.length - 1),
@@ -1671,62 +1556,6 @@ class _NavRow extends StatelessWidget {
   }
 }
 
-class _VtRow extends StatelessWidget {
-  final String label;
-  final List<String> options;
-  final int selected;
-  final KaalColors colors;
-  final ValueChanged<int> onTap;
-  const _VtRow({required this.label, required this.options, required this.selected,
-    required this.colors, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 7),
-          child: Text(context.tr(label),
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1)),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              for (int i = 0; i < options.length; i++)
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => onTap(i),
-                    child: Container(
-                      margin: EdgeInsets.only(right: i < options.length - 1 ? 3 : 0),
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      decoration: BoxDecoration(
-                        color: selected == i ? KaalColors.accBg : colors.surf2,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          width: 0.5,
-                          color: selected == i ? const Color(0x4D0A84FF) : colors.bdr0,
-                        ),
-                      ),
-                      child: Text(context.tr(options[i]),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w500,
-                            color: selected == i ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
-                            height: 1,
-                          )),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ]),
-    );
-  }
-}
-
 class _LangRow extends StatefulWidget {
   final KaalColors colors;
   final int selected;
@@ -1772,85 +1601,6 @@ class _LangRowState extends State<_LangRow> {
         spacing: 4, runSpacing: 4,
         children: [
           for (int i = 0; i < _worldLangs.length; i++) _chip(i, _worldLangs[i]),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Wallpaper thumbnail — index matches KaalSettingsState._wallpapers ────────
-
-class _WpThumb extends StatelessWidget {
-  final int index;
-  const _WpThumb({required this.index});
-
-  // Order matches KaalSettingsState._wallpapers exactly
-  static const _paths = [
-    'assets/wallpapers/OCEAN.jpg',          // 0 ocean
-    'assets/wallpapers/AURORA.JPG',         // 1 aurora3
-    'assets/wallpapers/BEACH.JPG',          // 2 beach
-    'assets/wallpapers/NightSky.JPG',       // 3 nightSky
-    'assets/wallpapers/tree.jpg',           // 4 tree
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    if (index >= _paths.length) return const ColoredBox(color: Color(0xFF0D0D14));
-    return Image.asset(
-      _paths[index],
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF0D0D14)),
-    );
-  }
-}
-
-// ── Wallpaper brightness slider ───────────────────────────────────────────────
-
-class _DimSliderRow extends StatelessWidget {
-  final double value;
-  final KaalColors colors;
-  final ValueChanged<double> onChanged;
-  final String? label; // defaults to the localized "Brightness"
-  final String lowGlyph, highGlyph;
-  const _DimSliderRow({required this.value, required this.colors, required this.onChanged,
-      this.label, this.lowGlyph = '☀', this.highGlyph = '●'});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label != null ? context.tr(label!) : AppL10n.of(context).brightness,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                  color: colors.ink, height: 1)),
-          SizedBox(height: 8),
-          Row(
-            children: [
-              Text(lowGlyph, style: TextStyle(fontSize: 13, color: colors.ink2)),
-              Expanded(
-                child: SliderTheme(
-                  data: SliderThemeData(
-                    trackHeight: 2,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-                    activeTrackColor: KaalColors.acc,
-                    inactiveTrackColor: const Color(0x33FFFFFF),
-                    thumbColor: KaalColors.acc,
-                    overlayColor: KaalColors.accBg,
-                  ),
-                  child: Slider(
-                    value: value,
-                    min: 0.0,
-                    max: 1.0,
-                    onChanged: onChanged,
-                  ),
-                ),
-              ),
-              Text(highGlyph, style: TextStyle(fontSize: 10, color: colors.ink2)),
-            ],
-          ),
         ],
       ),
     );

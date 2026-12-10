@@ -22,6 +22,7 @@ Map<String, dynamic> settingsAnalyticsProps(KaalSettingsState s) => {
       'lang': s.lang,
       'wallpaperIndex': s.wallpaperIndex,
       'glassOpacity': s.glassOpacity,
+      'appBrightness': s.appBrightness,
       'widgetOpacity': s.widgetOpacity,
       'customLabelsCount': s.customLabels.length,
       for (final e in s.toggles.entries) 'toggle_${e.key}': e.value,
@@ -38,6 +39,9 @@ class KaalSettingsState {
   // Card/surface opacity, 0..1. 0.5 = the designed default; lower = more
   // see-through, higher = more solid backing behind text.
   final double glassOpacity;
+  // Settings → Display → Brightness, 0..1 (0 = designed look): lifts the
+  // background, cards and secondary text in every theme.
+  final double appBrightness;
   // Home-screen widget backing, 0..1, used when the 'widgetGlass' toggle is on
   // (lower = more phone wallpaper shows through).
   final double widgetOpacity;
@@ -69,6 +73,7 @@ class KaalSettingsState {
     this.dimLight = defaultDimLight,
     this.dimGlass = defaultDimGlass,
     this.glassOpacity = 0.5,
+    this.appBrightness = 0.0,
     this.widgetOpacity = 0.35,
     this.toggles = const {
       'scoreRec':    true, 'quoteSplash': true, 'eodReflect':   true,
@@ -136,7 +141,7 @@ class KaalSettingsState {
   KaalSettingsState withToggle(String key, bool value) => KaalSettingsState(
     wallpaperIndex: wallpaperIndex,
     dimDark: dimDark, dimLight: dimLight, dimGlass: dimGlass,
-    glassOpacity: glassOpacity, widgetOpacity: widgetOpacity,
+    glassOpacity: glassOpacity, widgetOpacity: widgetOpacity, appBrightness: appBrightness,
     toggles: {...toggles, key: value},
     theme: theme, accent: accent, font: font, numberFont: numberFont,
     fontSize: fontSize, lineSpacing: lineSpacing,
@@ -146,7 +151,7 @@ class KaalSettingsState {
 
   KaalSettingsState copyWith({
     int? wallpaperIndex, double? dimDark, double? dimLight, double? dimGlass,
-    double? glassOpacity, double? widgetOpacity,
+    double? glassOpacity, double? widgetOpacity, double? appBrightness,
     int? theme, int? accent, int? font, int? numberFont,
     int? fontSize, int? lineSpacing, int? layout, int? qnames, int? lang,
     List<String>? customLabels, List<String>? quadNames,
@@ -156,6 +161,7 @@ class KaalSettingsState {
     dimLight: dimLight ?? this.dimLight,
     dimGlass: dimGlass ?? this.dimGlass,
     glassOpacity: glassOpacity ?? this.glassOpacity,
+    appBrightness: appBrightness ?? this.appBrightness,
     widgetOpacity: widgetOpacity ?? this.widgetOpacity,
     toggles: toggles,
     theme: theme ?? this.theme,
@@ -181,6 +187,7 @@ class _K {
   static const dimLight     = 'kaal.wallpaperDim.light';
   static const dimGlass     = 'kaal.wallpaperDim.glass';
   static const glassOpacity = 'kaal.glassOpacity';
+  static const appBrightness = 'kaal.appBrightness';
   static const widgetOpacity = 'kaal.widgetOpacity';
   static const theme        = 'kaal.theme';
   static const accent      = 'kaal.accent';
@@ -223,6 +230,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       dimLight: p.getDouble(_K.dimLight) ?? d.dimLight,
       dimGlass: p.getDouble(_K.dimGlass) ?? legacyDim ?? d.dimGlass,
       glassOpacity: p.getDouble(_K.glassOpacity) ?? d.glassOpacity,
+      appBrightness: p.getDouble(_K.appBrightness) ?? d.appBrightness,
       widgetOpacity: p.getDouble(_K.widgetOpacity) ?? d.widgetOpacity,
       toggles:        loadedToggles,
       theme:          p.getInt(_K.theme)        ?? d.theme,
@@ -246,6 +254,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       ..setDouble(_K.dimLight,     s.dimLight)
       ..setDouble(_K.dimGlass,     s.dimGlass)
       ..setDouble(_K.glassOpacity, s.glassOpacity)
+      ..setDouble(_K.appBrightness, s.appBrightness)
       ..setDouble(_K.widgetOpacity, s.widgetOpacity)
       ..setInt(_K.theme,           s.theme)
       ..setInt(_K.accent,      s.accent)
@@ -340,6 +349,11 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
 
   void setGlassOpacity(double v) {
     state = state.copyWith(glassOpacity: v.clamp(0.0, 1.0));
+    _persist(state);
+  }
+
+  void setAppBrightness(double v) {
+    state = state.copyWith(appBrightness: v.clamp(0.0, 1.0));
     _persist(state);
   }
 

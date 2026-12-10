@@ -12,9 +12,11 @@ import '../../l10n/app_l10n.dart';
 import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
+import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/appearance_controls.dart';
 import '../../widgets/wallpaper_background.dart';
 
 // Single-screen onboarding — every persona option (who, focus style,
@@ -136,6 +138,28 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     );
   }
 
+  Widget _lookControls(KaalColors colors) {
+    final s = ref.watch(kaalSettingsProvider);
+    final n = ref.read(kaalSettingsProvider.notifier);
+    final l = AppL10n.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      VtRow(label: l.themeAndAppearance, options: kThemeOptions, selected: s.theme, colors: colors, onTap: n.setTheme),
+      if (KaalTheme.of(context).mode == KaalThemeMode.glass)
+        WallpaperPicker(selected: s.wallpaperIndex, onTap: n.setWallpaper, colors: colors),
+      DimSliderRow(value: s.appBrightness, colors: colors, onChanged: n.setAppBrightness, lowGlyph: '○', highGlyph: '☀'),
+      // Same six fonts as Settings, split 3 + 3 so the names fit.
+      VtRow(label: l.fontStyle, options: const ['System', 'Serif', 'Rounded'],
+          selected: s.font, colors: colors, onTap: n.setFont),
+      VtRow(options: const ['Mono', 'Caveat Brush', 'Finger Paint'],
+          selected: s.font - 3, colors: colors, onTap: (i) => n.setFont(i + 3)),
+      VtRow(label: l.fontSizeLabel, options: const ['Sm', 'Md', 'Lg', 'XL'],
+          selected: s.fontSize, colors: colors, onTap: n.setFontSize),
+      AccentSwatches(selected: s.accent, onTap: n.setAccent, colors: colors),
+      VtRow(label: 'Text style', options: const ['Colored text', 'Plain text'],
+          selected: s.sw('plainText') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('plainText', i == 1)),
+    ]);
+  }
+
   Widget _content(KaalColors colors) {
     final l = AppL10n.of(context);
     return Column(
@@ -157,6 +181,13 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
           l.welcomeSub,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.5),
         ),
+        SizedBox(height: 22),
+
+        // ── Make it yours — applies live, all of it lives on in Settings ──
+        _SectionHeader(context.tr('Make it yours'), colors,
+            sub: context.tr('Pick a look. You can change it anytime in Settings → Display.')),
+        SizedBox(height: 4),
+        _lookControls(colors),
         SizedBox(height: 22),
 
         // ── Who are you ───────────────────────────────────────────────────

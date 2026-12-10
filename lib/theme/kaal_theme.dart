@@ -54,6 +54,8 @@ class KaalThemeData {
     // Settings → Display → "High-contrast text".
     bool contrastText = false,
     bool glassBlur = true,
+    // Settings → Display → Brightness (0..1, 0 = designed look).
+    double brightness = 0.0,
   }) {
     final base = switch (mode) {
       KaalThemeMode.glass => KaalColors.glass,
@@ -70,18 +72,24 @@ class KaalThemeData {
         : Color.lerp(c, solid, (glassOpacity - 0.5) * 2)!;
     final fillScale = glassOpacity <= 0.5 ? glassOpacity * 2 : 1 + (glassOpacity - 0.5) * 6;
     Color opFill(Color c) => c.withValues(alpha: (c.a * fillScale).clamp(0.0, 1.0));
+    // Brightness lifts the solid backdrop toward a lighter tone, makes cards a
+    // little more opaque, and (on dark/glass) pulls secondary text toward ink.
+    final lift = brightness.clamp(0.0, 1.0);
+    Color up(Color c) => c.withValues(alpha: (c.a + lift * 0.08).clamp(0.0, 1.0));
+    Color inkUp(Color c) => isLight ? c : Color.lerp(c, base.ink, lift * 0.5)!;
     final colors = KaalColors(
-      bg: base.bg, appBg: base.appBg,
+      bg: base.bg,
+      appBg: Color.lerp(base.appBg, isLight ? const Color(0xFFFFFFFF) : const Color(0xFF34343C), lift)!,
       // surf2 is the fill most cards/rows actually use, so it must follow the
       // slider too — otherwise "Glass opacity" has almost no visible effect.
       // It scales alpha only (0×…4×) instead of blending to `solid`, because
       // surf2 also fills inputs that sit on surf cards — blending both to the
       // same solid colour would make those inputs vanish on the light theme.
-      surf: op(base.surf), surf2: opFill(base.surf2), surf3: op(base.surf3), bdr0: base.bdr0,
+      surf: up(op(base.surf)), surf2: up(opFill(base.surf2)), surf3: up(op(base.surf3)), bdr0: base.bdr0,
       ink: base.ink,
-      ink2: contrastText ? base.ink : base.ink2,
-      ink3: contrastText ? base.ink2 : base.ink3,
-      ink4: contrastText ? base.ink2 : base.ink4,
+      ink2: inkUp(contrastText ? base.ink : base.ink2),
+      ink3: inkUp(contrastText ? base.ink2 : base.ink3),
+      ink4: inkUp(contrastText ? base.ink2 : base.ink4),
       bdr: base.bdr, bdr2: base.bdr2,
       successFg:  plainText ? base.ink  : base.successFg,
       labelMuted: contrastText ? base.ink2 : plainText ? base.ink3 : base.labelMuted,
