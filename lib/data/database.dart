@@ -692,7 +692,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -767,6 +767,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(kaalDatabases);
         await m.createTable(dbProperties);
         await m.createTable(dbRows);
+      }
+      if (from < 17) {
+        await m.addColumn(habits, habits.category);
       }
     },
   );

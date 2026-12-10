@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/providers/quests_provider.dart';
+import '../../data/providers/rewards_provider.dart';
+import '../../domain/rewards/challenges.dart';
 import '../../domain/quests/daily_quests.dart';
 import '../../l10n/app_l10n.dart';
 import '../../routing/routes.dart';
@@ -16,6 +18,7 @@ import '../../widgets/kaal_sheet.dart';
 import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/progress_bar.dart';
 import '../../widgets/progress_ring.dart';
+import '../../widgets/tinted_card.dart';
 
 /// Wide-screen selection: the [QuestKind] shown in the right pane.
 final questPaneProvider = StateProvider<QuestKind?>((ref) => null);
@@ -88,6 +91,7 @@ class DailyQuestsScreen extends ConsumerWidget {
                       _DailyProgress(done: doneCount, total: qs.length,
                           xp: qs.fold(0, (s, q) => s + q.xp)),
                       const SizedBox(height: 12),
+                      const _ChallengesCard(),
                       for (final q in qs) ...[
                         _QuestCard(quest: q, onTap: () => open(q)),
                         const SizedBox(height: 8),
@@ -144,6 +148,55 @@ class _DailyProgress extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ── Weekly RP challenges (signed in only: RP is server-side) ───────────────
+
+class _ChallengesCard extends ConsumerWidget {
+  const _ChallengesCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final units = ref.watch(rpUnitsProvider).valueOrNull;
+    if (units == null) return const SizedBox.shrink();
+    final t = KaalTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: CardSection(
+        title: context.tr('THIS WEEK'),
+        trailing: GestureDetector(
+          onTap: () => context.push(KaalRoutes.rewardRules),
+          child: Text(context.tr('How rewards work'),
+              style: t.type.label.copyWith(color: t.colors.ink3, decoration: TextDecoration.underline)),
+        ),
+        children: [
+          for (final p in challengeProgress(units, DateTime.now())) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: Text(context.tr(p.challenge.title),
+                  style: t.type.bodyMedium.copyWith(color: t.colors.ink))),
+              Text('${p.count}/${p.challenge.tiers.last.threshold}',
+                  style: t.type.bodyMedium.copyWith(color: t.colors.ink2)),
+            ]),
+            const SizedBox(height: 5),
+            KaalProgressBar(value: (p.count / p.challenge.tiers.last.threshold).clamp(0.0, 1.0),
+                color: t.colors.successFg),
+            const SizedBox(height: 4),
+            Text(
+              [
+                if (p.reached != null) context.trf('{n} RP earned', {'n': p.reached!.points}),
+                if (p.next != null)
+                  context.trf('{n} more for {rp} RP', {'n': p.next!.threshold - p.count, 'rp': p.next!.points})
+                else
+                  context.tr('Top tier reached'),
+              ].join(' · '),
+              style: t.type.label.copyWith(color: t.colors.ink3),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

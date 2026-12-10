@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../data/database.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/habits_provider.dart';
+import '../../domain/progression/habit_categories.dart';
+import 'add_habit_screen.dart' show habitRewardLine;
 import '../../l10n/app_l10n.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
@@ -331,6 +333,14 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     Text(name, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w600, color: colors.ink, height: 1.1)),
                     const SizedBox(height: 3),
                     Text(meta, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+                    if (habit != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        '${habitCategory(habit.category).emoji} ${context.tr(habitCategory(habit.category).label)} · '
+                        '${habitRewardLine(context, habitCategory(habit.category), habit.durationMinutes)}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.35)),
+                    ],
                     const SizedBox(height: 12),
                     Row(
                       children: [

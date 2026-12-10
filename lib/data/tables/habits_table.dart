@@ -16,6 +16,8 @@ class Habits extends Table {
   TextColumn get notes => text().nullable()(); // freeform user notes — surfaced in Notes
   DateTimeColumn get lastCheckedDate => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  /// `habit_categories.id` (migration 016); null = 'other'.
+  TextColumn get category => text().nullable()();
 }
 
 class SubHabits extends Table {

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaal_app/data/database.dart';
+import 'package:kaal_app/domain/progression/habit_categories.dart';
 import 'package:kaal_app/domain/progression/local_xp.dart';
 
 final d1 = DateTime(2026, 12, 1, 9), d2 = DateTime(2026, 12, 2, 9);
@@ -47,5 +48,21 @@ void main() {
 
   test('finished goals pay 100 each', () {
     expect(xp(g: [goal(1, 1.0), goal(2, 0.5)]), {'achievement': 100});
+  });
+
+  test('habit XP follows the category; uncategorised keeps 10', () {
+    HabitLog l(int id, int habit) => HabitLog(id: id, habitId: habit, logDate: d1, isSkipped: false);
+    expect(computeLocalSkillXp(tasks: const [], habitLogs: [l(1, 1), l(2, 2), l(3, 3), l(4, 4)],
+        focusSessions: const [], goals: const [],
+        habitCategories: {1: 'walk', 2: 'read', 3: null, 4: 'nonsense'}), {'consistency': 8 + 5 + 10 + 10});
+  });
+
+  test('fitness challenge needs an eligible category and enough planned minutes', () {
+    expect(habitCategory('walk').qualifies(30), isTrue);
+    expect(habitCategory('walk').qualifies(20), isFalse);
+    expect(habitCategory('walk').qualifies(null), isFalse);
+    expect(habitCategory('gym').qualifies(null), isTrue);
+    expect(habitCategory('read').qualifies(60), isFalse);
+    expect(habitCategory('stretch').qualifies(60), isFalse);
   });
 }

@@ -1,4 +1,5 @@
 import '../../data/database.dart';
+import 'habit_categories.dart';
 
 /// On-device XP for people who use TaskEra without an account (local
 /// storage). Mirrors the server rules in migration 011 (`xp_rules`) and the
@@ -10,7 +11,7 @@ import '../../data/database.dart';
 
 const _taskXp = {0: 5, 1: 10, 2: 15, 3: 5, 4: 2};
 const _caps = {'task_done': 200, 'habit_checkin': 150, 'focus': 240};
-const _habitXp = 10, _goalXp = 100, _focusPerSessionMax = 60;
+const _goalXp = 100, _focusPerSessionMax = 60;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -21,6 +22,7 @@ Map<String, int> computeLocalSkillXp({
   required List<HabitLog> habitLogs,
   required List<FocusSession> focusSessions,
   required List<Goal> goals,
+  Map<int, String?> habitCategories = const {},
 }) {
   final skills = <String, int>{};
   final used = <(String, DateTime), int>{};
@@ -45,7 +47,7 @@ Map<String, int> computeLocalSkillXp({
   final logs = habitLogs.where((l) => !l.isSkipped).toList()
     ..sort((a, b) => a.logDate.compareTo(b.logDate));
   for (final l in logs) {
-    award('habit_checkin', 'consistency', l.logDate, _habitXp);
+    award('habit_checkin', 'consistency', l.logDate, habitCategory(habitCategories[l.habitId]).xp);
   }
 
   final sessions = [...focusSessions]..sort((a, b) => a.startedAt.compareTo(b.startedAt));

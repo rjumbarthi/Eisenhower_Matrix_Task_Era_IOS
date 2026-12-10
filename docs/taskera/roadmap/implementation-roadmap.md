@@ -1,0 +1,76 @@
+# Implementation Roadmap — 2026-12-10
+
+The 15 steps from the brief, mapped to the verified state of `phase1/foundation` @ `1289cba`.
+Labels: **[V]** verified · **[R]** recommendation · **[U]** unknown.
+
+## Status of the brief's 15 steps
+
+| # | Step | Status | Evidence |
+|---|---|---|---|
+| 1 | Repository & architecture audit | Done | `architecture/architecture-review.md` |
+| 2 | Scope & screen inventory approval | **Awaiting approval** | `product/*` |
+| 3 | Data model & backend | Done | migrations 008, 010–015 **[V]** |
+| 4 | XP engine | Done | `011`, `local_xp.dart` **[V]** |
+| 5 | Daily Quest engine | Done (daily); weekly/monthly not started | `daily_quests.dart` **[V]** |
+| 6 | Milestone verification & RP | Done | `012` **[V]** |
+| 7 | Life Progress | Done | `progress_screen.dart` **[V]** |
+| 8 | Skill Tree & Achievements | Partly done: skills list + derived achievements | `skill_row.dart`, `achievements_screen.dart` **[V]** |
+| 9 | Reward Wallet | Balance only. **RP history missing** | `rewards_screen.dart` **[V]** |
+| 10 | Store & Details | Done (dark) | `rewards_screen.dart`, `014` **[V]** |
+| 11 | Redemption & Active Rewards | Done (dark). **Expiry and instructions missing** | `014`, "YOUR CODES" **[V]** |
+| 12 | Avatar | Level frames done | `avatarFrameForLevel` **[V]** |
+| 13 | Affiliate & merchant | Clicks done. **Postback receiver and merchants missing** | `015` **[V]** |
+| 14 | Onboarding, analytics, monetization | Existing onboarding and paywall; quest analytics event | `onboarding/*`, `AnalyticsService` **[V]** |
+| 15 | Security, responsive, release | Ongoing; TestFlight +57 shipped | CI `ci.yml` **[V]** |
+
+## Remaining work, in order [R]
+
+Each step needs Rajesh's approval before it starts.
+
+| Order | Work | Depends on | Test gate | Size |
+|---|---|---|---|---|
+| R1 | **RP HISTORY section** on the Rewards screen (reads `rp_ledger`), plus "N RP more needed" hint | none | Widget test in `rewards_screen_test.dart`; screenshot check | S |
+| R2 | Migration 016: offer `category`, `terms`, `instructions`, `regions`; voucher `expires_at`; `redeem_offer` skips expired codes. Show terms and expiry in the sheet and in YOUR CODES | R1, staging DB **[U]** | SQL tests: expired code never issued; replay unchanged | M |
+| R3 | Threat-model controls before flag-on (T11–T13, T17): audit log, click rate limit, encryption decision | R2 | Parallel-redeem test; rate-limit test | M |
+| R4 | Legal: RP terms, regions, consent acknowledgement in the redeem sheet | Legal counsel **[U]** | Legal sign-off | Business |
+| R5 | Merchant onboarding: ≥1 signed merchant, real codes loaded through the dashboard | R4 | Redeem a real code end-to-end on TestFlight | Business |
+| R6 | **Flag on** (`app_flags.rewards = true`) for internal testers, then for everyone | R1–R5 | 1 week internal; monitor `rp_ledger` and `redemptions` | S |
+| R7 | Affiliate network + postback receiver edge function | Network choice **[U]** | Signature + dedupe tests | M |
+| R8 (v1.1) | Weekly / monthly challenges; persisted achievements with dates; Skill Tree screen | R6 | Unit tests in `domain/` | L |
+| R9 (scale) | Device attestation at redeem; per-device caps | R6 | Attestation failure → refusal | M |
+| R10 | iPad / foldable layout verification; `android/main` reconciliation | Owner decision | Screenshots on iPad and foldable | M |
+
+The critical path to a live marketplace is **R1 → R2 → R3 → R4 → R5 → R6**. R4 and R5 are business work and do not depend on engineering.
+
+---
+
+## Revision B roadmap (2026-12-10): habit rewards, products, community
+
+Replaces R2–R8 ordering above where they overlap. Each step needs approval. "B0" is a decision gate, not code.
+
+| Step | Work | Depends on | Test gate | Size |
+|---|---|---|---|---|
+| B0 | Approve: matrix values, retiring streak RP (E2), offer types, `V` per region, community MVP scope | — | Owner sign-off | — |
+| B1 | Habit categories: `habit_categories` table + per-category `xp_rules`; Drift `Habits.category` (schema bump + sync); category picker; eligibility section on habit detail | B0, staging DB (D13) | Migration test on staging; Drift migration test; XP per category unit test (`local_xp.dart` mirror) | M |
+| B2 | Challenge engine: `rp_rules` kinds + trigger (weekly fitness, weekly tasks, 30-day); meaningful-task rule; highest-tier delta awards; `details` explanations; deactivate streak rules | B1 | SQL tests: 2 check-ins same day = 1 unit; tiers 3/4/5 sum to 20; backfill rejected; task created and done within 1 h = 0 | L |
+| B3 | Client: "This week" challenge section on Daily Quests; ledger row explanation sheet; "How rewards work" screen (renders `xp_rules` / `rp_rules`) | B2 | Widget tests; screenshot check | M |
+| B4 | Marketplace schema: offer type/category/prices/inventory/fulfilment/regions/terms/disclosure/eligibility/funding; voucher expiry; redemption status; `redeem_offer` checks | B0 | Parallel redeem → inventory never negative; region and eligibility refusals; expired code skipped | M |
+| B5 | Store UI: type labels, filters, "For your habits" row, product sheet with image and prices | B4 | Widget tests: discount never shows "Free" | M |
+| B6 | Security controls: `audit_log`, `rp_adjust`, rate limits (`open_affiliate_offer`, `share_claim`), timezone-jump flag | B2, B4 | Tests per control | M |
+| B7 | Community: posts table + feed view, `share_claim` / `share_challenge`, hide, pseudonym + filter, report/block; feed route + sheet | B4, B6 | RLS tests: no client insert; hidden post invisible; deleted account removes posts | L |
+| B8 | Business: legal terms, region rules, ≥1 signed merchant with real codes/images; then flag on for internal testers | B1–B7 | End-to-end redeem of a real code on TestFlight | Business |
+| B9 | Affiliate postbacks → status `claimed`/`redeemed`; pilot metrics events | Network chosen | Signature + dedupe tests | M |
+| v2 | Health verification + badge; public web feed; free-text posts with moderation | Pilot data | — | L |
+
+Critical path: **B0 → B1 → B2 → B3** delivers visible value without merchants. **B4–B8** turn on the marketplace.
+
+## Progress — 2026-12-10
+
+| Step | State |
+|---|---|
+| B1 habit categories | **Done.** Migration 016 live; Drift v17 `habits.category`; category + planned-minutes picker in add-habit; reward line on habit detail; local XP per category. |
+| B2 RP challenges | **Done.** Migration 017 live (fitness / priority-task weekly tiers, 30-day active days; streak rules inactive). |
+| B3 transparency UI | **Done.** "This week" card on Daily Quests (signed-in only), tappable RP-history rows with explanations, `/focus/rewardrules` "How rewards work". |
+| B4–B7 | Not started. B8 is business work. |
+
+Known limits: task day buckets use UTC; a task undone after being awarded keeps the RP; `kChallenges` is a static mirror of `rp_rules`.

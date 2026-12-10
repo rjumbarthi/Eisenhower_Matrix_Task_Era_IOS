@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/database.dart';
 import '../../data/providers/database_provider.dart';
+import '../../domain/progression/habit_categories.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -68,6 +69,9 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   bool _reminderOn = true;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 6, minute: 30);
   bool _isLoading  = false;
+  String _category = 'other';
+  int?   _minutes;
+  static const _minuteChips = [10, 15, 20, 30, 45, 60];
 
   // Cached values from DB (needed when updating to keep unchanged fields)
   String _existingStreakLabel    = '0 days';
@@ -135,6 +139,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       _nameCtrl.text = habit.name;
       _notesCtrl.text = habit.notes ?? '';
       _icon  = habit.emoji;
+      _category = habitCategory(habit.category).id;
+      _minutes  = habit.durationMinutes;
       if (ci >= 0) _colorIdx = ci;
       if (fi >= 0) _freqIdx  = fi;
       _existingStreakLabel  = habit.streakLabel;
@@ -171,6 +177,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           streakColorValue: Value(_existingStreakColor),
           weeklyFilledCount: Value(_existingWeeklyFilled),
           notes: Value(_notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim()),
+          category: Value(_category),
+          durationMinutes: Value(_minutes),
         ));
         await _syncSteps(dao, id);
         ref.logActivity('Habit "$name" updated', type: 'habit');
@@ -185,6 +193,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
           accentColorValue: Value(_habitColors[_colorIdx].toARGB32()),
           weeklyFilledCount: const Value(0),
           notes: Value(_notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim()),
+          category: Value(_category),
+          durationMinutes: Value(_minutes),
         ));
         await _syncSteps(dao, id);
         ref.logActivity('Habit "$name" created', type: 'habit');
@@ -363,6 +373,40 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(context.tr('Custom labels coming soon'))));
                     }),
+                  ],
+                ),
+              ),
+              // Category + planned minutes (reward eligibility, migration 016/017)
+              _FormRow(
+                label: context.tr('Category'),
+                colors: colors,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: 5, runSpacing: 5,
+                      children: [
+                        for (final c in kHabitCategories)
+                          _Chip(label: '${c.emoji} ${context.tr(c.label)}', selected: _category == c.id,
+                              colors: colors, onTap: () => setState(() => _category = c.id)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(habitRewardLine(context, habitCategory(_category), _minutes),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                            color: colors.ink3, height: 1.35)),
+                  ],
+                ),
+              ),
+              _FormRow(
+                label: context.tr('Planned minutes'),
+                colors: colors,
+                child: Wrap(
+                  spacing: 5, runSpacing: 5,
+                  children: [
+                    for (final m in _minuteChips)
+                      _Chip(label: '$m', selected: _minutes == m, colors: colors,
+                          onTap: () => setState(() => _minutes = _minutes == m ? null : m)),
                   ],
                 ),
               ),
@@ -692,4 +736,15 @@ class _Toggle extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One line explaining what a habit earns — shared by add-habit and habit detail.
+/// Self-reported: never claims verification.
+String habitRewardLine(BuildContext context, HabitCategory c, int? minutes) {
+  final xp = context.trf('{n} XP per check-in', {'n': c.xp});
+  if (c.qualifies(minutes)) return '$xp · ${context.tr('Counts toward the weekly fitness challenge')}';
+  if (c.fitnessChallenge) {
+    return '$xp · ${context.trf('Plan at least {n} minutes to count toward the weekly fitness challenge', {'n': c.minMinutes ?? 0})}';
+  }
+  return '$xp · ${context.tr('XP only — this category does not earn Reward Points')}';
 }

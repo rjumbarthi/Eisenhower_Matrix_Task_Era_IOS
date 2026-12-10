@@ -121,8 +121,7 @@ class ListsDaoManager {
 }
 
 mixin _$DatabasesDaoMixin on DatabaseAccessor<AppDatabase> {
-  $KaalDatabasesTable get kaalDatabases =>
-      attachedDatabase.kaalDatabases;
+  $KaalDatabasesTable get kaalDatabases => attachedDatabase.kaalDatabases;
   $DbPropertiesTable get dbProperties => attachedDatabase.dbProperties;
   $DbRowsTable get dbRows => attachedDatabase.dbRows;
   DatabasesDaoManager get managers => DatabasesDaoManager(this);
@@ -132,10 +131,7 @@ class DatabasesDaoManager {
   final _$DatabasesDaoMixin _db;
   DatabasesDaoManager(this._db);
   $$KaalDatabasesTableTableManager get kaalDatabases =>
-      $$KaalDatabasesTableTableManager(
-        _db.attachedDatabase,
-        _db.kaalDatabases,
-      );
+      $$KaalDatabasesTableTableManager(_db.attachedDatabase, _db.kaalDatabases);
   $$DbPropertiesTableTableManager get dbProperties =>
       $$DbPropertiesTableTableManager(_db.attachedDatabase, _db.dbProperties);
   $$DbRowsTableTableManager get dbRows =>
@@ -1902,6 +1898,17 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1919,6 +1926,7 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     notes,
     lastCheckedDate,
     createdAt,
+    category,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2055,6 +2063,12 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
     return context;
   }
 
@@ -2124,6 +2138,10 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      ),
     );
   }
 
@@ -2149,6 +2167,9 @@ class Habit extends DataClass implements Insertable<Habit> {
   final String? notes;
   final DateTime? lastCheckedDate;
   final DateTime createdAt;
+
+  /// `habit_categories.id` (migration 016); null = 'other'.
+  final String? category;
   const Habit({
     required this.id,
     required this.emoji,
@@ -2165,6 +2186,7 @@ class Habit extends DataClass implements Insertable<Habit> {
     this.notes,
     this.lastCheckedDate,
     required this.createdAt,
+    this.category,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2194,6 +2216,9 @@ class Habit extends DataClass implements Insertable<Habit> {
       map['last_checked_date'] = Variable<DateTime>(lastCheckedDate);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || category != null) {
+      map['category'] = Variable<String>(category);
+    }
     return map;
   }
 
@@ -2224,6 +2249,9 @@ class Habit extends DataClass implements Insertable<Habit> {
           ? const Value.absent()
           : Value(lastCheckedDate),
       createdAt: Value(createdAt),
+      category: category == null && nullToAbsent
+          ? const Value.absent()
+          : Value(category),
     );
   }
 
@@ -2248,6 +2276,7 @@ class Habit extends DataClass implements Insertable<Habit> {
       notes: serializer.fromJson<String?>(json['notes']),
       lastCheckedDate: serializer.fromJson<DateTime?>(json['lastCheckedDate']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      category: serializer.fromJson<String?>(json['category']),
     );
   }
   @override
@@ -2269,6 +2298,7 @@ class Habit extends DataClass implements Insertable<Habit> {
       'notes': serializer.toJson<String?>(notes),
       'lastCheckedDate': serializer.toJson<DateTime?>(lastCheckedDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'category': serializer.toJson<String?>(category),
     };
   }
 
@@ -2288,6 +2318,7 @@ class Habit extends DataClass implements Insertable<Habit> {
     Value<String?> notes = const Value.absent(),
     Value<DateTime?> lastCheckedDate = const Value.absent(),
     DateTime? createdAt,
+    Value<String?> category = const Value.absent(),
   }) => Habit(
     id: id ?? this.id,
     emoji: emoji ?? this.emoji,
@@ -2310,6 +2341,7 @@ class Habit extends DataClass implements Insertable<Habit> {
         ? lastCheckedDate.value
         : this.lastCheckedDate,
     createdAt: createdAt ?? this.createdAt,
+    category: category.present ? category.value : this.category,
   );
   Habit copyWithCompanion(HabitsCompanion data) {
     return Habit(
@@ -2344,6 +2376,7 @@ class Habit extends DataClass implements Insertable<Habit> {
           ? data.lastCheckedDate.value
           : this.lastCheckedDate,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      category: data.category.present ? data.category.value : this.category,
     );
   }
 
@@ -2364,7 +2397,8 @@ class Habit extends DataClass implements Insertable<Habit> {
           ..write('subLabel: $subLabel, ')
           ..write('notes: $notes, ')
           ..write('lastCheckedDate: $lastCheckedDate, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('category: $category')
           ..write(')'))
         .toString();
   }
@@ -2386,6 +2420,7 @@ class Habit extends DataClass implements Insertable<Habit> {
     notes,
     lastCheckedDate,
     createdAt,
+    category,
   );
   @override
   bool operator ==(Object other) =>
@@ -2405,7 +2440,8 @@ class Habit extends DataClass implements Insertable<Habit> {
           other.subLabel == this.subLabel &&
           other.notes == this.notes &&
           other.lastCheckedDate == this.lastCheckedDate &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.category == this.category);
 }
 
 class HabitsCompanion extends UpdateCompanion<Habit> {
@@ -2424,6 +2460,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
   final Value<String?> notes;
   final Value<DateTime?> lastCheckedDate;
   final Value<DateTime> createdAt;
+  final Value<String?> category;
   const HabitsCompanion({
     this.id = const Value.absent(),
     this.emoji = const Value.absent(),
@@ -2440,6 +2477,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.notes = const Value.absent(),
     this.lastCheckedDate = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.category = const Value.absent(),
   });
   HabitsCompanion.insert({
     this.id = const Value.absent(),
@@ -2457,6 +2495,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.notes = const Value.absent(),
     this.lastCheckedDate = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.category = const Value.absent(),
   }) : emoji = Value(emoji),
        name = Value(name),
        frequencyLabel = Value(frequencyLabel),
@@ -2479,6 +2518,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Expression<String>? notes,
     Expression<DateTime>? lastCheckedDate,
     Expression<DateTime>? createdAt,
+    Expression<String>? category,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2496,6 +2536,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       if (notes != null) 'notes': notes,
       if (lastCheckedDate != null) 'last_checked_date': lastCheckedDate,
       if (createdAt != null) 'created_at': createdAt,
+      if (category != null) 'category': category,
     });
   }
 
@@ -2515,6 +2556,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Value<String?>? notes,
     Value<DateTime?>? lastCheckedDate,
     Value<DateTime>? createdAt,
+    Value<String?>? category,
   }) {
     return HabitsCompanion(
       id: id ?? this.id,
@@ -2532,6 +2574,7 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       notes: notes ?? this.notes,
       lastCheckedDate: lastCheckedDate ?? this.lastCheckedDate,
       createdAt: createdAt ?? this.createdAt,
+      category: category ?? this.category,
     );
   }
 
@@ -2583,6 +2626,9 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
     return map;
   }
 
@@ -2603,7 +2649,8 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
           ..write('subLabel: $subLabel, ')
           ..write('notes: $notes, ')
           ..write('lastCheckedDate: $lastCheckedDate, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('category: $category')
           ..write(')'))
         .toString();
   }
@@ -8662,9 +8709,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $FocusSessionsTable focusSessions = $FocusSessionsTable(this);
-  late final $KaalDatabasesTable kaalDatabases = $KaalDatabasesTable(
-    this,
-  );
+  late final $KaalDatabasesTable kaalDatabases = $KaalDatabasesTable(this);
   late final $DbPropertiesTable dbProperties = $DbPropertiesTable(this);
   late final $DbRowsTable dbRows = $DbRowsTable(this);
   late final TasksDao tasksDao = TasksDao(this as AppDatabase);
@@ -9748,6 +9793,7 @@ typedef $$HabitsTableCreateCompanionBuilder =
       Value<String?> notes,
       Value<DateTime?> lastCheckedDate,
       Value<DateTime> createdAt,
+      Value<String?> category,
     });
 typedef $$HabitsTableUpdateCompanionBuilder =
     HabitsCompanion Function({
@@ -9766,6 +9812,7 @@ typedef $$HabitsTableUpdateCompanionBuilder =
       Value<String?> notes,
       Value<DateTime?> lastCheckedDate,
       Value<DateTime> createdAt,
+      Value<String?> category,
     });
 
 final class $$HabitsTableReferences
@@ -9890,6 +9937,11 @@ class $$HabitsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10027,6 +10079,11 @@ class $$HabitsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$HabitsTableAnnotationComposer
@@ -10098,6 +10155,9 @@ class $$HabitsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
 
   Expression<T> subHabitsRefs<T extends Object>(
     Expression<T> Function($$SubHabitsTableAnnotationComposer a) f,
@@ -10193,6 +10253,7 @@ class $$HabitsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime?> lastCheckedDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> category = const Value.absent(),
               }) => HabitsCompanion(
                 id: id,
                 emoji: emoji,
@@ -10209,6 +10270,7 @@ class $$HabitsTableTableManager
                 notes: notes,
                 lastCheckedDate: lastCheckedDate,
                 createdAt: createdAt,
+                category: category,
               ),
           createCompanionCallback:
               ({
@@ -10227,6 +10289,7 @@ class $$HabitsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<DateTime?> lastCheckedDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> category = const Value.absent(),
               }) => HabitsCompanion.insert(
                 id: id,
                 emoji: emoji,
@@ -10243,6 +10306,7 @@ class $$HabitsTableTableManager
                 notes: notes,
                 lastCheckedDate: lastCheckedDate,
                 createdAt: createdAt,
+                category: category,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -14388,8 +14452,7 @@ typedef $$KaalDatabasesTableUpdateCompanionBuilder =
     });
 
 final class $$KaalDatabasesTableReferences
-    extends
-        BaseReferences<_$AppDatabase, $KaalDatabasesTable, KaalDatabase> {
+    extends BaseReferences<_$AppDatabase, $KaalDatabasesTable, KaalDatabase> {
   $$KaalDatabasesTableReferences(
     super.$_db,
     super.$_table,
@@ -14661,10 +14724,8 @@ class $$KaalDatabasesTableTableManager
           KaalDatabase,
           PrefetchHooks Function({bool dbPropertiesRefs, bool dbRowsRefs})
         > {
-  $$KaalDatabasesTableTableManager(
-    _$AppDatabase db,
-    $KaalDatabasesTable table,
-  ) : super(
+  $$KaalDatabasesTableTableManager(_$AppDatabase db, $KaalDatabasesTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
@@ -15149,9 +15210,8 @@ final class $$DbRowsTableReferences
     extends BaseReferences<_$AppDatabase, $DbRowsTable, DbRow> {
   $$DbRowsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $KaalDatabasesTable _databaseIdTable(_$AppDatabase db) => db
-      .kaalDatabases
-      .createAlias('db_rows__database_id__kaal_databases__id');
+  static $KaalDatabasesTable _databaseIdTable(_$AppDatabase db) =>
+      db.kaalDatabases.createAlias('db_rows__database_id__kaal_databases__id');
 
   $$KaalDatabasesTableProcessedTableManager get databaseId {
     final $_column = $_itemColumn<int>('database_id')!;

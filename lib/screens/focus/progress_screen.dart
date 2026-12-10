@@ -15,6 +15,7 @@ import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/progress_bar.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/skill_row.dart';
+import '../../widgets/tinted_card.dart';
 
 /// Reward-point streak milestones (server rules, migration 012).
 const kRpMilestones = [(7, 100), (30, 300), (90, 750)];
@@ -45,14 +46,14 @@ class ProgressScreen extends ConsumerWidget {
             children: [
               _LevelHero(p: p),
               const SizedBox(height: 12),
-              _Section(title: context.tr('SKILLS'), children: [
+              CardSection(title: context.tr('SKILLS'), children: [
                 for (final s in kSkills)
                   SkillRow(skill: s, xp: p.skills[s] ?? 0, colors: KaalTheme.of(context).colors),
               ]),
               const SizedBox(height: 12),
               _RewardPoints(p: p, streak: streak, rewardsOn: rewardsOn),
               const SizedBox(height: 12),
-              _LinkRow(
+              LinkRow(
                 icon: Icons.emoji_events_outlined,
                 label: context.tr('Achievements'),
                 onTap: () => context.go(KaalRoutes.habitsAchievements),
@@ -74,7 +75,7 @@ class _LevelHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
-    return _Card(
+    return TintedCard(
       color: KaalColors.acc,
       child: Row(children: [
         ProgressRing(
@@ -113,7 +114,7 @@ class _RewardPoints extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
-    return _Section(
+    return CardSection(
       title: context.tr('REWARD POINTS'),
       trailing: KaalPill(label: context.trf('{n} RP', {'n': p.rp}), color: KaalColors.q2),
       children: [
@@ -140,7 +141,7 @@ class _RewardPoints extends StatelessWidget {
             style: t.type.label.copyWith(color: t.colors.ink3)),
         if (rewardsOn) ...[
           const SizedBox(height: 10),
-          _LinkRow(
+          LinkRow(
             icon: Icons.card_giftcard_outlined,
             label: context.tr('Rewards'),
             onTap: () => context.go(KaalRoutes.rewards),
@@ -159,7 +160,7 @@ class _Frames extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
-    return _Section(
+    return CardSection(
       title: context.tr('AVATAR FRAMES'),
       children: [
         const SizedBox(height: 10),
@@ -189,75 +190,6 @@ class _Frames extends StatelessWidget {
             ),
         ]),
       ],
-    );
-  }
-}
-
-// ── Building blocks ───────────────────────────────────────────────────────────
-
-class _Card extends StatelessWidget {
-  final Widget child;
-  final Color? color;
-  const _Card({required this.child, this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = KaalTheme.of(context).colors;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: color?.withAlpha(0x0F) ?? Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(width: 0.5, color: color?.withAlpha(0x33) ?? colors.bdr),
-      ),
-      child: child,
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  final String title;
-  final Widget? trailing;
-  final List<Widget> children;
-  const _Section({required this.title, this.trailing, required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = KaalTheme.of(context);
-    return _Card(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Text(title, style: TextStyle(fontFamily: t.fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
-              letterSpacing: 0.5, color: t.colors.ink3, height: 1)),
-          const Spacer(),
-          ?trailing,
-        ]),
-        ...children,
-      ]),
-    );
-  }
-}
-
-class _LinkRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool inCard;
-  const _LinkRow({required this.icon, required this.label, required this.onTap, this.inCard = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = KaalTheme.of(context);
-    final row = Row(children: [
-      Icon(icon, size: 16, color: t.colors.ink2),
-      const SizedBox(width: 8),
-      Expanded(child: Text(label, style: t.type.bodyMedium.copyWith(color: t.colors.ink))),
-      Icon(Icons.chevron_right_rounded, size: 18, color: t.colors.ink3),
-    ]);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: inCard ? row : _Card(child: row),
     );
   }
 }

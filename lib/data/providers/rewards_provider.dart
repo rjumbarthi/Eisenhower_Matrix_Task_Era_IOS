@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../domain/rewards/challenges.dart';
 import 'auth_provider.dart';
 
 /// Rewards marketplace (Phase 8, migration 014). Read-only except
@@ -66,6 +67,57 @@ final myRedemptionsProvider = FutureProvider<List<Redemption>>((ref) async {
         at: DateTime.parse(r['created_at'] as String),
       ),
   ];
+});
+
+/// One row of the RP ledger (migration 012): +milestone or −redemption.
+class RpEntry {
+  final int delta;
+  final String reason;
+  final String? ruleId;
+  final DateTime at;
+  /// Server explanation, e.g. {challenge, period_start, units, tier} (017).
+  final Map<String, dynamic> details;
+  const RpEntry({required this.delta, required this.reason, this.ruleId, required this.at,
+      this.details = const {}});
+
+  /// Streak length from rule ids like `streak_30`; null for other reasons.
+  int? get streakDays => ruleId != null && ruleId!.startsWith('streak_')
+      ? int.tryParse(ruleId!.substring(7)) : null;
+}
+
+/// Latest 50 RP movements, newest first. rp_ledger is SELECT-granted to the
+/// owner only (RLS), so this never sees another user's rows.
+final rpHistoryProvider = FutureProvider<List<RpEntry>>((ref) async {
+  ref.watch(authStateProvider);
+  if (Supabase.instance.client.auth.currentUser == null) return const [];
+  final rows = await Supabase.instance.client
+      .from('rp_ledger')
+      .select('delta, reason, rule_id, details, created_at')
+      .order('created_at', ascending: false)
+      .limit(50);
+  return [
+    for (final r in rows)
+      RpEntry(
+        delta: (r['delta'] as num).toInt(),
+        reason: r['reason'] as String,
+        ruleId: r['rule_id'] as String?,
+        at: DateTime.parse(r['created_at'] as String).toLocal(),
+        details: (r['details'] as Map?)?.cast<String, dynamic>() ?? const {},
+      ),
+  ];
+});
+
+/// Qualifying actions of the last 60 days (rp_units, migration 017), for
+/// challenge progress. Null when signed out: RP is server-only.
+final rpUnitsProvider = FutureProvider.autoDispose<List<RpUnit>?>((ref) async {
+  ref.watch(authStateProvider);
+  if (Supabase.instance.client.auth.currentUser == null) return null;
+  final since = DateTime.now().subtract(const Duration(days: 60));
+  final rows = await Supabase.instance.client
+      .from('rp_units')
+      .select('challenge, day')
+      .gte('day', '${since.year}-${since.month.toString().padLeft(2, '0')}-${since.day.toString().padLeft(2, '0')}');
+  return [for (final r in rows) RpUnit(r['challenge'] as String, DateTime.parse(r['day'] as String))];
 });
 
 /// One key per redeem intent: reuse it when retrying the same tap so a

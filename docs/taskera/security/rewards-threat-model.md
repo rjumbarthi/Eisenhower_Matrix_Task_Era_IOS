@@ -1,0 +1,61 @@
+# Rewards Threat Model — 2026-12-10
+
+Scope: XP, RP, redemption, affiliate clicks. Assets: RP balances, voucher codes, merchant trust, user privacy.
+Labels: **[V]** verified · **[I]** inference · **[R]** recommendation · **[U]** unknown.
+Timing key for gaps: **Before flag-on** = needed before `app_flags.rewards = true`. **Scale** = needed before broad marketing.
+
+| # | Threat (STRIDE) | Existing control | Gap / action |
+|---|---|---|---|
+| T1 | **Tampering:** client sends an inflated XP or RP amount | No client write grants on any ledger. Amounts come from `xp_rules` / `rp_rules` inside triggers (`011:71`, `012:61`) **[V]** | None |
+| T2 | **Tampering:** back-filling check-ins to fake a streak | `first_seen_at` server-clock window on every day (`012:7-11`) **[V]** | None |
+| T3 | **Tampering:** many trivial habits to multiply RP | One award per rule per window across all habits (`012:12-14`) **[V]** | None |
+| T4 | **Spoofing:** multi-account farming | Account must be ≥ 7 days old to redeem; one redemption per offer per user (`014`) **[V]** | **Scale:** device attestation (App Attest / Play Integrity) at redeem; per-device redemption cap. **[R]** |
+| T5 | **Tampering:** self-reported check-ins (the user taps "done" without doing the habit) | None possible for free-form habits **[V]** | Accept for the MVP. RP is capped and needs streaks. For sponsored fitness offers, require HealthKit / Health Connect (v2) **[R]** |
+| T6 | **Repudiation / replay:** double redemption on retry | `unique(user_id, idempotency_key)` + replay branch (`014`) **[V]** | None |
+| T7 | **Race:** two parallel redeems overspend the balance | `user_rp … for update` (`014`) **[V]** | None |
+| T8 | **Race:** two users receive the same code | `for update skip locked` + `status='issued'` (`014`) **[V]** | None |
+| T9 | **Info disclosure:** client reads the voucher pool | No grant on `voucher_codes` (`014:76-77`) **[V]** | None |
+| T10 | **Info disclosure:** user reads another user's codes | RLS on `redemptions` limited to own rows **[V]** (`014:66-77`) | None |
+| T11 | **Info disclosure:** codes at rest | Disk encryption only; marked `ponytail:` (`014:13`) **[V]** | **Before flag-on, if any offer has meaningful value (threshold = owner decision D6):** Supabase Vault column encryption **[R]** |
+| T12 | **Elevation:** insider / admin loads fake offers or grants RP | Only the owner has dashboard access **[I]** | **Before flag-on:** `audit_log` trigger on `offers`, `voucher_codes`, `rp_ledger` manual inserts; 2FA on the Supabase account **[R]** |
+| T13 | **DoS / abuse:** RPC spam (`redeem_offer`, `open_affiliate_offer`) | Row locks bound the cost; no rate limit **[V]** | **Before flag-on:** per-user rate limit on `open_affiliate_offer` (e.g. 30 per hour, counted in `offer_clicks`) **[R]** |
+| T14 | **Info disclosure:** user data sent to merchants | Nothing leaves the schema; affiliate gets an opaque `subid` only (`015:1-5`) **[V]** | Keep. Record consent in the terms acknowledgement **[R]** |
+| T15 | **Spoofing:** forged affiliate postbacks | No receiver exists **[V]** | When built, verify the network's HMAC/IP and dedupe on `subid` **[R]** |
+| T16 | **Tampering:** RP awarded while the account is mid-deletion | Ledgers cascade on `auth.users` delete **[V]** | None |
+| T17 | **Abuse:** sold-out pool or expired codes delivered | Sold-out handled. Expiry not modelled **[V]** | Add `voucher_codes.expires_at` and skip expired codes (rewards-system-design §6) **[R]** |
+
+## Privacy rules [R]
+
+- Merchants receive nothing. Affiliate networks receive a click UUID only.
+- PostHog events stay keyed on the user UUID. No task, goal or note content is sent in reward events (`quest_opened` sends only `kind` and `done` **[V]**).
+- Delete-account removes all RP and redemption rows through cascade **[V]**.
+
+## Before-flag-on checklist
+
+1. T12 audit log + Supabase 2FA.
+2. T13 click rate limit.
+3. T11 decision on code encryption, based on offer value.
+4. T17 voucher expiry.
+5. Legal RP terms published, with an acknowledgement in the redeem sheet.
+6. Manual concurrency test: N parallel `redeem_offer` calls lead to exactly 1 success per user and offer.
+
+---
+
+## Revision B threats (2026-12-10): challenges, products, community
+
+| # | Threat | Control (proposed) |
+|---|---|---|
+| T18 | Repeated check-ins to inflate a challenge | One unit per challenge per local day. `first_seen_at` window as in 012. The Drift unique key `(habitId, logDate)` already blocks duplicates client-side **[V]** |
+| T19 | Fake sessions (tap without exercising) | Cannot be prevented for self-reported data. Bound it with weekly tier caps (max 20 + 10 RP/week), no reward for longer/harder sessions, no verified badge **[R]** |
+| T20 | Task splitting / create-and-tick | Server-derived "meaningful": Q2 or P1/P2, ≥1 h between create and done, ≤2 per day count **[R]** |
+| T21 | Changing a habit's category after the fact | The category is read from the habit's server row at check-in time and stored in ledger `details`. Category changes apply only to future days **[R]** |
+| T22 | Device clock / timezone manipulation | Day boundaries use the server `first_seen_at` window. A change of timezone offset by more than 14 h in a week is flagged **[R]** |
+| T23 | Referral abuse | Referrals earn **no RP** in the MVP **[R]** (`referral_screen.dart` exists, with no backend) |
+| T24 | Voucher sharing | One code per user per offer **[V]**. Single-use enforcement is the merchant's. Terms forbid sharing **[R]** |
+| T25 | Inventory oversell on funded claims | `inventory_total` decremented inside `redeem_offer` under the offer row lock **[R]** |
+| T26 | Fabricated community posts or testimonials | Posts are server-generated from real rows only. No client INSERT. No free text **[R]** |
+| T27 | Community privacy leak | The feed view exposes pseudonym + category-level fields only. Opt-in per post. Hide = immediate. Cascade on account delete **[R]** |
+| T28 | Abusive pseudonyms | Word filter + report + block (App Store 1.2) **[R]** |
+| T29 | Fake scarcity / popularity | "N left" only from real `inventory_total`. No view counters. "Popular" only from real redemption counts **[R]** |
+| T30 | Health data over-collection | No HealthKit / Health Connect in the MVP. If added later: read-only workout existence, evaluated on the device, only a boolean sent to the server **[R]** |
+| T31 | Admin RP grants without trace | `rp_adjust` is service-role only and writes `audit_log`; every correction is a visible ledger row **[R]** |

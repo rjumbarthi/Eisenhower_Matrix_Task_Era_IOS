@@ -18,7 +18,7 @@ final offer = Offer(id: 'o1', title: 'Running shoes', merchant: 'Shop', discount
     rpCost: 300, validTo: DateTime(2027));
 
 Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
-    List<Redemption> mine = const [], int rp = 0}) async {
+    List<Redemption> mine = const [], List<RpEntry> history = const [], int rp = 0}) async {
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -30,6 +30,7 @@ Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
       offersProvider.overrideWith((_) => offers.when(
           data: (d) => Future.value(d), loading: () => Future.any([]), error: (e, s) => Future.error(e, s))),
       myRedemptionsProvider.overrideWith((_) async => mine),
+      rpHistoryProvider.overrideWith((_) async => history),
       rpBalanceProvider.overrideWith((_) => Stream.value(rp)),
     ],
     child: MaterialApp(
@@ -66,6 +67,23 @@ void main() {
     expect(find.text('Running shoes'), findsOneWidget);
     expect(find.text('300 RP'), findsOneWidget);
     expect(find.text('ABC-123'), findsOneWidget);
+  });
+
+  testWidgets('RP history lists earned and spent points', (t) async {
+    await pump(t, offers: AsyncData([offer]), rp: 0, history: [
+      RpEntry(delta: -300, reason: 'redemption', at: DateTime(2026, 12, 9)),
+      RpEntry(delta: 100, reason: 'streak milestone', ruleId: 'streak_7', at: DateTime(2026, 12, 1)),
+    ]);
+    expect(find.text('RP HISTORY'), findsOneWidget);
+    expect(find.text('7-day habit streak'), findsOneWidget);
+    expect(find.text('+100 RP'), findsOneWidget);
+    expect(find.text('Redeemed'), findsOneWidget);
+    expect(find.text('−300 RP'), findsOneWidget);
+  });
+
+  testWidgets('no history, no section', (t) async {
+    await pump(t, offers: AsyncData([offer]));
+    expect(find.text('RP HISTORY'), findsNothing);
   });
 
   testWidgets('tapping an offer opens the redeem sheet', (t) async {

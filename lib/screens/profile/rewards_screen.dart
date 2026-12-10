@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/providers/rewards_provider.dart';
 import '../../data/providers/xp_provider.dart';
+import '../../domain/rewards/challenges.dart';
+import '../../routing/routes.dart';
 import '../../l10n/app_l10n.dart';
 import '../../services/analytics_service.dart';
 import '../../theme/kaal_colors.dart';
@@ -24,6 +27,7 @@ class RewardsScreen extends ConsumerWidget {
     final rp = ref.watch(rpBalanceProvider).value ?? 0;
     final offers = ref.watch(offersProvider);
     final mine = ref.watch(myRedemptionsProvider).valueOrNull ?? const [];
+    final history = ref.watch(rpHistoryProvider).valueOrNull ?? const [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -45,6 +49,19 @@ class RewardsScreen extends ConsumerWidget {
                   _Caps(context.tr('YOUR CODES')),
                   for (final r in mine) _CodeRow(r: r),
                 ],
+                if (history.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _Caps(context.tr('RP HISTORY')),
+                  for (final e in history) _HistoryRow(e: e),
+                ],
+                const SizedBox(height: 16),
+                Center(
+                  child: GestureDetector(
+                    onTap: () => context.push(KaalRoutes.rewardRules),
+                    child: Text(context.tr('How rewards work'),
+                        style: KaalTheme.of(context).type.bodyMedium.copyWith(color: KaalTheme.of(context).colors.accent)),
+                  ),
+                ),
               ],
             ),
           ),
@@ -144,6 +161,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     try {
       final code = await redeemOffer(widget.offer.id, _key);
       ref.invalidate(myRedemptionsProvider);
+      ref.invalidate(rpHistoryProvider);
       AnalyticsService.instance.capture('reward_redeemed',
           props: {'offer_id': widget.offer.id, 'rp_cost': widget.offer.rpCost});
       setState(() => _code = code);
@@ -244,6 +262,105 @@ class _CodeRow extends StatelessWidget {
             style: t.type.body.copyWith(color: t.colors.ink))),
         SelectableText(r.code, style: t.type.bodyMedium.copyWith(color: t.colors.ink2)),
       ]),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  final RpEntry e;
+  const _HistoryRow({required this.e});
+
+  /// Short label for a ledger row.
+  static String label(BuildContext context, RpEntry e) {
+    final days = e.streakDays;
+    final ch = e.details['challenge'] as String?;
+    if (e.reason == 'challenge' && ch != null && kChallenges.any((c) => c.id == ch)) {
+      return context.tr(challengeById(ch).title);
+    }
+    if (days != null) return context.trf('{n}-day habit streak', {'n': days});
+    if (e.reason == 'redemption') return context.tr('Redeemed');
+    if (e.reason == 'correction') return context.tr('Correction');
+    return e.reason;
+  }
+
+  /// Plain-language reason for the row, from the server's details.
+  static String explain(BuildContext context, RpEntry e) {
+    final d = e.details;
+    if (e.reason == 'challenge') {
+      return context.trf('{units} qualifying days in the period starting {start} reached the {tier} RP tier. '
+          'Only the highest tier is paid, so this row is the difference from what the period already paid.',
+          {'units': d['units'] ?? '?', 'start': d['period_start'] ?? '?', 'tier': d['tier'] ?? '?'});
+    }
+    if (e.streakDays != null) {
+      return context.trf('A {n}-day habit streak, verified by sync times (rule retired on 10 Dec 2026).',
+          {'n': e.streakDays!});
+    }
+    if (e.reason == 'redemption') return context.tr('Spent on a reward. Your code is listed under YOUR CODES.');
+    if (e.reason == 'correction') return context.tr('A correction made by support after a review.');
+    return e.reason;
+  }
+
+  void _open(BuildContext context) {
+    final t = KaalTheme.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: const Color(0xB3000000),
+      builder: (sheet) => Container(
+        margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        child: KaalSheetSurface(
+          borderRadius: BorderRadius.circular(22),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(18, 18, 18, 16 + MediaQuery.of(sheet).padding.bottom),
+            decoration: BoxDecoration(
+              color: t.colors.surf,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(width: 0.5, color: t.colors.bdr),
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(label(context, e), style: t.type.section.copyWith(color: t.colors.ink)),
+              const SizedBox(height: 4),
+              Text('${e.delta > 0 ? '+' : '−'}${e.delta.abs()} RP · '
+                  '${MaterialLocalizations.of(context).formatMediumDate(e.at)}',
+                  style: t.type.bodyMedium.copyWith(color: t.colors.ink2)),
+              const SizedBox(height: 10),
+              Text(explain(context, e), style: t.type.body.copyWith(color: t.colors.ink2, height: 1.35)),
+              const SizedBox(height: 14),
+              GestureDetector(
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  context.push(KaalRoutes.rewardRules);
+                },
+                child: Text(context.tr('How rewards work'),
+                    style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KaalTheme.of(context);
+    final earned = e.delta > 0;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _open(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+        child: Row(children: [
+          Expanded(child: Text(label(context, e), maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: t.type.body.copyWith(color: t.colors.ink))),
+          Text(MaterialLocalizations.of(context).formatShortMonthDay(e.at),
+              style: t.type.label.copyWith(color: t.colors.ink3)),
+          const SizedBox(width: 12),
+          Text('${earned ? '+' : '−'}${e.delta.abs()} RP',
+              style: t.type.bodyMedium.copyWith(
+                  color: earned ? t.colors.successFg : t.colors.ink2)),
+        ]),
+      ),
     );
   }
 }

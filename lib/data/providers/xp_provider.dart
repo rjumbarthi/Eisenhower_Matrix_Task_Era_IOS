@@ -120,6 +120,9 @@ final progressionProvider = Provider<Progression>((ref) {
     habitLogs: ref.watch(allHabitLogsInRangeProvider((DateTime(2000), DateTime(2200)))).valueOrNull ?? const [],
     focusSessions: ref.watch(_allFocusSessionsProvider).valueOrNull ?? const [],
     goals: ref.watch(goalsProvider).valueOrNull ?? const [],
+    habitCategories: {
+      for (final h in ref.watch(habitsProvider).valueOrNull ?? const []) h.id: h.category,
+    },
   );
   return Progression(
       totalXp: skills.values.fold(0, (a, b) => a + b), skills: skills, rp: 0, synced: false);
