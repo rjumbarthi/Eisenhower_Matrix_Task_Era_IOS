@@ -1,4 +1,4 @@
--- Tests for 020_community.sql. Run in the SQL editor after 018–020 are
+-- Tests for 020_community.sql (+ 022). Run in the SQL editor after 018–022 are
 -- applied. Always ends with an exception, so every write is rolled back.
 -- Creates two throwaway users (rolled back with everything else).
 -- Expected result: ERROR "ALL 020 CHECKS PASSED".
@@ -10,6 +10,7 @@ declare
   pid uuid;
   ok  boolean;
   n   int;
+  nm  text;
 begin
   insert into auth.users (id, aud, role, email, created_at, updated_at) values
     (a, 'authenticated', 'authenticated', a || '@test.invalid', now() - interval '30 days', now()),
@@ -82,6 +83,18 @@ begin
   begin perform public.set_pseudonym('Taskera_Team');
   exception when others then ok := sqlerrm = 'pseudonym_not_allowed'; end;
   if not ok then raise exception 'FAIL impersonating pseudonym allowed'; end if;
+  -- Innocent names that contain a blocked word are allowed (022).
+  foreach nm in array array['Grapefruit', 'Dickens', 'Badminton', 'Staffordshire', 'Therapist', 'Kaala Runner'] loop
+    begin perform public.set_pseudonym(nm);
+    exception when others then raise exception 'FAIL false positive: % (%)', nm, sqlerrm; end;
+  end loop;
+  -- …and disguised abusive or impersonating names are still refused.
+  foreach nm in array array['TaskeraTeam', 'RealAdmin2', 'admin_team', 'Nazis', 'fuckyou', 'Big-Rape'] loop
+    ok := false;
+    begin perform public.set_pseudonym(nm);
+    exception when others then ok := sqlerrm = 'pseudonym_not_allowed'; end;
+    if not ok then raise exception 'FAIL blocked name allowed: %', nm; end if;
+  end loop;
   ok := false;
   begin perform public.set_pseudonym('x');
   exception when others then ok := sqlerrm = 'pseudonym_invalid'; end;
