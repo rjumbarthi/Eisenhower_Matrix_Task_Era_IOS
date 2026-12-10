@@ -19,15 +19,24 @@ import '../../widgets/kaal_sub_header.dart';
 
 /// Phase 8: spend Reward Points on partner discounts. Reached from the RP
 /// figure on Profile, only while the `rewards` app flag is on.
-class RewardsScreen extends ConsumerWidget {
+class RewardsScreen extends ConsumerStatefulWidget {
   const RewardsScreen({super.key});
+  @override
+  ConsumerState<RewardsScreen> createState() => _RewardsScreenState();
+}
+
+class _RewardsScreenState extends ConsumerState<RewardsScreen> {
+  String? _category; // null = all
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final rp = ref.watch(rpBalanceProvider).value ?? 0;
     final offers = ref.watch(offersProvider);
+    final cats = ref.watch(offerCategoriesProvider).valueOrNull ?? const {};
+    final habitCats = ref.watch(myHabitCategoriesProvider);
     final mine = ref.watch(myRedemptionsProvider).valueOrNull ?? const [];
     final history = ref.watch(rpHistoryProvider).valueOrNull ?? const [];
+    final t = KaalTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -35,35 +44,61 @@ class RewardsScreen extends ConsumerWidget {
         Expanded(
           child: offers.when(
             loading: () => const Center(child: _Spinner()),
-            error: (_, __) => _Message(text: context.tr("Couldn't load rewards")),
-            data: (list) => ListView(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
-              children: [
-                if (list.isEmpty) _Message(text: context.tr('No rewards yet. Keep your streaks going.')),
-                for (final o in list) ...[
-                  _OfferCard(offer: o, affordable: rp >= o.rpCost, onTap: () => _open(context, o)),
-                  const SizedBox(height: 8),
-                ],
-                if (mine.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  _Caps(context.tr('YOUR CODES')),
-                  for (final r in mine) _CodeRow(r: r),
-                ],
-                if (history.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  _Caps(context.tr('RP HISTORY')),
-                  for (final e in history) _HistoryRow(e: e),
-                ],
-                const SizedBox(height: 16),
-                Center(
-                  child: GestureDetector(
-                    onTap: () => context.push(KaalRoutes.rewardRules),
-                    child: Text(context.tr('How rewards work'),
-                        style: KaalTheme.of(context).type.bodyMedium.copyWith(color: KaalTheme.of(context).colors.accent)),
+            error: (_, _) => _Message(text: context.tr("Couldn't load rewards")),
+            data: (list) {
+              final present = {for (final o in list) o.category}.toList();
+              final shown = [for (final o in list) if (_category == null || o.category == _category) o];
+              final forYou = offersForHabits(list, cats, habitCats, rp);
+              String catLabel(String id) => context.tr(cats[id]?.$1 ?? (id == 'other' ? 'Other' : id));
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
+                children: [
+                  if (list.isEmpty) _Message(text: context.tr('No rewards yet. Keep your streaks going.')),
+                  if (forYou.isNotEmpty && _category == null) ...[
+                    _Caps(context.tr('FOR YOUR HABITS')),
+                    for (final o in forYou) ...[
+                      _OfferCard(offer: o, affordable: rp >= o.rpCost, onTap: () => _open(context, o)),
+                      const SizedBox(height: 8),
+                    ],
+                    const SizedBox(height: 4),
+                    _Caps(context.tr('ALL REWARDS')),
+                  ],
+                  if (present.length > 1) ...[
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      for (final id in [null, ...present])
+                        GestureDetector(
+                          onTap: () => setState(() => _category = id),
+                          child: KaalPill(label: id == null ? context.tr('All') : catLabel(id),
+                              color: _category == id ? t.colors.accent : t.colors.ink3),
+                        ),
+                    ]),
+                    const SizedBox(height: 10),
+                  ],
+                  for (final o in shown) ...[
+                    _OfferCard(offer: o, affordable: rp >= o.rpCost, onTap: () => _open(context, o)),
+                    const SizedBox(height: 8),
+                  ],
+                  if (mine.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _Caps(context.tr('YOUR CODES')),
+                    for (final r in mine) _CodeRow(r: r),
+                  ],
+                  if (history.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _Caps(context.tr('RP HISTORY')),
+                    for (final e in history) _HistoryRow(e: e),
+                  ],
+                  const SizedBox(height: 16),
+                  Center(
+                    child: GestureDetector(
+                      onTap: () => context.push(KaalRoutes.rewardRules),
+                      child: Text(context.tr('How rewards work'),
+                          style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            },
           ),
         ),
       ],
@@ -103,7 +138,7 @@ class _OfferCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(offer.title, style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
               const SizedBox(height: 2),
-              Text('${offer.merchant} · ${offer.discount}',
+              Text('${context.tr(offer.typeLabel)} · ${offer.merchant} · ${offerValueLine(context, offer)}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: t.type.label.copyWith(color: t.colors.ink3)),
             ]),
@@ -140,6 +175,8 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     'already_redeemed': 'You already redeemed this reward.',
     'insufficient_rp': 'Not enough reward points yet.',
     'sold_out': 'This reward is sold out.',
+    'region_unavailable': "This reward isn't available in your region.",
+    'not_eligible': 'Complete the challenge this reward needs first.',
     'network': 'Something went wrong. Try again.',
   };
 
@@ -159,7 +196,8 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
   Future<void> _redeem() async {
     setState(() { _busy = true; _error = null; });
     try {
-      final code = await redeemOffer(widget.offer.id, _key);
+      final code = await redeemOffer(widget.offer.id, _key,
+          region: widget.offer.regions.isEmpty ? null : WidgetsBinding.instance.platformDispatcher.locale.countryCode);
       ref.invalidate(myRedemptionsProvider);
       ref.invalidate(rpHistoryProvider);
       AnalyticsService.instance.capture('reward_redeemed',
@@ -191,11 +229,39 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(o.title, style: t.type.section.copyWith(color: t.colors.ink)),
             const SizedBox(height: 4),
-            Text('${o.merchant} · ${o.discount}', style: t.type.body.copyWith(color: t.colors.ink)),
+            if (o.imageUrl != null) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(o.imageUrl!, height: 140, fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink()),
+              ),
+              const SizedBox(height: 8),
+            ],
+            Text('${context.tr(o.typeLabel)} · ${o.merchant} · ${offerValueLine(context, o)}',
+                style: t.type.body.copyWith(color: t.colors.ink)),
+            if (formatPrice(o.retailPrice, o.currency) case final retail?) ...[
+              const SizedBox(height: 4),
+              Text(context.trf('Retail price {p}', {'p': retail}),
+                  style: t.type.label.copyWith(color: t.colors.ink3)),
+            ],
             if (o.description != null) ...[
               const SizedBox(height: 4),
               Text(o.description!, style: t.type.label.copyWith(color: t.colors.ink3)),
             ],
+            for (final (label, text) in [
+              ('Disclosure', o.disclosure), ('How to use', o.instructions), ('Terms', o.terms),
+            ])
+              if (text != null && text.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(context.tr(label), style: t.type.label.copyWith(color: t.colors.ink3)),
+                Text(text, style: t.type.label.copyWith(color: t.colors.ink2)),
+              ],
+            const SizedBox(height: 8),
+            Text(context.tr(const {
+              'merchant': 'Funded by the merchant', 'sponsor': 'Funded by a sponsor',
+              'affiliate': 'TaskEra may earn a commission', 'taskera': 'Funded by TaskEra',
+            }[o.fundingSource] ?? 'Funded by the merchant'), style: t.type.label.copyWith(color: t.colors.ink3)),
             const SizedBox(height: 12),
             if (!o.isAffiliate)
               Row(children: [KaalPill(label: context.trf('{n} RP', {'n': o.rpCost}), color: c)]),
@@ -405,4 +471,13 @@ class _Message extends StatelessWidget {
           style: TextStyle(fontFamily: t.fontFamily, fontSize: 15, color: t.colors.ink3, height: 1.35)),
     );
   }
+}
+
+/// What the user gets, for cards and the sheet. "Free" only via [Offer.isFree].
+String offerValueLine(BuildContext context, Offer o) {
+  if (o.isFree) return context.tr('Free');
+  if (o.type == 'user_paid') {
+    return context.trf('You pay {p}', {'p': formatPrice(o.userPrice, o.currency) ?? o.discount});
+  }
+  return o.discount;
 }

@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/rewards/challenges.dart';
 import 'auth_provider.dart';
+import 'habits_provider.dart';
 
 /// Rewards marketplace (Phase 8, migration 014). Read-only except
 /// [redeemOffer], which calls the one server function that can spend RP.
@@ -17,9 +18,59 @@ class Offer {
   final DateTime validTo;
   /// Free partner deal opened via a tracked link (migration 015); rpCost unused.
   final bool isAffiliate;
+  /// Listing fields from migration 018; defaults keep pre-018 rows working.
+  final String type, category, fundingSource;
+  final String? imageUrl, currency, terms, instructions, disclosure;
+  final double? retailPrice, userPrice;
+  final List<String> regions;
   const Offer({required this.id, required this.title, required this.merchant,
       required this.discount, this.description, required this.rpCost, required this.validTo,
-      this.isAffiliate = false});
+      this.isAffiliate = false, String? type, this.category = 'other', this.fundingSource = 'merchant',
+      this.imageUrl, this.currency, this.terms, this.instructions, this.disclosure,
+      this.retailPrice, this.userPrice, this.regions = const []})
+      : type = type ?? (isAffiliate ? 'affiliate' : 'discount');
+
+  /// "Free" only for a funded claim that costs the user nothing. A discount
+  /// is never free, whatever its price fields say.
+  bool get isFree => type == 'funded_claim' && userPrice == 0;
+
+  /// English label key for the offer type, shown on every card.
+  String get typeLabel => const {
+        'discount': 'Discount', 'affiliate': 'Partner deal', 'sponsored': 'Sponsored',
+        'funded_claim': 'Funded claim', 'user_paid': 'Paid offer',
+      }[type] ?? 'Discount';
+
+  factory Offer.fromRow(Map<String, dynamic> r) {
+    double? num_(Object? v) => v == null ? null : (v as num).toDouble();
+    return Offer(
+      id: r['id'] as String,
+      title: r['title'] as String,
+      description: r['description'] as String?,
+      merchant: (r['merchants'] as Map?)?['name'] as String? ?? '',
+      discount: r['discount_label'] as String,
+      rpCost: (r['rp_cost'] as num).toInt(),
+      validTo: DateTime.parse(r['valid_to'] as String),
+      isAffiliate: r['affiliate_url'] != null,
+      type: r['offer_type'] as String?,
+      category: r['category'] as String? ?? 'other',
+      fundingSource: r['funding_source'] as String? ?? 'merchant',
+      imageUrl: r['image_url'] as String?,
+      currency: r['currency'] as String?,
+      terms: r['terms'] as String?,
+      instructions: r['instructions'] as String?,
+      disclosure: r['disclosure'] as String?,
+      retailPrice: num_(r['retail_price']),
+      userPrice: num_(r['user_price']),
+      regions: [for (final x in (r['regions'] as List? ?? const [])) x as String],
+    );
+  }
+}
+
+/// "INR 1,299" style, no locale package needed. Null when there's no price.
+String? formatPrice(double? v, String? currency) {
+  if (v == null || currency == null) return null;
+  final s = v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+  return '$currency $s';
 }
 
 class Redemption {
@@ -34,22 +85,44 @@ final offersProvider = FutureProvider<List<Offer>>((ref) async {
   if (Supabase.instance.client.auth.currentUser == null) return const [];
   final rows = await Supabase.instance.client
       .from('offers')
-      .select('id, title, description, discount_label, rp_cost, valid_to, affiliate_url, merchants(name)')
+      .select('*, merchants(name)') // '*' picks up 018 columns once applied
       .order('rp_cost');
-  return [
-    for (final r in rows)
-      Offer(
-        id: r['id'] as String,
-        title: r['title'] as String,
-        description: r['description'] as String?,
-        merchant: (r['merchants'] as Map?)?['name'] as String? ?? '',
-        discount: r['discount_label'] as String,
-        rpCost: (r['rp_cost'] as num).toInt(),
-        validTo: DateTime.parse(r['valid_to'] as String),
-        isAffiliate: r['affiliate_url'] != null,
-      ),
-  ];
+  return [for (final r in rows) Offer.fromRow(r)];
 });
+
+/// Offer category id → (label, habit category ids). Empty before migration 018.
+final offerCategoriesProvider = FutureProvider<Map<String, (String, List<String>)>>((ref) async {
+  ref.watch(authStateProvider);
+  if (Supabase.instance.client.auth.currentUser == null) return const {};
+  try {
+    final rows = await Supabase.instance.client
+        .from('offer_categories').select('id, label, habit_categories').order('sort');
+    return {
+      for (final r in rows)
+        r['id'] as String: (r['label'] as String, [for (final h in r['habit_categories'] as List) h as String]),
+    };
+  } on PostgrestException {
+    return const {};
+  }
+});
+
+/// Habit category ids the user actually tracks, for "For your habits".
+final myHabitCategoriesProvider = Provider<Set<String>>((ref) => {
+      for (final h in ref.watch(habitsProvider).valueOrNull ?? const []) h.category ?? 'other',
+    });
+
+/// Most RP a week of challenges can pay (fitness + tasks top tiers) — the
+/// "within a week of affording" horizon for recommendations.
+final int kMaxWeeklyRp =
+    kChallenges.where((c) => c.days == 7).fold(0, (s, c) => s + c.maxPoints);
+
+/// Offers matching the user's habits that they can afford now or within a week.
+List<Offer> offersForHabits(List<Offer> offers, Map<String, (String, List<String>)> cats,
+    Set<String> habitCats, int rp) => [
+      for (final o in offers)
+        if (!o.isAffiliate && o.rpCost - rp <= kMaxWeeklyRp
+            && (cats[o.category]?.$2 ?? const []).any(habitCats.contains)) o,
+    ];
 
 final myRedemptionsProvider = FutureProvider<List<Redemption>>((ref) async {
   ref.watch(authStateProvider);
@@ -131,6 +204,7 @@ String newIdempotencyKey() {
 const kRedeemErrors = {
   'rewards_disabled', 'account_too_new', 'offer_unavailable',
   'already_redeemed', 'insufficient_rp', 'sold_out',
+  'region_unavailable', 'not_eligible', // migration 018
 };
 
 /// Thrown by [redeemOffer]; [code] is one of [kRedeemErrors] or 'network'.
@@ -140,10 +214,14 @@ class RedeemFailure implements Exception {
 }
 
 /// Spends RP on [offerId]; returns the voucher code.
-Future<String> redeemOffer(String offerId, String idempotencyKey) async {
+/// [region] (ISO country) is only sent when the offer is region-limited, so
+/// this keeps working against the two-argument pre-018 function.
+Future<String> redeemOffer(String offerId, String idempotencyKey, {String? region}) async {
   try {
-    final res = await Supabase.instance.client.rpc('redeem_offer',
-        params: {'p_offer': offerId, 'p_idempotency_key': idempotencyKey});
+    final res = await Supabase.instance.client.rpc('redeem_offer', params: {
+      'p_offer': offerId, 'p_idempotency_key': idempotencyKey,
+      if (region != null) 'p_region': region,
+    });
     return (res as Map)['code'] as String;
   } on PostgrestException catch (e) {
     throw RedeemFailure(kRedeemErrors.contains(e.message) ? e.message : 'network');

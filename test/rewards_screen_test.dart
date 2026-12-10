@@ -18,7 +18,8 @@ final offer = Offer(id: 'o1', title: 'Running shoes', merchant: 'Shop', discount
     rpCost: 300, validTo: DateTime(2027));
 
 Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
-    List<Redemption> mine = const [], List<RpEntry> history = const [], int rp = 0}) async {
+    List<Redemption> mine = const [], List<RpEntry> history = const [], int rp = 0,
+    Map<String, (String, List<String>)> cats = const {}, Set<String> habitCats = const {}}) async {
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -31,6 +32,8 @@ Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
           data: (d) => Future.value(d), loading: () => Future.any([]), error: (e, s) => Future.error(e, s))),
       myRedemptionsProvider.overrideWith((_) async => mine),
       rpHistoryProvider.overrideWith((_) async => history),
+      offerCategoriesProvider.overrideWith((_) async => cats),
+      myHabitCategoriesProvider.overrideWithValue(habitCats),
       rpBalanceProvider.overrideWith((_) => Stream.value(rp)),
     ],
     child: MaterialApp(
@@ -108,5 +111,40 @@ void main() {
     final a = newIdempotencyKey(), b = newIdempotencyKey();
     expect(a, isNot(b));
     expect(a.length, inInclusiveRange(8, 100));
+  });
+
+  testWidgets('a discount never shows "Free"; only a funded claim at 0 does', (t) async {
+    final discount = Offer(id: 'd', title: 'Mat', merchant: 'Shop', discount: '100% off', rpCost: 50,
+        validTo: DateTime(2027), userPrice: 0, currency: 'INR');
+    await pump(t, offers: AsyncData([discount]));
+    expect(find.textContaining('Free'), findsNothing);
+    expect(find.text('Discount · Shop · 100% off'), findsOneWidget);
+  });
+
+  testWidgets('a funded claim at 0 shows "Free"', (t) async {
+    final claim = Offer(id: 'c', title: 'Bottle', merchant: 'Shop', discount: 'Funded', rpCost: 50,
+        validTo: DateTime(2027), type: 'funded_claim', userPrice: 0, currency: 'INR');
+    await pump(t, offers: AsyncData([claim]));
+    expect(find.text('Funded claim · Shop · Free'), findsOneWidget);
+  });
+
+  testWidgets('"For your habits" shows matching offers within a week of reach', (t) async {
+    final near = Offer(id: 'n', title: 'Socks', merchant: 'Shop', discount: '10% off', rpCost: 30,
+        validTo: DateTime(2027), category: 'walking_running');
+    final far = Offer(id: 'f', title: 'Watch', merchant: 'Shop', discount: '5% off', rpCost: 900,
+        validTo: DateTime(2027), category: 'walking_running');
+    const cats = {'walking_running': ('Walking & running', ['walk', 'run'])};
+    await pump(t, offers: AsyncData([near, far]), rp: 10, cats: cats, habitCats: {'walk'});
+    expect(find.text('FOR YOUR HABITS'), findsOneWidget);
+    expect(find.text('Socks'), findsNWidgets(2)); // in the row and in the full list
+    expect(find.text('Watch'), findsOneWidget);
+  });
+
+  testWidgets('no "For your habits" when no habit matches', (t) async {
+    final near = Offer(id: 'n', title: 'Socks', merchant: 'Shop', discount: '10% off', rpCost: 30,
+        validTo: DateTime(2027), category: 'walking_running');
+    await pump(t, offers: AsyncData([near]), rp: 10,
+        cats: const {'walking_running': ('Walking & running', ['walk', 'run'])}, habitCats: {'read'});
+    expect(find.text('FOR YOUR HABITS'), findsNothing);
   });
 }

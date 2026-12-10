@@ -71,6 +71,8 @@ Critical path: **B0 → B1 → B2 → B3** delivers visible value without mercha
 | B1 habit categories | **Done.** Migration 016 live; Drift v17 `habits.category`; category + planned-minutes picker in add-habit; reward line on habit detail; local XP per category. |
 | B2 RP challenges | **Done.** Migration 017 live (fitness / priority-task weekly tiers, 30-day active days; streak rules inactive). |
 | B3 transparency UI | **Done.** "This week" card on Daily Quests (signed-in only), tappable RP-history rows with explanations, `/focus/rewardrules` "How rewards work". |
-| B4–B7 | Not started. B8 is business work. |
+| B4 marketplace schema | **Written, not applied.** `018_marketplace_listing.sql` (listing columns + honesty constraints, offer_categories, voucher expiry, forward-only redemption status, region/eligibility/inventory checks in `redeem_offer`). Rollback rehearsal skipped at owner's request (2026-12-11); the Supabase confirmation prompt kept expiring. Rehearse or review before applying. |
+| B5 store UI | **Done (works before and after 018).** Type label on every card, category filter, "For your habits" (affordable within one week of max challenge RP), sheet with image, retail/user price, disclosure, instructions, terms, funding source; "Free" only for funded claims at 0. Region sent only for region-limited offers. |
+| B6–B7 | Not started. B8 is business work. |
 
 Known limits: task day buckets use UTC; a task undone after being awarded keeps the RP; `kChallenges` is a static mirror of `rp_rules`.
