@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/providers/community_provider.dart';
 import '../../data/providers/rewards_provider.dart';
 import '../../data/providers/xp_provider.dart';
 import '../../domain/rewards/challenges.dart';
@@ -16,6 +17,7 @@ import '../../widgets/kaal_pill.dart';
 import '../../widgets/kaal_pressable.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../widgets/kaal_sub_header.dart';
+import 'community_screen.dart' show ShareToCommunityButton;
 
 /// Phase 8: spend Reward Points on partner discounts. Reached from the RP
 /// figure on Profile, only while the `rewards` app flag is on.
@@ -89,13 +91,18 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     for (final e in history) _HistoryRow(e: e),
                   ],
                   const SizedBox(height: 16),
-                  Center(
-                    child: GestureDetector(
+                  Wrap(alignment: WrapAlignment.center, spacing: 20, children: [
+                    GestureDetector(
                       onTap: () => context.push(KaalRoutes.rewardRules),
                       child: Text(context.tr('How rewards work'),
                           style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
                     ),
-                  ),
+                    GestureDetector(
+                      onTap: () => context.push(KaalRoutes.community),
+                      child: Text(context.tr('Community'),
+                          style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
+                    ),
+                  ]),
                 ],
               );
             },
@@ -166,7 +173,7 @@ class _RedeemSheet extends ConsumerStatefulWidget {
 class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
   final _key = newIdempotencyKey();
   bool _busy = false;
-  String? _code, _error;
+  String? _code, _redemptionId, _error;
 
   static const _errorText = {
     'rewards_disabled': 'Rewards are not available right now.',
@@ -197,13 +204,13 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
   Future<void> _redeem() async {
     setState(() { _busy = true; _error = null; });
     try {
-      final code = await redeemOffer(widget.offer.id, _key,
+      final res = await redeemOffer(widget.offer.id, _key,
           region: widget.offer.regions.isEmpty ? null : WidgetsBinding.instance.platformDispatcher.locale.countryCode);
       ref.invalidate(myRedemptionsProvider);
       ref.invalidate(rpHistoryProvider);
       AnalyticsService.instance.capture('reward_redeemed',
           props: {'offer_id': widget.offer.id, 'rp_cost': widget.offer.rpCost});
-      setState(() => _code = code);
+      setState(() { _code = res.code; _redemptionId = res.redemptionId; });
     } on RedeemFailure catch (e) {
       setState(() => _error = _errorText[e.code]);
     } finally {
@@ -274,6 +281,10 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
               const SizedBox(height: 12),
               _Button(label: context.tr('Copy code'), color: c,
                   onTap: () => Clipboard.setData(ClipboardData(text: _code!))),
+              if (_redemptionId != null) ...[
+                const SizedBox(height: 10),
+                ShareToCommunityButton(share: () => shareClaim(_redemptionId!)),
+              ],
             ] else ...[
               if (_error != null) ...[
                 Text(context.tr(_error!), style: t.type.label.copyWith(color: t.colors.textOrPlain(KaalColors.q1))),
@@ -392,6 +403,10 @@ class _HistoryRow extends StatelessWidget {
                   style: t.type.bodyMedium.copyWith(color: t.colors.ink2)),
               const SizedBox(height: 10),
               Text(explain(context, e), style: t.type.body.copyWith(color: t.colors.ink2, height: 1.35)),
+              if (e.reason == 'challenge' && e.id != null) ...[
+                const SizedBox(height: 14),
+                ShareToCommunityButton(share: () => shareChallenge(e.id!)),
+              ],
               const SizedBox(height: 14),
               GestureDetector(
                 onTap: () {

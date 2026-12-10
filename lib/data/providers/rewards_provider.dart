@@ -11,6 +11,12 @@ import 'habits_provider.dart';
 /// [redeemOffer], which calls the one server function that can spend RP.
 /// The whole feature hides behind the `rewards` app flag.
 
+/// English label key for an offer type (018), shown on cards and posts.
+String offerTypeLabel(String? type) => const {
+      'discount': 'Discount', 'affiliate': 'Partner deal', 'sponsored': 'Sponsored',
+      'funded_claim': 'Funded claim', 'user_paid': 'Paid offer',
+    }[type] ?? 'Discount';
+
 class Offer {
   final String id, title, merchant, discount;
   final String? description;
@@ -35,10 +41,7 @@ class Offer {
   bool get isFree => type == 'funded_claim' && userPrice == 0;
 
   /// English label key for the offer type, shown on every card.
-  String get typeLabel => const {
-        'discount': 'Discount', 'affiliate': 'Partner deal', 'sponsored': 'Sponsored',
-        'funded_claim': 'Funded claim', 'user_paid': 'Paid offer',
-      }[type] ?? 'Discount';
+  String get typeLabel => offerTypeLabel(type);
 
   factory Offer.fromRow(Map<String, dynamic> r) {
     double? num_(Object? v) => v == null ? null : (v as num).toDouble();
@@ -144,13 +147,15 @@ final myRedemptionsProvider = FutureProvider<List<Redemption>>((ref) async {
 
 /// One row of the RP ledger (migration 012): +milestone or −redemption.
 class RpEntry {
+  /// Ledger row id; null in tests. Needed to share a challenge (020).
+  final int? id;
   final int delta;
   final String reason;
   final String? ruleId;
   final DateTime at;
   /// Server explanation, e.g. {challenge, period_start, units, tier} (017).
   final Map<String, dynamic> details;
-  const RpEntry({required this.delta, required this.reason, this.ruleId, required this.at,
+  const RpEntry({this.id, required this.delta, required this.reason, this.ruleId, required this.at,
       this.details = const {}});
 
   /// Streak length from rule ids like `streak_30`; null for other reasons.
@@ -165,12 +170,13 @@ final rpHistoryProvider = FutureProvider<List<RpEntry>>((ref) async {
   if (Supabase.instance.client.auth.currentUser == null) return const [];
   final rows = await Supabase.instance.client
       .from('rp_ledger')
-      .select('delta, reason, rule_id, details, created_at')
+      .select('id, delta, reason, rule_id, details, created_at')
       .order('created_at', ascending: false)
       .limit(50);
   return [
     for (final r in rows)
       RpEntry(
+        id: (r['id'] as num).toInt(),
         delta: (r['delta'] as num).toInt(),
         reason: r['reason'] as String,
         ruleId: r['rule_id'] as String?,
@@ -214,16 +220,18 @@ class RedeemFailure implements Exception {
   const RedeemFailure(this.code);
 }
 
-/// Spends RP on [offerId]; returns the voucher code.
+/// Spends RP on [offerId]; returns the voucher code and the redemption id
+/// (for sharing to the community).
 /// [region] (ISO country) is only sent when the offer is region-limited, so
 /// this keeps working against the two-argument pre-018 function.
-Future<String> redeemOffer(String offerId, String idempotencyKey, {String? region}) async {
+Future<({String code, String? redemptionId})> redeemOffer(String offerId, String idempotencyKey, {String? region}) async {
   try {
     final res = await Supabase.instance.client.rpc('redeem_offer', params: {
       'p_offer': offerId, 'p_idempotency_key': idempotencyKey,
       if (region != null) 'p_region': region,
     });
-    return (res as Map)['code'] as String;
+    final m = res as Map;
+    return (code: m['code'] as String, redemptionId: m['redemption_id'] as String?);
   } on PostgrestException catch (e) {
     throw RedeemFailure(kRedeemErrors.contains(e.message) ? e.message : 'network');
   } catch (_) {

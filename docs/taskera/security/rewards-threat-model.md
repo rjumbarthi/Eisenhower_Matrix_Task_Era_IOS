@@ -63,3 +63,4 @@ Timing key for gaps: **Before flag-on** = needed before `app_flags.rewards = tru
 ## Status — 2026-12-11
 
 T12, T13, T22 and T31 controls are written in `supabase/migrations/019_security_controls.sql` with tests in `supabase/tests/019_security_controls_test.sql`. **Not applied** (waits on 018). Supabase 2FA (T12) is an account setting for the owner, not code.
+T26–T28 (community) are written in `supabase/migrations/020_community.sql` with tests in `supabase/tests/020_community_test.sql`. **Not applied.** The pseudonym word list is a short seed in `private.blocked_words`; extend it before the flag goes on.
