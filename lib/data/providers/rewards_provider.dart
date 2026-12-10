@@ -205,6 +205,7 @@ const kRedeemErrors = {
   'rewards_disabled', 'account_too_new', 'offer_unavailable',
   'already_redeemed', 'insufficient_rp', 'sold_out',
   'region_unavailable', 'not_eligible', // migration 018
+  'rate_limited', // migration 019 (open_affiliate_offer)
 };
 
 /// Thrown by [redeemOffer]; [code] is one of [kRedeemErrors] or 'network'.

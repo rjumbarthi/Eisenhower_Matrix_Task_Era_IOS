@@ -59,3 +59,7 @@ Timing key for gaps: **Before flag-on** = needed before `app_flags.rewards = tru
 | T29 | Fake scarcity / popularity | "N left" only from real `inventory_total`. No view counters. "Popular" only from real redemption counts **[R]** |
 | T30 | Health data over-collection | No HealthKit / Health Connect in the MVP. If added later: read-only workout existence, evaluated on the device, only a boolean sent to the server **[R]** |
 | T31 | Admin RP grants without trace | `rp_adjust` is service-role only and writes `audit_log`; every correction is a visible ledger row **[R]** |
+
+## Status — 2026-12-11
+
+T12, T13, T22 and T31 controls are written in `supabase/migrations/019_security_controls.sql` with tests in `supabase/tests/019_security_controls_test.sql`. **Not applied** (waits on 018). Supabase 2FA (T12) is an account setting for the owner, not code.

@@ -177,6 +177,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     'sold_out': 'This reward is sold out.',
     'region_unavailable': "This reward isn't available in your region.",
     'not_eligible': 'Complete the challenge this reward needs first.',
+    'rate_limited': 'Too many tries. Wait a few minutes and try again.',
     'network': 'Something went wrong. Try again.',
   };
 
