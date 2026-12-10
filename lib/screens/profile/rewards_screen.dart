@@ -55,7 +55,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
                 children: [
-                  if (list.isEmpty) _Message(text: context.tr('No rewards yet. Keep your streaks going.')),
+                  if (list.isEmpty) _Message(text: context.tr('No rewards yet. Weekly challenges keep earning you points.')),
                   if (forYou.isNotEmpty && _category == null) ...[
                     _Caps(context.tr('FOR YOUR HABITS')),
                     for (final o in forYou) ...[

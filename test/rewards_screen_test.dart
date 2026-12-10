@@ -55,7 +55,7 @@ Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
 void main() {
   testWidgets('empty catalog', (t) async {
     await pump(t, offers: const AsyncData([]));
-    expect(find.text('No rewards yet. Keep your streaks going.'), findsOneWidget);
+    expect(find.text('No rewards yet. Weekly challenges keep earning you points.'), findsOneWidget);
   });
 
   testWidgets('error', (t) async {
