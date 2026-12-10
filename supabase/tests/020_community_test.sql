@@ -1,17 +1,19 @@
 -- Tests for 020_community.sql. Run in the SQL editor after 018–020 are
 -- applied. Always ends with an exception, so every write is rolled back.
--- Needs two users in auth.users.
+-- Creates two throwaway users (rolled back with everything else).
 -- Expected result: ERROR "ALL 020 CHECKS PASSED".
 do $$
 declare
-  a   uuid := (select id from auth.users order by created_at limit 1);
-  b   uuid := (select id from auth.users order by created_at offset 1 limit 1);
+  a   uuid := gen_random_uuid();
+  b   uuid := gen_random_uuid();
   lid bigint;
   pid uuid;
   ok  boolean;
   n   int;
 begin
-  if b is null then raise exception 'SETUP: need two auth users'; end if;
+  insert into auth.users (id, aud, role, email, created_at, updated_at) values
+    (a, 'authenticated', 'authenticated', a || '@test.invalid', now() - interval '30 days', now()),
+    (b, 'authenticated', 'authenticated', b || '@test.invalid', now() - interval '30 days', now());
 
   -- No client write path: authenticated has no table privileges at all.
   if has_table_privilege('authenticated', 'public.community_posts', 'INSERT')
@@ -120,6 +122,14 @@ begin
   perform set_config('request.jwt.claims', '', true);
   if exists (select 1 from public.community_feed) then
     raise exception 'FAIL feed visible when signed out';
+  end if;
+
+  -- Deleting A's account removes A's posts and profile, and B's block of A.
+  delete from auth.users where id = a;
+  if exists (select 1 from public.community_posts where user_id = a)
+     or exists (select 1 from public.community_profiles where user_id = a)
+     or exists (select 1 from public.community_blocks where blocked = a) then
+    raise exception 'FAIL account deletion left community rows';
   end if;
 
   raise exception 'ALL 020 CHECKS PASSED';

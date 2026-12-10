@@ -1,19 +1,20 @@
 -- Tests for 019_security_controls.sql (one block per control).
--- Run in the SQL editor AFTER 018 and 019 are applied (or paste the
+-- Run in the SQL editor AFTER 018, 019 and 021 are applied (or paste the
 -- migrations above this in one run to rehearse them). It always ends with
 -- an exception, so every write below is rolled back.
 -- Expected result: ERROR "ALL 019 CHECKS PASSED". Any other error names the
 -- failing check.
 do $$
 declare
-  u   uuid := (select id from auth.users order by created_at limit 1);
+  u   uuid := gen_random_uuid();
   m   uuid;
   o   uuid;
   bal bigint;
   n   int;
   ok  boolean;
 begin
-  if u is null then raise exception 'SETUP: no auth user to test with'; end if;
+  insert into auth.users (id, aud, role, email, created_at, updated_at)
+  values (u, 'authenticated', 'authenticated', u || '@test.invalid', now() - interval '30 days', now());
 
   -- T22 offset maths: IST +5:30, New York −5:00, UTC.
   if private.tz_offset_min(extract(epoch from timestamptz '2026-12-09 18:30Z')::bigint) <> 330
@@ -111,6 +112,16 @@ begin
      jsonb_build_object('habit_id', 'TEST-h', 'log_date', extract(epoch from timestamptz '2026-12-10 08:00Z')::bigint), 0);
   select count(*) into n from public.risk_flags where user_id = u and flag = 'tz_jump';
   if n <> 1 then raise exception 'FAIL tz_jump flag count %', n; end if;
+
+  -- Account deletion cascades the ledger without copying it into the audit
+  -- log (021 fix).
+  select count(*) into n from public.audit_log where tbl = 'rp_ledger' and op = 'DELETE' and at = now();
+  perform private.rp_adjust(u, 5, 'Cascade test.', 'TEST-4');
+  delete from auth.users where id = u;
+  if exists (select 1 from public.rp_ledger where user_id = u)
+     or (select count(*) from public.audit_log where tbl = 'rp_ledger' and op = 'DELETE' and at = now()) <> n then
+    raise exception 'FAIL account deletion copied ledger into audit_log';
+  end if;
 
   raise exception 'ALL 019 CHECKS PASSED';
 end $$;
