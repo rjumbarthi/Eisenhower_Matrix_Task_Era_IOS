@@ -322,6 +322,16 @@ class _FeaturesList extends StatelessWidget {
         ),
         SizedBox(height: 9),
         _FeatureRow(
+          iconBg: const LinearGradient(colors: [Color(0x247FBA00), Color(0x247FBA00)]),
+          iconSvgPath: Icons.card_giftcard_rounded,
+          iconColor: KaalColors.q2,
+          title: context.tr('Redeem XP for goods'),
+          sub: context.tr('Swap the XP you earn for partner goods'),
+          trailLabel: '✓',
+          trailColor: KaalColors.q2,
+        ),
+        SizedBox(height: 9),
+        _FeatureRow(
           iconBg: const LinearGradient(colors: [Color(0x240A84FF), Color(0x240A84FF)]),
           iconSvgPath: Icons.grid_view_rounded,
           iconColor: KaalColors.acc2,

@@ -210,6 +210,7 @@ String newIdempotencyKey() {
 const kRedeemErrors = {
   'rewards_disabled', 'account_too_new', 'offer_unavailable',
   'already_redeemed', 'insufficient_rp', 'insufficient_xp', 'sold_out', // 023: store is paid in XP
+  'pro_required', // 024: claiming needs Pro
   'region_unavailable', 'not_eligible', // migration 018
   'rate_limited', // migration 019 (open_affiliate_offer)
 };

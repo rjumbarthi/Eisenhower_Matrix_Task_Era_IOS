@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/providers/ai_access_provider.dart' show isProProvider;
 import '../../data/providers/community_provider.dart';
 import '../../data/providers/rewards_provider.dart';
 import '../../data/providers/xp_provider.dart';
@@ -185,6 +186,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     'already_redeemed': 'You already redeemed this reward.',
     'insufficient_rp': 'Not enough reward points yet.',
     'insufficient_xp': 'Not enough XP yet.',
+    'pro_required': 'Claiming goods needs the Pro plan.',
     'sold_out': 'This reward is sold out.',
     'region_unavailable': "This reward isn't available in your region.",
     'not_eligible': 'Complete the challenge this reward needs first.',
@@ -296,8 +298,12 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
               ],
               o.isAffiliate
                   ? _Button(label: context.tr('Open deal'), color: c, onTap: _busy ? null : _openDeal)
-                  : _Button(label: context.tr(_busy ? 'Redeeming…' : 'Redeem'), color: c,
-                      onTap: _busy ? null : _redeem),
+                  // Claiming goods is a Pro perk (migration 024); Basic can browse.
+                  : !ref.watch(isProProvider)
+                      ? _Button(label: context.tr('Upgrade to Pro to claim'), color: c,
+                          onTap: () => context.push(KaalRoutes.paywall))
+                      : _Button(label: context.tr(_busy ? 'Redeeming…' : 'Redeem'), color: c,
+                          onTap: _busy ? null : _redeem),
             ],
           ]),
         ),
@@ -503,7 +509,7 @@ class _HowItWorks extends StatelessWidget {
       step(2, 'Track it',
           'Your XP shows at the top of this screen. It also sets your level.'),
       step(3, 'Spend it',
-          'Swap XP for goods from partners. Spending XP lowers your level. XP is never cash.'),
+          'With the Pro plan, swap XP for goods from partners. Spending XP lowers your level. XP is never cash.'),
       const SizedBox(height: 12),
       GestureDetector(
         onTap: () => context.push(KaalRoutes.rewardRules),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaal_app/data/providers/ai_access_provider.dart' show isProProvider;
 import 'package:kaal_app/data/providers/rewards_provider.dart';
 import 'package:kaal_app/data/providers/xp_provider.dart';
 import 'package:kaal_app/l10n/app_l10n.dart';
@@ -19,7 +20,7 @@ final offer = Offer(id: 'o1', title: 'Running shoes', merchant: 'Shop', discount
 
 Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
     List<Redemption> mine = const [], List<RpEntry> history = const [], int rp = 0,
-    Map<String, (String, List<String>)> cats = const {}, Set<String> habitCats = const {}}) async {
+    Map<String, (String, List<String>)> cats = const {}, Set<String> habitCats = const {}, bool pro = false}) async {
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -35,6 +36,7 @@ Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
       offerCategoriesProvider.overrideWith((_) async => cats),
       myHabitCategoriesProvider.overrideWithValue(habitCats),
       totalXpProvider.overrideWith((_) => Stream.value(rp)),
+      isProProvider.overrideWithValue(pro),
     ],
     child: MaterialApp(
       builder: (_, child) => AppL10n(
@@ -89,11 +91,19 @@ void main() {
     expect(find.text('RP HISTORY'), findsNothing);
   });
 
-  testWidgets('tapping an offer opens the redeem sheet', (t) async {
-    await pump(t, offers: AsyncData([offer]), rp: 450);
+  testWidgets('Pro: tapping an offer opens the redeem sheet', (t) async {
+    await pump(t, offers: AsyncData([offer]), rp: 450, pro: true);
     await t.tap(find.text('Running shoes'));
     await t.pumpAndSettle();
     expect(find.text('Redeem'), findsOneWidget);
+  });
+
+  testWidgets('Basic: the sheet asks to upgrade instead of claiming', (t) async {
+    await pump(t, offers: AsyncData([offer]), rp: 450);
+    await t.tap(find.text('Running shoes'));
+    await t.pumpAndSettle();
+    expect(find.text('Upgrade to Pro to claim'), findsOneWidget);
+    expect(find.text('Redeem'), findsNothing);
   });
 
   testWidgets('affiliate deal shows a partner pill and Open deal', (t) async {

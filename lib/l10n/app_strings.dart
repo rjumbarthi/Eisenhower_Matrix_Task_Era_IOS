@@ -246,7 +246,7 @@ class AppStrings {
   String get signOut           => _t(['Sign out','サインアウト','Abmelden','로그아웃','Se déconnecter','退出登录','Cerrar sesión','Sair','Esci','Uitloggen','تسجيل الخروج']);
   String get noGoalsYet        => _t(['No goals yet. Add one from the Focus tab.','まだ目標がありません。フォーカスタブから追加してください。','Noch keine Ziele. Füge eines im Focus-Tab hinzu.','아직 목표 없음. 포커스 탭에서 추가하세요.','Aucun objectif. Ajoutez-en un dans l\'onglet Focus.','还没有目标。从专注标签页添加一个。','Sin metas aún. Añade una desde la pestaña Focus.','Sem metas ainda. Adicione uma na guia Focus.','Nessun obiettivo ancora. Aggiungine uno dalla scheda Focus.','Nog geen doelen. Voeg er een toe via het Focus-tabblad.','لا توجد أهداف بعد. أضف هدفاً من تبويب Focus.']);
   String get inviteFriends     => _t(['Invite friends','友達を招待','Freunde einladen','친구 초대','Inviter des amis','邀请朋友','Invitar amigos','Convidar amigos','Invita amici','Vrienden uitnodigen','دعوة الأصدقاء']);
-  String get freePlan          => _t(['Free plan','無料プラン','Kostenloser Plan','무료 플랜','Plan gratuit','免费计划','Plan gratuito','Plano gratuito','Piano gratuito','Gratis plan','الخطة المجانية']);
+  String get freePlan          => _t(['Basic plan','ベーシックプラン','Basis-Plan','베이직 플랜','Forfait Basique','基础版','Plan Básico','Plano Básico','Piano Base','Basisplan','الخطة الأساسية']);
   String get brightness        => _t(['Brightness','明るさ','Helligkeit','밝기','Luminosité','亮度','Brillo','Brilho','Luminosità','Helderheid','السطوع']);
 
   // ── Boards, analytics, widgets, calendar/gmail screens ──────────────────────

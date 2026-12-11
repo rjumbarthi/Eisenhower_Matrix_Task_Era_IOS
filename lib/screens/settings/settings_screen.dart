@@ -504,7 +504,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
                 SizedBox(height: 6),
-                for (final s in ['✦ Unlimited AI features', '✦ Home screen widget',
+                for (final s in ['✦ Redeem XP for goods', '✦ Unlimited AI features', '✦ Home screen widget',
                   '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes',
                   '✦ Gmail deep sync'])
                   Padding(

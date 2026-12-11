@@ -1,5 +1,5 @@
--- 023 XP store checks. Throwaway user/offers; ends with an exception so
--- everything rolls back. Expect: "ALL 023 CHECKS PASSED: replay-blocked insufficient_xp neg-award-blocked".
+-- 023 XP store + 024 Pro-only claim checks. Throwaway user/offers; ends with an exception so
+-- everything rolls back. Expect: "ALL 023 CHECKS PASSED: replay-blocked basic-refused lapsed-refused insufficient_xp neg-award-blocked".
 do $$
 declare
   u uuid := gen_random_uuid(); m uuid; o1 uuid; o2 uuid; r jsonb; t bigint; sk bigint; msg text := '';
@@ -19,6 +19,13 @@ begin
   insert into public.voucher_codes (offer_id, code) values (o1, 'A1'), (o2, 'B1');
 
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
+  -- 024: Basic (no Pro row) and lapsed Pro are refused; active Pro may claim.
+  begin perform public.redeem_offer(o1, 'key-xp023-0'); raise exception 'FAIL basic allowed';
+  exception when others then if sqlerrm <> 'pro_required' then raise; end if; msg := msg || 'basic-refused '; end;
+  insert into public.pro_entitlements (user_id, is_pro, status, current_period_end) values (u, true, 'active', now() - interval '1 day');
+  begin perform public.redeem_offer(o1, 'key-xp023-0'); raise exception 'FAIL lapsed allowed';
+  exception when others then if sqlerrm <> 'pro_required' then raise; end if; msg := msg || 'lapsed-refused '; end;
+  update public.pro_entitlements set current_period_end = now() + interval '30 days' where user_id = u;
   r := public.redeem_offer(o1, 'key-xp023-1');
   select total_xp into t from public.user_xp where user_id = u;
   if t <> 300 or r->>'code' <> 'A1' then raise exception 'FAIL redeem % %', t, r; end if;
