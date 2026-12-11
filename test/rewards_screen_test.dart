@@ -68,9 +68,9 @@ void main() {
   testWidgets('offers, balance and own codes', (t) async {
     await pump(t, offers: AsyncData([offer]), rp: 450,
         mine: [Redemption(offerTitle: 'Old deal', code: 'ABC-123', rpCost: 100, at: DateTime(2026))]);
-    expect(find.text('450 XP available'), findsOneWidget);
+    expect(find.text('450 coins to spend'), findsOneWidget);
     expect(find.text('Running shoes'), findsOneWidget);
-    expect(find.text('300 XP'), findsOneWidget);
+    expect(find.text('300 coins'), findsOneWidget);
     expect(find.text('ABC-123'), findsOneWidget);
   });
 
@@ -81,9 +81,9 @@ void main() {
     ]);
     expect(find.text('CHALLENGE BONUSES'), findsOneWidget);
     expect(find.text('7-day habit streak'), findsOneWidget);
-    expect(find.text('+100 XP'), findsOneWidget);
+    expect(find.text('+100 coins'), findsOneWidget);
     expect(find.text('Redeemed'), findsOneWidget);
-    expect(find.text('−300 XP'), findsOneWidget);
+    expect(find.text('−300 coins'), findsOneWidget);
   });
 
   testWidgets('no history, no section', (t) async {
@@ -161,7 +161,7 @@ void main() {
   testWidgets('first-timers see how it works; it goes away after a redemption', (t) async {
     await pump(t, offers: const AsyncData([]));
     expect(find.text('HOW IT WORKS'), findsOneWidget);
-    expect(find.textContaining('XP is never cash.'), findsOneWidget);
+    expect(find.textContaining('Coins are never cash.'), findsOneWidget);
   });
 
   testWidgets('no explainer once something was redeemed', (t) async {

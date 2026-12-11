@@ -741,10 +741,10 @@ class _Toggle extends StatelessWidget {
 /// One line explaining what a habit earns — shared by add-habit and habit detail.
 /// Self-reported: never claims verification.
 String habitRewardLine(BuildContext context, HabitCategory c, int? minutes) {
-  final xp = context.trf('{n} XP per check-in', {'n': c.xp});
+  final xp = context.trf('{n} coins per check-in', {'n': c.xp});
   if (c.qualifies(minutes)) return '$xp · ${context.tr('Counts toward the weekly fitness challenge')}';
   if (c.fitnessChallenge) {
     return '$xp · ${context.trf('Plan at least {n} minutes to count toward the weekly fitness challenge', {'n': c.minMinutes ?? 0})}';
   }
-  return '$xp · ${context.tr('XP only — this category has no weekly challenge')}';
+  return '$xp · ${context.tr('Coins only — this category has no weekly challenge')}';
 }

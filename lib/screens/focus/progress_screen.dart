@@ -68,10 +68,10 @@ class _LevelHero extends StatelessWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.trf('{n} XP', {'n': p.totalXp}),
+            Text(context.trf('{n} coins earned', {'n': p.lifetime}),
                 style: t.type.section.copyWith(color: t.colors.ink)),
             const SizedBox(height: 2),
-            Text(context.trf('{n} XP to level {l}', {'n': p.toNextLevel, 'l': p.level + 1}),
+            Text(context.trf('{n} coins to level {l}', {'n': p.toNextLevel, 'l': p.level + 1}),
                 style: t.type.label.copyWith(color: t.colors.ink3)),
             if (!p.synced) ...[
               const SizedBox(height: 6),

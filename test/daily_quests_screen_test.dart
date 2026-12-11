@@ -66,10 +66,10 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('1 of 2 done'), findsOneWidget);
     expect(find.text('1/2'), findsOneWidget);
-    expect(find.text('40 XP available today'), findsOneWidget);
+    expect(find.text('40 coins available today'), findsOneWidget);
     expect(find.text('Finish your top Q2 task'), findsOneWidget);
     expect(find.text('Write the plan'), findsOneWidget);
-    expect(find.text('+15 XP'), findsOneWidget);
+    expect(find.text('+15 coins'), findsOneWidget);
     expect(find.text('40 min'), findsOneWidget);
     expect(find.text('10 of 25 min so far'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget); // only the done quest

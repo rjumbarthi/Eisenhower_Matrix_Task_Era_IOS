@@ -8,8 +8,9 @@ import 'goals_provider.dart';
 import 'habits_provider.dart';
 import 'tasks_provider.dart';
 
-/// Server-authoritative XP total (migration 011: `user_xp`, written only by the
-/// `xp_award` trigger on `sync_items`). Read-only here — the app never awards XP.
+/// Spendable Coin balance (`user_xp.total_xp`; the store lowers it). The
+/// currency is called Coins in the UI; tables keep their xp names (027).
+/// Read-only here — the app never awards Coins.
 final totalXpProvider = StreamProvider<int>((ref) {
   ref.watch(authStateProvider); // re-subscribe when the session changes
   final uid = Supabase.instance.client.auth.currentUser?.id;
@@ -19,6 +20,20 @@ final totalXpProvider = StreamProvider<int>((ref) {
       .stream(primaryKey: ['user_id'])
       .eq('user_id', uid)
       .map((rows) => rows.isEmpty ? 0 : (rows.first['total_xp'] as num).toInt());
+});
+
+/// Lifetime Coins earned (`user_xp.lifetime_xp`, migration 027). Sets the
+/// level; spending never lowers it.
+// ponytail: second realtime stream on the same row; merge with totalXpProvider if channels add up.
+final lifetimeXpProvider = StreamProvider<int>((ref) {
+  ref.watch(authStateProvider);
+  final uid = Supabase.instance.client.auth.currentUser?.id;
+  if (uid == null) return Stream.value(0);
+  return Supabase.instance.client
+      .from('user_xp')
+      .stream(primaryKey: ['user_id'])
+      .eq('user_id', uid)
+      .map((rows) => rows.isEmpty ? 0 : (rows.first['lifetime_xp'] as num).toInt());
 });
 
 /// Life skills, in display order. Keys match the `user_skill_xp` view
@@ -77,16 +92,17 @@ int? avatarFrameForLevel(int level) {
 
 /// Everything the progress UI shows, from one place.
 class Progression {
-  final int totalXp;
+  /// Lifetime Coins earned — the level source (never lowered by spending).
+  final int lifetime;
   final Map<String, int> skills;
   /// True when the numbers come from the server (signed in). Local-storage
   /// users get on-device XP only.
   final bool synced;
-  const Progression({required this.totalXp, required this.skills, required this.synced});
+  const Progression({required this.lifetime, required this.skills, required this.synced});
 
-  int get level => levelForXp(totalXp);
-  int get toNextLevel => xpForLevel(level + 1) - totalXp;
-  double get levelPct => levelProgress(totalXp);
+  int get level => levelForXp(lifetime);
+  int get toNextLevel => xpForLevel(level + 1) - lifetime;
+  double get levelPct => levelProgress(lifetime);
 }
 
 final _allFocusSessionsProvider = StreamProvider((ref) =>
@@ -95,7 +111,7 @@ final _allFocusSessionsProvider = StreamProvider((ref) =>
 final progressionProvider = Provider<Progression>((ref) {
   if (ref.watch(currentUserProvider) != null) {
     return Progression(
-      totalXp: ref.watch(totalXpProvider).valueOrNull ?? 0,
+      lifetime: ref.watch(lifetimeXpProvider).valueOrNull ?? 0,
       skills: ref.watch(skillXpProvider).valueOrNull ?? const {},
       synced: true,
     );
@@ -110,5 +126,5 @@ final progressionProvider = Provider<Progression>((ref) {
     },
   );
   return Progression(
-      totalXp: skills.values.fold(0, (a, b) => a + b), skills: skills, synced: false);
+      lifetime: skills.values.fold(0, (a, b) => a + b), skills: skills, synced: false);
 });

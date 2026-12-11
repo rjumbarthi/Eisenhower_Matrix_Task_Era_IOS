@@ -82,6 +82,7 @@ Critical path: **B0 → B1 → B2 → B3** delivers visible value without mercha
 | B11 RP retired | **Applied 2026-12-11; tests passed.** Owner decision: one currency. `025_rp_retired_into_xp.sql` pays every challenge bonus as XP (event `bonus`), moved existing RP into XP, and leaves bonus XP out of skill bars. App: RP balance card (Progress) and stat (Profile) removed; "RP" wording is now XP in 11 languages; Rewards shows CHALLENGE BONUSES. Test: `supabase/tests/025_rp_retired_into_xp_test.sql`. |
 | Community on | **2026-12-11** by owner request. `026_blocked_words_extend.sql` extends the English pseudonym filter. Other languages still need lists. |
 | Theme-aware menus | **2026-12-11.** Habit long-press menu and the two inbox sheets now use `KaalSheetSurface` + `colors.surf` (were fixed dark). Unused `KaalLongPressMenu` widget deleted. |
+| C1 one currency: Coins | **Applied 2026-12-11; tests passed.** Owner decision: one currency named Coins (`architecture/rpg-scoring-design.md`). `027_lifetime_coins.sql`: `user_xp.lifetime_xp` (every ledger row except `redeem`/`shop`, kept by trigger `xp_lifetime`; backfilled) sets the level, `total_xp` stays the spendable balance, so spending never lowers the level. App: level/skills from lifetime, store from balance; every "XP" label is now Coins in 11 languages. Test: `supabase/tests/027_lifetime_coins_test.sql`. |
 
 Known limits: task day buckets use UTC; a task undone after being awarded keeps the RP; `kChallenges` is a static mirror of `rp_rules`.
 

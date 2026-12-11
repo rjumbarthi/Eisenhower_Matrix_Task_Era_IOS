@@ -45,7 +45,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KaalSubHeader(title: context.tr('Rewards'), subtitle: context.trf('{n} XP available', {'n': xp})),
+        KaalSubHeader(title: context.tr('Rewards'), subtitle: context.trf('{n} coins to spend', {'n': xp})),
         Expanded(
           child: offers.when(
             loading: () => const Center(child: _Spinner()),
@@ -157,7 +157,7 @@ class _OfferCard extends StatelessWidget {
           const SizedBox(width: 8),
           offer.isAffiliate
               ? KaalPill(label: context.tr('Partner deal'), color: t.colors.successFg)
-              : KaalPill(label: context.trf('{n} XP', {'n': offer.rpCost}),
+              : KaalPill(label: context.trf('{n} coins', {'n': offer.rpCost}),
                   color: affordable ? t.colors.accent : t.colors.ink3),
         ]),
       ),
@@ -185,7 +185,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     'offer_unavailable': 'This reward has ended.',
     'already_redeemed': 'You already redeemed this reward.',
     'insufficient_rp': 'Not enough reward points yet.',
-    'insufficient_xp': 'Not enough XP yet.',
+    'insufficient_xp': 'Not enough coins yet.',
     'pro_required': 'Claiming goods needs the Pro plan.',
     'sold_out': 'This reward is sold out.',
     'region_unavailable': "This reward isn't available in your region.",
@@ -278,7 +278,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
             }[o.fundingSource] ?? 'Funded by the merchant'), style: t.type.label.copyWith(color: t.colors.ink3)),
             const SizedBox(height: 12),
             if (!o.isAffiliate)
-              Row(children: [KaalPill(label: context.trf('{n} XP', {'n': o.rpCost}), color: c)]),
+              Row(children: [KaalPill(label: context.trf('{n} coins', {'n': o.rpCost}), color: c)]),
             const SizedBox(height: 16),
             if (_code != null) ...[
               Text(context.tr('Your code'), style: t.type.label.copyWith(color: t.colors.ink3)),
@@ -375,7 +375,7 @@ class _HistoryRow extends StatelessWidget {
   static String explain(BuildContext context, RpEntry e) {
     final d = e.details;
     if (e.reason == 'challenge') {
-      return context.trf('{units} qualifying days in the period starting {start} reached the {tier} XP tier. '
+      return context.trf('{units} qualifying days in the period starting {start} reached the {tier}-coin tier. '
           'Only the highest tier is paid, so this row is the difference from what the period already paid.',
           {'units': d['units'] ?? '?', 'start': d['period_start'] ?? '?', 'tier': d['tier'] ?? '?'});
     }
@@ -408,7 +408,7 @@ class _HistoryRow extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(label(context, e), style: t.type.section.copyWith(color: t.colors.ink)),
               const SizedBox(height: 4),
-              Text('${e.delta > 0 ? '+' : '−'}${e.delta.abs()} XP · '
+              Text('${e.delta > 0 ? '+' : '−'}${context.trf('{n} coins', {'n': e.delta.abs()})} · '
                   '${MaterialLocalizations.of(context).formatMediumDate(e.at)}',
                   style: t.type.bodyMedium.copyWith(color: t.colors.ink2)),
               const SizedBox(height: 10),
@@ -448,7 +448,7 @@ class _HistoryRow extends StatelessWidget {
           Text(MaterialLocalizations.of(context).formatShortMonthDay(e.at),
               style: t.type.label.copyWith(color: t.colors.ink3)),
           const SizedBox(width: 12),
-          Text('${earned ? '+' : '−'}${e.delta.abs()} XP',
+          Text('${earned ? '+' : '−'}${context.trf('{n} coins', {'n': e.delta.abs()})}',
               style: t.type.bodyMedium.copyWith(
                   color: earned ? t.colors.successFg : t.colors.ink2)),
         ]),
@@ -504,12 +504,12 @@ class _HowItWorks extends StatelessWidget {
           ]),
         );
     return CardSection(title: context.tr('HOW IT WORKS'), children: [
-      step(1, 'Earn XP',
-          'Every finished task, habit check-in, focus minute and completed goal earns XP.'),
+      step(1, 'Earn coins',
+          'Every finished task, habit check-in, focus minute and completed goal earns coins.'),
       step(2, 'Track it',
-          'Your XP shows at the top of this screen. It also sets your level.'),
+          'Your coin balance shows at the top of this screen. Every coin you earn also counts toward your level.'),
       step(3, 'Spend it',
-          'With the Pro plan, swap XP for goods from partners. Spending XP lowers your level. XP is never cash.'),
+          'With the Pro plan, swap coins for goods from partners. Spending coins never lowers your level. Coins are never cash.'),
       const SizedBox(height: 12),
       GestureDetector(
         onTap: () => context.push(KaalRoutes.rewardRules),

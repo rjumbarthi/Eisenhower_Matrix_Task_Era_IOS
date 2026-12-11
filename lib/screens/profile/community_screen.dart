@@ -36,7 +36,7 @@ class CommunityScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
             ],
-            Text(context.tr('Posts show a pseudonym, the challenge or reward and its XP. '
+            Text(context.tr('Posts show a pseudonym, the challenge or reward and its coins. '
                 'Never your tasks, habits, notes, email or location. All activity is self-reported.'),
                 style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35)),
             const SizedBox(height: 12),
@@ -80,14 +80,14 @@ class CommunityScreen extends ConsumerWidget {
   }
 }
 
-/// Headline for a post, e.g. "Weekly fitness · 4 days · 15 XP".
+/// Headline for a post, e.g. "Weekly fitness · 4 days · 15 coins".
 String postHeadline(BuildContext context, CommunityPost p) {
   if (p.kind == 'challenge') {
     final title = kChallenges.any((c) => c.id == p.challenge)
         ? context.tr(challengeById(p.challenge!).title) : (p.challenge ?? '');
-    return '$title · ${context.trf('{n} days', {'n': p.units ?? 0})} · ${context.trf('{n} XP', {'n': p.rpEarned ?? 0})}';
+    return '$title · ${context.trf('{n} days', {'n': p.units ?? 0})} · ${context.trf('{n} coins', {'n': p.rpEarned ?? 0})}';
   }
-  return '${p.offerTitle ?? ''} · ${context.trf('{n} XP', {'n': p.rpCost ?? 0})}';
+  return '${p.offerTitle ?? ''} · ${context.trf('{n} coins', {'n': p.rpCost ?? 0})}';
 }
 
 /// Claim status shown honestly: only merchant-confirmed states say more than
@@ -369,7 +369,7 @@ class _ShareToCommunityButtonState extends State<ShareToCommunityButton> {
         onTap: _busy || _shared ? null : _go,
       ),
       const SizedBox(height: 4),
-      Text(context.tr('Shows your pseudonym, this reward or challenge and its XP. You can hide it later.'),
+      Text(context.tr('Shows your pseudonym, this reward or challenge and its coins. You can hide it later.'),
           style: t.type.label.copyWith(color: t.colors.ink3)),
       if (_error != null) ...[
         const SizedBox(height: 4),

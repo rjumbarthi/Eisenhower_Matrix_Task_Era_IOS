@@ -1254,7 +1254,7 @@ class _LevelCard extends ConsumerWidget {
       onTap: () => context.go(KaalRoutes.progress),
       child: _ProgressStrip(
         label: context.trf('Level {n}', {'n': p.level}),
-        center: context.trf('{n} XP to level {l}', {'n': p.toNextLevel, 'l': p.level + 1}),
+        center: context.trf('{n} coins to level {l}', {'n': p.toNextLevel, 'l': p.level + 1}),
         pct: p.levelPct,
       ),
     );

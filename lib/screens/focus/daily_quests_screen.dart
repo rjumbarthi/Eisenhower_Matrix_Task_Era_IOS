@@ -142,7 +142,7 @@ class _DailyProgress extends StatelessWidget {
                   style: TextStyle(fontFamily: t.fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
                       letterSpacing: 0.4, color: t.colors.ink3, height: 1)),
               const SizedBox(height: 6),
-              Text(context.trf('{n} XP available today', {'n': xp}),
+              Text(context.trf('{n} coins available today', {'n': xp}),
                   style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
             ],
           ),
@@ -186,9 +186,9 @@ class _ChallengesCard extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               [
-                if (p.reached != null) context.trf('{n} XP earned', {'n': p.reached!.points}),
+                if (p.reached != null) context.trf('{n} coins earned', {'n': p.reached!.points}),
                 if (p.next != null)
-                  context.trf('{n} more for {rp} XP', {'n': p.next!.threshold - p.count, 'rp': p.next!.points})
+                  context.trf('{n} more for {rp} coins', {'n': p.next!.threshold - p.count, 'rp': p.next!.points})
                 else
                   context.tr('Top tier reached'),
               ].join(' · '),
@@ -257,7 +257,7 @@ class _Pills extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        KaalPill(label: context.trf('+{n} XP', {'n': quest.xp}), color: colors.accent),
+        KaalPill(label: context.trf('+{n} coins', {'n': quest.xp}), color: colors.accent),
         const SizedBox(height: 4),
         KaalPill(label: context.trf('{n} min', {'n': quest.minutes}), color: colors.ink3),
       ],
@@ -367,7 +367,7 @@ class _QuestDetail extends StatelessWidget {
         Text(context.tr(_why(quest.kind)), style: t.type.label.copyWith(color: t.colors.ink3)),
         const SizedBox(height: 12),
         Row(children: [
-          KaalPill(label: context.trf('+{n} XP', {'n': quest.xp}), color: t.colors.accent),
+          KaalPill(label: context.trf('+{n} coins', {'n': quest.xp}), color: t.colors.accent),
           const SizedBox(width: 6),
           KaalPill(label: context.trf('{n} min', {'n': quest.minutes}), color: t.colors.ink3),
           const SizedBox(width: 6),
