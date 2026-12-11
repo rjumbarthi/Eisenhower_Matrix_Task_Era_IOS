@@ -83,6 +83,7 @@ Critical path: **B0 → B1 → B2 → B3** delivers visible value without mercha
 | Community on | **2026-12-11** by owner request. `026_blocked_words_extend.sql` extends the English pseudonym filter. Other languages still need lists. |
 | Theme-aware menus | **2026-12-11.** Habit long-press menu and the two inbox sheets now use `KaalSheetSurface` + `colors.surf` (were fixed dark). Unused `KaalLongPressMenu` widget deleted. |
 | C1 one currency: Coins | **Applied 2026-12-11; tests passed.** Owner decision: one currency named Coins (`architecture/rpg-scoring-design.md`). `027_lifetime_coins.sql`: `user_xp.lifetime_xp` (every ledger row except `redeem`/`shop`, kept by trigger `xp_lifetime`; backfilled) sets the level, `total_xp` stays the spendable balance, so spending never lowers the level. App: level/skills from lifetime, store from balance; every "XP" label is now Coins in 11 languages. Test: `supabase/tests/027_lifetime_coins_test.sql`. |
+| C2 scoring gaps closed | **Applied 2026-12-11; tests passed.** `028_sync_window_goal_cap.sql`: habit check-ins pay only when the server first sees them within [log day − 1 h, + 2 days] (`first_seen_at`, as 017); a goal pays only if first seen ≥ 24 h earlier, at most one a day (`goal_complete` daily_cap 100). Rules screen says so in 11 languages. Test: `supabase/tests/028_sync_window_goal_cap_test.sql`. |
 
 Known limits: task day buckets use UTC; a task undone after being awarded keeps the RP; `kChallenges` is a static mirror of `rp_rules`.
 

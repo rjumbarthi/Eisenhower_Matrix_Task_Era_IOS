@@ -44,6 +44,7 @@ class RewardRulesScreen extends StatelessWidget {
                 row(context.tr('Focus minute (max 60 per session)'), context.tr('1 coin')),
                 row(context.tr('Goal completed'), context.trf('{n} coins', {'n': 100})),
                 line(context.tr('Daily limits: 150 coins from habits, 200 from tasks, 240 from focus.')),
+                line(context.tr('One goal pays a day, once it is at least a day old. Habit check-ins pay only if they sync within 2 days.')),
               ]),
               const SizedBox(height: 10),
               CardSection(title: context.tr('BONUS COINS — WEEKLY CHALLENGES'), children: [

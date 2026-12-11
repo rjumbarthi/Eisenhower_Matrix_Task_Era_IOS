@@ -93,3 +93,9 @@ Findings:
 2. **[I] Capped sources allow up to 590 XP a day** (≈ 4,100 a week) for anyone scripting syncs. Price real goods against that ceiling, not typical use: the owner sets the XP value of goods so that a month of maximum farming costs less than one Pro month earns.
 3. **[R] Optional hardening, cheap:** reuse the challenge gates for XP — task XP only when done ≥1 h after creation, habit XP only within the 2-day sync window. Both are one condition in `private.xp_evaluate`.
 4. Existing limits that still hold: Pro only (024), account ≥7 days, one claim per offer per account, row-locked balance.
+
+
+## 028 gaps G5/G6 closed (2026-12-11)
+
+- G5: habit check-ins outside [log day − 1 h, + 2 days] of server first-seen time pay 0 Coins.
+- G6: goals pay only when first seen ≥ 24 h earlier; `goal_complete` daily_cap is now 100 (one goal a day). The 590 Coins/day farm ceiling from the cap review drops to about 530.

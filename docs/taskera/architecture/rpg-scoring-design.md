@@ -1,6 +1,6 @@
 # TaskEra RPG Scoring & Coin Economy — Design
 
-Date: 2026-12-11 · Status: **approved 2026-12-11. C1 (lifetime Coins + rename) applied; C2–C10 not started.**
+Date: 2026-12-11 · Status: **approved 2026-12-11. C1 (lifetime Coins + rename) and C2 (sync window, goal cap) applied; C3–C10 not started.**
 Labels: **[V]** verified in repo or live DB · **[I]** inference · **[R]** recommendation · **[U]** unknown · **[EXP]** experimental TaskEra value — tunable, *not* a verified Lovelace value. No Lovelace branding, art, formulas or implementation are used; only generic RPG mechanics.
 
 ## Owner decision (2026-12-11): one currency — **Coins**
