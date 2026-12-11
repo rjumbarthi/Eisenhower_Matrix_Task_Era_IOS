@@ -99,3 +99,10 @@ Findings:
 
 - G5: habit check-ins outside [log day − 1 h, + 2 days] of server first-seen time pay 0 Coins.
 - G6: goals pay only when first seen ≥ 24 h earlier; `goal_complete` daily_cap is now 100 (one goal a day). The 590 Coins/day farm ceiling from the cap review drops to about 530.
+
+## Plans and an unverified-purchase hole closed (2026-12-12)
+
+- Found: the LIVE `validate-purchase` (v11) predated the repo. With `GOOGLE_PLAY_SERVICE_ACCOUNT` unset it granted Pro to any signed-in caller that posted `platform: android` with any token — unverified. No Play rows existed (all 3 entitlements are App Store), so it was never used.
+- Fixed by deploying the repo version: missing store secrets now return 503 and touch nothing; one purchase holds Pro on one account (transfer); debug text no longer stored.
+- Consequence: Android purchases cannot grant anything until the owner adds the `GOOGLE_PLAY_SERVICE_ACCOUNT` secret (Play Console service account with androidpublisher access).
+- Basic (030): the plan comes from the store-verified product id, never the client's claim; Apple matches by any product when the client sends none, so the verified `productId` is what counts.

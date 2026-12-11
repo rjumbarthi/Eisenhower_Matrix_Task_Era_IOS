@@ -23,7 +23,7 @@ async function callerHasPro(req: Request): Promise<boolean> {
   if (!user) return false; // anon key / expired session
   const { data } = await sb
     .from("pro_entitlements")
-    .select("is_pro,status,current_period_end")
+    .select("is_pro,plan,status,current_period_end")
     .eq("user_id", user.id)
     .maybeSingle();
   return grantsPro(data);

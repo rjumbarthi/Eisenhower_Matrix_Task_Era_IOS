@@ -30,14 +30,19 @@ class ProEntitlement {
     required this.status,
     required this.currentPeriodEnd,
     required this.willRenew,
+    this.plan = 'pro',
   });
 
   const ProEntitlement.none()
       : status = ProStatus.none,
         currentPeriodEnd = null,
-        willRenew = false;
+        willRenew = false,
+        plan = 'pro';
 
   final ProStatus status;
+  /// 'basic' (no ads) or 'pro' (everything) — migration 030. Caches written
+  /// before 030 have no plan; every purchase then was Pro.
+  final String plan;
   final DateTime? currentPeriodEnd;
   final bool willRenew;
 
@@ -60,6 +65,7 @@ class ProEntitlement {
         'status': status.name,
         'currentPeriodEnd': currentPeriodEnd?.toIso8601String(),
         'willRenew': willRenew,
+        'plan': plan,
       };
 
   factory ProEntitlement.fromJson(Map<String, dynamic> j) => ProEntitlement(
@@ -68,6 +74,7 @@ class ProEntitlement {
             ? DateTime.tryParse(j['currentPeriodEnd'] as String)
             : null,
         willRenew: j['willRenew'] as bool? ?? false,
+        plan: j['plan'] as String? ?? 'pro',
       );
 
   factory ProEntitlement.fromRow(Map<String, dynamic> row) => ProEntitlement(
@@ -78,6 +85,7 @@ class ProEntitlement {
             ? DateTime.tryParse(row['current_period_end'] as String)
             : null,
         willRenew: row['will_renew'] as bool? ?? false,
+        plan: row['plan'] as String? ?? 'pro',
       );
 }
 
@@ -89,15 +97,22 @@ const _kEntitlementPrefsKey = 'kaal.proEntitlement';
 /// launches. This never grants Pro merely because a purchase transaction
 /// once occurred — expiry is checked on every read.
 final isProProvider = Provider<bool>((ref) {
-  final prefs = ref.watch(sharedPreferencesProvider);
-  final raw = prefs.getString(_kEntitlementPrefsKey);
-  if (raw == null) return false;
-  try {
-    return ProEntitlement.fromJson(jsonDecode(raw) as Map<String, dynamic>).isActive;
-  } catch (_) {
-    return false;
-  }
+  final e = _cachedEntitlement(ref);
+  return e != null && e.isActive && e.plan == 'pro';
 });
+
+/// Any active paid plan (Basic or Pro): no ads. Free users see ads.
+final isAdFreeProvider = Provider<bool>((ref) => _cachedEntitlement(ref)?.isActive ?? false);
+
+ProEntitlement? _cachedEntitlement(Ref ref) {
+  final raw = ref.watch(sharedPreferencesProvider).getString(_kEntitlementPrefsKey);
+  if (raw == null) return null;
+  try {
+    return ProEntitlement.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  } catch (_) {
+    return null;
+  }
+}
 
 /// Whether AI features/recommendations are unlocked: Pro OR a connected own key
 /// (OpenAI/Claude, which pays for itself). Free users with no key get an upgrade
@@ -138,6 +153,7 @@ Future<void> refreshProEntitlement(WidgetRef ref) => _refreshProEntitlement(
       prefs: ref.read(sharedPreferencesProvider),
       onDone: () {
         ref.invalidate(isProProvider);
+        ref.invalidate(isAdFreeProvider);
         ref.invalidate(aiUnlockedProvider);
       },
     );
@@ -146,6 +162,7 @@ Future<void> refreshProEntitlementFromRef(Ref ref) => _refreshProEntitlement(
       prefs: ref.read(sharedPreferencesProvider),
       onDone: () {
         ref.invalidate(isProProvider);
+        ref.invalidate(isAdFreeProvider);
         ref.invalidate(aiUnlockedProvider);
       },
     );
@@ -166,7 +183,7 @@ Future<void> _refreshProEntitlement({
   try {
     final row = await Supabase.instance.client
         .from('pro_entitlements')
-        .select('is_pro, status, current_period_end, will_renew')
+        .select('is_pro, plan, status, current_period_end, will_renew')
         .eq('user_id', uid)
         .maybeSingle();
     final entitlement = row == null ? const ProEntitlement.none() : ProEntitlement.fromRow(row);

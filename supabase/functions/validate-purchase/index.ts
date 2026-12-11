@@ -49,12 +49,23 @@ interface Entitlement {
   currentPeriodEnd: string | null;
   willRenew: boolean;
   txnId?: string;        // store-side id that identifies this purchase
+  productId?: string;    // product id the STORE verified (never the client's claim)
   configError?: boolean; // our secrets are missing — don't touch the DB
   debug?: string;        // logged server-side only, never stored or returned
 }
 
 const EXPIRED: Entitlement = { valid: false, status: "expired", currentPeriodEnd: null, willRenew: false };
 const CONFIG_ERROR: Entitlement = { ...EXPIRED, configError: true };
+
+// Plan from the store-verified product id (migration 030). Only the four Pro
+// products grant Pro; any other valid subscription of this app is Basic.
+const PRO_PRODUCTS = new Set([
+  "kaal_pro_monthly", "kaal_pro_annual",
+  "com.port443.kaal.pro.monthly", "com.port443.kaal.pro.annual",
+]);
+export function planFor(productId: string | undefined): "pro" | "basic" {
+  return productId && PRO_PRODUCTS.has(productId) ? "pro" : "basic";
+}
 
 function b64url(s: string): string {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -161,15 +172,16 @@ async function verifyApple(transactionJws: string, productId: string, bundleId?:
     const willRenew = latestRenewal?.autoRenewStatus === 1;
     const currentPeriodEnd = expiresMs ? new Date(expiresMs).toISOString() : null;
     const txnId = String(latestTxn.originalTransactionId ?? originalTransactionId);
+    const verified = latestTxn.productId ? String(latestTxn.productId) : undefined;
 
     // Apple subscription status: 1 active, 2 expired, 3 billing retry, 4 billing grace period, 5 revoked.
     switch (latestTxn.status) {
-      case 1: return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew, txnId };
-      case 3: return { valid: true, status: "billing_retry", currentPeriodEnd, willRenew, txnId };
-      case 4: return { valid: true, status: "grace_period", currentPeriodEnd, willRenew, txnId };
-      case 5: return { valid: false, status: "revoked", currentPeriodEnd, willRenew: false, txnId };
+      case 1: return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew, txnId, productId: verified };
+      case 3: return { valid: true, status: "billing_retry", currentPeriodEnd, willRenew, txnId, productId: verified };
+      case 4: return { valid: true, status: "grace_period", currentPeriodEnd, willRenew, txnId, productId: verified };
+      case 5: return { valid: false, status: "revoked", currentPeriodEnd, willRenew: false, txnId, productId: verified };
       case 2:
-      default: return { valid: false, status: "expired", currentPeriodEnd, willRenew, txnId };
+      default: return { valid: false, status: "expired", currentPeriodEnd, willRenew, txnId, productId: verified };
     }
   } catch (e) {
     console.error("[validate-purchase] Apple verify threw", e);
@@ -230,11 +242,12 @@ async function verifyAndroid(productId: string, token: string, packageOverride?:
     const willRenew = sub.autoRenewing === true;
     // A renewal keeps its token; an upgrade/re-subscribe links back to the old one.
     const txnId = String(sub.linkedPurchaseToken ?? token);
+    // Google checked the token against this product id (it is in the URL).
     if (sub.paymentState === 0) {
-      return { valid: false, status: "billing_retry", currentPeriodEnd, willRenew, txnId };
+      return { valid: false, status: "billing_retry", currentPeriodEnd, willRenew, txnId, productId };
     }
-    if (expired) return { valid: false, status: "expired", currentPeriodEnd, willRenew, txnId };
-    return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew, txnId };
+    if (expired) return { valid: false, status: "expired", currentPeriodEnd, willRenew, txnId, productId };
+    return { valid: true, status: willRenew ? "active" : "cancelled", currentPeriodEnd, willRenew, txnId, productId };
   } catch (e) {
     console.error("[validate-purchase] Android verify failed", e);
     return EXPIRED;
@@ -307,6 +320,7 @@ Deno.serve(async (req) => {
       {
         user_id: userId,
         is_pro: entitlement.valid,
+        plan: planFor(entitlement.productId),
         status: entitlement.status,
         current_period_end: entitlement.currentPeriodEnd,
         will_renew: entitlement.willRenew,
@@ -324,6 +338,7 @@ Deno.serve(async (req) => {
 
     return new Response(JSON.stringify({
       is_pro: entitlement.valid,
+      plan: planFor(entitlement.productId),
       status: entitlement.status,
       current_period_end: entitlement.currentPeriodEnd,
     }), {

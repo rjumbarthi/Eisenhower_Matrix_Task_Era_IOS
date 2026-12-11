@@ -91,6 +91,7 @@ Deno.serve(async (req) => {
     {
       user_id: userId,
       is_pro: grant,
+      plan: "pro", // Razorpay sells Pro only (migration 030)
       status: grant ? "active" : "revoked",
       will_renew: grant,
       provider: "razorpay",
