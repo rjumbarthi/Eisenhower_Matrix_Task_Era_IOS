@@ -209,7 +209,7 @@ String newIdempotencyKey() {
 /// Server error codes raised by `redeem_offer` (migration 014).
 const kRedeemErrors = {
   'rewards_disabled', 'account_too_new', 'offer_unavailable',
-  'already_redeemed', 'insufficient_rp', 'sold_out',
+  'already_redeemed', 'insufficient_rp', 'insufficient_xp', 'sold_out', // 023: store is paid in XP
   'region_unavailable', 'not_eligible', // migration 018
   'rate_limited', // migration 019 (open_affiliate_offer)
 };

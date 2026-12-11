@@ -33,7 +33,8 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final rp = ref.watch(rpBalanceProvider).value ?? 0;
+    // The store is paid in XP (migration 023); spending lowers the level.
+    final xp = ref.watch(totalXpProvider).value ?? 0;
     final offers = ref.watch(offersProvider);
     final cats = ref.watch(offerCategoriesProvider).valueOrNull ?? const {};
     final habitCats = ref.watch(myHabitCategoriesProvider);
@@ -43,7 +44,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KaalSubHeader(title: context.tr('Rewards'), subtitle: context.trf('{n} RP available', {'n': rp})),
+        KaalSubHeader(title: context.tr('Rewards'), subtitle: context.trf('{n} XP available', {'n': xp})),
         Expanded(
           child: offers.when(
             loading: () => const Center(child: _Spinner()),
@@ -51,7 +52,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
             data: (list) {
               final present = {for (final o in list) o.category}.toList();
               final shown = [for (final o in list) if (_category == null || o.category == _category) o];
-              final forYou = offersForHabits(list, cats, habitCats, rp);
+              final forYou = offersForHabits(list, cats, habitCats, xp);
               String catLabel(String id) => context.tr(cats[id]?.$1 ?? (id == 'other' ? 'Other' : id));
               return ListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
@@ -61,7 +62,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                   if (forYou.isNotEmpty && _category == null) ...[
                     _Caps(context.tr('FOR YOUR HABITS')),
                     for (final o in forYou) ...[
-                      _OfferCard(offer: o, affordable: rp >= o.rpCost, onTap: () => _open(context, o)),
+                      _OfferCard(offer: o, affordable: xp >= o.rpCost, onTap: () => _open(context, o)),
                       const SizedBox(height: 8),
                     ],
                     const SizedBox(height: 4),
@@ -79,7 +80,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     const SizedBox(height: 10),
                   ],
                   for (final o in shown) ...[
-                    _OfferCard(offer: o, affordable: rp >= o.rpCost, onTap: () => _open(context, o)),
+                    _OfferCard(offer: o, affordable: xp >= o.rpCost, onTap: () => _open(context, o)),
                     const SizedBox(height: 8),
                   ],
                   if (mine.isNotEmpty) ...[
@@ -155,7 +156,7 @@ class _OfferCard extends StatelessWidget {
           const SizedBox(width: 8),
           offer.isAffiliate
               ? KaalPill(label: context.tr('Partner deal'), color: t.colors.successFg)
-              : KaalPill(label: context.trf('{n} RP', {'n': offer.rpCost}),
+              : KaalPill(label: context.trf('{n} XP', {'n': offer.rpCost}),
                   color: affordable ? t.colors.accent : t.colors.ink3),
         ]),
       ),
@@ -183,6 +184,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     'offer_unavailable': 'This reward has ended.',
     'already_redeemed': 'You already redeemed this reward.',
     'insufficient_rp': 'Not enough reward points yet.',
+    'insufficient_xp': 'Not enough XP yet.',
     'sold_out': 'This reward is sold out.',
     'region_unavailable': "This reward isn't available in your region.",
     'not_eligible': 'Complete the challenge this reward needs first.',
@@ -274,7 +276,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
             }[o.fundingSource] ?? 'Funded by the merchant'), style: t.type.label.copyWith(color: t.colors.ink3)),
             const SizedBox(height: 12),
             if (!o.isAffiliate)
-              Row(children: [KaalPill(label: context.trf('{n} RP', {'n': o.rpCost}), color: c)]),
+              Row(children: [KaalPill(label: context.trf('{n} XP', {'n': o.rpCost}), color: c)]),
             const SizedBox(height: 16),
             if (_code != null) ...[
               Text(context.tr('Your code'), style: t.type.label.copyWith(color: t.colors.ink3)),
@@ -496,13 +498,12 @@ class _HowItWorks extends StatelessWidget {
           ]),
         );
     return CardSection(title: context.tr('HOW IT WORKS'), children: [
-      step(1, 'Earn points',
-          'Complete weekly challenges: work out on 3 or more days, or finish important tasks. Up to {n} points a week, plus a monthly bonus.',
-          {'n': kMaxWeeklyRp}),
-      step(2, 'Track them',
-          "Your points show at the top of this screen. This week's progress is in Daily quests."),
-      step(3, 'Spend them',
-          'Swap points for discounts and products from partners. Points are never cash.'),
+      step(1, 'Earn XP',
+          'Every finished task, habit check-in, focus minute and completed goal earns XP.'),
+      step(2, 'Track it',
+          'Your XP shows at the top of this screen. It also sets your level.'),
+      step(3, 'Spend it',
+          'Swap XP for goods from partners. Spending XP lowers your level. XP is never cash.'),
       const SizedBox(height: 12),
       GestureDetector(
         onTap: () => context.push(KaalRoutes.rewardRules),

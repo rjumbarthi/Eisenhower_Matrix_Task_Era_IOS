@@ -53,12 +53,6 @@ class ProgressScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               _RewardPoints(p: p, streak: streak, rewardsOn: rewardsOn),
               const SizedBox(height: 12),
-              LinkRow(
-                icon: Icons.emoji_events_outlined,
-                label: context.tr('Achievements'),
-                onTap: () => context.go(KaalRoutes.habitsAchievements),
-              ),
-              const SizedBox(height: 12),
               _Frames(level: p.level),
             ],
           ),

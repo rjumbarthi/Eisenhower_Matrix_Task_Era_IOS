@@ -64,11 +64,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       children: [
         _HeroCard(colors: colors, onTap: () => context.push(KaalRoutes.profileEdit)),
         _PersonaCard(colors: colors), // self-spaces / hides when no onboarding data
+        const _RewardsLink(), // Rewards (when on) + Achievements, top-level on Profile
         SizedBox(height: 8),
         _StreakBanner(colors: colors),
         SizedBox(height: 16),
         _ProgressionCard(colors: colors), // self-spaces
-        const _RewardsLink(), // self-spaces / hides when rewards are off
         _ReviewAchievementsStats(colors: colors),
         SizedBox(height: 16),
         _LifetimeStatsCard(colors: colors),
@@ -1226,7 +1226,7 @@ class _ProgressionCard extends ConsumerWidget {
   }
 }
 
-// ── Rewards store entry (signed in + `rewards` flag on) ───────────────────────
+// ── Top-level links: Rewards store (signed in + `rewards` flag) + Achievements ─
 
 class _RewardsLink extends ConsumerWidget {
   const _RewardsLink();
@@ -1234,14 +1234,23 @@ class _RewardsLink extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final on = ref.watch(progressionProvider).synced && ref.watch(featureEnabledProvider('rewards'));
-    if (!on) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: LinkRow(
-        icon: Icons.card_giftcard_rounded,
-        label: context.tr('Rewards'),
-        onTap: () => context.push(KaalRoutes.rewards),
-      ),
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (on) ...[
+          LinkRow(
+            icon: Icons.card_giftcard_rounded,
+            label: context.tr('Rewards'),
+            onTap: () => context.push(KaalRoutes.rewards),
+          ),
+          const SizedBox(height: 8),
+        ],
+        LinkRow(
+          icon: Icons.emoji_events_outlined,
+          label: context.tr('Achievements'),
+          onTap: () => context.push(KaalRoutes.habitsAchievements),
+        ),
+      ]),
     );
   }
 }

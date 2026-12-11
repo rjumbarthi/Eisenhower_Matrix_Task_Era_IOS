@@ -87,7 +87,7 @@ String postHeadline(BuildContext context, CommunityPost p) {
         ? context.tr(challengeById(p.challenge!).title) : (p.challenge ?? '');
     return '$title · ${context.trf('{n} days', {'n': p.units ?? 0})} · ${context.trf('{n} RP', {'n': p.rpEarned ?? 0})}';
   }
-  return '${p.offerTitle ?? ''} · ${context.trf('{n} RP', {'n': p.rpCost ?? 0})}';
+  return '${p.offerTitle ?? ''} · ${context.trf('{n} XP', {'n': p.rpCost ?? 0})}';
 }
 
 /// Claim status shown honestly: only merchant-confirmed states say more than

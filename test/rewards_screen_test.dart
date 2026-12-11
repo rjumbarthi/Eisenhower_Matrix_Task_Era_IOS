@@ -34,7 +34,7 @@ Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
       rpHistoryProvider.overrideWith((_) async => history),
       offerCategoriesProvider.overrideWith((_) async => cats),
       myHabitCategoriesProvider.overrideWithValue(habitCats),
-      rpBalanceProvider.overrideWith((_) => Stream.value(rp)),
+      totalXpProvider.overrideWith((_) => Stream.value(rp)),
     ],
     child: MaterialApp(
       builder: (_, child) => AppL10n(
@@ -66,9 +66,9 @@ void main() {
   testWidgets('offers, balance and own codes', (t) async {
     await pump(t, offers: AsyncData([offer]), rp: 450,
         mine: [Redemption(offerTitle: 'Old deal', code: 'ABC-123', rpCost: 100, at: DateTime(2026))]);
-    expect(find.text('450 RP available'), findsOneWidget);
+    expect(find.text('450 XP available'), findsOneWidget);
     expect(find.text('Running shoes'), findsOneWidget);
-    expect(find.text('300 RP'), findsOneWidget);
+    expect(find.text('300 XP'), findsOneWidget);
     expect(find.text('ABC-123'), findsOneWidget);
   });
 
@@ -151,7 +151,7 @@ void main() {
   testWidgets('first-timers see how it works; it goes away after a redemption', (t) async {
     await pump(t, offers: const AsyncData([]));
     expect(find.text('HOW IT WORKS'), findsOneWidget);
-    expect(find.textContaining('Points are never cash.'), findsOneWidget);
+    expect(find.textContaining('XP is never cash.'), findsOneWidget);
   });
 
   testWidgets('no explainer once something was redeemed', (t) async {

@@ -35,8 +35,8 @@ final rpBalanceProvider = StreamProvider<int>((ref) {
 });
 
 /// Life skills, in display order. Keys match the `user_skill_xp` view
-/// (migration 013), which splits the XP ledger by rule — skills always sum
-/// to total XP.
+/// (migration 013), which splits the XP ledger by rule. Skills show XP earned;
+/// store spends (migration 023) lower only the total, so they can sum above it.
 const kSkills = ['planning', 'execution', 'consistency', 'focus', 'achievement'];
 
 /// XP per skill. Views have no realtime, so refetch whenever total XP moves.
