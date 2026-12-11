@@ -50,7 +50,7 @@ The full first-run flow is: **Quote Splash → Sign In → (new user) Sign Up �
 | `KaalRoutes.quote` | `/quote` | `screens/onboarding/quote_splash_screen.dart` | Initial route; auto-advances to signin |
 | `KaalRoutes.signin` | `/signin` | `screens/onboarding/signin_screen.dart` | Password mode default; OTP toggle |
 | `KaalRoutes.signup` | `/signup` | `screens/onboarding/signup_screen.dart` | Flutter-only, no prototype PNG |
-| `KaalRoutes.onboard` | `/onboard` | `screens/onboarding/onboard_screen.dart` | 6-step flow (step 0–5) |
+| `KaalRoutes.onboard` | `/onboard` | `screens/onboarding/onboard_screen.dart` | One page: Make it yours + persona + first task |
 
 ### SigninScreen (`lib/screens/onboarding/signin_screen.dart`)
 - Two modes toggled by `bool _otpMode`: **password mode** (Email + Password fields, "Sign in" + "Sign in with email OTP" side-by-side) and **OTP mode** (Email + OTP field, full-width "Sign in with email OTP" button).
@@ -62,29 +62,22 @@ The full first-run flow is: **Quote Splash → Sign In → (new user) Sign Up �
 ### SignupScreen (`lib/screens/onboarding/signup_screen.dart`)
 - Mirrors SigninScreen layout exactly (same wallpaper, SafeArea, padding `fromLTRB(18,22,18,24)`, same private widget set: `_Flbl`, `_FinputField`, `_SocialBtn`).
 - Two modes: **password mode** (Email + Password + Confirm Password, "Create Account" acc fill + "Sign up with email OTP" outline side-by-side, "Have an account? Sign in" right link) and **OTP mode** (Email + OTP, "Resend OTP" left link, full-width "Verify & Create Account" button).
-- On successful account creation (any method): routes to `KaalRoutes.onboard` (starts onboarding at step 0 = age gate).
+- On successful account creation (any method): routes to `KaalRoutes.onboard` (the onboarding page).
 - Social buttons also route to `KaalRoutes.onboard`.
 - "← Back to sign in" and "Have an account? Sign in" both route to `KaalRoutes.signin`.
 - No bottom nav. No progress bar.
 
-### OnboardScreen (`lib/screens/onboarding/onboard_screen.dart`)
-- Single `StatefulWidget` with `int _step` (0–5). **No separate screen files per step.**
-- Step 0 = AgeGate, 1 = Who are you, 2 = Focus style, 3 = Peak hours, 4 = Goal, 5 = Upsell.
-- Step 5 completes onboarding → routes to `KaalRoutes.focus`.
-- **Progress bar:** 6 segments, height 4px, pinned at the **bottom** of screen (below `Expanded` content, above safe area). Active = `KaalColors.acc`, inactive = `Color(0x40FFFFFF)`.
-- **Blur overlay:** `BackdropFilter(sigmaX:8, sigmaY:8)` + `Color(0x33000000)` dark overlay applied to the `Expanded` content region only — not the progress bar strip. Cards inside use `Colors.transparent` background (not `colors.surf`), `colors.bdr` border only.
-- **No bottom nav** on any onboarding screen. `KaalBottomNav` only appears inside `AppShell` (i.e., once the user reaches `/focus` and sibling tabs).
-- Layout skeleton:
-  ```dart
-  Column(children: [
-    SizedBox(height: safeTop),          // status bar clearance
-    Expanded(child: ClipRect(child: BackdropFilter(...))),  // scrollable content
-    Padding(                             // progress bar strip
-      padding: EdgeInsets.fromLTRB(20, 12, 20, safeBottom + 14),
-      child: _ProgressBar(step: _step),
-    ),
-  ])
-  ```
+### OnboardScreen (`lib/screens/onboarding/onboard_screen.dart`) — updated 2026-12-11
+- **One scrolling page**, no steps and no progress bar. Sections in order: header → **Make it yours** → Who are you → Focus style → Peak hours → First task (+ quadrant) → consent line.
+- **Make it yours** (`_lookControls`) changes settings live through `kaalSettingsProvider`: theme, wallpaper (only when the resolved theme is Glass), Brightness, font (3 + 3 rows), text size, accent, colored/plain text. It reuses the Settings → Display widgets from `lib/widgets/appearance_controls.dart` (`VtRow`, `DimSliderRow`, `AccentSwatches`, `WallpaperPicker`), so both stay identical.
+- Pinned bottom `_ActionBar`: **Start** saves the persona answers + first task, **Skip** saves nothing. Both complete onboarding, then go to the paywall (`?from=onboard`) if signed in or local-only, else to sign-up.
+- **Blur overlay:** `BackdropFilter(sigmaX:8, sigmaY:8)` + `Color(0x33000000)` on the scrolling content only. Option cards are transparent with a `colors.bdr` border.
+- **No bottom nav** on any onboarding screen. `KaalBottomNav` only appears inside `AppShell`.
+
+### Display & themes — updated 2026-12-11
+- **Wallpaper is Glass-only.** `WallpaperBackground` paints a solid `colors.appBg` when the resolved theme is Dark or Light. System resolves to Glass on a dark OS and Light on a light OS.
+- **Brightness** (`KaalSettingsState.appBrightness`, 0..1, default 0) is in-app, not the device screen: `KaalThemeData.fromMode(brightness:)` lifts `appBg`, makes `surf*` slightly more opaque and (dark/glass) pulls `ink2–4` toward `ink`.
+- Settings → Display (now after Notifications) shows Wallpaper, Wallpaper dim, Glass opacity and Glass effect only on Glass.
 
 ## Build phases (do these in order)
 
@@ -135,7 +128,7 @@ Implemented in `lib/util/platform_layout.dart` (`isDesktop` / `isMobile` helpers
 │   │       ├── quote_splash_screen.dart
 │   │       ├── signin_screen.dart
 │   │       ├── signup_screen.dart   ← Flutter-only (no prototype PNG)
-│   │       └── onboard_screen.dart  ← 6-step flow (age gate + 5 steps)
+│   │       └── onboard_screen.dart  ← one page (look picker + persona + first task)
 │   ├── screens/                    ← Phase 5 (remaining)
 │   ├── data/                       ← Phase 6
 │   └── settings/                   ← Phase 7
@@ -217,7 +210,7 @@ Run the Flutter app on each platform next to `kaal-prototype.html` at 390×844 i
 - Treating per-screen HTML as ground truth for scrolled/expanded states — the PNG is ground truth for those.
 - **Giving form rows or section wrappers a grey/white background card** — form rows (labels + fields) must be transparent, sitting directly on the wallpaper. Only the input fields themselves (`colors.surf2` fill) and named glass cards (`colors.surf` + `colors.bdr` border) carry a background. Never wrap a form section in a `Container(color: colors.surf)` just to group it.
 - **Nesting cards inside cards with opaque backgrounds** — nested containers must use transparent or the correct token color from the PNG, not `colors.surf` or `Colors.white`. When in doubt, check the reference PNG: if you can see the wallpaper through it, the background must be translucent.
-- **Using grey (`colors.surf2`) as the background of any card, button, or interactive item** — this is banned. Every parent card/button/item must use a **wallpaper-color-centric tinted background**: the element's semantic/accent color at `0x12` opacity (≈7%) for background and `0x33` opacity for border. For elements with no semantic color use the **theme-aware** neutral tokens `colors.surf2` (fill) + `colors.bdr0` (border) — NOT the raw literals `Color(0x0DFFFFFF)` / `Color(0x1AFFFFFF)`, which are white-only and disappear on the light theme. (The tokens resolve to those white values on dark/glass and to black tints on light.) Exception: surfaces that are intentionally rendered on a fixed-dark background regardless of app theme — the long-press action sheet, the quote splash, and the home-widget mockups in `widget_preview_screen.dart` — keep the white literal `Color(0x1AFFFFFF)`. Canonical example: Focus screen `StatCard` (`bgColor: Color(0x120A84FF)`). This tint should eventually be driven by the active wallpaper dynamically.
+- **Using grey (`colors.surf2`) as the background of any card, button, or interactive item** — this is banned. Every parent card/button/item must use a **wallpaper-color-centric tinted background**: the element's semantic/accent color at `0x12` opacity (≈7%) for background and `0x33` opacity for border. For elements with no semantic color use the **theme-aware** neutral tokens `colors.surf2` (fill) + `colors.bdr0` (border) — NOT the raw literals `Color(0x0DFFFFFF)` / `Color(0x1AFFFFFF)`, which are white-only and disappear on the light theme. (The tokens resolve to those white values on dark/glass and to black tints on light.) Exception: surfaces that are intentionally rendered on a fixed-dark background regardless of app theme — the long-press action sheets (except the notes menu, which follows the theme since 2026-12-11), the quote splash, and the home-widget mockups in `widget_preview_screen.dart` — keep the white literal `Color(0x1AFFFFFF)`. Canonical example: Focus screen `StatCard` (`bgColor: Color(0x120A84FF)`). This tint should eventually be driven by the active wallpaper dynamically.
 - **Making children/nested items inside a card carry any background** — only the outermost parent card/button gets the tinted background. All children (sub-rows, inner buttons, nested items) must be `Colors.transparent`. One level of tint per card hierarchy.
 
 ## Cross-platform considerations

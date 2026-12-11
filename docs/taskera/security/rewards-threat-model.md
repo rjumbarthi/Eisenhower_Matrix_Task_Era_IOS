@@ -38,6 +38,8 @@ Timing key for gaps: **Before flag-on** = needed before `app_flags.rewards = tru
 4. T17 voucher expiry.
 5. Legal RP terms published, with an acknowledgement in the redeem sheet.
 6. Manual concurrency test: N parallel `redeem_offer` calls lead to exactly 1 success per user and offer.
+7. Remove the TestFlight test goods (`supabase/seed/test_goods.sql`, removal script at the top).
+8. Review XP daily caps now that XP buys goods (023).
 
 ---
 
@@ -64,3 +66,7 @@ Timing key for gaps: **Before flag-on** = needed before `app_flags.rewards = tru
 
 T12, T13, T22 and T31 controls are written in `supabase/migrations/019_security_controls.sql` with tests in `supabase/tests/019_security_controls_test.sql`. **Applied 2026-12-11** with fix `021_audit_cascade_fix.sql`; tests passed. Supabase 2FA (T12) is an account setting for the owner, not code.
 T26–T28 (community) are written in `supabase/migrations/020_community.sql` with tests in `supabase/tests/020_community_test.sql`. **Applied 2026-12-11**; tests passed; `community` flag off. The pseudonym word list is a short seed in `private.blocked_words`; extend it before the flag goes on. Since `022_pseudonym_word_match.sql` each word is matched as a `substring` (slurs, brand) or a whole `word` (ambiguous terms such as admin, dick, rape), so names like Grapefruit, Dickens and Badminton are allowed. To add a word: `insert into private.blocked_words (word, match) values ('…', 'word');`.
+
+**023 XP store (applied 2026-12-11).** The store now spends XP, so XP is a currency: anything that farms XP (task toggling, back-dated focus sessions, goal flips) now converts to goods. Existing controls: unique `(user, event, source_uid)` ledger key, per-event daily caps, 7-day account age, one claim per offer per user, row-locked balance, idempotent replay. Gaps: XP daily caps were tuned for levels, not money-like value, so review them before real merchants; `tz_jump` and other risk flags are not checked by `redeem_offer`. `private.xp_adjust` is SQL-editor only and audited (`audit_log` op `xp_adjust`). Negative ledger rows are allowed only for events `redeem` and `adjust`.
+
+**Test goods (2026-12-11).** `supabase/seed/test_goods.sql` put five clearly-labelled TEST items with dummy codes in production for TestFlight. They are visible to all signed-in users. Removal is item 7 of the before-flag-on checklist.

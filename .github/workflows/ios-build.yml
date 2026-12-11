@@ -188,7 +188,11 @@ jobs:
           issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
           api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
           api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
-          wait-for-processing: true
+          # Success = Apple accepted the upload. Waiting for processing outlived
+          # the action's App Store API token (401 after ~13 min, build 58) and
+          # marked good uploads as failed. Processing problems arrive by email
+          # from App Store Connect instead.
+          wait-for-processing: false
 
       - name: Upload Xcode Archive
         uses: actions/upload-artifact@v6
