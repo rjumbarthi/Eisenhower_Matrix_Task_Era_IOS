@@ -24,7 +24,17 @@
 5. Update App Store privacy label and Play Data safety form for ads and tracking (Free plan).
 6. Add the `GOOGLE_PLAY_SERVICE_ACCOUNT` secret to Supabase (Play Console service account with purchase-verification access). **Android purchases of any plan cannot activate until this exists.**
 
+## Console answers (paste-ready; verify against each console's current form)
+**App Store privacy label (Free plan ads via AdMob):** Data used to track you: *Identifiers → Device ID* (advertising identifier), purpose *Third-party advertising*. Data linked to you: none added by ads. Usage data / diagnostics: *Product interaction* (AdMob, not linked to identity). Keep the existing entries for account, content and analytics. Tracking prompt text already in Info.plist.
+
+**Play Data safety:** Collected and shared with Google AdMob: *Device or other IDs* (advertising ID) and *App activity → app interactions* and *Diagnostics*, purpose *Advertising or marketing*, not required to use paid plans, encrypted in transit, no deletion exemption. Declare the Advertising ID permission in App content → Ads (app contains ads: **Yes**).
+
+**AdMob consent message:** Privacy & messaging → European regulations → create a message for the iOS and Android apps, include "Consent" and "Do not consent" options and the partner list you accept, then *Publish*. Without a published message the form never appears and EU/UK traffic gets no ads.
+
+**Google Play verification key:** Google Cloud → create a service account in the project linked to Play, download a JSON key; Play Console → Users and permissions → invite its email with *View financial data* and *Manage orders and subscriptions*; then `supabase secrets set GOOGLE_PLAY_SERVICE_ACCOUNT='<json>'` (never commit it).
+
 ## Known limits
-- Android cannot switch Basic → Pro in place (no replace flow built); the guard keeps Pro safe but the user may pay for both until they cancel Basic in Play.
+- Android Basic → Pro now replaces Basic in place (prorated). If Play has not yet replayed the old purchase to the app, the app asks it to (a 3-second wait), and on failure falls back to a plain purchase; the server guard still keeps Pro safe.
 - Ads/consent code cannot be exercised by unit tests; verify on a real device (Free account) before release.
 - Basic/Pro product pricing in the paywall comes from the store, never hardcoded.
+- Ad breaks fire on: a focus session saved, the last open task done, or the last open item of a custom list done.

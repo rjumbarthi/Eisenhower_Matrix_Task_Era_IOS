@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_config.dart';
@@ -94,12 +96,36 @@ class PurchaseService {
     }
   }
 
+  // The user's live Basic subscription on Play, seen on the purchase stream (a
+  // restore replays it). Needed to REPLACE Basic with Pro instead of paying for both.
+  GooglePlayPurchaseDetails? _androidBasic;
+
+  static bool _isBasicId(String id) =>
+      id == AppConfig.basicMonthlyProductId || id == AppConfig.basicAnnualProductId;
+
   Future<void> buy(ProductDetails product) async {
     if (!supported) return;
     _setStatus(PurchaseUiStatus.purchasing);
-    await _iap.buyNonConsumable(
-      purchaseParam: PurchaseParam(productDetails: product),
-    );
+    PurchaseParam param = PurchaseParam(productDetails: product);
+    final upgradingFromBasic = Platform.isAndroid && !_isBasicId(product.id) &&
+        _ref.read(isAdFreeProvider) && !_ref.read(isProProvider);
+    if (upgradingFromBasic) {
+      if (_androidBasic == null) {
+        await _iap.restorePurchases(); // replays owned purchases onto the stream
+        await Future.delayed(const Duration(seconds: 3));
+      }
+      final old = _androidBasic;
+      if (old != null) {
+        param = GooglePlayPurchaseParam(
+          productDetails: product,
+          changeSubscriptionParam: ChangeSubscriptionParam(
+            oldPurchaseDetails: old,
+            replacementMode: ReplacementMode.withTimeProration, // credit unused Basic time
+          ),
+        );
+      }
+    }
+    await _iap.buyNonConsumable(purchaseParam: param);
   }
 
   Future<void> restore() async {
@@ -114,6 +140,10 @@ class PurchaseService {
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {
+      if (p is GooglePlayPurchaseDetails && _isBasicId(p.productID) &&
+          (p.status == PurchaseStatus.purchased || p.status == PurchaseStatus.restored)) {
+        _androidBasic = p;
+      }
       switch (p.status) {
         case PurchaseStatus.pending:
           _setStatus(PurchaseUiStatus.pending);
