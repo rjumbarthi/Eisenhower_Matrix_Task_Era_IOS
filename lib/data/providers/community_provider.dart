@@ -73,6 +73,8 @@ final myPseudonymProvider = FutureProvider.autoDispose<String?>((ref) async {
 const kCommunityErrors = {
   'community_disabled', 'rate_limited', 'not_found',
   'pseudonym_invalid', 'pseudonym_not_allowed', 'pseudonym_taken',
+  // 033: Coin bank
+  'pro_required', 'cap_not_reached', 'daily_claim_limit', 'bank_empty',
 };
 
 /// [code] is one of [kCommunityErrors] or 'network'.
@@ -98,3 +100,60 @@ Future<void> reportPost(String postId, String reason) =>
     _call('report_post', {'p_post': postId, 'p_reason': reason});
 Future<void> blockAuthor(String postId) => _call('block_author', {'p_post': postId});
 Future<String> setPseudonym(String name) async => await _call('set_pseudonym', {'p_name': name}) as String;
+
+// ── 033: Coin bank + weekly leaderboard ─────────────────────────────────────
+
+class CoinBank {
+  final int balance, earnedToday, cap, claimedToday, claimLimit;
+  final bool canClaim;
+  final String? reason; // pro_required | cap_not_reached | daily_claim_limit | bank_empty
+  const CoinBank({required this.balance, required this.earnedToday, required this.cap,
+      required this.claimedToday, required this.claimLimit, required this.canClaim, this.reason});
+  factory CoinBank.fromJson(Map<String, dynamic> j) => CoinBank(
+        balance: j['balance'] as int, earnedToday: j['earned_today'] as int, cap: j['cap'] as int,
+        claimedToday: j['claimed_today'] as int, claimLimit: j['claim_limit'] as int,
+        canClaim: j['can_claim'] == true, reason: j['reason'] as String?);
+}
+
+class LeaderRow {
+  final int rank, coins;
+  final String pseudonym;
+  final bool isMe;
+  const LeaderRow(this.rank, this.pseudonym, this.coins, this.isMe);
+}
+
+final coinBankProvider = FutureProvider.autoDispose<CoinBank?>((ref) async {
+  ref.watch(authStateProvider);
+  if (Supabase.instance.client.auth.currentUser == null) return null;
+  try {
+    return CoinBank.fromJson(Map<String, dynamic>.from(await Supabase.instance.client.rpc('coin_bank_status') as Map));
+  } catch (_) {
+    return null;
+  }
+});
+
+final leaderboardProvider = FutureProvider.autoDispose<List<LeaderRow>?>((ref) async {
+  ref.watch(authStateProvider);
+  if (Supabase.instance.client.auth.currentUser == null) return null;
+  try {
+    final rows = await Supabase.instance.client.rpc('leaderboard_week') as List;
+    return [for (final r in rows) LeaderRow(r['rank'] as int, r['pseudonym'] as String, r['coins'] as int, r['is_me'] == true)];
+  } catch (_) {
+    return null;
+  }
+});
+
+final leaderboardOptInProvider = FutureProvider.autoDispose<bool>((ref) async {
+  ref.watch(authStateProvider);
+  if (Supabase.instance.client.auth.currentUser == null) return false;
+  try {
+    return await Supabase.instance.client.rpc('leaderboard_opted_in') == true;
+  } catch (_) {
+    return false;
+  }
+});
+
+/// Returns the Coins claimed.
+Future<int> claimCoinBank() async =>
+    ((await _call('claim_coin_bank', {})) as Map)['claimed'] as int;
+Future<void> setLeaderboard(bool on) => _call('set_leaderboard', {'p_on': on});

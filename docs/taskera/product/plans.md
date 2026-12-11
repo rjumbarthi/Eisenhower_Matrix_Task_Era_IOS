@@ -24,6 +24,14 @@
 5. Update App Store privacy label and Play Data safety form for ads and tracking (Free plan).
 6. Add the `GOOGLE_PLAY_SERVICE_ACCOUNT` secret to Supabase (Play Console service account with purchase-verification access). **Android purchases of any plan cannot activate until this exists.**
 
+## Coin bank and weekly leaderboard (migration 033)
+- **Daily cap:** 300 Coins a day from activity (tasks, habits, focus, goals), on top of each rule's own cap. Challenge bonuses and bank claims sit outside it. Days are UTC.
+- **Bank:** when a day ends, each Pro user who earned something that day adds (300 - earned) to the bank. No size limit. It started empty on 2026-12-12; nothing was back-filled. Users who earned nothing add nothing, so idle accounts cannot mint Coins.
+- **Claim:** a Pro user who reached 300 today can claim up to 50 a day, first come, until the bank is empty. Claims count as earned (balance, level, leaderboard) but not toward any skill. Needs the `community` flag.
+- **Leaderboard:** Coins earned this week (Monday UTC reset), top 50 plus your own row. Opt-in, pseudonyms only, any signed-in user can view it, only current Pro members appear.
+- **Tested:** `supabase/tests/033_coin_bank_leaderboard_test.sql`. Known limit: the bank is rolled up lazily the first time anyone opens it each day.
+- **Also changed:** `029_task_difficulty.sql` (still unapplied) now carries the same cap so it will not undo 033.
+
 ## Console answers (paste-ready; verify against each console's current form)
 **App Store privacy label (Free plan ads via AdMob):** Data used to track you: *Identifiers → Device ID* (advertising identifier), purpose *Third-party advertising*. Data linked to you: none added by ads. Usage data / diagnostics: *Product interaction* (AdMob, not linked to identity). Keep the existing entries for account, content and analytics. Tracking prompt text already in Info.plist.
 

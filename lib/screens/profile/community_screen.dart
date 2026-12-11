@@ -36,6 +36,10 @@ class CommunityScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
             ],
+            const _BankCard(),
+            const SizedBox(height: 8),
+            const _LeaderboardCard(),
+            const SizedBox(height: 12),
             Text(context.tr('Posts show a pseudonym, the challenge or reward and its coins. '
                 'Never your tasks, habits, notes, email or location. All activity is self-reported.'),
                 style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35)),
@@ -376,5 +380,111 @@ class _ShareToCommunityButtonState extends State<ShareToCommunityButton> {
         Text(context.tr(_error!), style: t.type.label.copyWith(color: t.colors.textOrPlain(KaalColors.q1))),
       ],
     ]);
+  }
+}
+
+/// 033: community Coin bank. Unused daily Coins of Pro users pool here; a Pro user
+/// at the daily cap can claim up to 50 a day.
+class _BankCard extends ConsumerStatefulWidget {
+  const _BankCard();
+  @override
+  ConsumerState<_BankCard> createState() => _BankCardState();
+}
+
+class _BankCardState extends ConsumerState<_BankCard> {
+  bool _busy = false;
+  String? _msg;
+
+  Future<void> _claim() async {
+    final claimed = context.trf('You claimed {n} coins', {'n': '%'});
+    final t = context.tr;
+    setState(() { _busy = true; _msg = null; });
+    try {
+      final n = await claimCoinBank();
+      _msg = claimed.replaceFirst('%', '$n');
+    } on CommunityFailure catch (e) {
+      _msg = t(_why(e.code));
+    }
+    ref.invalidate(coinBankProvider);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  static String _why(String code) => switch (code) {
+        'pro_required' => 'Only Pro members can claim from the bank',
+        'cap_not_reached' => 'Reach the daily cap to claim from the bank',
+        'daily_claim_limit' => 'You have claimed today\'s limit',
+        'bank_empty' => 'The bank is empty right now',
+        _ => 'Something went wrong. Try again.',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KaalTheme.of(context);
+    final b = ref.watch(coinBankProvider).valueOrNull;
+    if (b == null) return const SizedBox.shrink();
+    return TintedCard(
+      color: t.colors.accent,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr('Community coin bank'), style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
+        const SizedBox(height: 2),
+        Text(context.trf('{n} coins waiting', {'n': b.balance}), style: t.type.body.copyWith(color: t.colors.ink)),
+        const SizedBox(height: 4),
+        Text(context.trf('Coins left unearned each day go to the bank. Reach the daily cap ({done}/{cap}) to claim up to {limit} a day.',
+            {'done': b.earnedToday, 'cap': b.cap, 'limit': b.claimLimit}),
+            style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35)),
+        if (b.canClaim || _msg != null) const SizedBox(height: 8),
+        if (b.canClaim)
+          KaalPressable(
+            onTap: _busy ? null : _claim,
+            child: Text(context.tr('Claim from the bank'), style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
+          ),
+        if (_msg != null) Text(_msg!, style: t.type.label.copyWith(color: t.colors.ink3)),
+      ]),
+    );
+  }
+}
+
+/// 033: weekly Coins leaderboard. Opt-in, pseudonyms only, Pro members only.
+class _LeaderboardCard extends ConsumerWidget {
+  const _LeaderboardCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = KaalTheme.of(context);
+    final rows = ref.watch(leaderboardProvider).valueOrNull;
+    final on = ref.watch(leaderboardOptInProvider).valueOrNull ?? false;
+    if (rows == null) return const SizedBox.shrink();
+    return TintedCard(
+      color: t.colors.successFg,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(context.tr('Weekly leaderboard'), style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
+        const SizedBox(height: 2),
+        Text(context.tr('Coins earned this week, resetting Monday. Pro members who opt in appear under their pseudonym.'),
+            style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35)),
+        const SizedBox(height: 8),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(children: [
+              SizedBox(width: 28, child: Text('${r.rank}', style: t.type.label.copyWith(color: t.colors.ink3))),
+              Expanded(child: Text(r.isMe ? '${r.pseudonym} · ${context.tr('You')}' : r.pseudonym,
+                  style: t.type.body.copyWith(color: t.colors.ink))),
+              Text('${r.coins}', style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
+            ]),
+          ),
+        if (rows.isEmpty)
+          Text(context.tr('No one is on the board yet.'), style: t.type.label.copyWith(color: t.colors.ink3)),
+        const SizedBox(height: 8),
+        KaalPressable(
+          onTap: () async {
+            await setLeaderboard(!on).catchError((_) {});
+            ref.invalidate(leaderboardOptInProvider);
+            ref.invalidate(leaderboardProvider);
+          },
+          child: Text(context.tr(on ? 'Leave the leaderboard' : 'Join the leaderboard'),
+              style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
+        ),
+      ]),
+    );
   }
 }
