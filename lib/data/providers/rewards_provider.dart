@@ -171,6 +171,7 @@ final rpHistoryProvider = FutureProvider<List<RpEntry>>((ref) async {
   final rows = await Supabase.instance.client
       .from('rp_ledger')
       .select('id, delta, reason, rule_id, details, created_at')
+      .neq('reason', 'converted') // 025: the one-off RP→XP move, already in XP
       .order('created_at', ascending: false)
       .limit(50);
   return [

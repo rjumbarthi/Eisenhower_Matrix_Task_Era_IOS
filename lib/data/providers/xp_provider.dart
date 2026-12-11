@@ -21,19 +21,6 @@ final totalXpProvider = StreamProvider<int>((ref) {
       .map((rows) => rows.isEmpty ? 0 : (rows.first['total_xp'] as num).toInt());
 });
 
-/// Server-authoritative Reward Points balance (migration 012: `user_rp`,
-/// written only by the `rp_award` trigger). Separate currency from XP.
-final rpBalanceProvider = StreamProvider<int>((ref) {
-  ref.watch(authStateProvider);
-  final uid = Supabase.instance.client.auth.currentUser?.id;
-  if (uid == null) return Stream.value(0);
-  return Supabase.instance.client
-      .from('user_rp')
-      .stream(primaryKey: ['user_id'])
-      .eq('user_id', uid)
-      .map((rows) => rows.isEmpty ? 0 : (rows.first['balance'] as num).toInt());
-});
-
 /// Life skills, in display order. Keys match the `user_skill_xp` view
 /// (migration 013), which splits the XP ledger by rule. Skills show XP earned;
 /// store spends (migration 023) lower only the total, so they can sum above it.
@@ -92,11 +79,10 @@ int? avatarFrameForLevel(int level) {
 class Progression {
   final int totalXp;
   final Map<String, int> skills;
-  final int rp;
   /// True when the numbers come from the server (signed in). Local-storage
-  /// users get on-device XP and no RP — RP needs server-verified streaks.
+  /// users get on-device XP only.
   final bool synced;
-  const Progression({required this.totalXp, required this.skills, required this.rp, required this.synced});
+  const Progression({required this.totalXp, required this.skills, required this.synced});
 
   int get level => levelForXp(totalXp);
   int get toNextLevel => xpForLevel(level + 1) - totalXp;
@@ -111,7 +97,6 @@ final progressionProvider = Provider<Progression>((ref) {
     return Progression(
       totalXp: ref.watch(totalXpProvider).valueOrNull ?? 0,
       skills: ref.watch(skillXpProvider).valueOrNull ?? const {},
-      rp: ref.watch(rpBalanceProvider).valueOrNull ?? 0,
       synced: true,
     );
   }
@@ -125,5 +110,5 @@ final progressionProvider = Provider<Progression>((ref) {
     },
   );
   return Progression(
-      totalXp: skills.values.fold(0, (a, b) => a + b), skills: skills, rp: 0, synced: false);
+      totalXp: skills.values.fold(0, (a, b) => a + b), skills: skills, synced: false);
 });

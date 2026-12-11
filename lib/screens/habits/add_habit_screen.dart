@@ -746,5 +746,5 @@ String habitRewardLine(BuildContext context, HabitCategory c, int? minutes) {
   if (c.fitnessChallenge) {
     return '$xp · ${context.trf('Plan at least {n} minutes to count toward the weekly fitness challenge', {'n': c.minMinutes ?? 0})}';
   }
-  return '$xp · ${context.tr('XP only — this category does not earn Reward Points')}';
+  return '$xp · ${context.tr('XP only — this category has no weekly challenge')}';
 }

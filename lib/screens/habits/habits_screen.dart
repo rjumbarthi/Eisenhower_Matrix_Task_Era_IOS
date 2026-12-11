@@ -757,8 +757,11 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
     builder: (sheetCtx) => SafeArea(
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        child: KaalSheetSurface(
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF1C1C1E),
+          color: colors.surf,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(width: 0.5, color: colors.bdr),
         ),
@@ -771,17 +774,15 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
               child: Text(
                 '${habit.emoji}  ${habit.name}',
                 style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
-                    color: colors.plainText ? Colors.white : Color(habit.accentColorValue), height: 1.3),
+                    color: colors.plainText ? colors.ink : Color(habit.accentColorValue), height: 1.3),
                 maxLines: 2, overflow: TextOverflow.ellipsis,
               ),
             ),
             Container(height: 0.5, color: colors.bdr),
-            // Fixed-dark sheet — colors.ink flips near-black on light theme
-            // and disappears here, so these items use a fixed light color.
             _HabitMenuItem(
               icon: Icons.skip_next_outlined,
               label: AppL10n.of(ctx).skipToday,
-              color: Colors.white,
+              color: colors.ink,
               colors: colors,
               onTap: () {
                 Navigator.of(sheetCtx).pop();
@@ -792,7 +793,7 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
             _HabitMenuItem(
               icon: Icons.calendar_today_outlined,
               label: AppL10n.of(ctx).reschedule,
-              color: Colors.white,
+              color: colors.ink,
               colors: colors,
               onTap: () {
                 Navigator.of(sheetCtx).pop();
@@ -802,7 +803,7 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
             _HabitMenuItem(
               icon: Icons.notifications_none_rounded,
               label: ctx.tr('Remind me'),
-              color: Colors.white,
+              color: colors.ink,
               colors: colors,
               onTap: () {
                 Navigator.of(sheetCtx).pop();
@@ -813,7 +814,7 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
             _HabitMenuItem(
               icon: Icons.edit_outlined,
               label: AppL10n.of(ctx).editHabit,
-              color: Colors.white,
+              color: colors.ink,
               colors: colors,
               onTap: () {
                 Navigator.of(sheetCtx).pop();
@@ -823,7 +824,7 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
             _HabitMenuItem(
               icon: Icons.shield_outlined,
               label: AppL10n.of(ctx).streakProtect,
-              color: const Color(0xFFFFB900),
+              color: colors.textOrPlain(const Color(0xFFFFB900)),
               colors: colors,
               onTap: () {
                 Navigator.of(sheetCtx).pop();
@@ -832,6 +833,8 @@ Future<void> _showHabitMenu(BuildContext ctx, WidgetRef ref, Habit habit, KaalCo
             ),
             const SizedBox(height: 8),
           ],
+        ),
+          ),
         ),
       ),
     ),
@@ -917,7 +920,7 @@ class _HabitMenuItem extends StatelessWidget {
           children: [
             Icon(icon, size: 16, color: color),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.plainText ? Colors.white : color, height: 1)),
+            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.plainText ? colors.ink : color, height: 1)),
           ],
         ),
       ),

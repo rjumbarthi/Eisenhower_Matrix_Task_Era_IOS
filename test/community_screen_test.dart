@@ -63,7 +63,7 @@ void main() {
     await pump(t, [claim, challenge]);
     expect(find.text('Walker-0042'), findsOneWidget);
     expect(find.textContaining('4 days'), findsOneWidget);
-    expect(find.textContaining('15 RP'), findsOneWidget);
+    expect(find.textContaining('15 XP'), findsOneWidget);
     expect(find.text('Sponsored · Shop · Code issued'), findsOneWidget);
     expect(find.text('Sponsored by Shop'), findsOneWidget);
     expect(find.text('Delivered'), findsNothing);

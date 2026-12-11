@@ -70,3 +70,26 @@ T26–T28 (community) are written in `supabase/migrations/020_community.sql` wit
 **023 XP store (applied 2026-12-11).** The store now spends XP, so XP is a currency: anything that farms XP (task toggling, back-dated focus sessions, goal flips) now converts to goods. Existing controls: unique `(user, event, source_uid)` ledger key, per-event daily caps, 7-day account age, one claim per offer per user, row-locked balance, idempotent replay. Gaps: XP daily caps were tuned for levels, not money-like value, so review them before real merchants; `tz_jump` and other risk flags are not checked by `redeem_offer`. `private.xp_adjust` is SQL-editor only and audited (`audit_log` op `xp_adjust`). Negative ledger rows are allowed only for events `redeem` and `adjust`.
 
 **Test goods (2026-12-11).** `supabase/seed/test_goods.sql` put five clearly-labelled TEST items with dummy codes in production for TestFlight. They are visible to all signed-in users. Removal is item 7 of the before-flag-on checklist.
+
+**025 RP retired (applied 2026-12-11).** Owner decision: one currency. Challenge payouts still run through `rp_rules` / `rp_ledger` (needed to pay only tier differences), but trigger `rp_mirror_xp` copies every positive row into `xp_ledger` as event `bonus` (`source_uid 'rp:<id>'`, so no double pay). Existing balances (1 user, 5 RP) moved to XP with an audited `converted` row. Bonus XP is left out of skill bars. Test: `supabase/tests/025_rp_retired_into_xp_test.sql`.
+
+**Community on (2026-12-11).** `app_flags.community = true` by owner request. `026_blocked_words_extend.sql` added 31 English slurs, sexual terms and impersonation words (`helpdesk`, `verified`, `sysadmin`, `mod`). Checked: Hancock, Analyst, Cucumber, Sussex, "Modern Mike" allowed; BigCock, "Mod Team", "Verified Coach" refused. Known false positive (pre-existing): Scunthorpe (`cunt` is substring). **Open:** no lists for the other 10 app languages; needs a native speaker per language.
+
+## XP cap review (2026-12-11)
+
+XP now buys goods, so the earning rules are the price of the store. All XP comes from client-synced rows; the server cannot prove the work happened. [V] from `011_xp_engine.sql` and live `xp_rules`:
+
+| Source | XP | Daily cap (UTC day) | Gate |
+|---|---|---|---|
+| Habit check-in | 4–10 by category | 150 | none (RP challenges use the 2-day sync window; XP does not) |
+| Task done | 2–15 by quadrant | 200 | none (challenges need ≥1 h between create and done; XP does not) |
+| Focus minute | 1/min, ≤60 per session | 240 | session row says `completed` |
+| Goal completed | 100 | **none** | goal row says `progress_pct >= 1` |
+| Challenge bonus (025) | ≤20 + ≤10 a week, 40 per 30 days | rule tiers | server window checks |
+
+Findings:
+
+1. **[V] Goal XP is unlimited.** Creating a goal at 100 % and syncing pays 100 XP, again and again. The cheapest TEST item is 50 XP. **Fix [R]:** `update public.xp_rules set daily_cap = 100 where rule_id = 'goal_complete';` (one goal a day). Not applied: earning rules are an owner decision.
+2. **[I] Capped sources allow up to 590 XP a day** (≈ 4,100 a week) for anyone scripting syncs. Price real goods against that ceiling, not typical use: the owner sets the XP value of goods so that a month of maximum farming costs less than one Pro month earns.
+3. **[R] Optional hardening, cheap:** reuse the challenge gates for XP — task XP only when done ≥1 h after creation, habit XP only within the 2-day sync window. Both are one condition in `private.xp_evaluate`.
+4. Existing limits that still hold: Pro only (024), account ≥7 days, one claim per offer per account, row-locked balance.

@@ -21,7 +21,7 @@ import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/tinted_card.dart';
 import 'community_screen.dart' show ShareToCommunityButton;
 
-/// Phase 8: spend Reward Points on partner discounts. Reached from the RP
+/// Phase 8: spend XP on partner goods. Reached from the RP
 /// figure on Profile, only while the `rewards` app flag is on.
 class RewardsScreen extends ConsumerStatefulWidget {
   const RewardsScreen({super.key});
@@ -91,7 +91,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                   ],
                   if (history.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    _Caps(context.tr('RP HISTORY')),
+                    _Caps(context.tr('CHALLENGE BONUSES')),
                     for (final e in history) _HistoryRow(e: e),
                   ],
                   const SizedBox(height: 16),
@@ -375,7 +375,7 @@ class _HistoryRow extends StatelessWidget {
   static String explain(BuildContext context, RpEntry e) {
     final d = e.details;
     if (e.reason == 'challenge') {
-      return context.trf('{units} qualifying days in the period starting {start} reached the {tier} RP tier. '
+      return context.trf('{units} qualifying days in the period starting {start} reached the {tier} XP tier. '
           'Only the highest tier is paid, so this row is the difference from what the period already paid.',
           {'units': d['units'] ?? '?', 'start': d['period_start'] ?? '?', 'tier': d['tier'] ?? '?'});
     }
@@ -408,7 +408,7 @@ class _HistoryRow extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(label(context, e), style: t.type.section.copyWith(color: t.colors.ink)),
               const SizedBox(height: 4),
-              Text('${e.delta > 0 ? '+' : '−'}${e.delta.abs()} RP · '
+              Text('${e.delta > 0 ? '+' : '−'}${e.delta.abs()} XP · '
                   '${MaterialLocalizations.of(context).formatMediumDate(e.at)}',
                   style: t.type.bodyMedium.copyWith(color: t.colors.ink2)),
               const SizedBox(height: 10),
@@ -448,7 +448,7 @@ class _HistoryRow extends StatelessWidget {
           Text(MaterialLocalizations.of(context).formatShortMonthDay(e.at),
               style: t.type.label.copyWith(color: t.colors.ink3)),
           const SizedBox(width: 12),
-          Text('${earned ? '+' : '−'}${e.delta.abs()} RP',
+          Text('${earned ? '+' : '−'}${e.delta.abs()} XP',
               style: t.type.bodyMedium.copyWith(
                   color: earned ? t.colors.successFg : t.colors.ink2)),
         ]),

@@ -7,7 +7,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/tinted_card.dart';
 
-/// Reward Transparency Center: how XP and RP are earned and spent. Rendered
+/// Reward Transparency Center: how XP and challenge bonuses are earned and spent. Rendered
 /// from the same rule mirrors the app uses (habit_categories.dart,
 /// challenges.dart), so it never promises anything the server doesn't do.
 class RewardRulesScreen extends StatelessWidget {
@@ -31,13 +31,13 @@ class RewardRulesScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KaalSubHeader(title: context.tr('How rewards work'), subtitle: context.tr('XP, Reward Points and who pays')),
+        KaalSubHeader(title: context.tr('How rewards work'), subtitle: context.tr('XP, challenges and who pays')),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
             children: [
               CardSection(title: context.tr('XP — LEVELS AND SKILLS'), children: [
-                line(context.tr('XP never turns into Reward Points or money.')),
+                line(context.tr('XP is never cash. It cannot be withdrawn, transferred or sold.')),
                 for (final c in kHabitCategories)
                   row('${c.emoji} ${context.tr(c.label)}', context.trf('{n} XP', {'n': c.xp})),
                 row(context.tr('Task done (by quadrant)'), '2–15 XP'),
@@ -46,7 +46,7 @@ class RewardRulesScreen extends StatelessWidget {
                 line(context.tr('Daily limits: 150 XP from habits, 200 from tasks, 240 from focus.')),
               ]),
               const SizedBox(height: 10),
-              CardSection(title: context.tr('REWARD POINTS — HOW TO EARN'), children: [
+              CardSection(title: context.tr('BONUS XP — WEEKLY CHALLENGES'), children: [
                 for (final c in kChallenges) ...[
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
@@ -57,24 +57,24 @@ class RewardRulesScreen extends StatelessWidget {
                       c.id == 'any'
                           ? context.trf('{n} active days in 30', {'n': tier.threshold})
                           : context.trf('{n} in a week', {'n': tier.threshold}),
-                      context.trf('+{n} RP', {'n': tier.points})),
+                      context.trf('+{n} XP', {'n': tier.points})),
                 ],
-                line(context.tr('Only the highest tier counts: a week pays at most 20 RP for fitness and 10 RP for tasks.')),
+                line(context.tr('Only the highest tier counts: a week pays at most 20 XP for fitness and 10 XP for tasks.')),
                 line(context.tr('One fitness session per day counts, so rest days cost nothing. Longer or harder workouts never earn more.')),
                 line(context.tr('Priority tasks are Q2 or P1/P2 tasks finished at least an hour after you created them; up to 2 a day count.')),
-                line(context.tr('Activity must sync within 2 days. Back-dated check-ins never earn RP.')),
+                line(context.tr('Activity must sync within 2 days. Back-dated check-ins never earn bonus XP.')),
                 line(context.tr('All activity is self-reported. TaskEra does not show a verified badge.')),
               ]),
               const SizedBox(height: 10),
-              CardSection(title: context.tr('REWARD POINTS — HOW TO SPEND'), children: [
-                line(context.tr('RP unlocks partner offers only. It is never cash and cannot be withdrawn, transferred or sold.')),
+              CardSection(title: context.tr('SPENDING XP'), children: [
+                line(context.tr('With the Pro plan, XP can be swapped for partner goods. Spending XP lowers your level.')),
                 line(context.tr('Each offer says who funds it — the merchant, a sponsor or an affiliate partner — and its own terms, region and expiry.')),
                 line(context.tr('A discount is never shown as a free product.')),
                 line(context.tr('Each offer can be redeemed once per account. Accounts must be at least 7 days old to redeem.')),
               ]),
               const SizedBox(height: 10),
               CardSection(title: context.tr('YOUR LEDGER'), children: [
-                line(context.tr('Every point added or spent is a row in RP history on the Rewards screen. Tap a row to see why.')),
+                line(context.tr('Every challenge bonus is a row under CHALLENGE BONUSES on the Rewards screen. Tap a row to see why.')),
                 line(context.tr('Something wrong? Contact support. Corrections appear as a new row; past rows are never edited.')),
               ]),
             ],

@@ -1,38 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../data/providers/feature_flags_provider.dart';
-import '../../data/providers/habits_provider.dart';
 import '../../data/providers/xp_provider.dart';
 import '../../l10n/app_l10n.dart';
-import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/kaal_avatar.dart';
-import '../../widgets/kaal_pill.dart';
 import '../../widgets/kaal_sub_header.dart';
-import '../../widgets/progress_bar.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/skill_row.dart';
 import '../../widgets/tinted_card.dart';
 
-/// Reward-point streak milestones (server rules, migration 012).
-const kRpMilestones = [(7, 100), (30, 300), (90, 750)];
-
 /// Level frames in unlock order (see [avatarFrameForLevel]).
 const _kFrameLevels = [5, 10, 20, 30];
 
-/// Your progress: level + XP, life skills, reward points, achievements,
-/// avatar frames. Reached from the Level strip on Focus and Profile's card.
+/// Your progress: level + XP, life skills, avatar frames. Reached from the Level strip on Focus and Profile's card.
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(progressionProvider);
-    final streak = maxStreakDays(ref.watch(habitsProvider).valueOrNull ?? const []);
-    final rewardsOn = p.synced && ref.watch(featureEnabledProvider('rewards'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -50,8 +38,6 @@ class ProgressScreen extends ConsumerWidget {
                 for (final s in kSkills)
                   SkillRow(skill: s, xp: p.skills[s] ?? 0, colors: KaalTheme.of(context).colors),
               ]),
-              const SizedBox(height: 12),
-              _RewardPoints(p: p, streak: streak, rewardsOn: rewardsOn),
               const SizedBox(height: 12),
               _Frames(level: p.level),
             ],
@@ -95,54 +81,6 @@ class _LevelHero extends StatelessWidget {
           ]),
         ),
       ]),
-    );
-  }
-}
-
-class _RewardPoints extends StatelessWidget {
-  final Progression p;
-  final int streak;
-  final bool rewardsOn;
-  const _RewardPoints({required this.p, required this.streak, required this.rewardsOn});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = KaalTheme.of(context);
-    return CardSection(
-      title: context.tr('REWARD POINTS'),
-      trailing: KaalPill(label: context.trf('{n} RP', {'n': p.rp}), color: KaalColors.q2),
-      children: [
-        for (final (days, rp) in kRpMilestones)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                Text(context.trf('{n}-day habit streak', {'n': days}),
-                    style: t.type.label.copyWith(color: t.colors.ink2)),
-                const Spacer(),
-                Text(streak >= days ? context.tr('Reached') : context.trf('{n} / {total} days', {'n': streak, 'total': days}),
-                    style: t.type.label.copyWith(color: t.colors.ink3)),
-                const SizedBox(width: 8),
-                Text(context.trf('+{n} RP', {'n': rp}),
-                    style: t.type.label.copyWith(color: t.colors.textOrPlain(KaalColors.q2))),
-              ]),
-              const SizedBox(height: 4),
-              KaalProgressBar(value: (streak / days).clamp(0.0, 1.0), color: KaalColors.q2),
-            ]),
-          ),
-        const SizedBox(height: 10),
-        Text(context.tr('Streak days count when they sync the same day.'),
-            style: t.type.label.copyWith(color: t.colors.ink3)),
-        if (rewardsOn) ...[
-          const SizedBox(height: 10),
-          LinkRow(
-            icon: Icons.card_giftcard_outlined,
-            label: context.tr('Rewards'),
-            onTap: () => context.go(KaalRoutes.rewards),
-            inCard: true,
-          ),
-        ],
-      ],
     );
   }
 }

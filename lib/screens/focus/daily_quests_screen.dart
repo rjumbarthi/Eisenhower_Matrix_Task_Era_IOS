@@ -152,7 +152,7 @@ class _DailyProgress extends StatelessWidget {
   }
 }
 
-// ── Weekly RP challenges (signed in only: RP is server-side) ───────────────
+// ── Weekly challenges (signed in only: bonus XP is server-side) ───────────────
 
 class _ChallengesCard extends ConsumerWidget {
   const _ChallengesCard();
@@ -186,9 +186,9 @@ class _ChallengesCard extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               [
-                if (p.reached != null) context.trf('{n} RP earned', {'n': p.reached!.points}),
+                if (p.reached != null) context.trf('{n} XP earned', {'n': p.reached!.points}),
                 if (p.next != null)
-                  context.trf('{n} more for {rp} RP', {'n': p.next!.threshold - p.count, 'rp': p.next!.points})
+                  context.trf('{n} more for {rp} XP', {'n': p.next!.threshold - p.count, 'rp': p.next!.points})
                 else
                   context.tr('Top tier reached'),
               ].join(' · '),

@@ -12,6 +12,7 @@ import '../../data/providers/database_provider.dart';
 import '../../services/google_service.dart';
 import '../../services/review_prompt_service.dart';
 import '../../widgets/google_access_sheet.dart';
+import '../../widgets/kaal_sheet.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -642,11 +643,14 @@ class _AddItemSheetState extends State<_AddItemSheet> {
   Widget build(BuildContext context) {
     final colors = widget.colors;
     final bottom = MediaQuery.of(context).viewInsets.bottom + MediaQuery.of(context).padding.bottom;
-    return Container(
+    return KaalSheetSurface(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: Container(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 20 + bottom),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1C1C1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: colors.surf,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -654,7 +658,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
         children: [
           Center(
             child: Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2))),
+                decoration: BoxDecoration(color: colors.ink4, borderRadius: BorderRadius.circular(2))),
           ),
           Text(context.tr('Add to inbox'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
               fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
@@ -702,7 +706,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                               fontWeight: FontWeight.w600,
                               // Fixed-dark sheet (see backgroundColor above) — never colors.ink/textOrPlain here.
                               color: _quad == i + 1
-                                  ? (colors.plainText ? Colors.white : _quads[i].color)
+                                  ? (colors.plainText ? colors.ink : _quads[i].color)
                                   : const Color(0xB3FFFFFF),
                               height: 1)),
                     ),
@@ -726,6 +730,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -1084,11 +1089,14 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
     final email  = widget.email;
     final suggestions = _kaalSuggest(email.subject, email.sender, _body ?? email.preview);
 
-    return Container(
+    return KaalSheetSurface(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      child: Container(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 20 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1C1C1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: colors.surf,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -1097,7 +1105,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
           children: [
             Center(
               child: Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 14),
-                  decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2))),
+                  decoration: BoxDecoration(color: colors.ink4, borderRadius: BorderRadius.circular(2))),
             ),
             Row(
               children: [
@@ -1168,7 +1176,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                       ),
                       alignment: Alignment.center,
                       child: Text(AppL10n.of(context).archive, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                          color: colors.plainText ? Colors.white : const Color(0xFF8E8E93), height: 1)),
+                          color: colors.plainText ? colors.ink : const Color(0xFF8E8E93), height: 1)),
                     ),
                   ),
                 ),
@@ -1185,7 +1193,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                       ),
                       alignment: Alignment.center,
                       child: Text(AppL10n.of(context).snooze, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                          color: colors.plainText ? Colors.white : const Color(0xFFFFB900), height: 1)),
+                          color: colors.plainText ? colors.ink : const Color(0xFFFFB900), height: 1)),
                     ),
                   ),
                 ),
@@ -1193,6 +1201,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -1216,7 +1216,6 @@ class _ProgressionCard extends ConsumerWidget {
               _StatCell('${p.totalXp}',
                   context.trf('{n} XP to level {l}', {'n': '${p.toNextLevel}', 'l': '${p.level + 1}'}),
                   KaalColors.acc, colors),
-              _StatCell('${p.rp}', context.tr('Reward points'), KaalColors.q2, colors),
               Icon(Icons.chevron_right_rounded, size: 18, color: colors.ink3),
             ]),
           ]),
