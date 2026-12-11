@@ -5,6 +5,7 @@ import '../../data/providers/xp_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/coins_upsell.dart';
 import '../../widgets/kaal_avatar.dart';
 import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/progress_ring.dart';
@@ -21,6 +22,12 @@ class ProgressScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(progressionProvider);
+    if (!ref.watch(coinsVisibleProvider)) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        KaalSubHeader(title: context.tr('Your progress'), subtitle: ''),
+        const Padding(padding: EdgeInsets.all(12), child: CoinsUpsell()),
+      ]);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

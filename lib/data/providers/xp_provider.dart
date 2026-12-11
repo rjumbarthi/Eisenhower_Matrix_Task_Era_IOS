@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/progression/local_xp.dart';
+import 'ai_access_provider.dart';
 import 'auth_provider.dart';
 import 'database_provider.dart';
 import 'goals_provider.dart';
@@ -104,6 +105,14 @@ class Progression {
   int get toNextLevel => xpForLevel(level + 1) - lifetime;
   double get levelPct => levelProgress(lifetime);
 }
+
+/// Coins and level are a Pro feature (032). Pro sees them; a user whose Pro
+/// ended keeps seeing the frozen balance; everyone else sees an upgrade strip.
+final coinsVisibleProvider = Provider<bool>((ref) {
+  if (ref.watch(isProProvider)) return true;
+  final p = ref.watch(progressionProvider);
+  return p.synced && p.lifetime > 0;
+});
 
 final _allFocusSessionsProvider = StreamProvider((ref) =>
     ref.watch(appDatabaseProvider).focusDao.watchSessionsInRange(DateTime(2000), DateTime(2200)));

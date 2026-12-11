@@ -53,7 +53,7 @@ class Offer {
       discount: r['discount_label'] as String,
       rpCost: (r['rp_cost'] as num).toInt(),
       validTo: DateTime.parse(r['valid_to'] as String),
-      isAffiliate: r['affiliate_url'] != null,
+      isAffiliate: r['is_affiliate'] == true,
       type: r['offer_type'] as String?,
       category: r['category'] as String? ?? 'other',
       fundingSource: r['funding_source'] as String? ?? 'merchant',
@@ -88,7 +88,10 @@ final offersProvider = FutureProvider<List<Offer>>((ref) async {
   if (Supabase.instance.client.auth.currentUser == null) return const [];
   final rows = await Supabase.instance.client
       .from('offers')
-      .select('*, merchants(name)') // '*' picks up 018 columns once applied
+      // Named columns: affiliate_url is server-only since 031 ('*' is refused).
+      .select('id, title, description, discount_label, rp_cost, valid_to, is_affiliate, offer_type, '
+          'category, funding_source, image_url, currency, terms, instructions, disclosure, '
+          'retail_price, user_price, regions, merchants(name)')
       .order('rp_cost');
   return [for (final r in rows) Offer.fromRow(r)];
 });

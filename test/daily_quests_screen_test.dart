@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,11 +21,13 @@ const quests = [
   Quest(kind: QuestKind.focus, subject: '', minutes: 25, xp: 25, progress: 0.4),
 ];
 
-Future<void> pump(WidgetTester tester, AsyncValue<List<Quest>> value) async {
+Future<void> pump(WidgetTester tester, AsyncValue<List<Quest>> value, {bool pro = true}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(pro
+      ? {'kaal.proEntitlement': jsonEncode({'status': 'active', 'willRenew': true, 'plan': 'pro'})}
+      : {});
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -73,6 +77,13 @@ void main() {
     expect(find.text('40 min'), findsOneWidget);
     expect(find.text('10 of 25 min so far'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget); // only the done quest
+  });
+
+  testWidgets('Free and Basic see quests without coin amounts', (t) async {
+    await pump(t, const AsyncData(quests), pro: false);
+    expect(t.takeException(), isNull);
+    expect(find.text('Write the plan'), findsOneWidget);
+    expect(find.textContaining('coins'), findsNothing);
   });
 
   testWidgets('tapping a quest opens its details', (t) async {

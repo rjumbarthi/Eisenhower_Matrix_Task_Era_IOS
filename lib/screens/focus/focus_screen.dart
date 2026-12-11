@@ -22,6 +22,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/quests_provider.dart';
 import '../../data/providers/xp_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
+import '../../widgets/coins_upsell.dart';
 import '../../widgets/quadrant_card.dart';
 import '../../widgets/task_meta_row.dart';
 import '../../widgets/tracing_border.dart';
@@ -1248,6 +1249,7 @@ class _LevelCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(coinsVisibleProvider)) return const CoinsUpsell();
     final p = ref.watch(progressionProvider);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

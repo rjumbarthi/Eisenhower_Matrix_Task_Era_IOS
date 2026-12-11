@@ -8,6 +8,7 @@ declare
   pts bigint;
 begin
   insert into auth.users (id, email, created_at) values (u, u || '@test.invalid', now() - interval '30 days');
+  insert into public.pro_entitlements (user_id, is_pro, plan, status) values (u, true, 'pro', 'active'); -- 032: only Pro earns
 
   -- habit logged for today, first seen now → pays
   perform private.xp_evaluate(row(u, 'h-today', 'habit_logs',

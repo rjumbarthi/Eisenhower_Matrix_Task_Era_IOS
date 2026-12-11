@@ -6,6 +6,7 @@ import '../../l10n/app_l10n.dart';
 import '../../data/providers/auth_provider.dart'
     show displayNameProvider, currentUserProvider,
          profileImagePathProvider, profileDisplayNameProvider;
+import '../../widgets/coins_upsell.dart';
 import '../../widgets/kaal_avatar.dart';
 import '../../widgets/goal_meta_label.dart';
 import '../../services/auth_service.dart';
@@ -1186,6 +1187,9 @@ class _ProgressionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(progressionProvider);
     final font = KaalTheme.of(context).fontFamily;
+    if (!ref.watch(coinsVisibleProvider)) {
+      return const Padding(padding: EdgeInsets.only(bottom: 16), child: CoinsUpsell());
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: GestureDetector(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/providers/ai_access_provider.dart';
 import '../../data/providers/quests_provider.dart';
 import '../../data/providers/rewards_provider.dart';
 import '../../domain/rewards/challenges.dart';
@@ -118,12 +119,12 @@ class DailyQuestsScreen extends ConsumerWidget {
 
 // ── Daily progress ────────────────────────────────────────────────────────────
 
-class _DailyProgress extends StatelessWidget {
+class _DailyProgress extends ConsumerWidget {
   final int done, total, xp;
   const _DailyProgress({required this.done, required this.total, required this.xp});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = KaalTheme.of(context);
     final pct = total == 0 ? 0.0 : done / total;
     return Row(
@@ -142,7 +143,10 @@ class _DailyProgress extends StatelessWidget {
                   style: TextStyle(fontFamily: t.fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
                       letterSpacing: 0.4, color: t.colors.ink3, height: 1)),
               const SizedBox(height: 6),
-              Text(context.trf('{n} coins available today', {'n': xp}),
+              Text(
+                  ref.watch(isProProvider)
+                      ? context.trf('{n} coins available today', {'n': xp})
+                      : context.tr('Small steps, done daily'),
                   style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
             ],
           ),
@@ -160,7 +164,7 @@ class _ChallengesCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final units = ref.watch(rpUnitsProvider).valueOrNull;
-    if (units == null) return const SizedBox.shrink();
+    if (units == null || !ref.watch(isProProvider)) return const SizedBox.shrink(); // challenge bonuses are Coins: Pro only
     final t = KaalTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -247,18 +251,20 @@ class _QuestCard extends StatelessWidget {
   }
 }
 
-class _Pills extends StatelessWidget {
+class _Pills extends ConsumerWidget {
   final Quest quest;
   const _Pills({required this.quest});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = KaalTheme.of(context).colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        KaalPill(label: context.trf('+{n} coins', {'n': quest.xp}), color: colors.accent),
-        const SizedBox(height: 4),
+        if (ref.watch(isProProvider)) ...[
+          KaalPill(label: context.trf('+{n} coins', {'n': quest.xp}), color: colors.accent),
+          const SizedBox(height: 4),
+        ],
         KaalPill(label: context.trf('{n} min', {'n': quest.minutes}), color: colors.ink3),
       ],
     );
@@ -326,7 +332,7 @@ class _QuestSheet extends ConsumerWidget {
   }
 }
 
-class _QuestDetail extends StatelessWidget {
+class _QuestDetail extends ConsumerWidget {
   final Quest quest;
   final bool closeFirst;
   const _QuestDetail({required this.quest, this.closeFirst = false});
@@ -339,7 +345,7 @@ class _QuestDetail extends StatelessWidget {
       };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = KaalTheme.of(context);
     final c = questColor(context, quest);
     final (label, route) = switch (quest.kind) {
@@ -367,8 +373,10 @@ class _QuestDetail extends StatelessWidget {
         Text(context.tr(_why(quest.kind)), style: t.type.label.copyWith(color: t.colors.ink3)),
         const SizedBox(height: 12),
         Row(children: [
-          KaalPill(label: context.trf('+{n} coins', {'n': quest.xp}), color: t.colors.accent),
-          const SizedBox(width: 6),
+          if (ref.watch(isProProvider)) ...[
+            KaalPill(label: context.trf('+{n} coins', {'n': quest.xp}), color: t.colors.accent),
+            const SizedBox(width: 6),
+          ],
           KaalPill(label: context.trf('{n} min', {'n': quest.minutes}), color: t.colors.ink3),
           const SizedBox(width: 6),
           if (quest.done) KaalPill(label: context.tr('Done'), color: t.colors.successFg),
