@@ -66,7 +66,7 @@ void main() {
   });
 
   testWidgets('offers, balance and own codes', (t) async {
-    await pump(t, offers: AsyncData([offer]), rp: 450,
+    await pump(t, offers: AsyncData([offer]), rp: 450, pro: true,
         mine: [Redemption(offerTitle: 'Old deal', code: 'ABC-123', rpCost: 100, at: DateTime(2026))]);
     expect(find.text('450 coins to spend'), findsOneWidget);
     expect(find.text('Running shoes'), findsOneWidget);
@@ -109,12 +109,24 @@ void main() {
   testWidgets('affiliate deal shows a partner pill and Open deal', (t) async {
     final deal = Offer(id: 'o2', title: 'Gym pass', merchant: 'Gym', discount: '15% off',
         rpCost: 1, validTo: DateTime(2027), isAffiliate: true);
-    await pump(t, offers: AsyncData([deal]));
+    await pump(t, offers: AsyncData([deal]), pro: true);
     expect(find.text('Partner deal'), findsOneWidget);
     await t.tap(find.text('Gym pass'));
     await t.pumpAndSettle();
     expect(find.text('Open deal'), findsOneWidget);
     expect(find.text('Redeem'), findsNothing);
+  });
+
+  testWidgets('Basic: offers show locked, partner deals ask to upgrade', (t) async {
+    final deal = Offer(id: 'o2', title: 'Gym pass', merchant: 'Gym', discount: '15% off',
+        rpCost: 1, validTo: DateTime(2027), isAffiliate: true);
+    await pump(t, offers: AsyncData([offer, deal]), rp: 450);
+    expect(find.text('🔒 PRO'), findsNWidgets(2));
+    expect(find.text('300 coins'), findsNothing);
+    await t.tap(find.text('Gym pass'));
+    await t.pumpAndSettle();
+    expect(find.text('Upgrade to Pro to open'), findsOneWidget);
+    expect(find.text('Open deal'), findsNothing);
   });
 
   test('idempotency keys are unique and server-valid length', () {

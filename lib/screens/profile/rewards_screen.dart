@@ -34,8 +34,9 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // The store is paid in XP (migration 023); spending lowers the level.
+    // Spendable Coin balance (023); spending never lowers the level (027).
     final xp = ref.watch(totalXpProvider).value ?? 0;
+    final isPro = ref.watch(isProProvider);
     final offers = ref.watch(offersProvider);
     final cats = ref.watch(offerCategoriesProvider).valueOrNull ?? const {};
     final habitCats = ref.watch(myHabitCategoriesProvider);
@@ -63,7 +64,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                   if (forYou.isNotEmpty && _category == null) ...[
                     _Caps(context.tr('FOR YOUR HABITS')),
                     for (final o in forYou) ...[
-                      _OfferCard(offer: o, affordable: xp >= o.rpCost, onTap: () => _open(context, o)),
+                      _OfferCard(offer: o, affordable: xp >= o.rpCost, locked: !isPro, onTap: () => _open(context, o)),
                       const SizedBox(height: 8),
                     ],
                     const SizedBox(height: 4),
@@ -81,7 +82,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     const SizedBox(height: 10),
                   ],
                   for (final o in shown) ...[
-                    _OfferCard(offer: o, affordable: xp >= o.rpCost, onTap: () => _open(context, o)),
+                    _OfferCard(offer: o, affordable: xp >= o.rpCost, locked: !isPro, onTap: () => _open(context, o)),
                     const SizedBox(height: 8),
                   ],
                   if (mine.isNotEmpty) ...[
@@ -128,8 +129,10 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
 class _OfferCard extends StatelessWidget {
   final Offer offer;
   final bool affordable;
+  /// Free / Basic: the offer is a preview; claiming and partner links need Pro.
+  final bool locked;
   final VoidCallback onTap;
-  const _OfferCard({required this.offer, required this.affordable, required this.onTap});
+  const _OfferCard({required this.offer, required this.affordable, required this.onTap, this.locked = false});
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +158,9 @@ class _OfferCard extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 8),
-          offer.isAffiliate
+          locked
+              ? KaalPill(label: '🔒 PRO', color: t.colors.ink3)
+              : offer.isAffiliate
               ? KaalPill(label: context.tr('Partner deal'), color: t.colors.successFg)
               : KaalPill(label: context.trf('{n} coins', {'n': offer.rpCost}),
                   color: affordable ? t.colors.accent : t.colors.ink3),
@@ -296,12 +301,12 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
                 Text(context.tr(_error!), style: t.type.label.copyWith(color: t.colors.textOrPlain(KaalColors.q1))),
                 const SizedBox(height: 8),
               ],
-              o.isAffiliate
-                  ? _Button(label: context.tr('Open deal'), color: c, onTap: _busy ? null : _openDeal)
-                  // Claiming goods is a Pro perk (migration 024); Basic can browse.
-                  : !ref.watch(isProProvider)
-                      ? _Button(label: context.tr('Upgrade to Pro to claim'), color: c,
-                          onTap: () => context.push(KaalRoutes.paywall))
+              // Marketplace is a Pro feature: Free / Basic see the offer locked.
+              !ref.watch(isProProvider)
+                  ? _Button(label: context.tr(o.isAffiliate ? 'Upgrade to Pro to open' : 'Upgrade to Pro to claim'),
+                      color: c, onTap: () => context.push(KaalRoutes.paywall))
+                  : o.isAffiliate
+                      ? _Button(label: context.tr('Open deal'), color: c, onTap: _busy ? null : _openDeal)
                       : _Button(label: context.tr(_busy ? 'Redeeming…' : 'Redeem'), color: c,
                           onTap: _busy ? null : _redeem),
             ],

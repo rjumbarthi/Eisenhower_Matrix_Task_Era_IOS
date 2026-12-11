@@ -45,6 +45,7 @@ const _svgSync    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none"
 const _svgBell    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
 const _svgTabs    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="3" width="18" height="16" rx="2"/><path d="M2 9h18M7 9v10"/></svg>';
 const _svgChat    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>';
+const _svgBag     = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h12l-1 13H6L5 7z"/><path d="M8 7V5a3 3 0 0 1 6 0v2"/></svg>';
 const _svgInfo    ='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="9"/><path d="M11 10v5M11 7h.01"/></svg>';
 
 // ── Integration service icon SVGs ─────────────────────────────────────────────
@@ -298,32 +299,55 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final settings     = ref.watch(kaalSettingsProvider);
     final notifier     = ref.read(kaalSettingsProvider.notifier);
     final integrations = ref.watch(integrationsProvider);
-    // Pro subscribers already know they're Pro — the section is just status
-    // at that point, not an upsell, so it moves to the end of the list.
-    // Free users still see it first, where the upgrade pitch belongs.
-    final isPro = ref.watch(isProProvider);
 
+    // Owner-set order (2026-12-12), the same for every plan.
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
-        if (!isPro) _sgrpKaalPro(colors),
+        _sgrpKaalPro(colors),
+        _sgrpMarketplace(colors),
+        _sgrpDisplay(colors, settings, notifier),
         _sgrpTabs(colors, settings, notifier),
         _sgrpTasks(colors, settings, notifier),
         _sgrpCalInbox(colors, settings, notifier, integrations),
         _sgrpFeatures(colors, settings, notifier),
+        _sgrpNotifications(colors, settings, notifier),
         _sgrpIntegrations(colors),
         _sgrpSyncData(colors),
-        _sgrpNotifications(colors, settings, notifier),
-        _sgrpDisplay(colors, settings, notifier),
-        _sgrpAboutLegal(colors),
         _sgrpMessageTeam(colors),
-        if (isPro) _sgrpKaalPro(colors),
+        _sgrpAboutLegal(colors),
         SizedBox(height: 12),
         Center(
           child: Text('TaskEra · ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
         ),
       ],
+    );
+  }
+
+  // Marketplace — partner goods claimed with Coins; a Pro feature. Free and
+  // Basic users see the offers locked (rewards_screen.dart).
+  Widget _sgrpMarketplace(KaalColors colors) {
+    return _Sgrp(
+      isOpen: _open == 11,
+      onToggle: () => _toggle(11),
+      iconBg: const Color(0x1F34C759),
+      iconSvg: _svgBag,
+      iconColor: const Color(0xFF34C759),
+      title: context.tr('Marketplace'),
+      badge: _proBadge(context),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: _SetCard(colors: colors, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: _AboutPara(context.tr('Partner discounts and goods, claimed with coins. Unlocks with Pro.'), colors),
+          ),
+          Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+          _NavRow(label: context.tr('Open marketplace'), right: '›', rightColor: KaalColors.acc2,
+              colors: colors, onTap: () => context.push(KaalRoutes.rewards)),
+        ]),
+      ),
     );
   }
 
@@ -448,16 +472,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               color: colors.textOrPlain(KaalColors.acc2), height: 1)),
       // "✦ PRO" badge only for actual subscribers; free users see "Upgrade".
       badge: isPro
-          ? Container(
-              padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF5856D6), KaalColors.acc]),
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: Text('✦ PRO',
-                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
-                      color: Colors.white, height: 1)),
-            )
+          ? _proBadge(context)
           : Container(
               padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
               decoration: BoxDecoration(
@@ -1875,3 +1890,15 @@ class _Sw extends StatelessWidget {
     );
   }
 }
+
+/// Gradient "✦ PRO" chip, shared by the Pro and Marketplace section headers.
+Widget _proBadge(BuildContext context) => Container(
+      padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF5856D6), KaalColors.acc]),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Text('✦ PRO',
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
+              color: Colors.white, height: 1)),
+    );
