@@ -6,9 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../data/providers/ai_access_provider.dart';
 import '../data/providers/auth_provider.dart';
-import '../services/ad_service.dart';
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/habits_provider.dart';
 import '../data/providers/notes_provider.dart';
@@ -481,10 +479,6 @@ class _NavShell extends StatelessWidget {
             child: KaalBottomNav(
               currentTab: tab,
               onTabChanged: (t) {
-                // Free users see an occasional interstitial (capped in AdService).
-                if (!ProviderScope.containerOf(context, listen: false).read(isProProvider)) {
-                  AdService.instance.maybeShowInterstitial();
-                }
                 context.go(_routeForTab(t));
               },
             ),
@@ -684,9 +678,6 @@ class _RouterShell extends ConsumerWidget {
               child: KaalBottomNav(
                 currentTab: tab,
                 onTabChanged: (t) {
-                  if (!ProviderScope.containerOf(context, listen: false).read(isProProvider)) {
-                    AdService.instance.maybeShowInterstitial();
-                  }
                   context.go(_NavShell._routeForTab(t));
                 },
               ),

@@ -18,6 +18,7 @@ import '../../services/apple_notes_service.dart';
 import '../../services/notification_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/providers/ai_access_provider.dart';
+import '../../services/ad_service.dart';
 import '../../services/purchase_service.dart';
 import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
@@ -425,6 +426,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _NavRow(label: context.tr('Data, Permissions & Ads'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=datainfo')),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+            // EU/UK Free users must be able to reopen their ad-consent choices (UMP).
+            FutureBuilder<bool>(
+              future: AdService.instance.privacyOptionsRequired(),
+              builder: (_, snap) => snap.data == true
+                  ? Column(children: [
+                      _NavRow(label: context.tr('Ad privacy choices'), right: '›', rightColor: colors.ink3,
+                          colors: colors, onTap: AdService.instance.showPrivacyOptions),
+                      Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+                    ])
+                  : const SizedBox.shrink(),
+            ),
             _SwRow(settingKey: 'analytics', label: context.tr('Share anonymous usage analytics'), colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _NavRow(label: context.tr('Support & Help'), right: '›', rightColor: colors.ink3,
@@ -493,13 +505,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               children: isPro
                   ? _proActiveChildren(context, colors)
                   : [
-                Text(AppL10n.of(context).freePlan,
+                Text(ref.watch(isAdFreeProvider) ? context.tr('TaskEra Basic — active') : AppL10n.of(context).freePlan,
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                         color: colors.ink, height: 1.3)),
                 SizedBox(height: 4),
                 for (final s in ['✓ Tasks, Habits, Calendar, Notes',
                   '✓ AI with your own OpenAI / Claude key',
-                  '✓ Basic widgets'])
+                  '✓ Basic widgets',
+                  ref.watch(isAdFreeProvider) ? '✓ No ads' : '• Includes ads'])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
                     child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4)),
@@ -513,13 +526,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                     const Spacer(),
-                    Text(context.tr('Monthly or annual'),
+                    Text(context.tr('Basic removes ads · Pro adds the rest'),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w600,
                             color: colors.ink3, height: 1)),
                   ],
                 ),
                 SizedBox(height: 6),
-                for (final s in ['✦ Redeem coins for goods', '✦ Unlimited AI features', '✦ Home screen widget',
+                for (final s in ['✦ No ads', '✦ Earn coins + level up', '✦ Redeem coins for goods', '✦ Unlimited AI features', '✦ Home screen widget',
                   '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes',
                   '✦ Gmail deep sync'])
                   Padding(
@@ -542,6 +555,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             color: Colors.white, height: 1)),
                   ),
                 ),
+                if (ref.watch(isAdFreeProvider)) ...[
+                  SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: _managePlaySubscription,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                          color: colors.surf2,
+                          border: Border.all(width: 0.5, color: colors.bdr0),
+                          borderRadius: BorderRadius.circular(11)),
+                      alignment: Alignment.center,
+                      child: Text(context.tr('Manage subscription'),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                              fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
+                    ),
+                  ),
+                ],
                 SizedBox(height: 6),
                 GestureDetector(
                   onTap: () => context.push(KaalRoutes.referral),
@@ -583,8 +613,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
       ]),
       SizedBox(height: 8),
-      for (final s in ['✦ Unlimited AI features', '✦ Home screen widget',
-        '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes', '✦ Gmail deep sync'])
+      for (final s in ['✦ No ads', '✦ Earn coins + level up', '✦ Redeem coins for goods', '✦ Unlimited AI features',
+        '✦ Home screen widget', '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes', '✦ Gmail deep sync'])
         feature(s),
       SizedBox(height: 10),
       GestureDetector(

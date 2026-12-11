@@ -29,6 +29,7 @@ import 'theme/kaal_theme.dart';
 import 'util/platform_layout.dart';
 import 'data/providers/auth_provider.dart';
 import 'data/providers/ai_access_provider.dart';
+import 'services/ad_breaks.dart';
 import 'services/ad_service.dart';
 import 'services/analytics_service.dart';
 import 'services/apple_calendar_service.dart';
@@ -167,7 +168,7 @@ void main() async {
   await NotificationService.instance.requestPermission();
   // ── Ads (AdMob) ──────────────────────────────────────────────────────────
   // Free-plan only; no-ops on desktop/web. Non-blocking so startup isn't slowed.
-  unawaited(AdService.instance.init(installedAt: AppLaunchPrefs.installDate(prefs)));
+  AdService.instance.configure(installedAt: AppLaunchPrefs.installDate(prefs));
 
   // Reschedule all notifications from current DB state on each launch.
   // This keeps alarms alive after device reboots.
@@ -366,6 +367,10 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // Realtime Pro entitlement — unlock/lock the moment the store validator or
     // webhook changes the row (re-fetches into the local cache via the same
     // path used on launch, so the expiry-aware isPro check stays consistent).
+    // Ads are the Free plan only: the plan (cached, so known at launch) starts or stops them.
+    // ponytail: idempotent call from build; fine while setAdFree stays a cheap flag + one-time start.
+    AdService.instance.setAdFree(ref.watch(isAdFreeProvider));
+    ref.watch(adBreaksProvider); // interstitials at natural breaks only
     ref.listen(serverProProvider, (_, next) {
       next.whenData((_) => refreshProEntitlement(ref));
     });

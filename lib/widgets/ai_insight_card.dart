@@ -174,7 +174,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         ]),
       ),
       // Rewarded-ad path (mobile only): watch a short ad to get one insight free.
-      if (isMobile) ...[
+      if (isMobile && !ref.watch(isAdFreeProvider)) ...[ // Free plan only
         SizedBox(height: 9),
         Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
         SizedBox(height: 9),

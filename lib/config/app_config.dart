@@ -33,6 +33,12 @@ class AppConfig {
   static const _proAnnualProductIdAndroid  = 'kaal_pro_annual';
   static const proMonthlyProductIdIOS = 'com.port443.kaal.pro.monthly';
   static const proAnnualProductIdIOS  = 'com.port443.kaal.pro.annual';
+  // Basic (no ads) — created in the SAME subscription group as Pro in each store.
+  // validate-purchase maps only the four Pro ids to plan 'pro'; anything else is Basic.
+  static const _basicMonthlyProductIdAndroid = 'kaal_basic_monthly';
+  static const _basicAnnualProductIdAndroid  = 'kaal_basic_annual';
+  static const basicMonthlyProductIdIOS = 'com.port443.kaal.basic.monthly';
+  static const basicAnnualProductIdIOS  = 'com.port443.kaal.basic.annual';
 
   // iPhone and Mac share one App Store record (universal purchase), so both
   // use the App Store product ids.
@@ -42,6 +48,10 @@ class AppConfig {
       _apple ? proMonthlyProductIdIOS : _proMonthlyProductIdAndroid;
   static String get proAnnualProductId =>
       _apple ? proAnnualProductIdIOS : _proAnnualProductIdAndroid;
+  static String get basicMonthlyProductId =>
+      _apple ? basicMonthlyProductIdIOS : _basicMonthlyProductIdAndroid;
+  static String get basicAnnualProductId =>
+      _apple ? basicAnnualProductIdIOS : _basicAnnualProductIdAndroid;
 
   // Kaal and TaskEra share one Supabase project, so validate-purchase (which
   // verifies receipts against Apple/Google) can't tell which app's bundle ID

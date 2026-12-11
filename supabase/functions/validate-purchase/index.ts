@@ -316,6 +316,20 @@ Deno.serve(async (req) => {
       }
     }
 
+    // A Basic purchase (or a lapsed Basic one) must never overwrite Pro the user is
+    // still paying for — Android lets someone hold both as separate subscriptions.
+    if (planFor(entitlement.productId) !== "pro") {
+      const { data: cur } = await db.from("pro_entitlements")
+        .select("is_pro, plan, status, current_period_end, store_txn_id").eq("user_id", userId).maybeSingle();
+      const paidPro = cur?.is_pro === true && cur.plan === "pro" &&
+        (!cur.current_period_end || Date.parse(cur.current_period_end) > Date.now());
+      if (paidPro && cur.store_txn_id !== (entitlement.txnId ?? null)) {
+        return new Response(JSON.stringify({
+          is_pro: true, plan: "pro", status: cur.status, current_period_end: cur.current_period_end,
+        }), { headers: { ...cors, "Content-Type": "application/json" } });
+      }
+    }
+
     const { error } = await db.from("pro_entitlements").upsert(
       {
         user_id: userId,

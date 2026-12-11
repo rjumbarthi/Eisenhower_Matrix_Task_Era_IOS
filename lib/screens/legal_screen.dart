@@ -655,8 +655,10 @@ class _DataInfoContent extends StatelessWidget {
         body: 'The free plan shows ads delivered by Google AdMob. Ads may use a device '
             'advertising identifier to limit repetition and, where you allow it, to show more '
             'relevant ads. You can reset or limit this identifier in your device settings, and '
-            'where required we ask for your consent first.\n\n'
-            'TaskEra Pro is completely ad-free. Upgrading removes all ads.',
+            'where required we ask for your consent first (you can reopen those choices in '
+            'Settings → About & Legal → Ad privacy choices). Ads appear only at natural breaks, '
+            'such as after a focus session ends, never during one.\n\n'
+            'TaskEra Basic and TaskEra Pro are completely ad-free. Upgrading to either removes all ads.',
         colors: colors,
       ),
 
@@ -664,7 +666,7 @@ class _DataInfoContent extends StatelessWidget {
         title: 'Your choices',
         body: '• Turn off anonymous analytics in Settings → About & Legal.\n'
             '• Limit ad personalization in your device privacy settings.\n'
-            '• Upgrade to TaskEra Pro to remove ads entirely.\n'
+            '• Upgrade to TaskEra Basic or Pro to remove ads entirely.\n'
             '• Delete your account and data anytime (see "Account & Data Deletion").',
         colors: colors,
       ),

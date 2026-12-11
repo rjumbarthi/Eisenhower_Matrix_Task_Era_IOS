@@ -37,6 +37,7 @@ enum _LoadState { loading, ok, notFound, storeUnavailable, unsupported, error }
 
 class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   bool _annual = true;
+  bool _basic = false; // Pro is the default pick; Basic is the no-ads-only plan
   _LoadState _loadState = _LoadState.loading;
   List<ProductDetails> _products = const [];
   String? _loadErrorMessage;
@@ -72,7 +73,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 
   ProductDetails? get _selectedProduct {
-    final id = _annual ? AppConfig.proAnnualProductId : AppConfig.proMonthlyProductId;
+    final id = _basic
+        ? (_annual ? AppConfig.basicAnnualProductId : AppConfig.basicMonthlyProductId)
+        : (_annual ? AppConfig.proAnnualProductId : AppConfig.proMonthlyProductId);
     for (final p in _products) {
       if (p.id == id) return p;
     }
@@ -140,8 +143,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     }
 
     // A successful purchase flips isPro (via server validation) → leave.
+    // (Basic: no ads, so it also counts. Pro-after-Basic flips isPro and leaves too.)
     ref.listen(isProProvider, (_, isPro) {
       if (isPro) leave();
+    });
+    ref.listen(isAdFreeProvider, (_, adFree) {
+      if (adFree) leave();
     });
 
     // Purchase-flow feedback that isn't "isPro flipped" — surfaced as toasts
@@ -172,7 +179,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         backgroundColor: Colors.transparent,
         body: Column(children: [
           KaalTopBar(
-            title: context.tr('TaskEra Pro'),
+            title: context.tr('Choose your plan'),
             leading: AddBackButton(
                 onTap: mandatory ? () => context.go(KaalRoutes.signin) : leave),
           ),
@@ -180,9 +187,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(16, 8, 16, safeBot + 16),
               children: [
-                _HeroSection(colors: colors),
-                SizedBox(height: 20),
-                _FeaturesList(colors: colors),
+                _HeroSection(colors: colors, basic: _basic),
+                SizedBox(height: 14),
+                _TierToggle(basic: _basic, onChanged: (v) => setState(() => _basic = v)),
+                SizedBox(height: 14),
+                _FeaturesList(colors: colors, basic: _basic),
                 SizedBox(height: 14),
                 _PlanToggle(annual: _annual, colors: colors,
                     onChanged: (v) => setState(() => _annual = v)),
@@ -272,7 +281,8 @@ void _toast(BuildContext context, String message) {
 
 class _HeroSection extends StatelessWidget {
   final KaalColors colors;
-  const _HeroSection({required this.colors});
+  final bool basic;
+  const _HeroSection({required this.colors, required this.basic});
 
   @override
   Widget build(BuildContext context) {
@@ -281,12 +291,12 @@ class _HeroSection extends StatelessWidget {
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 28,
               color: colors.ink, height: 1.2)),
       SizedBox(height: 8),
-      Text(context.tr('TaskEra Pro'),
+      Text(context.tr(basic ? 'TaskEra Basic' : 'TaskEra Pro'),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 24,
               fontVariations: const [FontVariation('wght', 700)],
               color: colors.ink, height: 1.2)),
       SizedBox(height: 4),
-      Text(context.tr('Unlock unlimited AI + all premium features'),
+      Text(context.tr(basic ? 'Remove every ad. Everything else stays as on Free.' : 'Unlock unlimited AI + all premium features'),
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
               color: colors.ink3, height: 1.5)),
@@ -298,10 +308,37 @@ class _HeroSection extends StatelessWidget {
 
 class _FeaturesList extends StatelessWidget {
   final KaalColors colors;
-  const _FeaturesList({required this.colors});
+  final bool basic;
+  const _FeaturesList({required this.colors, required this.basic});
 
   @override
   Widget build(BuildContext context) {
+    final noAds = _FeatureRow(
+      iconBg: const LinearGradient(colors: [Color(0x240A84FF), Color(0x240A84FF)]),
+      iconSvgPath: Icons.block_rounded,
+      iconColor: KaalColors.acc2,
+      title: context.tr('No ads'),
+      sub: context.tr('No full-screen ads, ever'),
+      trailLabel: '✓',
+      trailColor: KaalColors.q2,
+    );
+    if (basic) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: colors.surf,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(width: 0.5, color: colors.bdr2),
+        ),
+        child: Column(children: [
+          noAds,
+          SizedBox(height: 9),
+          Text(context.tr('Basic removes ads. Pro adds coins, the marketplace and AI.'),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                  color: colors.ink3, height: 1.4)),
+        ]),
+      );
+    }
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
@@ -310,6 +347,8 @@ class _FeaturesList extends StatelessWidget {
         border: Border.all(width: 0.5, color: colors.bdr2),
       ),
       child: Column(children: [
+        noAds,
+        SizedBox(height: 9),
         _FeatureRow(
           iconBg: const LinearGradient(colors: [Color(0xFF5856D6), KaalColors.acc],
               begin: Alignment.topLeft, end: Alignment.bottomRight),
@@ -418,6 +457,28 @@ class _FeatureRow extends StatelessWidget {
 }
 
 // ── Plan toggle (Monthly / Annual — no pricing here, just plan selection) ─────
+
+/// Basic (no ads) vs Pro (everything).
+class _TierToggle extends StatelessWidget {
+  final bool basic;
+  final ValueChanged<bool> onChanged;
+  const _TierToggle({required this.basic, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: KaalTheme.of(context).colors.surf2,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(children: [
+        _PlanTab(label: context.tr('Basic'), selected: basic, onTap: () => onChanged(true)),
+        _PlanTab(label: context.tr('Pro'), selected: !basic, onTap: () => onChanged(false)),
+      ]),
+    );
+  }
+}
 
 class _PlanToggle extends StatelessWidget {
   final bool annual;

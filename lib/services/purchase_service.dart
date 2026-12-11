@@ -46,6 +46,8 @@ class PurchaseService {
   static Set<String> get productIds => {
     AppConfig.proMonthlyProductId,
     AppConfig.proAnnualProductId,
+    AppConfig.basicMonthlyProductId,
+    AppConfig.basicAnnualProductId,
   };
 
   bool get supported => isMobile; // in_app_purchase: Android/iOS only
