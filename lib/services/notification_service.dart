@@ -13,6 +13,7 @@ import '../data/providers/pomodoro_provider.dart';
 import '../data/reminder.dart';
 import '../routing/routes.dart';
 import '../util/platform_layout.dart';
+import 'analytics_service.dart';
 
 // ── Android channel IDs ───────────────────────────────────────────────────────
 const _chTasks    = 'kaal_tasks';
@@ -414,6 +415,11 @@ class NotificationService {
   static void _routeResponse(NotificationResponse r) {
     final payload = r.payload;
     final action  = r.actionId;
+    // Only the kind of notification (never its label or a record id).
+    AnalyticsService.instance.capture('notification_opened', props: {
+      'kind': (payload ?? '').split(':').first.replaceAll(RegExp(r'\d+'), ':id'),
+      if (action != null) 'action': action,
+    });
     if (payload != null && payload.startsWith('dtn:')) {
       // payload = "dtn:<jsonEncoded {id,title,quadrant,durationSec}>"
       Map<String, dynamic>? data;
@@ -717,17 +723,20 @@ class NotificationService {
     await _plugin.cancel(kDtnNotifId);
   }
 
+  /// The OS answer from [requestPermission]; null where it isn't asked.
+  bool? permissionGranted;
+
   Future<void> requestPermission() async {
     if (!_ready) return;
     if (!kIsWeb && Platform.isIOS) {
-      await _plugin
+      permissionGranted = await _plugin
           .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
           ?.requestPermissions(alert: true, badge: true, sound: true);
     }
     if (!kIsWeb && Platform.isAndroid) {
       final android = _plugin
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      await android?.requestNotificationsPermission();
+      permissionGranted = await android?.requestNotificationsPermission();
       // Exact alarms use USE_EXACT_ALARM (API 33+) / SCHEDULE_EXACT_ALARM
       // (API 31-32) — both auto-granted, so no runtime exact-alarm prompt needed.
     }

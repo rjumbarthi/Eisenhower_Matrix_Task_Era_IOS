@@ -335,7 +335,12 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // Product analytics — honor the opt-out, log the launch, then snapshot
     // settings (only actually sent if changed or stale — see AnalyticsService).
     AnalyticsService.instance.setEnabled(ref.read(kaalSettingsProvider).sw('analytics'));
-    AnalyticsService.instance.capture('app_open');
+    final analytics = AnalyticsService.instance;
+    if (analytics.firstLaunch) analytics.capture('app_installed');
+    final granted = NotificationService.instance.permissionGranted;
+    analytics.capture('app_open',
+        props: {if (granted != null) r'$set': {'notifications_granted': granted}});
+    widget.router.routerDelegate.addListener(_trackRoute);
     AnalyticsService.instance.captureSettingsSnapshot(
         settingsAnalyticsProps(ref.read(kaalSettingsProvider)),
         immediate: true);
@@ -345,6 +350,8 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     _sync(); // a restored session fires no signedIn event
     ref.read(appleNotesProvider); // starts listening
   }
+
+  void _trackRoute() => AnalyticsService.instance.trackRoute(widget.router);
 
   void _sync() {
     final sync = ref.read(syncServiceProvider)..startRealtime();
@@ -362,6 +369,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    widget.router.routerDelegate.removeListener(_trackRoute);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

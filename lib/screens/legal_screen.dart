@@ -621,9 +621,14 @@ class _DataInfoContent extends StatelessWidget {
             '• Your content — tasks, habits, goals, notes, and calendar events you create '
             '(synced to your account when you\'re signed in).\n'
             '• Purchase status — whether you have TaskEra Pro, to unlock paid features.\n'
-            '• Anonymous usage analytics — which screens/features are used, to improve the app. '
-            'This is not linked to your identity and can be turned off in '
-            'Settings → About & Legal → "Share anonymous usage analytics".\n\n'
+            '• Usage analytics — install and app opens, which screens you visit, actions such as '
+            'finishing setup, creating a task or habit, opening a notification or starting a '
+            'purchase, your app settings choices, your device platform and your approximate '
+            'location (country and city, from your IP address). Never the text of your tasks, '
+            'notes or other content. Before sign-in this uses a random per-install ID; once you '
+            'sign in it is linked to your account ID (not your name or email). Processed by '
+            'PostHog, to improve the app. You can turn it off in '
+            'Settings → About & Legal → "Share usage analytics".\n\n'
             'We do not sell your data. Your content is never used for advertising.',
         colors: colors,
       ),
@@ -664,7 +669,7 @@ class _DataInfoContent extends StatelessWidget {
 
       _Section(
         title: 'Your choices',
-        body: '• Turn off anonymous analytics in Settings → About & Legal.\n'
+        body: '• Turn off usage analytics in Settings → About & Legal.\n'
             '• Limit ad personalization in your device privacy settings.\n'
             '• Upgrade to TaskEra Basic or Pro to remove ads entirely.\n'
             '• Delete your account and data anytime (see "Account & Data Deletion").',

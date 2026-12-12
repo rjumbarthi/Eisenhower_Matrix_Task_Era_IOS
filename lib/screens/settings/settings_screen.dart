@@ -426,7 +426,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ])
                   : const SizedBox.shrink(),
             ),
-            _SwRow(settingKey: 'analytics', label: context.tr('Share anonymous usage analytics'), colors: colors),
+            _SwRow(settingKey: 'analytics', label: context.tr('Share usage analytics'), colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _NavRow(label: context.tr('Support & Help'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=support')),

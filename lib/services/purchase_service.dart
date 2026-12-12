@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_config.dart';
 import '../data/providers/ai_access_provider.dart';
 import '../util/platform_layout.dart';
+import 'analytics_service.dart';
 
 /// UI-facing purchase state — the paywall renders off this instead of
 /// independently guessing whether a purchase "worked". `purchasing`/`pending`
@@ -106,6 +107,7 @@ class PurchaseService {
   Future<void> buy(ProductDetails product) async {
     if (!supported) return;
     _setStatus(PurchaseUiStatus.purchasing);
+    AnalyticsService.instance.capture('paywall_buy_tapped', props: {'product': product.id});
     PurchaseParam param = PurchaseParam(productDetails: product);
     final upgradingFromBasic = Platform.isAndroid && !_isBasicId(product.id) &&
         _ref.read(isAdFreeProvider) && !_ref.read(isProProvider);
@@ -153,6 +155,9 @@ class PurchaseService {
           _setStatus(PurchaseUiStatus.verifying);
           final ok = await _validateWithServer(p);
           if (ok) {
+            if (p.status == PurchaseStatus.purchased) {
+              AnalyticsService.instance.capture('purchase_completed', props: {'product': p.productID});
+            }
             await refreshProEntitlementFromRef(_ref);
             _setStatus(p.status == PurchaseStatus.restored
                 ? PurchaseUiStatus.restored

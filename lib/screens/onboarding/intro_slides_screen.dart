@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_l10n.dart';
 import '../../routing/routes.dart';
+import '../../services/analytics_service.dart';
 import '../../settings/app_launch_prefs.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
@@ -113,7 +114,11 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                   child: PageView.builder(
                     controller: _page,
                     itemCount: _slides.length,
-                    onPageChanged: (i) => setState(() => _i = i),
+                    onPageChanged: (i) {
+                      // Slide 1 is the '/intro' route view itself.
+                      AnalyticsService.instance.screen(i == 0 ? KaalRoutes.intro : '${KaalRoutes.intro}/${i + 1}');
+                      setState(() => _i = i);
+                    },
                     itemBuilder: (_, i) => _SlideView(_slides[i], colors: colors, font: font),
                   ),
                 ),

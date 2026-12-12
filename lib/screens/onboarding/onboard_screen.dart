@@ -11,6 +11,7 @@ import '../../data/providers/database_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
+import '../../services/analytics_service.dart';
 import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
@@ -85,6 +86,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     }
 
     await AppLaunchPrefs.completeOnboarding(prefs);
+    AnalyticsService.instance.capture('onboard_completed', props: {'skipped': !savePrefs});
     if (!mounted) return;
     // Account next, then the Pro prompt. The paywall reads the skipAuth flag to
     // decide mandatory (local-storage users) vs optional (signed-up users).

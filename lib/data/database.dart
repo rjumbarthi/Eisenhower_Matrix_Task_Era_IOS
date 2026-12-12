@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 
 import 'habit_math.dart';
+import '../services/analytics_service.dart';
 import '../services/review_prompt_service.dart';
 import 'db_connection.dart';
 import 'sync_store.dart';
@@ -59,7 +60,11 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
         ..orderBy([(s) => OrderingTerm(expression: s.sortOrder)]))
       .watch();
 
-  Future<int> insertTask(TasksCompanion entry) => into(tasks).insert(entry);
+  // Seed rows are inserted before AnalyticsService.init, so they aren't counted.
+  Future<int> insertTask(TasksCompanion entry) {
+    AnalyticsService.instance.capture('task_created');
+    return into(tasks).insert(entry);
+  }
 
   Future<int> insertSubtask(SubtasksCompanion entry) =>
       into(subtasks).insert(entry);
@@ -129,7 +134,10 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
         ..orderBy([(s) => OrderingTerm(expression: s.sortOrder)]))
       .watch();
 
-  Future<int> insertHabit(HabitsCompanion entry) => into(habits).insert(entry);
+  Future<int> insertHabit(HabitsCompanion entry) {
+    AnalyticsService.instance.capture('habit_created');
+    return into(habits).insert(entry);
+  }
 
   Future<int> insertSubHabit(SubHabitsCompanion entry) =>
       into(subHabits).insert(entry);
