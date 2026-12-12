@@ -63,15 +63,15 @@ begin
   begin perform public.claim_coin_bank(); raise exception 'FAIL basic claimed';
   exception when raise_exception then if sqlerrm <> 'pro_required' then raise; end if; end;
 
-  -- 4. a (at the cap) claims 50, not twice in a day; claims count as earned but not as skill
+  -- 4. a (at the cap) claims the whole bank (038: no limit), then it is empty; claims count as earned but not as skill
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   r := public.claim_coin_bank();
-  if (r->>'claimed')::int <> 50 then raise exception 'FAIL claimed %', r; end if;
-  if (r->>'balance')::int <> before_bal - 50 then raise exception 'FAIL balance after claim %', r; end if;
+  if (r->>'claimed')::int <> before_bal then raise exception 'FAIL claimed %', r; end if;
+  if (public.coin_bank_status()->>'balance')::int <> 0 then raise exception 'FAIL balance after claim %', r; end if;
   select lifetime_xp into lt from public.user_xp where user_id = a;
-  if lt <> 350 + 350 + 50 then raise exception 'FAIL lifetime % (claims count as earned)', lt; end if;
+  if lt <> 350 + 350 + before_bal then raise exception 'FAIL lifetime % (claims count as earned)', lt; end if;
   begin perform public.claim_coin_bank(); raise exception 'FAIL claimed twice';
-  exception when raise_exception then if sqlerrm <> 'daily_claim_limit' then raise; end if; end;
+  exception when raise_exception then if sqlerrm <> 'bank_empty' then raise; end if; end;
   if (select sum(xp) from public.user_skill_xp where user_id = a) <> 700 then raise exception 'FAIL claim in skills'; end if;
 
   -- 5. a claim does not eat the monthly cap

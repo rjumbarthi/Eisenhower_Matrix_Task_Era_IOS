@@ -39,6 +39,15 @@ abstract final class AppLaunchPrefs {
   static bool introSeen(SharedPreferences p) => p.getBool(_introSeen) ?? false;
   static Future<void> markIntroSeen(SharedPreferences p) => p.setBool(_introSeen, true);
 
+  // TestFlight testers see the slides and onboarding again after every new build.
+  static const _testerBuild = 'kaal.testerBuild';
+  static Future<void> replayFirstRunOnNewBuild(SharedPreferences p, String build) async {
+    if (p.getString(_testerBuild) == build) return;
+    await p.remove(_introSeen);
+    await p.remove(_onboardingDone);
+    await p.setString(_testerBuild, build);
+  }
+
   /// Next stop for a first-run user who hasn't finished onboarding.
   static String firstRunRoute(SharedPreferences p) => introSeen(p) ? '/onboard' : '/intro';
 

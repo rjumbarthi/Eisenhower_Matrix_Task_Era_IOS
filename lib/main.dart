@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/app_l10n.dart';
@@ -103,6 +104,7 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   await AppLaunchPrefs.recordInstallDate(prefs);
+  await _replayFirstRunForTesters(prefs);
 
   // One-time cleanup: earlier builds seeded demo data. The app now ships empty
   // (kSeedDemoData=false), but an app UPDATE keeps the old database — so a device
@@ -247,6 +249,18 @@ Future<void> _rescheduleNotifications(AppDatabase db, SharedPreferences prefs) a
     );
   } catch (_) {
     // Non-fatal — notifications degrade gracefully if DB read fails at launch.
+  }
+}
+
+/// iOS only: a TestFlight install has a sandbox receipt, an App Store one does not.
+Future<void> _replayFirstRunForTesters(SharedPreferences prefs) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
+  try {
+    if (await const MethodChannel('taskera/env').invokeMethod<bool>('isTestFlight') != true) return;
+    final info = await PackageInfo.fromPlatform();
+    await AppLaunchPrefs.replayFirstRunOnNewBuild(prefs, '${info.version}+${info.buildNumber}');
+  } catch (_) {
+    // Never block startup over a tester convenience.
   }
 }
 

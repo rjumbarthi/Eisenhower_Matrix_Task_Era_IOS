@@ -21,6 +21,12 @@ import flutter_local_notifications
     AppleCalendar.register(engineBridge.applicationRegistrar.messenger())
     AppleNotes.register(engineBridge.applicationRegistrar.messenger())
     FlutterMethodChannel(
+      name: "taskera/env", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      guard call.method == "isTestFlight" else { return result(FlutterMethodNotImplemented) }
+      result(Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt")
+    }
+    FlutterMethodChannel(
       name: "taskera/live_matrix", binaryMessenger: engineBridge.applicationRegistrar.messenger()
     ).setMethodCallHandler { call, result in
       guard #available(iOS 16.2, *) else {

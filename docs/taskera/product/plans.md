@@ -30,11 +30,16 @@
 - **Spend:** Marketplace. Also kept: Coin bank and weekly leaderboard.
 - **Removed from the app:** levels, the Your progress screen, skills, avatar level frames, Daily quests and challenge bonus history. The server keeps the old data and functions, so this can be reversed.
 
+## Bank claims, intro slide and tester builds (038)
+- **Claims:** no daily or amount limit. A Pro member at 350 claims the whole bank balance, first come. Unclaimed Coins pile up.
+- **Intro:** a "Coins & rewards" slide is shown before onboarding.
+- **TestFlight:** every new build replays the slides and onboarding (detected by the sandbox receipt; App Store installs are unaffected). Sign-in is kept.
+
 ## Coin bank and weekly leaderboard (migration 033)
 - **Monthly cap (035, replaces 033's 300 a day):** 350 Coins a month from activity (tasks, habits, focus, goals), on top of each rule's own daily cap. Challenge bonuses and bank claims sit outside it. Months are UTC.
 - **Bank (037):** every Pro member is entitled to 350 a month. When a month ends, whatever each did not earn goes to the bank, including members who earned nothing. No size limit, no expiry. Rolled up the first time anyone opens it after the month ends (December's lands on 1 January).
 - **Cost ceiling:** every entitled Coin can end up redeemed, so the liability is up to 350 Coins (US$3.50) per Pro member per month, against US$4.99 less store commission.
-- **Claim:** a Pro user who reached 350 this month can claim up to 50 a day, first come, until the bank is empty. Claims count as earned (balance, level, leaderboard) but not toward any skill. Needs the `community` flag.
+- **Claim:** a Pro user who reached 350 this month can claim the balance (038), first come, until the bank is empty. Claims count as earned (balance, level, leaderboard) but not toward any skill. Needs the `community` flag.
 - **Leaderboard:** Coins earned this week (Monday UTC reset), top 50 plus your own row. Opt-in, pseudonyms only, any signed-in user can view it, only current Pro members appear.
 - **Tested:** `supabase/tests/033_coin_bank_leaderboard_test.sql`. 
 - **Also changed:** `029_task_difficulty.sql` (still unapplied) now carries the same cap so it will not undo 033.

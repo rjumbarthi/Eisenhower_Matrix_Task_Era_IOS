@@ -74,7 +74,7 @@ const kCommunityErrors = {
   'community_disabled', 'rate_limited', 'not_found',
   'pseudonym_invalid', 'pseudonym_not_allowed', 'pseudonym_taken',
   // 033: Coin bank
-  'pro_required', 'cap_not_reached', 'daily_claim_limit', 'bank_empty',
+  'pro_required', 'cap_not_reached', 'bank_empty',
 };
 
 /// [code] is one of [kCommunityErrors] or 'network'.
@@ -104,14 +104,12 @@ Future<String> setPseudonym(String name) async => await _call('set_pseudonym', {
 // ── 033: Coin bank + weekly leaderboard ─────────────────────────────────────
 
 class CoinBank {
-  final int balance, earnedMonth, cap, claimedToday, claimLimit;
+  final int balance, earnedMonth, cap;
   final bool canClaim;
-  final String? reason; // pro_required | cap_not_reached | daily_claim_limit | bank_empty
-  const CoinBank({required this.balance, required this.earnedMonth, required this.cap,
-      required this.claimedToday, required this.claimLimit, required this.canClaim, this.reason});
+  final String? reason; // pro_required | cap_not_reached | bank_empty
+  const CoinBank({required this.balance, required this.earnedMonth, required this.cap, required this.canClaim, this.reason});
   factory CoinBank.fromJson(Map<String, dynamic> j) => CoinBank(
         balance: j['balance'] as int, earnedMonth: j['earned_month'] as int, cap: j['cap'] as int,
-        claimedToday: j['claimed_today'] as int, claimLimit: j['claim_limit'] as int,
         canClaim: j['can_claim'] == true, reason: j['reason'] as String?);
 }
 
