@@ -32,6 +32,12 @@
 - **Tested:** `supabase/tests/033_coin_bank_leaderboard_test.sql`. Known limit: the bank is rolled up lazily the first time anyone opens it each day.
 - **Also changed:** `029_task_difficulty.sql` (still unapplied) now carries the same cap so it will not undo 033.
 
+## Marketplace pricing and art
+- **Rate:** 100 Coins = US$1 (US$50 = 5,000 Coins). TEST goods (migration 034): socks 1,000, paperback 1,200, water bottle 1,500, yoga mat 3,000, running shoes 8,000, smart watch 20,000. They stay labelled TEST; none is a real product.
+- **Art:** bundled illustrations in `assets/products/` (smart watch, yoga mat, water bottle, running shoes), matched on the offer title. A partner `image_url` always wins. Real photos need files from you or the merchant.
+- **Gift cards (Amazon, Apple, Google):** not added. They need a signed supplier or distributor to issue real codes; we do not list them until that exists.
+- **Settings:** the Marketplace row opens the page directly.
+
 ## Console answers (paste-ready; verify against each console's current form)
 **App Store privacy label (Free plan ads via AdMob):** Data used to track you: *Identifiers → Device ID* (advertising identifier), purpose *Third-party advertising*. Data linked to you: none added by ads. Usage data / diagnostics: *Product interaction* (AdMob, not linked to identity). Keep the existing entries for account, content and analytics. Tracking prompt text already in Info.plist.
 

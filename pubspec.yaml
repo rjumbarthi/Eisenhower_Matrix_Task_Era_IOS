@@ -86,6 +86,7 @@ flutter:
     - assets/wallpapers/
     - assets/logo/
     - assets/icons/
+    - assets/products/
 
   fonts:
     - family: Inter

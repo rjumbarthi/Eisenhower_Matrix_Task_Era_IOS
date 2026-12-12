@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -148,6 +149,10 @@ class _OfferCard extends StatelessWidget {
           border: Border.all(width: 0.5, color: c.withAlpha(0x33)),
         ),
         child: Row(children: [
+          if (offerArtAsset(offer) != null || offer.imageUrl != null) ...[
+            OfferArt(offer, size: 44),
+            const SizedBox(width: 10),
+          ],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(offer.title, style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
@@ -248,13 +253,9 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(o.title, style: t.type.section.copyWith(color: t.colors.ink)),
             const SizedBox(height: 4),
-            if (o.imageUrl != null) ...[
+            if (offerArtAsset(o) != null || o.imageUrl != null) ...[
               const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(o.imageUrl!, height: 140, fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink()),
-              ),
+              Center(child: OfferArt(o, size: 140)),
               const SizedBox(height: 8),
             ],
             Text('${context.tr(o.typeLabel)} · ${o.merchant} · ${offerValueLine(context, o)}',
@@ -550,4 +551,33 @@ String offerValueLine(BuildContext context, Offer o) {
     return context.trf('You pay {p}', {'p': formatPrice(o.userPrice, o.currency) ?? o.discount});
   }
   return o.discount;
+}
+
+/// Bundled illustration for the TEST goods (no photos exist yet), matched on the
+/// title. A real partner `image_url` always wins.
+String? offerArtAsset(Offer o) {
+  final t = o.title.toLowerCase();
+  if (t.contains('watch')) return 'assets/products/smartwatch.svg';
+  if (t.contains('yoga')) return 'assets/products/yogamat.svg';
+  if (t.contains('bottle')) return 'assets/products/waterbottle.svg';
+  if (t.contains('shoe')) return 'assets/products/runningshoes.svg';
+  return null;
+}
+
+class OfferArt extends StatelessWidget {
+  final Offer offer;
+  final double size;
+  const OfferArt(this.offer, {super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = offerArtAsset(offer);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size > 80 ? 14 : 8),
+      child: offer.imageUrl != null
+          ? Image.network(offer.imageUrl!, width: size, height: size, fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => asset == null ? SizedBox(width: size, height: size) : SvgPicture.asset(asset, width: size, height: size))
+          : SvgPicture.asset(asset!, width: size, height: size),
+    );
+  }
 }

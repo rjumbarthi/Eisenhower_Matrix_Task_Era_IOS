@@ -330,25 +330,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   // Basic users see the offers locked (rewards_screen.dart).
   Widget _sgrpMarketplace(KaalColors colors) {
     return _Sgrp(
-      isOpen: _open == 11,
-      onToggle: () => _toggle(11),
+      isOpen: false,
+      onToggle: () => context.push(KaalRoutes.rewards), // opens the page directly
       iconBg: const Color(0x1F34C759),
       iconSvg: _svgBag,
       iconColor: const Color(0xFF34C759),
       title: context.tr('Marketplace'),
       badge: _proBadge(context),
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-        child: _SetCard(colors: colors, children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: _AboutPara(context.tr('Partner discounts and goods, claimed with coins. Unlocks with Pro.'), colors),
-          ),
-          Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-          _NavRow(label: context.tr('Open marketplace'), right: '›', rightColor: KaalColors.acc2,
-              colors: colors, onTap: () => context.push(KaalRoutes.rewards)),
-        ]),
-      ),
+      body: const SizedBox.shrink(),
     );
   }
 
