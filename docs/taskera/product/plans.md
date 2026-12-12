@@ -32,6 +32,7 @@
 
 ## Bank claims, intro slide and tester builds (038)
 - **Claims:** no daily or amount limit. A Pro member at 350 claims the whole bank balance, first come. Unclaimed Coins pile up.
+- **No expiry:** Coins carry over month to month; only earning is capped. Offers must stay valid long enough to save for (TEST goods: end of 2028, migration 039).
 - **Intro:** a "Coins & rewards" slide is shown before onboarding.
 - **TestFlight:** every new build replays the slides and onboarding (detected by the sandbox receipt; App Store installs are unaffected). Sign-in is kept.
 
