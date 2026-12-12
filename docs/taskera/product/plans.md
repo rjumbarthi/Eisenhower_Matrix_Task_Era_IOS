@@ -32,7 +32,8 @@
 
 ## Coin bank and weekly leaderboard (migration 033)
 - **Monthly cap (035, replaces 033's 300 a day):** 350 Coins a month from activity (tasks, habits, focus, goals), on top of each rule's own daily cap. Challenge bonuses and bank claims sit outside it. Months are UTC.
-- **Bank:** when a month ends, each Pro user who earned something that month adds (350 - earned) to the bank; it is rolled up the first time anyone opens it after the month ends (December's lands on 1 January). No size limit. It started empty on 2026-12-12; nothing was back-filled. Users who earned nothing add nothing, so idle accounts cannot mint Coins.
+- **Bank (037):** every Pro member is entitled to 350 a month. When a month ends, whatever each did not earn goes to the bank, including members who earned nothing. No size limit, no expiry. Rolled up the first time anyone opens it after the month ends (December's lands on 1 January).
+- **Cost ceiling:** every entitled Coin can end up redeemed, so the liability is up to 350 Coins (US$3.50) per Pro member per month, against US$4.99 less store commission.
 - **Claim:** a Pro user who reached 350 this month can claim up to 50 a day, first come, until the bank is empty. Claims count as earned (balance, level, leaderboard) but not toward any skill. Needs the `community` flag.
 - **Leaderboard:** Coins earned this week (Monday UTC reset), top 50 plus your own row. Opt-in, pseudonyms only, any signed-in user can view it, only current Pro members appear.
 - **Tested:** `supabase/tests/033_coin_bank_leaderboard_test.sql`. 

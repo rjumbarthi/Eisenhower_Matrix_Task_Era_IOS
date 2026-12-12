@@ -5,23 +5,32 @@ declare
   a uuid := gen_random_uuid();  -- Pro, at the monthly cap
   b uuid := gen_random_uuid();  -- Pro, below it
   c uuid := gen_random_uuid();  -- Basic
+  z uuid := gen_random_uuid();  -- Pro who earned nothing (037: contributes all 350)
+  g uuid := gen_random_uuid();  -- Pro that ended before last month (contributes nothing)
   m0 timestamptz := date_trunc('month', now());
   lastm timestamptz := date_trunc('month', now()) - interval '5 days';
   real_unused int; before_bal int; st jsonb; r jsonb; n int; lt bigint;
 begin
   insert into auth.users (id, email, created_at)
-  select u, u || '@test.invalid', now() - interval '90 days' from unnest(array[a, b, c]) u;
-  insert into public.pro_entitlements (user_id, is_pro, plan, status) values
-    (a, true, 'pro', 'active'), (b, true, 'pro', 'active'), (c, true, 'basic', 'active');
+  select u, u || '@test.invalid', now() - interval '90 days' from unnest(array[a, b, c, z, g]) u;
+  insert into public.pro_entitlements (user_id, is_pro, plan, status, created_at, current_period_end) values
+    (a, true, 'pro', 'active', now() - interval '90 days', null),
+    (b, true, 'pro', 'active', now() - interval '90 days', null),
+    (c, true, 'basic', 'active', now() - interval '90 days', null),
+    (z, true, 'pro', 'active', now() - interval '90 days', null),
+    (g, false, 'pro', 'expired', now() - interval '200 days', date_trunc('month', lastm) - interval '1 day');
 
   -- Production seeds the bank as already rolled up; let this test count last month.
   delete from public.coin_bank_days;
   insert into public.coin_bank_days values ((date_trunc('month', lastm) - interval '1 month')::date, 0, 0);
-  select coalesce(sum(greatest(350 - e, 0)), 0) into real_unused from (
-    select user_id, sum(points)::int e from public.xp_ledger
-     where event in ('task_done','habit_checkin','focus','goal_complete')
-       and awarded_at >= date_trunc('month', lastm) and awarded_at < m0
-       and user_id not in (a, b) group by user_id having sum(points) > 0) x;
+  select coalesce(sum(greatest(350 - coalesce(x.e, 0), 0)), 0) into real_unused
+    from public.pro_entitlements p
+    left join (select user_id, sum(points)::int e from public.xp_ledger
+                where event in ('task_done','habit_checkin','focus','goal_complete')
+                  and awarded_at >= date_trunc('month', lastm) and awarded_at < m0
+                group by user_id) x on x.user_id = p.user_id
+   where p.user_id not in (a, b, c, z, g) and p.plan = 'pro' and p.status not in ('refunded','revoked')
+     and p.created_at < m0 and (p.current_period_end is null or p.current_period_end >= date_trunc('month', lastm));
   -- Last month: a earned 350 (unused 0), b earned 100 (unused 250).
   insert into public.xp_ledger (user_id, event, rule_id, source_uid, points, awarded_at) values
     (a, 'focus', 'focus_minute', 'l-a', 350, lastm), (b, 'focus', 'focus_minute', 'l-b', 100, lastm);
@@ -40,14 +49,14 @@ begin
   perform private.xp_award(b, 'task_done', 'task_done_q2', 'cap-b2', 1, true);
   if (select points from public.xp_ledger where user_id = b and source_uid = 'cap-b2') <> 2 then raise exception 'FAIL b trim'; end if;
 
-  -- 2. last month's unused Coins reach the bank once (b gave 250, a nothing)
+  -- 2. last month's unused Coins reach the bank once (b gave 250, a nothing, z all 350)
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
   st := public.coin_bank_status();
-  if (select unused from public.coin_bank_days where day = date_trunc('month', lastm)::date) <> real_unused + 250 then
+  if (select unused from public.coin_bank_days where day = date_trunc('month', lastm)::date) <> real_unused + 250 + 350 then
     raise exception 'FAIL bank contribution %', st; end if;
   perform public.coin_bank_status();   -- second call must not double count
   before_bal := (public.coin_bank_status()->>'balance')::int;
-  if before_bal <> real_unused + 250 then raise exception 'FAIL double count %', before_bal; end if;
+  if before_bal <> real_unused + 250 + 350 then raise exception 'FAIL double count %', before_bal; end if;
 
   -- 3. Basic cannot claim
   perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
