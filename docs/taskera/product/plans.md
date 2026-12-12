@@ -25,15 +25,17 @@
 6. Add the `GOOGLE_PLAY_SERVICE_ACCOUNT` secret to Supabase (Play Console service account with purchase-verification access). **Android purchases of any plan cannot activate until this exists.**
 
 ## Coin bank and weekly leaderboard (migration 033)
-- **Daily cap:** 300 Coins a day from activity (tasks, habits, focus, goals), on top of each rule's own cap. Challenge bonuses and bank claims sit outside it. Days are UTC.
-- **Bank:** when a day ends, each Pro user who earned something that day adds (300 - earned) to the bank. No size limit. It started empty on 2026-12-12; nothing was back-filled. Users who earned nothing add nothing, so idle accounts cannot mint Coins.
-- **Claim:** a Pro user who reached 300 today can claim up to 50 a day, first come, until the bank is empty. Claims count as earned (balance, level, leaderboard) but not toward any skill. Needs the `community` flag.
+- **Monthly cap (035, replaces 033's 300 a day):** 350 Coins a month from activity (tasks, habits, focus, goals), on top of each rule's own daily cap. Challenge bonuses and bank claims sit outside it. Months are UTC.
+- **Bank:** when a month ends, each Pro user who earned something that month adds (350 - earned) to the bank; it is rolled up the first time anyone opens it after the month ends (December's lands on 1 January). No size limit. It started empty on 2026-12-12; nothing was back-filled. Users who earned nothing add nothing, so idle accounts cannot mint Coins.
+- **Claim:** a Pro user who reached 350 this month can claim up to 50 a day, first come, until the bank is empty. Claims count as earned (balance, level, leaderboard) but not toward any skill. Needs the `community` flag.
 - **Leaderboard:** Coins earned this week (Monday UTC reset), top 50 plus your own row. Opt-in, pseudonyms only, any signed-in user can view it, only current Pro members appear.
-- **Tested:** `supabase/tests/033_coin_bank_leaderboard_test.sql`. Known limit: the bank is rolled up lazily the first time anyone opens it each day.
+- **Tested:** `supabase/tests/033_coin_bank_leaderboard_test.sql`. 
 - **Also changed:** `029_task_difficulty.sql` (still unapplied) now carries the same cap so it will not undo 033.
 
 ## Marketplace pricing and art
-- **Rate:** 100 Coins = US$1 (US$50 = 5,000 Coins). TEST goods (migration 034): socks 1,000, paperback 1,200, water bottle 1,500, yoga mat 3,000, running shoes 8,000, smart watch 20,000. They stay labelled TEST; none is a real product.
+- **Rate:** 100 Coins = US$1 (US$50 = 5,000 Coins). At 350 a month that is about US$3.50 a month, so the US$50 items take about 14 months and small ones 1-4. Migration 035 prices (all TEST, none real): planner notebook 500, running socks 600, jump rope 800, paperback 800, resistance bands 1,000, water bottle 1,200, focus timer 1,500, foam roller 1,800, yoga mat 2,000, meditation cushion 2,000, reading lamp 2,200, bike lights 2,500, dumbbells 3,000, running shoes 5,000, smart watch 6,000.
+- **Relevance:** each good sits in a category mapped to habits (walk/run, strength/yoga/stretch, cycle, read/study, meditate, plan/focus), so it surfaces next to the habits that earn it. 035 adds the Planning & focus category.
+- **Heavy users:** the cap is reached quickly at current earn rates (about 23 Q2 tasks); the rates were not changed.
 - **Art:** bundled illustrations in `assets/products/` (smart watch, yoga mat, water bottle, running shoes), matched on the offer title. A partner `image_url` always wins. Real photos need files from you or the merchant.
 - **Gift cards (Amazon, Apple, Google):** not added. They need a signed supplier or distributor to issue real codes; we do not list them until that exists.
 - **Settings:** the Marketplace row opens the page directly.

@@ -384,7 +384,7 @@ class _ShareToCommunityButtonState extends State<ShareToCommunityButton> {
 }
 
 /// 033: community Coin bank. Unused daily Coins of Pro users pool here; a Pro user
-/// at the daily cap can claim up to 50 a day.
+/// at the monthly cap can claim up to 50 a day.
 class _BankCard extends ConsumerStatefulWidget {
   const _BankCard();
   @override
@@ -411,7 +411,7 @@ class _BankCardState extends ConsumerState<_BankCard> {
 
   static String _why(String code) => switch (code) {
         'pro_required' => 'Only Pro members can claim from the bank',
-        'cap_not_reached' => 'Reach the daily cap to claim from the bank',
+        'cap_not_reached' => 'Reach the monthly cap to claim from the bank',
         'daily_claim_limit' => 'You have claimed today\'s limit',
         'bank_empty' => 'The bank is empty right now',
         _ => 'Something went wrong. Try again.',
@@ -429,8 +429,8 @@ class _BankCardState extends ConsumerState<_BankCard> {
         const SizedBox(height: 2),
         Text(context.trf('{n} coins waiting', {'n': b.balance}), style: t.type.body.copyWith(color: t.colors.ink)),
         const SizedBox(height: 4),
-        Text(context.trf('Coins left unearned each day go to the bank. Reach the daily cap ({done}/{cap}) to claim up to {limit} a day.',
-            {'done': b.earnedToday, 'cap': b.cap, 'limit': b.claimLimit}),
+        Text(context.trf('Coins left unearned each month go to the bank. Reach the monthly cap ({done}/{cap}) to claim up to {limit} a day.',
+            {'done': b.earnedMonth, 'cap': b.cap, 'limit': b.claimLimit}),
             style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35)),
         if (b.canClaim || _msg != null) const SizedBox(height: 8),
         if (b.canClaim)

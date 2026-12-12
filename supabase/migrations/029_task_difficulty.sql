@@ -46,11 +46,11 @@ begin
        where user_id = p_user and event = p_event and awarded_at >= date_trunc('day', now());
       pts := least(pts, r.daily_cap - used);
     end if;
-    -- 033: overall daily cap across all activity
+    -- 035: overall monthly cap across all activity
     select coalesce(sum(points), 0) into used_all from public.xp_ledger
-     where user_id = p_user and awarded_at >= date_trunc('day', now())
+     where user_id = p_user and awarded_at >= date_trunc('month', now())
        and event in ('task_done', 'habit_checkin', 'focus', 'goal_complete');
-    pts := least(pts, private.coin_daily_cap() - used_all);
+    pts := least(pts, private.coin_month_cap() - used_all);
     if pts <= 0 then return; end if;
   end if;
   insert into public.xp_ledger (user_id, event, rule_id, source_uid, points, details)
