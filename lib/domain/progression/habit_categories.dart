@@ -20,29 +20,29 @@ class HabitCategory {
 }
 
 const kHabitCategories = [
-  HabitCategory('walk', 'fitness', 'Walking', '🚶', 8, fitnessChallenge: true, minMinutes: 30),
-  HabitCategory('run', 'fitness', 'Outdoor run', '🏃', 10, fitnessChallenge: true, minMinutes: 20),
-  HabitCategory('jog', 'fitness', 'Jogging', '🏃', 10, fitnessChallenge: true, minMinutes: 20),
-  HabitCategory('cycle', 'fitness', 'Cycling', '🚴', 8, fitnessChallenge: true, minMinutes: 20),
-  HabitCategory('yoga', 'fitness', 'Yoga', '🧘', 6, fitnessChallenge: true, minMinutes: 20),
-  HabitCategory('stretch', 'fitness', 'Stretching', '🤸', 4),
-  HabitCategory('strength', 'fitness', 'Strength training', '💪', 10, fitnessChallenge: true),
-  HabitCategory('gym', 'fitness', 'Gym workout', '🏋️', 10, fitnessChallenge: true),
+  HabitCategory('walk', 'fitness', 'Walking', '🚶', 5, fitnessChallenge: true, minMinutes: 30),
+  HabitCategory('run', 'fitness', 'Outdoor run', '🏃', 5, fitnessChallenge: true, minMinutes: 20),
+  HabitCategory('jog', 'fitness', 'Jogging', '🏃', 5, fitnessChallenge: true, minMinutes: 20),
+  HabitCategory('cycle', 'fitness', 'Cycling', '🚴', 5, fitnessChallenge: true, minMinutes: 20),
+  HabitCategory('yoga', 'fitness', 'Yoga', '🧘', 5, fitnessChallenge: true, minMinutes: 20),
+  HabitCategory('stretch', 'fitness', 'Stretching', '🤸', 5),
+  HabitCategory('strength', 'fitness', 'Strength training', '💪', 5, fitnessChallenge: true),
+  HabitCategory('gym', 'fitness', 'Gym workout', '🏋️', 5, fitnessChallenge: true),
   HabitCategory('read', 'learning', 'Reading', '📚', 5, minMinutes: 20),
-  HabitCategory('study', 'learning', 'Studying', '📖', 8, minMinutes: 30),
-  HabitCategory('skill', 'learning', 'Learning a skill', '🎯', 8, minMinutes: 30),
-  HabitCategory('language', 'learning', 'Language practice', '🗣️', 8, minMinutes: 30),
-  HabitCategory('prof_dev', 'learning', 'Professional development', '💼', 8, minMinutes: 30),
-  HabitCategory('meditate', 'wellbeing', 'Meditation', '🧘', 4, minMinutes: 10),
-  HabitCategory('journal', 'wellbeing', 'Journaling', '✍️', 4),
-  HabitCategory('sleep', 'wellbeing', 'Sleep routine', '😴', 4),
-  HabitCategory('routine', 'wellbeing', 'Healthy routine', '🌿', 4),
+  HabitCategory('study', 'learning', 'Studying', '📖', 5, minMinutes: 30),
+  HabitCategory('skill', 'learning', 'Learning a skill', '🎯', 5, minMinutes: 30),
+  HabitCategory('language', 'learning', 'Language practice', '🗣️', 5, minMinutes: 30),
+  HabitCategory('prof_dev', 'learning', 'Professional development', '💼', 5, minMinutes: 30),
+  HabitCategory('meditate', 'wellbeing', 'Meditation', '🧘', 5, minMinutes: 10),
+  HabitCategory('journal', 'wellbeing', 'Journaling', '✍️', 5),
+  HabitCategory('sleep', 'wellbeing', 'Sleep routine', '😴', 5),
+  HabitCategory('routine', 'wellbeing', 'Healthy routine', '🌿', 5),
   HabitCategory('morning_plan', 'productivity', 'Morning planning', '🌅', 5),
   HabitCategory('deep_work', 'productivity', 'Deep work', '🧠', 5),
   HabitCategory('weekly_plan', 'productivity', 'Weekly planning', '🗓️', 5),
-  HabitCategory('other', 'other', 'Other', '•', 10),
+  HabitCategory('other', 'other', 'Other', '•', 5),
 ];
 
-/// Uncategorised habits keep the original 10 XP rule.
+/// Uncategorised habits pay the same flat 5 Coins.
 HabitCategory habitCategory(String? id) =>
     kHabitCategories.firstWhere((c) => c.id == id, orElse: () => kHabitCategories.last);

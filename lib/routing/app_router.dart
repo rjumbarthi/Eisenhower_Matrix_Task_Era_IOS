@@ -46,7 +46,6 @@ import '../screens/focus/pomodoro_screen.dart';
 import '../screens/focus/eod_reflect_screen.dart';
 import '../screens/focus/predictive_ai_screen.dart';
 import '../screens/focus/weekly_review_screen.dart';
-import '../screens/focus/daily_quests_screen.dart';
 import '../screens/habits/add_habit_screen.dart';
 import '../screens/habits/habit_detail_screen.dart';
 import '../screens/habits/habit_stats_screen.dart';
@@ -72,7 +71,6 @@ import '../screens/profile/edit_profile_screen.dart';
 import '../screens/profile/referral_screen.dart';
 import '../screens/profile/rewards_screen.dart';
 import '../screens/profile/community_screen.dart';
-import '../screens/focus/progress_screen.dart';
 import '../screens/focus/reward_rules_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/settings/notification_center_screen.dart';
@@ -233,8 +231,6 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
                 GoRoute(path: 'editgoal/:id',pageBuilder: (context, s) => slideRightPage(child: EditGoalScreen(goalId: s.pathParameters['id'] ?? ''), state: s)),
                 GoRoute(path: 'pomodoro',    pageBuilder: (context, s) => slideRightPage(child: const PomodoroScreen(),                    state: s)),
                 GoRoute(path: 'braindump',   pageBuilder: (context, s) => slideRightPage(child: const BrainDumpScreen(),                  state: s)),
-                GoRoute(path: 'quests',      pageBuilder: (context, s) => slideRightPage(child: const DailyQuestsScreen(),               state: s)),
-                GoRoute(path: 'progress',    pageBuilder: (context, s) => slideRightPage(child: const ProgressScreen(),                  state: s)),
                 GoRoute(path: 'rewardrules', pageBuilder: (context, s) => slideRightPage(child: const RewardRulesScreen(),               state: s)),
                 GoRoute(path: 'predictive',  pageBuilder: (context, s) => slideRightPage(child: const PredictiveAiScreen(),                state: s)),
                 GoRoute(path: 'reflect',     pageBuilder: (context, s) => slideRightPage(child: const EodReflectScreen(),    state: s)),

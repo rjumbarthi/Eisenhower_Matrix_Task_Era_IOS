@@ -18,8 +18,6 @@ abstract final class KaalRoutes {
   static const brainDump   = '/focus/braindump';
   static const goals       = '/focus/goals';
   static const predictive  = '/focus/predictive';
-  static const dailyQuests = '/focus/quests';
-  static const progress    = '/focus/progress';
   static const eodReflect  = '/focus/reflect';
   // Tasks sub-screens
   static const tasksQuickAdd  = '/tasks/quickadd';

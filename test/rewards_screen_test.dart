@@ -74,23 +74,6 @@ void main() {
     expect(find.text('ABC-123'), findsOneWidget);
   });
 
-  testWidgets('Challenge bonuses list earned and spent points', (t) async {
-    await pump(t, offers: AsyncData([offer]), rp: 0, history: [
-      RpEntry(delta: -300, reason: 'redemption', at: DateTime(2026, 12, 9)),
-      RpEntry(delta: 100, reason: 'streak milestone', ruleId: 'streak_7', at: DateTime(2026, 12, 1)),
-    ]);
-    expect(find.text('CHALLENGE BONUSES'), findsOneWidget);
-    expect(find.text('7-day habit streak'), findsOneWidget);
-    expect(find.text('+100 coins'), findsOneWidget);
-    expect(find.text('Redeemed'), findsOneWidget);
-    expect(find.text('−300 coins'), findsOneWidget);
-  });
-
-  testWidgets('no history, no section', (t) async {
-    await pump(t, offers: AsyncData([offer]));
-    expect(find.text('CHALLENGE BONUSES'), findsNothing);
-  });
-
   testWidgets('Pro: tapping an offer opens the redeem sheet', (t) async {
     await pump(t, offers: AsyncData([offer]), rp: 450, pro: true);
     await t.tap(find.text('Running shoes'));

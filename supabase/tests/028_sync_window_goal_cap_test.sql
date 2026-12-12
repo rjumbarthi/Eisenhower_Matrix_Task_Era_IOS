@@ -5,7 +5,6 @@ declare
   u uuid := gen_random_uuid();
   today bigint := extract(epoch from date_trunc('day', now()))::bigint;
   n int;
-  pts bigint;
 begin
   insert into auth.users (id, email, created_at) values (u, u || '@test.invalid', now() - interval '30 days');
   insert into public.pro_entitlements (user_id, is_pro, plan, status) values (u, true, 'pro', 'active'); -- 032: only Pro earns
@@ -22,22 +21,11 @@ begin
     raise exception 'FAIL habit today did not pay';
   end if;
 
-  -- goal first seen now → refused (younger than 24 h)
-  perform private.xp_evaluate(row(u, 'g-new', 'goals',
-    jsonb_build_object('progress_pct', 1), 0, false, 0, now())::public.sync_items, true);
-  -- goal first seen 2 days ago → 100
+  -- goals no longer pay at all (036)
   perform private.xp_evaluate(row(u, 'g-old1', 'goals',
     jsonb_build_object('progress_pct', 1), 0, false, 0, now() - interval '2 days')::public.sync_items, true);
-  -- second old goal the same day → capped to 0
-  perform private.xp_evaluate(row(u, 'g-old2', 'goals',
-    jsonb_build_object('progress_pct', 1), 0, false, 0, now() - interval '2 days')::public.sync_items, true);
-  select count(*), coalesce(sum(points), 0) into n, pts
-    from public.xp_ledger where user_id = u and event = 'goal_complete';
-  if n <> 1 or pts <> 100 then
-    raise exception 'FAIL goal: % rows, % coins', n, pts;
-  end if;
-  if not exists (select 1 from public.xp_ledger where user_id = u and source_uid = 'g-old1') then
-    raise exception 'FAIL old goal did not pay';
+  if exists (select 1 from public.xp_ledger where user_id = u and event = 'goal_complete') then
+    raise exception 'FAIL goal paid';
   end if;
 
   raise exception 'ALL 028 CHECKS PASSED';

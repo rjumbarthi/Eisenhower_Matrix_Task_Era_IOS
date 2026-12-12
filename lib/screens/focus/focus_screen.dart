@@ -19,8 +19,6 @@ import '../../data/database.dart' show Task;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../data/providers/tasks_provider.dart';
-import '../../data/providers/quests_provider.dart';
-import '../../data/providers/xp_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../widgets/coins_upsell.dart';
 import '../../widgets/quadrant_card.dart';
@@ -124,9 +122,8 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
           SizedBox(height: 5),
           const _ProgressCard(),
           SizedBox(height: 5),
-          const _QuestsCard(),
           const SizedBox(height: 5),
-          const _LevelCard(),
+          const CoinBalanceCard(),
         ],
       ),
     );
@@ -1218,47 +1215,6 @@ class _ProgressCard extends ConsumerWidget {
       label: l.todaysProgress,
       center: '$doneToday / $total ${l.tasks.toLowerCase()}',
       pct: pct,
-    );
-  }
-}
-
-/// Daily quests strip — same look as Today's progress; opens Daily Quests.
-class _QuestsCard extends ConsumerWidget {
-  const _QuestsCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final quests = ref.watch(dailyQuestsProvider).valueOrNull ?? const [];
-    if (quests.isEmpty) return const SizedBox.shrink();
-    final done = quests.where((q) => q.done).length;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => context.go(KaalRoutes.dailyQuests),
-      child: _ProgressStrip(
-        label: context.tr('Daily quests'),
-        center: '$done / ${quests.length} ${context.tr('quests')}',
-        pct: done / quests.length,
-      ),
-    );
-  }
-}
-
-/// Level + XP toward the next level; opens Your progress.
-class _LevelCard extends ConsumerWidget {
-  const _LevelCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(coinsVisibleProvider)) return const CoinsUpsell();
-    final p = ref.watch(progressionProvider);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => context.go(KaalRoutes.progress),
-      child: _ProgressStrip(
-        label: context.trf('Level {n}', {'n': p.level}),
-        center: context.trf('{n} coins to level {l}', {'n': p.toNextLevel, 'l': p.level + 1}),
-        pct: p.levelPct,
-      ),
     );
   }
 }

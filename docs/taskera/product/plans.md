@@ -24,6 +24,12 @@
 5. Update App Store privacy label and Play Data safety form for ads and tracking (Free plan).
 6. Add the `GOOGLE_PLAY_SERVICE_ACCOUNT` secret to Supabase (Play Console service account with purchase-verification access). **Android purchases of any plan cannot activate until this exists.**
 
+## Simple Coins (migration 036, owner decision 2026-12-12)
+- **Earn:** finish a task or a habit check-in, get 5 Coins. Nothing else pays: focus minutes, goals, streak milestones and weekly challenges are switched off. Past Coins are kept.
+- **Limit:** 350 Coins a month (70 completions).
+- **Spend:** Marketplace. Also kept: Coin bank and weekly leaderboard.
+- **Removed from the app:** levels, the Your progress screen, skills, avatar level frames, Daily quests and challenge bonus history. The server keeps the old data and functions, so this can be reversed.
+
 ## Coin bank and weekly leaderboard (migration 033)
 - **Monthly cap (035, replaces 033's 300 a day):** 350 Coins a month from activity (tasks, habits, focus, goals), on top of each rule's own daily cap. Challenge bonuses and bank claims sit outside it. Months are UTC.
 - **Bank:** when a month ends, each Pro user who earned something that month adds (350 - earned) to the bank; it is rolled up the first time anyone opens it after the month ends (December's lands on 1 January). No size limit. It started empty on 2026-12-12; nothing was back-filled. Users who earned nothing add nothing, so idle accounts cannot mint Coins.
@@ -35,7 +41,6 @@
 ## Marketplace pricing and art
 - **Rate:** 100 Coins = US$1 (US$50 = 5,000 Coins). At 350 a month that is about US$3.50 a month, so the US$50 items take about 14 months and small ones 1-4. Migration 035 prices (all TEST, none real): planner notebook 500, running socks 600, jump rope 800, paperback 800, resistance bands 1,000, water bottle 1,200, focus timer 1,500, foam roller 1,800, yoga mat 2,000, meditation cushion 2,000, reading lamp 2,200, bike lights 2,500, dumbbells 3,000, running shoes 5,000, smart watch 6,000.
 - **Relevance:** each good sits in a category mapped to habits (walk/run, strength/yoga/stretch, cycle, read/study, meditate, plan/focus), so it surfaces next to the habits that earn it. 035 adds the Planning & focus category.
-- **Heavy users:** the cap is reached quickly at current earn rates (about 23 Q2 tasks); the rates were not changed.
 - **Art:** bundled illustrations in `assets/products/` (smart watch, yoga mat, water bottle, running shoes), matched on the offer title. A partner `image_url` always wins. Real photos need files from you or the merchant.
 - **Gift cards (Amazon, Apple, Google):** not added. They need a signed supplier or distributor to issue real codes; we do not list them until that exists.
 - **Settings:** the Marketplace row opens the page directly.

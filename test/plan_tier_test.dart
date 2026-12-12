@@ -45,24 +45,24 @@ void main() {
     expect(e.isActive, isTrue);
   });
 
-  Future<bool> coinsVisible(Map<String, Object?>? cached, {required int lifetime, required bool synced}) async {
+  Future<bool> coinsVisible(Map<String, Object?>? cached, {required int lifetime}) async {
     SharedPreferences.setMockInitialValues(
         cached == null ? {} : {'kaal.proEntitlement': jsonEncode(cached)});
     final c = ProviderContainer(overrides: [
       sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
-      progressionProvider.overrideWithValue(Progression(lifetime: lifetime, skills: const {}, synced: synced)),
+      lifetimeXpProvider.overrideWith((ref) => Stream.value(lifetime)),
     ]);
     addTearDown(c.dispose);
+    await c.read(lifetimeXpProvider.future);
     return c.read(coinsVisibleProvider);
   }
 
   test('Coins show for Pro, or as a frozen balance; never for Free/Basic with none', () async {
     final pro = {'status': 'active', 'willRenew': true, 'plan': 'pro'};
     final basic = {'status': 'active', 'willRenew': true, 'plan': 'basic'};
-    expect(await coinsVisible(pro, lifetime: 0, synced: true), isTrue);
-    expect(await coinsVisible(null, lifetime: 120, synced: true), isTrue);   // lapsed Pro: frozen balance
-    expect(await coinsVisible(basic, lifetime: 0, synced: true), isFalse);
-    expect(await coinsVisible(null, lifetime: 0, synced: true), isFalse);
-    expect(await coinsVisible(null, lifetime: 300, synced: false), isFalse); // signed out: local score is not Coins
+    expect(await coinsVisible(pro, lifetime: 0), isTrue);
+    expect(await coinsVisible(null, lifetime: 120), isTrue);   // lapsed Pro: frozen balance
+    expect(await coinsVisible(basic, lifetime: 0), isFalse);
+    expect(await coinsVisible(null, lifetime: 0), isFalse);
   });
 }

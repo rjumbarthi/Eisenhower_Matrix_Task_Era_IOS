@@ -30,14 +30,15 @@ begin
     (a, 'focus', 'focus_minute', 't-a', 300, now()), (a, 'task_done', 'task_done_q2', 't-a2', 50, now()),
     (b, 'focus', 'focus_minute', 't-b', 300, now());
 
-  -- 1. the monthly cap trims earning: a is full, b gets only 15 of its 15-point task
+  -- 1. the monthly cap trims earning: a is full, b gets a 5-point task
   perform private.xp_award(a, 'task_done', 'task_done_q2', 'cap-a', 1, true);
   if exists (select 1 from public.xp_ledger where user_id = a and source_uid = 'cap-a') then raise exception 'FAIL cap not enforced'; end if;
   perform private.xp_award(b, 'task_done', 'task_done_q2', 'cap-b', 1, true);
-  if (select points from public.xp_ledger where user_id = b and source_uid = 'cap-b') <> 15 then raise exception 'FAIL b not paid 15'; end if;
-  -- 1b. 50 left: a 60-point award is trimmed to what remains (35)
-  perform private.xp_award(b, 'goal_complete', 'goal_complete', 'cap-b2', 1, true);
-  if (select points from public.xp_ledger where user_id = b and source_uid = 'cap-b2') <> 35 then raise exception 'FAIL b trim'; end if;
+  if (select points from public.xp_ledger where user_id = b and source_uid = 'cap-b') <> 5 then raise exception 'FAIL b not paid 5'; end if;
+  -- 1b. 2 left: a 5-point award is trimmed to what remains
+  insert into public.xp_ledger (user_id, event, rule_id, source_uid, points) values (b, 'focus', 'focus_minute', 'fill-b', 43);
+  perform private.xp_award(b, 'task_done', 'task_done_q2', 'cap-b2', 1, true);
+  if (select points from public.xp_ledger where user_id = b and source_uid = 'cap-b2') <> 2 then raise exception 'FAIL b trim'; end if;
 
   -- 2. last month's unused Coins reach the bank once (b gave 250, a nothing)
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
@@ -68,7 +69,7 @@ begin
   if (public.coin_bank_status()->>'earned_month')::int <> 350 then raise exception 'FAIL claim counted as activity'; end if;
 
   -- 6. below the cap you cannot claim
-  delete from public.xp_ledger where user_id = b and source_uid in ('cap-b', 'cap-b2');
+  delete from public.xp_ledger where user_id = b and source_uid in ('cap-b', 'cap-b2', 'fill-b');
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
   begin perform public.claim_coin_bank(); raise exception 'FAIL claimed below cap';
   exception when raise_exception then if sqlerrm <> 'cap_not_reached' then raise; end if; end;

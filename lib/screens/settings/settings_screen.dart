@@ -521,7 +521,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
                 SizedBox(height: 6),
-                for (final s in ['✦ No ads', '✦ Earn coins + level up', '✦ Redeem coins for goods', '✦ Unlimited AI features', '✦ Home screen widget',
+                for (final s in ['✦ No ads', '✦ Earn coins', '✦ Redeem coins for goods', '✦ Unlimited AI features', '✦ Home screen widget',
                   '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes',
                   '✦ Gmail deep sync'])
                   Padding(
@@ -602,7 +602,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
       ]),
       SizedBox(height: 8),
-      for (final s in ['✦ No ads', '✦ Earn coins + level up', '✦ Redeem coins for goods', '✦ Unlimited AI features',
+      for (final s in ['✦ No ads', '✦ Earn coins', '✦ Redeem coins for goods', '✦ Unlimited AI features',
         '✦ Home screen widget', '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes', '✦ Gmail deep sync'])
         feature(s),
       SizedBox(height: 10),

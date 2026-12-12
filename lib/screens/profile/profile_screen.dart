@@ -16,10 +16,8 @@ import '../../data/providers/ai_access_provider.dart';
 import '../../data/providers/notes_provider.dart';
 import '../../data/providers/calendar_provider.dart';
 import '../../data/providers/goals_provider.dart';
-import '../../data/providers/xp_provider.dart';
 import '../../data/providers/feature_flags_provider.dart';
 import '../../widgets/tinted_card.dart';
-import '../../widgets/progress_ring.dart';
 import '../../routing/routes.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
@@ -69,7 +67,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SizedBox(height: 8),
         _StreakBanner(colors: colors),
         SizedBox(height: 16),
-        _ProgressionCard(colors: colors), // self-spaces
+        const Padding(padding: EdgeInsets.only(bottom: 16), child: CoinBalanceCard()),
         _ReviewAchievementsStats(colors: colors),
         SizedBox(height: 16),
         _LifetimeStatsCard(colors: colors),
@@ -123,7 +121,7 @@ class _HeroCard extends ConsumerWidget {
       GestureDetector(
         onTap: onTap,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          _FramedAvatar(frame: avatarFrameForLevel(ref.watch(progressionProvider).level)),
+          const KaalAvatar(size: 44),
           SizedBox(width: 10),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(display,
@@ -161,23 +159,6 @@ class _HeroCard extends ConsumerWidget {
           ),
         ),
     ]);
-  }
-}
-
-/// Profile avatar with the level-earned ring (Phase 7); plain below level 5.
-class _FramedAvatar extends StatelessWidget {
-  final int? frame;
-  const _FramedAvatar({required this.frame});
-
-  @override
-  Widget build(BuildContext context) {
-    if (frame == null) return const KaalAvatar(size: 44);
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-          shape: BoxShape.circle, border: Border.all(width: 2, color: kKaalAvatarColors[frame!])),
-      child: const KaalAvatar(size: 40),
-    );
   }
 }
 
@@ -1179,56 +1160,6 @@ class _LifetimeStatsCard extends ConsumerWidget {
 
 // ── Level + XP + Reward Points (server-authoritative, signed-in only) ─────────
 
-class _ProgressionCard extends ConsumerWidget {
-  final KaalColors colors;
-  const _ProgressionCard({required this.colors});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = ref.watch(progressionProvider);
-    final font = KaalTheme.of(context).fontFamily;
-    if (!ref.watch(coinsVisibleProvider)) {
-      return const Padding(padding: EdgeInsets.only(bottom: 16), child: CoinsUpsell());
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => context.go(KaalRoutes.progress),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(width: 0.5, color: colors.bdr),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(context.tr('PROGRESS'),
-                style: TextStyle(fontFamily: font, fontSize: 9, fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5, color: colors.ink3, height: 1)),
-            const SizedBox(height: 12),
-            Row(children: [
-              ProgressRing(
-                value: p.levelPct,
-                size: 44,
-                color: KaalColors.acc,
-                center: Text('${p.level}',
-                    style: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w700,
-                        color: colors.ink, height: 1)),
-              ),
-              const SizedBox(width: 12),
-              _StatCell('${p.lifetime}',
-                  context.trf('{n} coins to level {l}', {'n': '${p.toNextLevel}', 'l': '${p.level + 1}'}),
-                  KaalColors.acc, colors),
-              Icon(Icons.chevron_right_rounded, size: 18, color: colors.ink3),
-            ]),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 // ── Top-level links: Rewards store (signed in + `rewards` flag) + Achievements ─
 
 class _RewardsLink extends ConsumerWidget {
@@ -1236,7 +1167,7 @@ class _RewardsLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final on = ref.watch(progressionProvider).synced && ref.watch(featureEnabledProvider('rewards'));
+    final on = ref.watch(currentUserProvider) != null && ref.watch(featureEnabledProvider('rewards'));
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

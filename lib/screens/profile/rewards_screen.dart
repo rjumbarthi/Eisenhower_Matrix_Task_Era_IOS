@@ -9,7 +9,6 @@ import '../../data/providers/ai_access_provider.dart' show isProProvider;
 import '../../data/providers/community_provider.dart';
 import '../../data/providers/rewards_provider.dart';
 import '../../data/providers/xp_provider.dart';
-import '../../domain/rewards/challenges.dart';
 import '../../routing/routes.dart';
 import '../../l10n/app_l10n.dart';
 import '../../services/analytics_service.dart';
@@ -42,7 +41,6 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
     final cats = ref.watch(offerCategoriesProvider).valueOrNull ?? const {};
     final habitCats = ref.watch(myHabitCategoriesProvider);
     final mine = ref.watch(myRedemptionsProvider).valueOrNull ?? const [];
-    final history = ref.watch(rpHistoryProvider).valueOrNull ?? const [];
     final t = KaalTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,11 +88,6 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     const SizedBox(height: 12),
                     _Caps(context.tr('YOUR CODES')),
                     for (final r in mine) _CodeRow(r: r),
-                  ],
-                  if (history.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    _Caps(context.tr('CHALLENGE BONUSES')),
-                    for (final e in history) _HistoryRow(e: e),
                   ],
                   const SizedBox(height: 16),
                   Wrap(alignment: WrapAlignment.center, spacing: 20, children: [
@@ -360,109 +353,6 @@ class _CodeRow extends StatelessWidget {
   }
 }
 
-class _HistoryRow extends StatelessWidget {
-  final RpEntry e;
-  const _HistoryRow({required this.e});
-
-  /// Short label for a ledger row.
-  static String label(BuildContext context, RpEntry e) {
-    final days = e.streakDays;
-    final ch = e.details['challenge'] as String?;
-    if (e.reason == 'challenge' && ch != null && kChallenges.any((c) => c.id == ch)) {
-      return context.tr(challengeById(ch).title);
-    }
-    if (days != null) return context.trf('{n}-day habit streak', {'n': days});
-    if (e.reason == 'redemption') return context.tr('Redeemed');
-    if (e.reason == 'correction') return context.tr('Correction');
-    return e.reason;
-  }
-
-  /// Plain-language reason for the row, from the server's details.
-  static String explain(BuildContext context, RpEntry e) {
-    final d = e.details;
-    if (e.reason == 'challenge') {
-      return context.trf('{units} qualifying days in the period starting {start} reached the {tier}-coin tier. '
-          'Only the highest tier is paid, so this row is the difference from what the period already paid.',
-          {'units': d['units'] ?? '?', 'start': d['period_start'] ?? '?', 'tier': d['tier'] ?? '?'});
-    }
-    if (e.streakDays != null) {
-      return context.trf('A {n}-day habit streak, verified by sync times (rule retired on 10 Dec 2026).',
-          {'n': e.streakDays!});
-    }
-    if (e.reason == 'redemption') return context.tr('Spent on a reward. Your code is listed under YOUR CODES.');
-    if (e.reason == 'correction') return context.tr('A correction made by support after a review.');
-    return e.reason;
-  }
-
-  void _open(BuildContext context) {
-    final t = KaalTheme.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: const Color(0xB3000000),
-      builder: (sheet) => Container(
-        margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-        child: KaalSheetSurface(
-          borderRadius: BorderRadius.circular(22),
-          child: Container(
-            padding: EdgeInsets.fromLTRB(18, 18, 18, 16 + MediaQuery.of(sheet).padding.bottom),
-            decoration: BoxDecoration(
-              color: t.colors.surf,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(width: 0.5, color: t.colors.bdr),
-            ),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(label(context, e), style: t.type.section.copyWith(color: t.colors.ink)),
-              const SizedBox(height: 4),
-              Text('${e.delta > 0 ? '+' : '−'}${context.trf('{n} coins', {'n': e.delta.abs()})} · '
-                  '${MaterialLocalizations.of(context).formatMediumDate(e.at)}',
-                  style: t.type.bodyMedium.copyWith(color: t.colors.ink2)),
-              const SizedBox(height: 10),
-              Text(explain(context, e), style: t.type.body.copyWith(color: t.colors.ink2, height: 1.35)),
-              if (e.reason == 'challenge' && e.id != null) ...[
-                const SizedBox(height: 14),
-                ShareToCommunityButton(share: () => shareChallenge(e.id!)),
-              ],
-              const SizedBox(height: 14),
-              GestureDetector(
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  context.push(KaalRoutes.rewardRules);
-                },
-                child: Text(context.tr('How rewards work'),
-                    style: t.type.bodyMedium.copyWith(color: t.colors.accent)),
-              ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = KaalTheme.of(context);
-    final earned = e.delta > 0;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _open(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-        child: Row(children: [
-          Expanded(child: Text(label(context, e), maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: t.type.body.copyWith(color: t.colors.ink))),
-          Text(MaterialLocalizations.of(context).formatShortMonthDay(e.at),
-              style: t.type.label.copyWith(color: t.colors.ink3)),
-          const SizedBox(width: 12),
-          Text('${earned ? '+' : '−'}${context.trf('{n} coins', {'n': e.delta.abs()})}',
-              style: t.type.bodyMedium.copyWith(
-                  color: earned ? t.colors.successFg : t.colors.ink2)),
-        ]),
-      ),
-    );
-  }
-}
-
 class _Caps extends StatelessWidget {
   final String text;
   const _Caps(this.text);
@@ -511,11 +401,11 @@ class _HowItWorks extends StatelessWidget {
         );
     return CardSection(title: context.tr('HOW IT WORKS'), children: [
       step(1, 'Earn coins',
-          'Every finished task, habit check-in, focus minute and completed goal earns coins.'),
+          'Finish a task or a habit and get 5 coins.'),
       step(2, 'Track it',
-          'Your coin balance shows at the top of this screen. Every coin you earn also counts toward your level.'),
+          'Up to 350 coins a month from tasks and habits.'),
       step(3, 'Spend it',
-          'With the Pro plan, swap coins for goods from partners. Spending coins never lowers your level. Coins are never cash.'),
+          'With the Pro plan, swap coins for goods from partners. Coins are never cash.'),
       const SizedBox(height: 12),
       GestureDetector(
         onTap: () => context.push(KaalRoutes.rewardRules),
