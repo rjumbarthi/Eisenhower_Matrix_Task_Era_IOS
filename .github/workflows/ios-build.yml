@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-ios:
     name: TaskEra IOS IPA
-    runs-on: macos-26
+    runs-on: macos-27
     timeout-minutes: 60
 
     steps:
