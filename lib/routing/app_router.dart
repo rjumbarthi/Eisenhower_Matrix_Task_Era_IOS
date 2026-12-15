@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/providers/auth_provider.dart';
 import '../data/providers/calendar_provider.dart';
+import '../data/providers/integrations_provider.dart';
 import '../data/providers/habits_provider.dart';
 import '../data/providers/notes_provider.dart';
 import '../data/providers/tasks_provider.dart';
@@ -449,7 +450,7 @@ class _NavShell extends StatelessWidget {
   // system safe area. We inject this into MediaQuery.padding.bottom so every
   // descendant screen's SafeArea / scroll padding / Positioned offsets clear the
   // floating nav bar automatically without knowing about it explicitly.
-  static const _kNavContentHeight = 50.0;
+  static const _kNavContentHeight = 64.0;
 
   @override
   Widget build(BuildContext context) {
@@ -475,11 +476,14 @@ class _NavShell extends StatelessWidget {
           Positioned.fill(child: child),
           Align(
             alignment: Alignment.bottomCenter,
-            child: KaalBottomNav(
-              currentTab: tab,
-              onTabChanged: (t) {
-                context.go(_routeForTab(t));
-              },
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 12, mq.padding.bottom + 12),
+              child: KaalBottomNav(
+                currentTab: tab,
+                onTabChanged: (t) {
+                  context.go(_routeForTab(t));
+                },
+              ),
             ),
           ),
         ],
@@ -574,6 +578,7 @@ class _RouterShell extends ConsumerWidget {
         ];
       case KaalTab.calendar:
         return [
+          const _CalSyncDot(),
           TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
           TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
@@ -674,11 +679,14 @@ class _RouterShell extends ConsumerWidget {
             ),
             Align(
               alignment: Alignment.bottomCenter,
-              child: KaalBottomNav(
-                currentTab: tab,
-                onTabChanged: (t) {
-                  context.go(_NavShell._routeForTab(t));
-                },
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(12, 0, 12, mq.padding.bottom + 12),
+                child: KaalBottomNav(
+                  currentTab: tab,
+                  onTabChanged: (t) {
+                    context.go(_NavShell._routeForTab(t));
+                  },
+                ),
               ),
             ),
           ],
@@ -761,6 +769,30 @@ class _RouterShell extends ConsumerWidget {
 }
 
 // ── Top-bar action widgets ────────────────────────────────────────────────────
+
+// Calendar sync status dot — green = connected, red = not connected.
+class _CalSyncDot extends ConsumerWidget {
+  const _CalSyncDot();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connected = ref.watch(integrationsProvider).googleCalendarConnected;
+    return GestureDetector(
+      onTap: () => context.go(KaalRoutes.calSync),
+      child: SizedBox(
+        width: 38, height: 38,
+        child: Center(
+          child: Container(
+            width: 8, height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: connected ? const Color(0xFF30D158) : const Color(0xFFFF453A),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 // Synced pill — green when signed in and syncing, grey when local-only.
 class _SyncPill extends ConsumerWidget {

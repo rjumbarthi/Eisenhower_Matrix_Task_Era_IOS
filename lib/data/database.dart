@@ -94,6 +94,15 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
   Future<void> deleteTask(int id) =>
       (delete(tasks)..where((t) => t.id.equals(id))).go();
 
+  Future<int> duplicateTask(int id) async {
+    final t = await getTask(id);
+    if (t == null) return -1;
+    return insertTask(TasksCompanion(
+      title: Value(t.title), quadrant: Value(t.quadrant),
+      notes: Value(t.notes), dueDate: Value(t.dueDate),
+    ));
+  }
+
   // Accumulate focus time onto a task (called when a focus session is logged).
   Future<void> addFocusSeconds(int taskId, int seconds) async {
     final t = await getTask(taskId);

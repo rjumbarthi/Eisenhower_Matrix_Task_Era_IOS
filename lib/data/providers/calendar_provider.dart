@@ -31,13 +31,15 @@ final calendarEventsForDayProvider =
 
 /// What the Calendar tab is showing; shared by its header and its body.
 class CalendarView {
-  const CalendarView({required this.day, this.month = true, this.expanded = false});
+  const CalendarView({required this.day, this.month = true, this.expanded = false, this.invitesExpanded = true});
   final DateTime day;   // selected day; its month or week is on screen
   final bool month;     // month grid, else week strip
   final bool expanded;  // event titles inside the day cells
+  final bool invitesExpanded; // invite section expanded in day card
 
-  CalendarView copyWith({DateTime? day, bool? month, bool? expanded}) => CalendarView(
-      day: day ?? this.day, month: month ?? this.month, expanded: expanded ?? this.expanded);
+  CalendarView copyWith({DateTime? day, bool? month, bool? expanded, bool? invitesExpanded}) => CalendarView(
+      day: day ?? this.day, month: month ?? this.month, expanded: expanded ?? this.expanded,
+      invitesExpanded: invitesExpanded ?? this.invitesExpanded);
 
   /// One month or week on. The 31st becomes the target month's last day.
   CalendarView step(int n) {

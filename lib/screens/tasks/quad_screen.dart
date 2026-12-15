@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/database.dart' show Task;
+import 'package:drift/drift.dart' show Value;
+
+import '../../data/database.dart' show Task, TasksCompanion;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../widgets/kaal_sheet.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../../l10n/app_l10n.dart';
@@ -17,7 +20,7 @@ import '../focus/focus_session_modal.dart';
 // Floating "✓ task done" toast with Undo. Force-closes after ~2s so it never
 // lingers if a rebuild/disposal interferes with the SnackBar's own timer.
 void _showTaskDoneSnack(BuildContext context, WidgetRef ref, int taskId, String title) {
-  final navBottom = MediaQuery.viewPaddingOf(context).bottom + 50 + 8;
+  final navBottom = MediaQuery.viewPaddingOf(context).bottom + 64 + 8;
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   final controller = messenger.showSnackBar(SnackBar(
@@ -303,6 +306,83 @@ class _EmptyFeaturedCard extends StatelessWidget {
   }
 }
 
+// ── Task row context menu ─────────────────────────────────────────────────────
+
+Future<void> _showQuadTaskMenu(
+    BuildContext ctx, WidgetRef ref, Task task, Color qColor, KaalColors colors) async {
+  final db = ref.read(appDatabaseProvider);
+  await showModalBottomSheet<void>(
+    context: ctx,
+    backgroundColor: Colors.transparent,
+    builder: (sheetCtx) => KaalSheetSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _QMenuItem(icon: Icons.edit_outlined, label: 'Edit', color: colors.ink,
+              onTap: () { Navigator.pop(sheetCtx); ctx.push('/tasks/taskdetail/${task.id}'); }),
+          _QMenuItem(
+              icon: task.isDone ? Icons.radio_button_unchecked : Icons.check_circle_outline,
+              label: task.isDone ? 'Mark undone' : 'Mark done',
+              color: colors.textOrPlain(const Color(0xFF30D158)),
+              onTap: () { Navigator.pop(sheetCtx); db.tasksDao.toggleDone(task.id, !task.isDone); }),
+          _QMenuItem(icon: Icons.copy_outlined, label: 'Duplicate', color: colors.ink,
+              onTap: () { Navigator.pop(sheetCtx); db.tasksDao.duplicateTask(task.id); }),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+            child: Row(
+              children: [
+                Text('Move to ', style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
+                for (final q in [1, 2, 3, 4])
+                  if (q != task.quadrant)
+                    GestureDetector(
+                      onTap: () { Navigator.pop(sheetCtx); db.tasksDao.updateTask(task.id, TasksCompanion(quadrant: Value(q))); },
+                      child: Container(
+                        margin: const EdgeInsets.only(left: 6),
+                        padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
+                        decoration: BoxDecoration(
+                          color: qColor.withAlpha(0x1A),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(width: 0.5, color: qColor.withAlpha(0x40)),
+                        ),
+                        child: Text('Q$q', style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          _QMenuItem(icon: Icons.delete_outline, label: 'Delete', color: colors.textOrPlain(KaalColors.warn),
+              onTap: () { Navigator.pop(sheetCtx); db.tasksDao.deleteTask(task.id); }),
+        ],
+      ),
+    ),
+  );
+}
+
+class _QMenuItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  const _QMenuItem({required this.icon, required this.label, required this.color, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+        child: Row(children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 10),
+          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: color)),
+        ]),
+      ),
+    );
+  }
+}
+
 // ── Task row ──────────────────────────────────────────────────────────────────
 
 class _QuadTaskRow extends ConsumerWidget {
@@ -316,6 +396,8 @@ class _QuadTaskRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: () => context.push('/tasks/taskdetail/${task.id}'),
+      onLongPress: () => _showQuadTaskMenu(context, ref, task, qColor, colors),
+      onSecondaryTap: () => _showQuadTaskMenu(context, ref, task, qColor, colors),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
         decoration: BoxDecoration(

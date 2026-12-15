@@ -118,9 +118,8 @@ class KaalBottomNav extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors         = KaalTheme.of(context).colors;
-    final bottomSafeArea = MediaQuery.viewPaddingOf(context).bottom;
-    final settings       = ref.watch(kaalSettingsProvider);
+    final colors    = KaalTheme.of(context).colors;
+    final settings  = ref.watch(kaalSettingsProvider);
     // Show labels if the user toggled them on, or during the first install day.
     final installed  = AppLaunchPrefs.installDate(ref.read(sharedPreferencesProvider));
     final showLabels = settings.sw('navLabels') ||
@@ -142,7 +141,6 @@ class KaalBottomNav extends ConsumerWidget {
     }).toList();
 
     return _GlassPill(
-      bottomSafeArea: bottomSafeArea,
       child: Row(
         children: [
           for (final tab in visibleTabs)
@@ -174,43 +172,36 @@ class KaalBottomNav extends ConsumerWidget {
   }
 }
 
-// Full-width edge-to-edge nav bar with glass backdrop blur.
+// Floating pill nav bar with glass backdrop blur.
 class _GlassPill extends StatelessWidget {
   final Widget child;
-  final double bottomSafeArea;
-  const _GlassPill({required this.child, required this.bottomSafeArea});
+  const _GlassPill({required this.child});
 
-  static const _radius = BorderRadius.only(
-    topLeft:  Radius.circular(20),
-    topRight: Radius.circular(20),
-  );
+  static final _radius = BorderRadius.circular(28);
 
   @override
   Widget build(BuildContext context) {
     final isLight = KaalTheme.of(context).mode == KaalThemeMode.light;
-    final pillColor  = isLight ? const Color(0xD9F2F2F7) : const Color(0x8C080812);
-    final borderCol  = isLight ? const Color(0x33000000) : const Color(0x33FFFFFF);
-    final shadowCol  = isLight ? const Color(0x20000000) : const Color(0x40000000);
+    final pillColor = isLight ? const Color(0xD9F2F2F7) : const Color(0x8C080812);
+    final borderCol = isLight ? const Color(0x33000000) : const Color(0x33FFFFFF);
+    final shadowCol = isLight ? const Color(0x20000000) : const Color(0x40000000);
 
     return ClipRRect(
-        borderRadius: _radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-          child: Container(
-            decoration: BoxDecoration(
-              color: pillColor,
-              borderRadius: _radius,
-              border: Border.fromBorderSide(BorderSide(width: 0.5, color: borderCol)),
-              boxShadow: [BoxShadow(color: shadowCol, blurRadius: 20, offset: const Offset(0, -6))],
-            ),
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: EdgeInsets.fromLTRB(
-              4, 6, 4,
-              bottomSafeArea > 0 ? bottomSafeArea : 6,
-            ),
-            child: child,
+      borderRadius: _radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+        child: Container(
+          decoration: BoxDecoration(
+            color: pillColor,
+            borderRadius: _radius,
+            border: Border.fromBorderSide(BorderSide(width: 0.5, color: borderCol)),
+            boxShadow: [BoxShadow(color: shadowCol, blurRadius: 20, spreadRadius: 2, offset: Offset.zero)],
           ),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+          child: child,
         ),
+      ),
     );
   }
 }

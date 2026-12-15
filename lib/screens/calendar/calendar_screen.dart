@@ -658,8 +658,11 @@ class _DayCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final slots = _rowsToSlots(events);
-    final totalEvents = slots.fold(0, (s, sl) => s + sl.events.length);
+    final inviteEvents  = events.where((e) => e.isInvite).toList();
+    final regularEvents = events.where((e) => !e.isInvite).toList();
+    final slots = _rowsToSlots(regularEvents);
+    final totalEvents = slots.fold(0, (s, sl) => s + sl.events.length) + inviteEvents.length;
+    final invitesExpanded = ref.watch(calendarViewProvider.select((v) => v.invitesExpanded));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 11),
       child: Container(
@@ -706,12 +709,45 @@ class _DayCard extends ConsumerWidget {
               ),
             ),
             Container(height: 0.5, color: colors.bdr),
-            if (slots.isEmpty)
+            if (inviteEvents.isNotEmpty) ...[
+              GestureDetector(
+                onTap: () => ref.read(calendarViewProvider.notifier).state =
+                    ref.read(calendarViewProvider).copyWith(invitesExpanded: !invitesExpanded),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                  child: Row(children: [
+                    Icon(invitesExpanded ? Icons.expand_less : Icons.expand_more, size: 16, color: colors.ink3),
+                    const SizedBox(width: 6),
+                    Text('Invites (${inviteEvents.length})',
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                            fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
+                  ]),
+                ),
+              ),
+              if (invitesExpanded)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  child: Column(
+                    children: [
+                      for (int i = 0; i < inviteEvents.length; i++)
+                        _EventBlock(
+                          event: _Event(id: inviteEvents[i].id, title: inviteEvents[i].title,
+                              subtitle: inviteEvents[i].subtitle, color: Color(inviteEvents[i].colorValue),
+                              isOverdue: inviteEvents[i].isOverdue, isInvite: true),
+                          colors: colors,
+                        ),
+                    ],
+                  ),
+                ),
+              Container(height: 0.5, color: colors.bdr),
+            ],
+            if (slots.isEmpty && inviteEvents.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
                 child: Text(AppL10n.of(context).nothingScheduled, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1)),
               )
-            else
+            else if (slots.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                 child: Column(
