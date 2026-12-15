@@ -287,7 +287,7 @@ String _computeInitialLocation(SharedPreferences prefs) {
   // calendar day within 8 hours — i.e. Android killed us while backgrounded.
   if (onboarded && authed &&
       AppLaunchPrefs.wasActiveSameDayWithin(prefs, const Duration(hours: 8))) {
-    return KaalRoutes.focus;
+    return KaalRoutes.tasks;
   }
 
   // Otherwise start at the quote splash — it routes forward based on auth state.

@@ -10,10 +10,8 @@ import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
 import '../../services/analytics_service.dart';
 import '../../settings/app_launch_prefs.dart';
-import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
-import '../../widgets/appearance_controls.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/wallpaper_background.dart';
 
@@ -35,21 +33,6 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   int? _focus;
   int? _peak;
   bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        showModalBottomSheet<void>(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (_) => const _LookSheet(),
-        );
-      }
-    });
-  }
 
   // Emojis only — titles/subtitles are localized (OnboardingStrings).
   static const _roleEmoji  = ['💼', '📚', '🚀', '⚡', '💪'];
@@ -255,69 +238,6 @@ class _ActionBar extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ── Look picker sheet (auto-shown over the Who are you screen) ───────────────
-
-class _LookSheet extends ConsumerWidget {
-  const _LookSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = KaalTheme.of(context);
-    final l = AppL10n.of(context);
-    final s = ref.watch(kaalSettingsProvider);
-    final n = ref.read(kaalSettingsProvider.notifier);
-    final bot = MediaQuery.paddingOf(context).bottom;
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, bot + 16),
-      decoration: BoxDecoration(
-        color: t.colors.surf,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(child: Container(width: 36, height: 4,
-            decoration: BoxDecoration(color: t.colors.bdr0, borderRadius: BorderRadius.circular(2)))),
-        const SizedBox(height: 18),
-        Text(l.welcomeTitle, style: TextStyle(fontFamily: t.fontFamily,
-            fontVariations: const [FontVariation('wght', 700)], fontSize: 22, color: t.colors.ink)),
-        const SizedBox(height: 4),
-        Text(l.welcomeSub, style: TextStyle(fontFamily: t.fontFamily, fontSize: 13, color: t.colors.ink3, height: 1.4)),
-        const SizedBox(height: 20),
-        VtRow(label: l.themeAndAppearance, options: kThemeOptions, selected: s.theme,
-            colors: t.colors, onTap: n.setTheme),
-        VtRow(label: l.fontStyle, options: const ['System', 'Serif', 'Rounded'],
-            selected: s.font, colors: t.colors, onTap: n.setFont),
-        VtRow(options: const ['Mono', 'Caveat Brush', 'Finger Paint'],
-            selected: s.font - 3, colors: t.colors, onTap: (i) => n.setFont(i + 3)),
-        const SizedBox(height: 18),
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(12)),
-            child: Text(l.continueLabel, style: TextStyle(fontFamily: t.fontFamily,
-                fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
-          ),
-        ),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: () {
-            n.setTheme(3);
-            n.setFont(0);
-            Navigator.pop(context);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Center(child: Text(l.skipForNow, style: TextStyle(
-                fontFamily: t.fontFamily, fontSize: 12,
-                fontWeight: FontWeight.w600, color: t.colors.ink3))),
-          ),
-        ),
-      ]),
     );
   }
 }

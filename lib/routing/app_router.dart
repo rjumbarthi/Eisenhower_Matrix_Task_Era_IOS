@@ -430,7 +430,7 @@ class _NavShell extends StatelessWidget {
     if (path.startsWith('/search'))   return KaalTab.search;
     if (path.startsWith('/settings')) return KaalTab.settings;
     if (path.startsWith('/profile'))  return KaalTab.profile;
-    return KaalTab.focus;
+    return KaalTab.tasks;
   }
 
   static String _routeForTab(KaalTab tab) => switch (tab) {

@@ -73,7 +73,7 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
 
   Future<void> _finish() async {
     await AppLaunchPrefs.markIntroSeen(ref.read(sharedPreferencesProvider));
-    if (mounted) context.go(KaalRoutes.onboard);
+    if (mounted) context.go(KaalRoutes.look);
   }
 
   @override

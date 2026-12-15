@@ -130,7 +130,7 @@ class KaalBottomNav extends ConsumerWidget {
     // All four optional tabs are always shown (locked ones dimmed). Search,
     // Settings and Profile are reached elsewhere, never from the bottom nav.
     final visibleTabs = KaalTab.values.where((tab) => switch (tab) {
-      KaalTab.focus    => true,
+      KaalTab.focus    => false,
       KaalTab.tasks    => true,
       KaalTab.habits   => true,
       KaalTab.calendar => true,

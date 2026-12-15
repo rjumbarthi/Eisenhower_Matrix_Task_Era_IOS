@@ -311,7 +311,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
             Center(child: OfferArt(o, size: 200)),
             if (!o.isAffiliate && _brandsFor(o) != null) ...[
               const SizedBox(height: 6),
-              Text(context.tr('TaskEra may send any of these brands as your physical reward.'),
+              Text(context.tr('TaskEra will send one of these brands or an equivalent product of equal value as your reward.'),
                   textAlign: TextAlign.center,
                   style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35)),
             ],
@@ -514,30 +514,43 @@ class _BrandData {
   final String product;
   final IconData icon;
   final Color color;
-  const _BrandData(this.brand, this.product, this.icon, this.color);
+  final String imgUrl;
+  const _BrandData(this.brand, this.product, this.icon, this.color, this.imgUrl);
 }
 
 List<_BrandData>? _brandsFor(Offer o) {
   final t = o.title.toLowerCase();
   if (t.contains('watch')) return const [
-    _BrandData('Apple', 'Watch Series 10', Icons.watch_rounded, Color(0xFF1D1D1F)),
-    _BrandData('Samsung', 'Galaxy Watch 7', Icons.watch_rounded, Color(0xFF1428A0)),
-    _BrandData('Garmin', 'Venu 3S', Icons.watch_rounded, Color(0xFF007DC3)),
+    _BrandData('Apple', 'Watch Series 10', Icons.watch_rounded, Color(0xFF1D1D1F),
+        'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400&q=80'),
+    _BrandData('Samsung', 'Galaxy Watch 7', Icons.watch_rounded, Color(0xFF1428A0),
+        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'),
+    _BrandData('Garmin', 'Venu 3S', Icons.watch_rounded, Color(0xFF007DC3),
+        'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=400&q=80'),
   ];
   if (t.contains('yoga')) return const [
-    _BrandData('Lululemon', 'The Mat 5mm', Icons.self_improvement_rounded, Color(0xFF1A1A1A)),
-    _BrandData('Manduka', 'PRO Yoga Mat', Icons.self_improvement_rounded, Color(0xFF363636)),
-    _BrandData('Gaiam', 'Premium 6mm', Icons.self_improvement_rounded, Color(0xFF2E7D32)),
+    _BrandData('Lululemon', 'The Mat 5mm', Icons.self_improvement_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1601925228884-ce4e01b02e01?w=400&q=80'),
+    _BrandData('Manduka', 'PRO Yoga Mat', Icons.self_improvement_rounded, Color(0xFF363636),
+        'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&q=80'),
+    _BrandData('Gaiam', 'Premium 6mm', Icons.self_improvement_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1483721310020-03333e577078?w=400&q=80'),
   ];
   if (t.contains('bottle')) return const [
-    _BrandData('Yeti', 'Rambler 36oz', Icons.local_drink_rounded, Color(0xFFC41230)),
-    _BrandData('Hydro Flask', '32oz Wide', Icons.local_drink_rounded, Color(0xFF1565C0)),
-    _BrandData('Stanley', 'Quencher 40oz', Icons.local_drink_rounded, Color(0xFF2E7D32)),
+    _BrandData('Yeti', 'Rambler 36oz', Icons.local_drink_rounded, Color(0xFFC41230),
+        'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&q=80'),
+    _BrandData('Hydro Flask', '32oz Wide', Icons.local_drink_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1536939459926-301728717817?w=400&q=80'),
+    _BrandData('Stanley', 'Quencher 40oz', Icons.local_drink_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1512273222628-4daea6e55abb?w=400&q=80'),
   ];
   if (t.contains('shoe') || t.contains('run')) return const [
-    _BrandData('Nike', 'Air Max 270', Icons.directions_run_rounded, Color(0xFF111111)),
-    _BrandData('Adidas', 'Ultraboost 24', Icons.directions_run_rounded, Color(0xFF1C1C1C)),
-    _BrandData('New Balance', 'Fresh Foam 1080', Icons.directions_run_rounded, Color(0xFFB71C1C)),
+    _BrandData('Nike', 'Air Max 270', Icons.directions_run_rounded, Color(0xFF111111),
+        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80'),
+    _BrandData('Adidas', 'Ultraboost 24', Icons.directions_run_rounded, Color(0xFF1C1C1C),
+        'https://images.unsplash.com/photo-1593341646782-e0b495cff86d?w=400&q=80'),
+    _BrandData('New Balance', 'Fresh Foam 1080', Icons.directions_run_rounded, Color(0xFFB71C1C),
+        'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=400&q=80'),
   ];
   return null;
 }
@@ -619,22 +632,46 @@ class _BrandSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
-    return Container(
+    final labelSize = size < 100 ? 11.0 : 14.0;
+    return SizedBox(
       width: size, height: size,
-      color: data.color.withAlpha(0x18),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(data.icon, size: size * 0.28, color: data.color.withAlpha(0xBB)),
-        SizedBox(height: size * 0.05),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: size * 0.08),
-          child: Text(data.brand, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: t.fontFamily, fontSize: size * 0.1,
-                  fontVariations: const [FontVariation('wght', 700)], color: data.color.withAlpha(0xEE))),
+      child: Stack(fit: StackFit.expand, children: [
+        // Real product photo; fallback to tinted icon on error
+        Image.network(
+          data.imgUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Container(
+            color: data.color.withAlpha(0x18),
+            child: Center(child: Icon(data.icon, size: size * 0.28, color: data.color.withAlpha(0xBB))),
+          ),
         ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: size * 0.06),
-          child: Text(data.product, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: t.fontFamily, fontSize: size * 0.07, color: data.color.withAlpha(0x88))),
+        // Dark gradient for text legibility
+        Positioned(
+          left: 0, right: 0, bottom: 0,
+          height: size * 0.55,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Color(0xCC000000)],
+              ),
+            ),
+          ),
+        ),
+        // Brand + product name above dot indicators
+        Positioned(
+          left: size * 0.07, right: size * 0.07, bottom: 24,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(data.brand,
+              textAlign: TextAlign.center, maxLines: 1,
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: labelSize,
+                  fontVariations: const [FontVariation('wght', 700)], color: Colors.white)),
+            Text(data.product,
+              textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: labelSize - 2,
+                  color: Colors.white.withAlpha(0xBB))),
+          ]),
         ),
       ]),
     );

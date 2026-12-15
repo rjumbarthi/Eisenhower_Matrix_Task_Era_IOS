@@ -48,6 +48,8 @@ const _svgTabs    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none"
 const _svgChat    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>';
 const _svgBag     = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h12l-1 13H6L5 7z"/><path d="M8 7V5a3 3 0 0 1 6 0v2"/></svg>';
 const _svgInfo    ='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="9"/><path d="M11 10v5M11 7h.01"/></svg>';
+const _svgGlobe   = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="9"/><path d="M2 11h18M11 2a15.3 15.3 0 0 1 4 9 15.3 15.3 0 0 1-4 9 15.3 15.3 0 0 1-4-9 15.3 15.3 0 0 1 4-9z"/></svg>';
+const _svgGrid    = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="8" height="8" rx="1.5"/><rect x="12" y="2" width="8" height="8" rx="1.5"/><rect x="2" y="12" width="8" height="8" rx="1.5"/><rect x="12" y="12" width="8" height="8" rx="1.5"/></svg>';
 
 // ── Integration service icon SVGs ─────────────────────────────────────────────
 
@@ -307,7 +309,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         _sgrpKaalPro(colors),
         _sgrpMarketplace(colors),
+        _sgrpLanguage(colors, settings, notifier),
         _sgrpDisplay(colors, settings, notifier),
+        _sgrpWidgets(colors, settings, notifier),
         _sgrpTabs(colors, settings, notifier),
         _sgrpTasks(colors, settings, notifier),
         _sgrpCalInbox(colors, settings, notifier, integrations),
@@ -670,6 +674,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Widget _sgrpLanguage(KaalColors colors, KaalSettingsState s, KaalSettingsNotifier n) {
+    return _Sgrp(
+      isOpen: _open == 20,
+      onToggle: () => _toggle(20),
+      iconBg: const Color(0x1F34AADC),
+      iconSvg: _svgGlobe,
+      iconColor: const Color(0xFF34AADC),
+      title: AppL10n.of(context).languageLabel,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _SetCard(colors: colors, children: [
+            _LangRow(colors: colors, selected: s.lang, onTap: n.setLang),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _sgrpWidgets(KaalColors colors, KaalSettingsState s, KaalSettingsNotifier n) {
+    return _Sgrp(
+      isOpen: _open == 21,
+      onToggle: () => _toggle(21),
+      iconBg: const Color(0x1FFF9500),
+      iconSvg: _svgGrid,
+      iconColor: const Color(0xFFFF9500),
+      title: context.tr('Home screen widgets'),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _SetCard(colors: colors, children: [
+            VtRow(
+              label: context.tr('Widget style'),
+              options: const ['Glass', 'Solid'],
+              selected: s.sw('widgetGlass') ? 0 : 1,
+              colors: colors,
+              onTap: (i) => n.toggle('widgetGlass', i == 0),
+            ),
+            if (s.sw('widgetGlass')) ...[
+              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+              DimSliderRow(
+                label: 'Widget opacity',
+                lowGlyph: '○', highGlyph: '◼',
+                value: s.widgetOpacity, colors: colors, onChanged: n.setWidgetOpacity,
+              ),
+            ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+              child: Text(
+                context.tr(s.sw('widgetGlass')
+                    ? "Glass follows your phone's wallpaper colors and light or dark mode."
+                    : "Solid uses the app's theme."),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
   Widget _sgrpDisplay(KaalColors colors, KaalSettingsState s, KaalSettingsNotifier n) {
     const fonts       = ['System', 'Serif', 'Rounded', 'Mono', 'Caveat Brush', 'Finger Paint'];
     const numberFonts = ['Serif', 'Sans', 'Caveat Brush', 'Finger Paint'];
@@ -688,10 +753,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _SetSec(AppL10n.of(context).languageLabel, colors),
-            _SetCard(colors: colors, children: [
-              _LangRow(colors: colors, selected: s.lang, onTap: n.setLang),
-            ]),
             _SetSec(AppL10n.of(context).themeAndAppearance, colors),
             _SetCard(colors: colors, children: [
               VtRow(label: AppL10n.of(context).themeAndAppearance, options: kThemeOptions, selected: s.theme,
@@ -719,33 +780,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               VtRow(label: 'Text style', options: const ['Colored text', 'Plain text'],
                   selected: s.sw('plainText') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('plainText', i == 1)),
-            ]),
-            _SetSec(context.tr('Home screen widgets'), colors),
-            _SetCard(colors: colors, children: [
-              VtRow(
-                label: context.tr('Widget style'),
-                options: const ['Glass', 'Solid'],
-                selected: s.sw('widgetGlass') ? 0 : 1,
-                colors: colors,
-                onTap: (i) => n.toggle('widgetGlass', i == 0),
-              ),
-              if (s.sw('widgetGlass')) ...[
-                Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-                DimSliderRow(
-                  label: 'Widget opacity',
-                  lowGlyph: '○', highGlyph: '◼',
-                  value: s.widgetOpacity, colors: colors, onChanged: n.setWidgetOpacity,
-                ),
-              ],
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                child: Text(
-                  context.tr(s.sw('widgetGlass')
-                      ? "Glass follows your phone's wallpaper colors and light or dark mode."
-                      : "Solid uses the app's theme."),
-                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3),
-                ),
-              ),
             ]),
             _SetSec(AppL10n.of(context).typography, colors),
             _SetCard(colors: colors, children: [

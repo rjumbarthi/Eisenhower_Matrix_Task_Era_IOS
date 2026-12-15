@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
+import '../routing/routes.dart';
 import '../settings/kaal_settings.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
@@ -20,6 +23,7 @@ class AppShell extends ConsumerWidget {
   final List<Widget> actions;
   final Widget body;
   final Widget? topBar; // replaces the standard top bar
+  final Widget? leading; // overrides the auto-injected Focus button
 
   const AppShell({
     super.key,
@@ -27,11 +31,25 @@ class AppShell extends ConsumerWidget {
     required this.body,
     this.subtitle,
     this.topBar,
+    this.leading,
     this.actions = const [],
   });
 
   // Floating bottom-nav content height (must match _NavShell._kNavContentHeight).
   static const _kNavContentHeight = 50.0;
+
+  // Returns the Focus icon leading button, or null if the current route IS focus
+  // or is a utility route (settings, profile, search, onboarding).
+  Widget? _focusLeading(BuildContext context) {
+    if (leading != null) return leading; // caller override
+    final loc = GoRouterState.of(context).matchedLocation;
+    if (loc.startsWith('/focus') || loc.startsWith('/settings') ||
+        loc.startsWith('/profile') || loc.startsWith('/search') ||
+        loc.startsWith('/onboard') || loc.startsWith('/look') ||
+        loc.startsWith('/signin') || loc.startsWith('/signup') ||
+        loc.startsWith('/quote') || loc.startsWith('/paywall')) return null;
+    return _FocusTopBtn();
+  }
 
   Widget _contentColumn(BuildContext context, KaalColors colors) {
     // Reserve the nav's full footprint (system gesture inset + nav height) below
@@ -43,7 +61,7 @@ class AppShell extends ConsumerWidget {
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        topBar ?? KaalTopBar(title: title, subtitle: subtitle, actions: actions),
+        topBar ?? KaalTopBar(title: title, subtitle: subtitle, actions: actions, leading: _focusLeading(context)),
         Expanded(
           child: ColoredBox(
             color: colors.bg,
@@ -99,6 +117,28 @@ class AppShell extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// Focus shortcut button shown top-left on main tab screens.
+class _FocusTopBtn extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = KaalTheme.of(context).colors;
+    return GestureDetector(
+      onTap: () => context.go(KaalRoutes.focus),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 42, height: 42,
+        child: Center(
+          child: SvgPicture.asset(
+            'assets/icons/focus_nav.svg',
+            width: 24, height: 24,
+            colorFilter: ColorFilter.mode(colors.ink2, BlendMode.srcIn),
+          ),
+        ),
+      ),
     );
   }
 }
