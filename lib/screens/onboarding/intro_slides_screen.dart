@@ -10,9 +10,10 @@ import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/wallpaper_background.dart';
+import 'slide_previews.dart';
 
 /// First-install feature slides, shown once before onboarding.
-/// Flow: Slides → Onboarding → Sign up → Pro prompt → Tasks tab → guided tour.
+/// Flow: Slides → Look (theme + font) → Onboarding → Sign up → Pro prompt → Tasks tab → guided tour.
 class _Slide {
   final IconData icon;
   final Color color;
@@ -72,7 +73,7 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
 
   Future<void> _finish() async {
     await AppLaunchPrefs.markIntroSeen(ref.read(sharedPreferencesProvider));
-    if (mounted) context.go(KaalRoutes.onboard);
+    if (mounted) context.go(KaalRoutes.look);
   }
 
   @override
@@ -119,7 +120,7 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                       AnalyticsService.instance.screen(i == 0 ? KaalRoutes.intro : '${KaalRoutes.intro}/${i + 1}');
                       setState(() => _i = i);
                     },
-                    itemBuilder: (_, i) => _SlideView(_slides[i], colors: colors, font: font),
+                    itemBuilder: (_, i) => _SlideView(_slides[i], index: i, colors: colors, font: font),
                   ),
                 ),
                 Padding(
@@ -165,9 +166,10 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
 
 class _SlideView extends StatelessWidget {
   final _Slide s;
+  final int index;
   final KaalColors colors;
   final String font;
-  const _SlideView(this.s, {required this.colors, required this.font});
+  const _SlideView(this.s, {required this.index, required this.colors, required this.font});
 
   @override
   Widget build(BuildContext context) {
@@ -176,15 +178,7 @@ class _SlideView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 72, height: 72,
-            decoration: BoxDecoration(
-              color: s.color.withAlpha(0x12),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(width: 0.8, color: s.color.withAlpha(0x33)),
-            ),
-            child: Icon(s.icon, size: 36, color: s.color),
-          ),
+          slidePreview(context, index, s.color),
           const SizedBox(height: 24),
           Text(context.tr(s.title),
               style: TextStyle(fontFamily: font, fontSize: 28, height: 1.15,

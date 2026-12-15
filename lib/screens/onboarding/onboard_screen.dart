@@ -1,27 +1,22 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../data/database.dart';
-import '../../data/providers/database_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
 import '../../services/analytics_service.dart';
 import '../../settings/app_launch_prefs.dart';
-import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
-import '../../widgets/appearance_controls.dart';
 import '../../widgets/wallpaper_background.dart';
 
 // Single-screen onboarding — every persona option (who, focus style,
-// peak hours, first task) stacked on one scrollable page with a Skip. Age/Terms
+// peak hours) stacked on one scrollable page with a Skip. Age/Terms
 // consent is folded into the primary action. The Pro upsell now lives on the
 // PaywallScreen shown right after (mandatory for skip-auth / local-storage
 // users, optional for signed-up users — decided there from the skipAuth flag).
@@ -37,35 +32,15 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   int? _role;
   int? _focus;
   int? _peak;
-  int? _quadrant;
   bool _saving = false;
-  final _taskCtrl = TextEditingController();
 
   // Emojis only — titles/subtitles are localized (OnboardingStrings).
   static const _roleEmoji  = ['💼', '📚', '🚀', '⚡', '💪'];
   static const _focusEmoji = ['🎯', '🍅', '✅', '🌊'];
   static const _peakEmoji  = ['🌅', '☀️', '🌤', '🌙'];
-  static const _quadColors = [
-    (bg: Color(0x1AF25022), border: Color(0x40F25022), color: KaalColors.q1),
-    (bg: Color(0x1A7FBA00), border: Color(0x407FBA00), color: KaalColors.q2),
-    (bg: Color(0x1400A4EF), border: Color(0x3300A4EF), color: KaalColors.q3),
-    (bg: Color(0x14FFB900), border: Color(0x33FFB900), color: KaalColors.q4),
-  ];
-
-  ({String label, String sub, Color bg, Color border, Color color}) _quad(int i) {
-    final t = AppL10n.of(context).quadOpts[i];
-    final c = _quadColors[i];
-    return (label: t.$1, sub: t.$2, bg: c.bg, border: c.border, color: c.color);
-  }
-
-  @override
-  void dispose() {
-    _taskCtrl.dispose();
-    super.dispose();
-  }
 
   // Completes onboarding and hands off to the paywall (the relocated upsell).
-  // [savePrefs] persists the persona answers + first task; Skip passes false.
+  // [savePrefs] persists the persona answers; Skip passes false.
   Future<void> _complete({required bool savePrefs}) async {
     if (_saving) return;
     setState(() => _saving = true);
@@ -75,14 +50,6 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
       if (_role != null)     await prefs.setInt('kaal.onboard.role',       _role!);
       if (_focus != null)    await prefs.setInt('kaal.onboard.focusStyle', _focus!);
       if (_peak != null)     await prefs.setInt('kaal.onboard.peakHours',  _peak!);
-      if (_quadrant != null) await prefs.setInt('kaal.onboard.quadrant',   _quadrant!);
-      final taskText = _taskCtrl.text.trim();
-      if (taskText.isNotEmpty) {
-        final quad = (_quadrant ?? 1) + 1; // picker 0–3 → Q1–Q4; default Q2
-        await ref.read(appDatabaseProvider).tasksDao.insertTask(
-              TasksCompanion(title: Value(taskText), quadrant: Value(quad)),
-            );
-      }
     }
 
     await AppLaunchPrefs.completeOnboarding(prefs);
@@ -140,58 +107,11 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     );
   }
 
-  Widget _lookControls(KaalColors colors) {
-    final s = ref.watch(kaalSettingsProvider);
-    final n = ref.read(kaalSettingsProvider.notifier);
-    final l = AppL10n.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      VtRow(label: l.themeAndAppearance, options: kThemeOptions, selected: s.theme, colors: colors, onTap: n.setTheme),
-      if (KaalTheme.of(context).mode == KaalThemeMode.glass)
-        WallpaperPicker(selected: s.wallpaperIndex, onTap: n.setWallpaper, colors: colors),
-      DimSliderRow(value: s.appBrightness, colors: colors, onChanged: n.setAppBrightness, lowGlyph: '○', highGlyph: '☀'),
-      // Same six fonts as Settings, split 3 + 3 so the names fit.
-      VtRow(label: l.fontStyle, options: const ['System', 'Serif', 'Rounded'],
-          selected: s.font, colors: colors, onTap: n.setFont),
-      VtRow(options: const ['Mono', 'Caveat Brush', 'Finger Paint'],
-          selected: s.font - 3, colors: colors, onTap: (i) => n.setFont(i + 3)),
-      VtRow(label: l.fontSizeLabel, options: const ['Sm', 'Md', 'Lg', 'XL'],
-          selected: s.fontSize, colors: colors, onTap: n.setFontSize),
-      AccentSwatches(selected: s.accent, onTap: n.setAccent, colors: colors),
-      VtRow(label: 'Text style', options: const ['Colored text', 'Plain text'],
-          selected: s.sw('plainText') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('plainText', i == 1)),
-    ]);
-  }
-
   Widget _content(KaalColors colors) {
     final l = AppL10n.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ── Header ────────────────────────────────────────────────────────
-        Text(
-          l.welcomeTitle,
-          style: TextStyle(
-            fontFamily: KaalTheme.of(context).fontFamily,
-            fontVariations: const [FontVariation('wght', 700)],
-            fontSize: 26,
-            color: colors.ink,
-            height: 1.15,
-          ),
-        ),
-        SizedBox(height: 6),
-        Text(
-          l.welcomeSub,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.5),
-        ),
-        SizedBox(height: 22),
-
-        // ── Make it yours — applies live, all of it lives on in Settings ──
-        _SectionHeader(context.tr('Make it yours'), colors,
-            sub: context.tr('Pick a look. You can change it anytime in Settings → Display.')),
-        SizedBox(height: 4),
-        _lookControls(colors),
-        SizedBox(height: 22),
-
         // ── Who are you ───────────────────────────────────────────────────
         _SectionHeader(l.whoAreYou, colors, sub: l.whoSub),
         SizedBox(height: 10),
@@ -221,44 +141,6 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
               selected: _peak == i, onTap: () => setState(() => _peak = i), colors: colors),
         ],
         SizedBox(height: 22),
-
-        // ── First task ────────────────────────────────────────────────────
-        _SectionHeader(l.firstTaskTitle, colors, sub: l.firstTaskSub),
-        SizedBox(height: 10),
-        TextField(
-          controller: _taskCtrl,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink),
-          decoration: InputDecoration(
-            hintText: l.firstTaskHint,
-            hintStyle: TextStyle(fontSize: 13, color: colors.ink3),
-            filled: true,
-            fillColor: colors.surf2,
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(11),
-                borderSide: BorderSide(width: 1.5, color: colors.bdr2)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(11),
-                borderSide: BorderSide(width: 1.5, color: colors.bdr2)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(11),
-                borderSide: const BorderSide(width: 1.5, color: KaalColors.acc)),
-          ),
-        ),
-        SizedBox(height: 8),
-        Text(l.whichQuadrant,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
-        SizedBox(height: 6),
-        Row(children: [
-          Expanded(child: _QuadBtn(quad: _quad(0), selected: _quadrant == 0, onTap: () => setState(() => _quadrant = 0))),
-          SizedBox(width: 6),
-          Expanded(child: _QuadBtn(quad: _quad(1), selected: _quadrant == 1, onTap: () => setState(() => _quadrant = 1))),
-        ]),
-        SizedBox(height: 6),
-        Row(children: [
-          Expanded(child: _QuadBtn(quad: _quad(2), selected: _quadrant == 2, onTap: () => setState(() => _quadrant = 2))),
-          SizedBox(width: 6),
-          Expanded(child: _QuadBtn(quad: _quad(3), selected: _quadrant == 3, onTap: () => setState(() => _quadrant = 3))),
-        ]),
-        SizedBox(height: 20),
 
         // ── Age / terms consent ───────────────────────────────────────────
         Text.rich(
@@ -406,41 +288,6 @@ class _ObOpt extends StatelessWidget {
             ),
           ),
         ]),
-      ),
-    );
-  }
-}
-
-// ── Quadrant button ─────────────────────────────────────────────────────────
-
-class _QuadBtn extends StatelessWidget {
-  final ({String label, String sub, Color bg, Color border, Color color}) quad;
-  final bool selected;
-  final VoidCallback onTap;
-  const _QuadBtn({required this.quad, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected ? quad.bg.withValues(alpha: 0.25) : quad.bg,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(width: 1.5, color: selected ? quad.color : quad.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(quad.label, textAlign: TextAlign.center, style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(quad.color))),
-            SizedBox(height: 2),
-            Text(quad.sub, textAlign: TextAlign.center, style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: Color(0xFF7A7A86))),
-          ],
-        ),
       ),
     );
   }

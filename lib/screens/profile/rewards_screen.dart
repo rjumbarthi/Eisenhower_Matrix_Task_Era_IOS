@@ -62,10 +62,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                   if (list.isEmpty) _Message(text: context.tr('No rewards available yet. Keep earning — your points are saved until they arrive.')),
                   if (forYou.isNotEmpty && _category == null) ...[
                     _Caps(context.tr('FOR YOUR HABITS')),
-                    for (final o in forYou) ...[
-                      _OfferCard(offer: o, affordable: xp >= o.rpCost, locked: !isPro, onTap: () => _open(context, o)),
-                      const SizedBox(height: 8),
-                    ],
+                    _OfferGrid(offers: forYou, xp: xp, locked: !isPro, onOpen: (o) => _open(context, o)),
                     const SizedBox(height: 4),
                     _Caps(context.tr('ALL REWARDS')),
                   ],
@@ -80,10 +77,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     ]),
                     const SizedBox(height: 10),
                   ],
-                  for (final o in shown) ...[
-                    _OfferCard(offer: o, affordable: xp >= o.rpCost, locked: !isPro, onTap: () => _open(context, o)),
-                    const SizedBox(height: 8),
-                  ],
+                  _OfferGrid(offers: shown, xp: xp, locked: !isPro, onOpen: (o) => _open(context, o)),
                   if (mine.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     _Caps(context.tr('YOUR CODES')),
@@ -120,42 +114,72 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
       );
 }
 
+/// Two cards per row; each card is half the screen width, so goods images are large.
+class _OfferGrid extends StatelessWidget {
+  final List<Offer> offers;
+  final num xp;
+  final bool locked;
+  final ValueChanged<Offer> onOpen;
+  const _OfferGrid({required this.offers, required this.xp, required this.locked, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (_, box) {
+        final w = (box.maxWidth - 8) / 2;
+        return Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final o in offers)
+            SizedBox(
+              width: w,
+              child: _OfferCard(offer: o, side: w - 16, affordable: xp >= o.rpCost, locked: locked, onTap: () => onOpen(o)),
+            ),
+        ]);
+      });
+}
+
 class _OfferCard extends StatelessWidget {
   final Offer offer;
+  final double side;
   final bool affordable;
   /// Free / Basic: the offer is a preview; claiming and partner links need Pro.
   final bool locked;
   final VoidCallback onTap;
-  const _OfferCard({required this.offer, required this.affordable, required this.onTap, this.locked = false});
+  const _OfferCard({required this.offer, required this.side, required this.affordable, required this.onTap, this.locked = false});
 
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
     const c = KaalColors.q2;
+    final hasArt = offerArtAsset(offer) != null || offer.imageUrl != null;
     return KaalPressable(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: c.withAlpha(0x0F),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(width: 0.5, color: c.withAlpha(0x33)),
         ),
-        child: Row(children: [
-          if (offerArtAsset(offer) != null || offer.imageUrl != null) ...[
-            OfferArt(offer, size: 44),
-            const SizedBox(width: 10),
-          ],
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(offer.title, style: t.type.bodyMedium.copyWith(color: t.colors.ink)),
-              const SizedBox(height: 2),
-              Text('${context.tr(offer.typeLabel)} · ${offer.merchant} · ${offerValueLine(context, offer)}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: t.type.label.copyWith(color: t.colors.ink3)),
-            ]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          hasArt
+              ? OfferArt(offer, size: side)
+              : Container(
+                  width: side, height: side, alignment: Alignment.center,
+                  decoration: BoxDecoration(color: c.withAlpha(0x12), borderRadius: BorderRadius.circular(14)),
+                  child: Icon(Icons.card_giftcard_rounded, size: side * 0.35, color: c.withAlpha(0x99)),
+                ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 34,
+            child: Text(offer.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: t.type.bodyMedium.copyWith(color: t.colors.ink, height: 1.2)),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 2),
+          SizedBox(
+            height: 28,
+            child: Text('${context.tr(offer.typeLabel)} · ${offer.merchant} · ${offerValueLine(context, offer)}',
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: t.type.label.copyWith(color: t.colors.ink3)),
+          ),
+          const SizedBox(height: 8),
           locked
               ? KaalPill(label: '🔒 PRO', color: t.colors.ink3)
               : offer.isAffiliate

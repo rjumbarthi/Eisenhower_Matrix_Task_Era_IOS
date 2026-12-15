@@ -50,7 +50,8 @@ The full first-run flow is: **Quote Splash → Sign In → (new user) Sign Up �
 | `KaalRoutes.quote` | `/quote` | `screens/onboarding/quote_splash_screen.dart` | Initial route; auto-advances to signin |
 | `KaalRoutes.signin` | `/signin` | `screens/onboarding/signin_screen.dart` | Password mode default; OTP toggle |
 | `KaalRoutes.signup` | `/signup` | `screens/onboarding/signup_screen.dart` | Flutter-only, no prototype PNG |
-| `KaalRoutes.onboard` | `/onboard` | `screens/onboarding/onboard_screen.dart` | One page: Make it yours + persona + first task |
+| `KaalRoutes.look` | `/look` | `screens/onboarding/look_screen.dart` | Welcome: Theme + Font only (after the intro slides) |
+| `KaalRoutes.onboard` | `/onboard` | `screens/onboarding/onboard_screen.dart` | One page: Who are you + Focus style + Peak hours |
 
 ### SigninScreen (`lib/screens/onboarding/signin_screen.dart`)
 - Two modes toggled by `bool _otpMode`: **password mode** (Email + Password fields, "Sign in" + "Sign in with email OTP" side-by-side) and **OTP mode** (Email + OTP field, full-width "Sign in with email OTP" button).
@@ -67,9 +68,10 @@ The full first-run flow is: **Quote Splash → Sign In → (new user) Sign Up �
 - "← Back to sign in" and "Have an account? Sign in" both route to `KaalRoutes.signin`.
 - No bottom nav. No progress bar.
 
-### OnboardScreen (`lib/screens/onboarding/onboard_screen.dart`) — updated 2026-12-11
-- **One scrolling page**, no steps and no progress bar. Sections in order: header → **Make it yours** → Who are you → Focus style → Peak hours → First task (+ quadrant) → consent line.
-- **Make it yours** (`_lookControls`) changes settings live through `kaalSettingsProvider`: theme, wallpaper (only when the resolved theme is Glass), Brightness, font (3 + 3 rows), text size, accent, colored/plain text. It reuses the Settings → Display widgets from `lib/widgets/appearance_controls.dart` (`VtRow`, `DimSliderRow`, `AccentSwatches`, `WallpaperPicker`), so both stay identical.
+### OnboardScreen (`lib/screens/onboarding/onboard_screen.dart`) — updated 2026-12-15
+- **One scrolling page**, no steps and no progress bar. Sections in order: Who are you → Focus style → Peak hours → consent line. There is no first-task field (sign-up comes right after).
+- **Theme + Font** moved to `LookScreen` (`/look`), reached from the intro slides' Get started. It shows only the Theme row and the six font names, applied live through `kaalSettingsProvider`; wallpaper, brightness, size, accent stay in Settings → Display.
+- Intro slides (`intro_slides_screen.dart`) show a static mini-mockup per slide from `slide_previews.dart`.
 - Pinned bottom `_ActionBar`: **Start** saves the persona answers + first task, **Skip** saves nothing. Both complete onboarding, then go to the paywall (`?from=onboard`) if signed in or local-only, else to sign-up.
 - **Blur overlay:** `BackdropFilter(sigmaX:8, sigmaY:8)` + `Color(0x33000000)` on the scrolling content only. Option cards are transparent with a `colors.bdr` border.
 - **No bottom nav** on any onboarding screen. `KaalBottomNav` only appears inside `AppShell`.

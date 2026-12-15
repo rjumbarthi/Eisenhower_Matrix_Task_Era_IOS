@@ -58,6 +58,7 @@ import '../screens/notes/note_editor_screen.dart';
 import '../screens/databases/databases_list_screen.dart';
 import '../screens/databases/database_detail_screen.dart';
 import '../screens/onboarding/language_select_screen.dart';
+import '../screens/onboarding/look_screen.dart';
 import '../screens/onboarding/onboard_screen.dart';
 import '../screens/onboarding/quote_splash_screen.dart';
 import '../screens/onboarding/signin_screen.dart';
@@ -164,6 +165,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
       KaalRoutes.quote,
       KaalRoutes.signin,
       KaalRoutes.signup,
+      KaalRoutes.look,
       KaalRoutes.onboard,
       KaalRoutes.legal, // Terms/Privacy links on sign-in/sign-up
     };
@@ -185,6 +187,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
     GoRoute(path: KaalRoutes.quote,       pageBuilder: (c, s) => fadePage(child: const QuoteSplashScreen(),   state: s)),
     GoRoute(path: KaalRoutes.signin,      pageBuilder: (c, s) => fadePage(child: const SigninScreen(),        state: s)),
     GoRoute(path: KaalRoutes.signup,      pageBuilder: (c, s) => slideRightPage(child: const SignupScreen(),  state: s)),
+    GoRoute(path: KaalRoutes.look,        pageBuilder: (c, s) => fadePage(child: const LookScreen(),          state: s)),
     GoRoute(path: KaalRoutes.onboard,     pageBuilder: (c, s) => fadePage(child: const OnboardScreen(),      state: s)),
 
     // ── Authenticated shell — bottom nav always visible ──────────────────
