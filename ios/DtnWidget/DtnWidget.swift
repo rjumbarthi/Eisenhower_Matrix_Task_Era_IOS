@@ -154,15 +154,20 @@ struct DtnWidgetEntryView: View {
                 }
             }
         case .accessoryRectangular:
-            HStack(spacing: 8) {
-                if let first = entry.tasks.first { DoneButton(task: first) }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Do This Task Now").font(.system(size: 11, weight: .bold))
-                    Text(entry.tasks.first?.title ?? "Nothing queued")
-                        .font(.system(size: 14, weight: .semibold)).lineLimit(2)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("DO THIS NOW").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary)
+                ForEach(entry.tasks.prefix(2)) { t in
+                    HStack(spacing: 6) {
+                        DoneButton(task: t)
+                        Text(t.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
                 }
-                Spacer(minLength: 0)
+                if entry.tasks.isEmpty {
+                    Text("Nothing queued").font(.system(size: 15)).foregroundStyle(.secondary)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         #endif
         case .systemLarge: HomeView(entry: entry, more: 5)
         default: HomeView(entry: entry, more: 0)

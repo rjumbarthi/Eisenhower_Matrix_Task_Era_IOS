@@ -451,14 +451,17 @@ struct QuadView: View {
                 }
             }
         default:
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Q\(entry.q) · \(entry.board.name(entry.q)) · \(open)")
-                    .font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                ForEach(entry.board.tasks(in: entry.q).prefix(2)) {
-                    Text($0.title).font(.system(size: 13)).lineLimit(1)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Q\(entry.q) · \(entry.board.name(entry.q))").font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text("\(open)").font(.system(size: 16, weight: .bold))
+                }
+                ForEach(entry.board.tasks(in: entry.q).filter { !$0.done }.prefix(2)) {
+                    Text($0.title).font(.system(size: 15)).lineLimit(1)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
     #endif
@@ -1325,11 +1328,17 @@ struct Surface<Home: View>: View {
 struct LockRow: View {
     let item: PlanItem
     private var done: Bool { item.task?.done ?? item.habit?.done ?? false }
+    /// A habit's streak, or the time of a timed task or event.
+    private var trailing: String? {
+        if let h = item.habit { return h.streak }
+        return item.min != nil ? item.time : nil
+    }
     private var line: some View {
         HStack(spacing: 5) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 13, weight: .semibold))
-            Text(item.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+            Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 15, weight: .semibold))
+            Text(item.title).font(.system(size: 15, weight: .medium)).lineLimit(1)
             Spacer(minLength: 0)
+            if let t = trailing { Text(t).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1) }
         }
         .contentShape(Rectangle())
     }
@@ -1418,26 +1427,96 @@ struct LockView: View {
 
     private func count(_ q: Int) -> some View {
         HStack(spacing: 4) {
-            Text(board.name(q)).font(.system(size: 12, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(board.name(q)).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
-            Text("\(board.open(q))").font(.system(size: 14, weight: .bold))
+            Text("\(board.open(q))").font(.system(size: 16, weight: .bold))
         }
         .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder private var rectangle: some View {
-        if kind == .matrix {
-            VStack(spacing: 3) {
-                HStack(spacing: 8) { count(1); count(2) }
-                HStack(spacing: 8) { count(3); count(4) }
+    /// The week containing the entry's day, for the dot strips.
+    private var weekDays: [Date] {
+        let cal = Calendar.current
+        let start = cal.dateInterval(of: .weekOfYear, for: entry.date)?.start ?? entry.date
+        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    /// Seven days, a dot each (filled when `marks` says so), today bold.
+    private func strip(_ marks: [Bool]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(weekDays.indices, id: \.self) { i in
+                let today = Calendar.current.isDate(weekDays[i], inSameDayAs: entry.date)
+                VStack(spacing: 2) {
+                    Text(weekDays[i].formatted(.dateTime.weekday(.narrow)))
+                        .font(.system(size: 9, weight: today ? .bold : .regular))
+                    Image(systemName: marks.indices.contains(i) && marks[i] ? "circle.fill" : "circle")
+                        .font(.system(size: 8))
+                }
+                .frame(maxWidth: .infinity)
             }
-        } else if items.isEmpty {
-            Text(kind == .calendar ? "No events today" : "Nothing planned").font(.system(size: 13, weight: .medium))
+        }
+    }
+
+    private func quad(_ q: Int) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            count(q)
+            Text(board.tasks(in: q).first { !$0.done }?.title ?? "–")
+                .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private func addButton(_ q: Int) -> some View {
+        let face = Text("+ \(board.name(q))")
+            .font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity).padding(.vertical, 6)
+            .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
+        if #available(iOS 17.0, *) {
+            Button(intent: OpenActionIntent(action: "addq:\(q)")) { face }.buttonStyle(.plain)
         } else {
-            VStack(alignment: .leading, spacing: 3) {
-                ForEach(items.prefix(3)) { LockRow(item: $0) }
+            face
+        }
+    }
+
+    @ViewBuilder private var rectangle: some View {
+        switch kind {
+        case .matrix:
+            VStack(spacing: 6) {
+                HStack(spacing: 8) { quad(1); quad(2) }
+                HStack(spacing: 8) { quad(3); quad(4) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        case .add:
+            VStack(spacing: 5) {
+                HStack(spacing: 5) { addButton(1); addButton(2) }
+                HStack(spacing: 5) { addButton(3); addButton(4) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .progress:
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(board.streak(entry.date))-day streak").font(.system(size: 15, weight: .semibold))
+                strip(weekDays.map { board.days[Board.key($0), default: 0] > 0 })
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        case .calendar:
+            VStack(alignment: .leading, spacing: 4) {
+                strip(weekDays.map { !board.items(on: $0).isEmpty })
+                if items.isEmpty {
+                    Text("No events today").font(.system(size: 14, weight: .medium))
+                } else {
+                    ForEach(items.prefix(2)) { LockRow(item: $0) }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        default:
+            VStack(alignment: .leading, spacing: 4) {
+                if items.isEmpty {
+                    Text("Nothing planned").font(.system(size: 15, weight: .medium))
+                } else {
+                    ForEach(items.prefix(3)) { LockRow(item: $0) }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 
