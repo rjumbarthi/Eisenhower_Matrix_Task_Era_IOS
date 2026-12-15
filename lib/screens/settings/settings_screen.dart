@@ -867,6 +867,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             if (i > 0) Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _SwRow(settingKey: rows[i].$1, label: rows[i].$2, colors: colors),
           ],
+          Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+          _SwRow(settingKey: 'navLabels', label: context.tr('Show tab titles'), colors: colors),
         ]),
       ),
     );

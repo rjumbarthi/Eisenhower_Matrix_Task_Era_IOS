@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
@@ -77,9 +76,9 @@ class _P {
               border: Border.all(width: 0.5, color: col.withAlpha(0x33)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr(label).toUpperCase(), style: ts(10, col: col, w: 700)),
-              const Spacer(),
               Text(tr(task), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12)),
+              const Spacer(),
+              Text(tr(label).toUpperCase(), style: ts(10, col: col, w: 700)),
             ]),
           ),
         );
@@ -139,14 +138,21 @@ class _P {
   // ── Coins & rewards ──────────────────────────────────────────────────────
   Widget coins() {
     const gold = Color(0xFFFFC53D);
-    Widget good(String asset) => Expanded(
+    Widget good(String brand, String sub, IconData icon) => Expanded(
           child: Container(
             height: 70,
             margin: const EdgeInsets.symmetric(horizontal: 3),
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12),
-                border: Border.all(width: 0.5, color: color.withAlpha(0x33))),
-            child: SvgPicture.asset(asset, fit: BoxFit.contain),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(width: 0.5, color: color.withAlpha(0x33)),
+            ),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 22, color: color.withAlpha(0xCC)),
+              const SizedBox(height: 4),
+              Text(brand, style: ts(9, col: c.ink, w: 700), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(sub,   style: ts(8,  col: c.ink3),       textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
           ),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -157,10 +163,10 @@ class _P {
       ]),
       const SizedBox(height: 14),
       Row(children: [
-        good('assets/products/yogamat.svg'),
-        good('assets/products/runningshoes.svg'),
-        good('assets/products/waterbottle.svg'),
-        good('assets/products/smartwatch.svg'),
+        good('Lululemon', 'Yoga mat',    Icons.self_improvement_rounded),
+        good('Nike',      'Air Max',     Icons.directions_run_rounded),
+        good('Yeti',      'Bottle',      Icons.local_drink_rounded),
+        good('Apple',     'Watch',       Icons.watch_rounded),
       ]),
       const SizedBox(height: 8),
       Text(tr('Examples of goods you can redeem'), style: ts(11, col: c.ink3)),

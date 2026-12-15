@@ -121,10 +121,10 @@ class KaalBottomNav extends ConsumerWidget {
     final colors         = KaalTheme.of(context).colors;
     final bottomSafeArea = MediaQuery.viewPaddingOf(context).bottom;
     final settings       = ref.watch(kaalSettingsProvider);
-    // New users see tab names under the icons for their first day.
+    // Show labels if the user toggled them on, or during the first install day.
     final installed  = AppLaunchPrefs.installDate(ref.read(sharedPreferencesProvider));
-    final showLabels = installed != null &&
-        DateTime.now().difference(installed) < const Duration(days: 1);
+    final showLabels = settings.sw('navLabels') ||
+        (installed != null && DateTime.now().difference(installed) < const Duration(days: 1));
     final l = AppL10n.of(context);
 
     // All four optional tabs are always shown (locked ones dimmed). Search,

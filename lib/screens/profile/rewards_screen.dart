@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -148,7 +147,6 @@ class _OfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
     const c = KaalColors.q2;
-    final hasArt = offerArtAsset(offer) != null || offer.imageUrl != null;
     return KaalPressable(
       onTap: onTap,
       child: Container(
@@ -159,13 +157,7 @@ class _OfferCard extends StatelessWidget {
           border: Border.all(width: 0.5, color: c.withAlpha(0x33)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          hasArt
-              ? OfferArt(offer, size: side)
-              : Container(
-                  width: side, height: side, alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c.withAlpha(0x12), borderRadius: BorderRadius.circular(14)),
-                  child: Icon(Icons.card_giftcard_rounded, size: side * 0.35, color: c.withAlpha(0x99)),
-                ),
+          OfferArt(offer, size: side),
           const SizedBox(height: 8),
           SizedBox(
             height: 34,
@@ -234,6 +226,52 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
     }
   }
 
+  Future<void> _confirmAndRedeem(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        final tt = KaalTheme.of(ctx);
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: tt.colors.surf,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(width: 0.5, color: tt.colors.bdr),
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Icon(Icons.warning_amber_rounded, color: KaalColors.q1, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(context.tr('This cannot be undone'),
+                    style: tt.type.bodyMedium.copyWith(color: tt.colors.ink,
+                        fontVariations: const [FontVariation('wght', 700)]))),
+              ]),
+              const SizedBox(height: 10),
+              Text(
+                context.trf(
+                  'Redeeming will deduct {n} coins immediately and generate your code. This is permanent and cannot be reversed.',
+                  {'n': widget.offer.rpCost},
+                ),
+                style: tt.type.body.copyWith(color: tt.colors.ink2, height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              Row(children: [
+                Expanded(child: _Button(label: context.tr('Cancel'),
+                    color: tt.colors.ink3, onTap: () => Navigator.pop(ctx, false))),
+                const SizedBox(width: 10),
+                Expanded(child: _Button(label: context.tr('Redeem'),
+                    color: KaalColors.q1, onTap: () => Navigator.pop(ctx, true))),
+              ]),
+            ]),
+          ),
+        );
+      },
+    );
+    if (confirmed == true && mounted) _redeem();
+  }
+
   Future<void> _redeem() async {
     setState(() { _busy = true; _error = null; });
     try {
@@ -269,12 +307,15 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(o.title, style: t.type.section.copyWith(color: t.colors.ink)),
-            const SizedBox(height: 4),
-            if (offerArtAsset(o) != null || o.imageUrl != null) ...[
-              const SizedBox(height: 8),
-              Center(child: OfferArt(o, size: 140)),
-              const SizedBox(height: 8),
+            const SizedBox(height: 10),
+            Center(child: OfferArt(o, size: 200)),
+            if (!o.isAffiliate && _brandsFor(o) != null) ...[
+              const SizedBox(height: 6),
+              Text(context.tr('TaskEra may send any of these brands as your physical reward.'),
+                  textAlign: TextAlign.center,
+                  style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35)),
             ],
+            const SizedBox(height: 8),
             Text('${context.tr(o.typeLabel)} · ${o.merchant} · ${offerValueLine(context, o)}',
                 style: t.type.body.copyWith(color: t.colors.ink)),
             if (formatPrice(o.retailPrice, o.currency) case final retail?) ...[
@@ -326,7 +367,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
                   : o.isAffiliate
                       ? _Button(label: context.tr('Open deal'), color: c, onTap: _busy ? null : _openDeal)
                       : _Button(label: context.tr(_busy ? 'Redeeming…' : 'Redeem'), color: c,
-                          onTap: _busy ? null : _redeem),
+                          onTap: _busy ? null : () => _confirmAndRedeem(context)),
             ],
           ]),
         ),
@@ -467,31 +508,149 @@ String offerValueLine(BuildContext context, Offer o) {
   return o.discount;
 }
 
-/// Bundled illustration for the TEST goods (no photos exist yet), matched on the
-/// title. A real partner `image_url` always wins.
-String? offerArtAsset(Offer o) {
+/// Brand variants shown as slides when no partner photo is available.
+class _BrandData {
+  final String brand;
+  final String product;
+  final IconData icon;
+  final Color color;
+  const _BrandData(this.brand, this.product, this.icon, this.color);
+}
+
+List<_BrandData>? _brandsFor(Offer o) {
   final t = o.title.toLowerCase();
-  if (t.contains('watch')) return 'assets/products/smartwatch.svg';
-  if (t.contains('yoga')) return 'assets/products/yogamat.svg';
-  if (t.contains('bottle')) return 'assets/products/waterbottle.svg';
-  if (t.contains('shoe')) return 'assets/products/runningshoes.svg';
+  if (t.contains('watch')) return const [
+    _BrandData('Apple', 'Watch Series 10', Icons.watch_rounded, Color(0xFF1D1D1F)),
+    _BrandData('Samsung', 'Galaxy Watch 7', Icons.watch_rounded, Color(0xFF1428A0)),
+    _BrandData('Garmin', 'Venu 3S', Icons.watch_rounded, Color(0xFF007DC3)),
+  ];
+  if (t.contains('yoga')) return const [
+    _BrandData('Lululemon', 'The Mat 5mm', Icons.self_improvement_rounded, Color(0xFF1A1A1A)),
+    _BrandData('Manduka', 'PRO Yoga Mat', Icons.self_improvement_rounded, Color(0xFF363636)),
+    _BrandData('Gaiam', 'Premium 6mm', Icons.self_improvement_rounded, Color(0xFF2E7D32)),
+  ];
+  if (t.contains('bottle')) return const [
+    _BrandData('Yeti', 'Rambler 36oz', Icons.local_drink_rounded, Color(0xFFC41230)),
+    _BrandData('Hydro Flask', '32oz Wide', Icons.local_drink_rounded, Color(0xFF1565C0)),
+    _BrandData('Stanley', 'Quencher 40oz', Icons.local_drink_rounded, Color(0xFF2E7D32)),
+  ];
+  if (t.contains('shoe') || t.contains('run')) return const [
+    _BrandData('Nike', 'Air Max 270', Icons.directions_run_rounded, Color(0xFF111111)),
+    _BrandData('Adidas', 'Ultraboost 24', Icons.directions_run_rounded, Color(0xFF1C1C1C)),
+    _BrandData('New Balance', 'Fresh Foam 1080', Icons.directions_run_rounded, Color(0xFFB71C1C)),
+  ];
   return null;
 }
 
-class OfferArt extends StatelessWidget {
+// Keep for external callers that check if bundled art exists.
+String? offerArtAsset(Offer o) => _brandsFor(o) != null ? '' : null;
+
+/// Product art widget. Shows a swipeable brand-slide carousel for bundled test
+/// goods; uses the partner's real `imageUrl` when available.
+class OfferArt extends StatefulWidget {
   final Offer offer;
   final double size;
   const OfferArt(this.offer, {super.key, required this.size});
+  @override
+  State<OfferArt> createState() => _OfferArtState();
+}
+
+class _OfferArtState extends State<OfferArt> {
+  final _ctrl = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() { _ctrl.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
-    final asset = offerArtAsset(offer);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size > 80 ? 14 : 8),
-      child: offer.imageUrl != null
-          ? Image.network(offer.imageUrl!, width: size, height: size, fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => asset == null ? SizedBox(width: size, height: size) : SvgPicture.asset(asset, width: size, height: size))
-          : SvgPicture.asset(asset!, width: size, height: size),
+    if (widget.offer.imageUrl != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(widget.size > 80 ? 14 : 8),
+        child: Image.network(widget.offer.imageUrl!,
+            width: widget.size, height: widget.size, fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => _slides(context)),
+      );
+    }
+    return _slides(context);
+  }
+
+  Widget _slides(BuildContext context) {
+    final brands = _brandsFor(widget.offer);
+    if (brands == null) return _GenericArt(size: widget.size);
+    final r = BorderRadius.circular(widget.size > 80 ? 14 : 8);
+    return SizedBox(
+      width: widget.size, height: widget.size,
+      child: ClipRRect(
+        borderRadius: r,
+        child: Stack(children: [
+          PageView.builder(
+            controller: _ctrl,
+            itemCount: brands.length,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (_, i) => _BrandSlide(data: brands[i], size: widget.size),
+          ),
+          Positioned(
+            left: 0, right: 0, bottom: 8,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (int i = 0; i < brands.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: i == _page ? 14 : 5, height: 5,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(i == _page ? 0xCC : 0x55),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _BrandSlide extends StatelessWidget {
+  final _BrandData data;
+  final double size;
+  const _BrandSlide({required this.data, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KaalTheme.of(context);
+    return Container(
+      width: size, height: size,
+      color: data.color.withAlpha(0x18),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(data.icon, size: size * 0.28, color: data.color.withAlpha(0xBB)),
+        SizedBox(height: size * 0.05),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: size * 0.08),
+          child: Text(data.brand, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: size * 0.1,
+                  fontVariations: const [FontVariation('wght', 700)], color: data.color.withAlpha(0xEE))),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: size * 0.06),
+          child: Text(data.product, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: size * 0.07, color: data.color.withAlpha(0x88))),
+        ),
+      ]),
+    );
+  }
+}
+
+class _GenericArt extends StatelessWidget {
+  final double size;
+  const _GenericArt({required this.size});
+  @override
+  Widget build(BuildContext context) {
+    const c = KaalColors.q2;
+    return Container(
+      width: size, height: size, alignment: Alignment.center,
+      decoration: BoxDecoration(color: c.withAlpha(0x12), borderRadius: BorderRadius.circular(size > 80 ? 14 : 8)),
+      child: Icon(Icons.card_giftcard_rounded, size: size * 0.35, color: c.withAlpha(0x99)),
     );
   }
 }

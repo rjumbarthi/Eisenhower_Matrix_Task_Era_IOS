@@ -117,7 +117,9 @@ class KaalSettingsState {
     this.quadNames = const ['', '', '', ''],
   });
 
-  bool sw(String key) => toggles[key] ?? true;
+  // Keys that are opt-in (default OFF). Every other key defaults to true.
+  static const _falseDefaults = {'navLabels'};
+  bool sw(String key) => toggles.containsKey(key) ? toggles[key]! : !_falseDefaults.contains(key);
 
   static const _wallpapers = [
     KaalWallpaper.ocean,
