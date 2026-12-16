@@ -45,6 +45,7 @@ abstract final class AppLaunchPrefs {
     if (p.getString(_testerBuild) == build) return;
     await p.remove(_introSeen);
     await p.remove(_onboardingDone);
+    await p.remove('kaal.tourSeen'); // replay guided tour alongside first-run slides
     await p.setString(_testerBuild, build);
   }
 
