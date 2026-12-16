@@ -77,10 +77,10 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
 
   AuthService get _auth => ref.read(authServiceProvider);
 
-  // After auth: send first-run users through onboarding, else straight to Focus.
+  // After auth: send first-run users through onboarding, else to Tasks.
   String get _postAuthRoute =>
       AppLaunchPrefs.onboardingDone(ref.read(sharedPreferencesProvider))
-          ? KaalRoutes.focus
+          ? KaalRoutes.tasks
           : KaalRoutes.onboard;
 
   static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -93,7 +93,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
 
   Future<void> _run(Future<void> Function() fn, {String? successRoute}) async {
     if (!_backendConfigured) {
-      if (mounted) context.go(KaalRoutes.focus);
+      if (mounted) context.go(KaalRoutes.tasks);
       return;
     }
     setState(() { _loading = true; _error = null; });
@@ -132,7 +132,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
   Future<void> _sendOtp() async {
     if (!_consentOk()) return;
     if (!_backendConfigured) {
-      if (mounted) context.go(KaalRoutes.focus);
+      if (mounted) context.go(KaalRoutes.tasks);
       return;
     }
     if (_email.text.trim().isEmpty) {
@@ -629,7 +629,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             // Local-storage users run through onboarding too; the
                             // mandatory Pro upsell is shown right after it.
                             context.go(AppLaunchPrefs.onboardingDone(prefs)
-                                ? KaalRoutes.focus
+                                ? KaalRoutes.tasks
                                 : KaalRoutes.onboard);
                           },
                           child: Container(

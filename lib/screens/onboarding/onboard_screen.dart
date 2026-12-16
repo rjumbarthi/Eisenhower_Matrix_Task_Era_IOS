@@ -59,7 +59,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     if (!mounted) return;
     // Go straight to the app — users explore with demo data first.
     // The paywall is offered later from within the app.
-    context.go(KaalRoutes.focus);
+    context.go(KaalRoutes.tasks);
   }
 
   @override
@@ -276,7 +276,7 @@ class _ObOpt extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? KaalColors.accBg : Colors.transparent,
+          color: selected ? KaalColors.accBg : colors.surf,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(width: 1, color: selected ? KaalColors.acc : colors.bdr),
         ),

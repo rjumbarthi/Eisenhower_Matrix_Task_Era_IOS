@@ -105,6 +105,8 @@ class KaalSettingsState {
       'widgetGlass': true,
       // Show icons in the bottom navigation pill. When off, only labels show.
       'navIcons': true,
+      // Show text labels under bottom nav icons.
+      'navLabels': true,
     },
     this.theme = 3, // System — follows OS light/dark
     this.accent = 0,

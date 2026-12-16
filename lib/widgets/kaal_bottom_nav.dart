@@ -120,10 +120,7 @@ class KaalBottomNav extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors    = KaalTheme.of(context).colors;
     final settings  = ref.watch(kaalSettingsProvider);
-    // Show labels if the user toggled them on, or during the first install day.
-    final installed  = AppLaunchPrefs.installDate(ref.read(sharedPreferencesProvider));
-    final showLabels = settings.sw('navLabels') ||
-        (installed != null && DateTime.now().difference(installed) < const Duration(days: 1));
+    final showLabels = settings.sw('navLabels');
     final showIcons = settings.sw('navIcons');
     final l = AppL10n.of(context);
 

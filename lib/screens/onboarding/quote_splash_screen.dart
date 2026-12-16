@@ -81,7 +81,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
     // End-of-day reflection is NEVER shown on app open — it appears only when
     // the user exits the app (double-back) after their chosen EOD time. See the
     // exit handler in app_router.dart (_RouterShell).
-    context.go(KaalRoutes.focus);
+    context.go(KaalRoutes.tasks);
   }
 
   void _skip() => _advance();

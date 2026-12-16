@@ -72,7 +72,8 @@ class CalendarTopBar extends ConsumerWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           if (leading != null) ...[leading!, const SizedBox(width: 4)],
-          Expanded(
+          Flexible(
+            fit: FlexFit.loose,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -89,21 +90,17 @@ class CalendarTopBar extends ConsumerWidget {
           )),
           arrow(Icons.chevron_right_rounded, view.month ? 'Next month' : 'Next week', 1),
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
+            child: Align(
               alignment: Alignment.centerRight,
-              child: SizedBox(
-                height: 40,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (int i = 0; i < actions.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 7),
-                      actions[i],
-                    ],
-                    const SizedBox(width: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (int i = 0; i < actions.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    actions[i],
                   ],
-                ),
+                  const SizedBox(width: 4),
+                ],
               ),
             ),
           ),
@@ -119,7 +116,7 @@ class CalendarTopBar extends ConsumerWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => set(view.copyWith(expanded: !view.expanded)),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 5, 4, 5),
+                    padding: const EdgeInsets.fromLTRB(16, 5, 4, 5),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Row(mainAxisSize: MainAxisSize.min, children: [

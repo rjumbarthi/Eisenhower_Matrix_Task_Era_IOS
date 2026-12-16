@@ -60,7 +60,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
   // First run is onboarding → sign up → Pro prompt; an account made before
   // onboarding (older flow) still goes through it.
   String get _next => AppLaunchPrefs.onboardingDone(ref.read(sharedPreferencesProvider))
-      ? KaalRoutes.focus
+      ? KaalRoutes.tasks
       : KaalRoutes.onboard;
 
   bool get _backendConfigured =>
