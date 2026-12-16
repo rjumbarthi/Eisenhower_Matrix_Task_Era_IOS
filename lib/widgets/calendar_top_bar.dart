@@ -66,19 +66,17 @@ class CalendarTopBar extends ConsumerWidget {
           ),
         );
 
+    final leftPad = leading != null ? 4.0 : 16.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, max(12.0, MediaQuery.of(context).padding.top), 4, 4),
+      padding: EdgeInsets.fromLTRB(leftPad, max(12.0, MediaQuery.of(context).padding.top), 4, 4),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          if (leading != null) leading!,
+          if (leading != null) ...[leading!, const SizedBox(width: 4)],
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Text(title, style: t.type.topBarTitle.copyWith(color: colors.ink)),
-              ),
+              child: Text(title, style: t.type.topBarTitle.copyWith(color: colors.ink)),
             ),
           ),
           arrow(Icons.chevron_left_rounded, view.month ? 'Previous month' : 'Previous week', -1),
@@ -94,7 +92,19 @@ class CalendarTopBar extends ConsumerWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: Row(children: actions),
+              child: SizedBox(
+                height: 40,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < actions.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 7),
+                      actions[i],
+                    ],
+                    const SizedBox(width: 4),
+                  ],
+                ),
+              ),
             ),
           ),
         ]),
