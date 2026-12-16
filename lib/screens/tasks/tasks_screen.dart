@@ -1598,7 +1598,8 @@ class _ListCardInTasks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(listItemsProvider(list.id)).valueOrNull ?? [];
-    final doneCount = items.where((i) => i.isDone).length;
+    final done = items.where((i) => i.isDone).toList();
+    final doneCount = done.length;
     final pending = items.where((i) => !i.isDone).toList();
 
     return Container(
@@ -1657,29 +1658,33 @@ class _ListCardInTasks extends ConsumerWidget {
               ]),
             ),
           ),
-          // Item chips — pending items only, wrapping grid
+          // Item chips — pending first, then checked items on a separate row
           if (items.isNotEmpty) ...[
             Container(height: 0.5, color: colors.bdr),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              child: Wrap(
-                spacing: 5,
-                runSpacing: 5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final item in pending)
-                    _ListItemChip(item: item, colors: colors, ref: ref),
-                  if (doneCount > 0)
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                      decoration: BoxDecoration(
-                        color: colors.surf2,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(width: 0.5, color: colors.bdr),
-                      ),
-                      child: Text('$doneCount ${AppL10n.of(context).done.toLowerCase()}',
-                          style: TextStyle(
-                              fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
-                              color: colors.ink3, height: 1)),
+                  if (pending.isNotEmpty)
+                    Wrap(
+                      spacing: 5,
+                      runSpacing: 5,
+                      children: [
+                        for (final item in pending)
+                          _ListItemChip(item: item, colors: colors, ref: ref),
+                      ],
+                    ),
+                  if (pending.isNotEmpty && done.isNotEmpty)
+                    const SizedBox(height: 6),
+                  if (done.isNotEmpty)
+                    Wrap(
+                      spacing: 5,
+                      runSpacing: 5,
+                      children: [
+                        for (final item in done)
+                          _ListItemChip(item: item, colors: colors, ref: ref),
+                      ],
                     ),
                 ],
               ),
@@ -1699,31 +1704,37 @@ class _ListItemChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final done = item.isDone;
     return GestureDetector(
-      onTap: () => ref.read(appDatabaseProvider).listsDao.toggleItem(item.id, !item.isDone),
-      child: Container(
+      onTap: () => ref.read(appDatabaseProvider).listsDao.toggleItem(item.id, !done),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
         decoration: BoxDecoration(
-          color: colors.surf2,
+          color: done ? const Color(0x1430D158) : colors.surf2,
           borderRadius: BorderRadius.circular(7),
-          border: Border.all(width: 0.5, color: colors.bdr),
+          border: Border.all(width: 0.5, color: done ? const Color(0x4030D158) : colors.bdr),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
               width: 14, height: 14,
               decoration: BoxDecoration(
-                color: Colors.transparent,
+                color: done ? const Color(0xFF30D158) : Colors.transparent,
                 shape: BoxShape.circle,
-                border: Border.all(width: 1, color: colors.bdr2),
+                border: Border.all(width: 1, color: done ? const Color(0xFF30D158) : colors.bdr2),
               ),
+              child: done ? Icon(Icons.check, size: 9, color: Colors.white) : null,
             ),
             SizedBox(width: 6),
             Text(item.content,
                 style: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                    color: colors.ink, height: 1)),
+                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, height: 1,
+                    color: done ? colors.ink3 : colors.ink,
+                    decoration: done ? TextDecoration.lineThrough : null,
+                    decorationColor: colors.ink3)),
           ],
         ),
       ),
