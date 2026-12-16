@@ -490,8 +490,6 @@ class _FilterChips extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _Chip(label: '⚡ ${AppL10n.of(context).auto}', textColor: const Color(0xFFFFB900), bg: const Color(0x1AFFB900), border: const Color(0x33FFB900), onTap: () => context.push(KaalRoutes.tasksSchedule)),
-                SizedBox(width: 4),
                 _Chip(
                   icon: SvgPicture.string(_goalsIconSvg, width: 10, height: 10),
                   label: AppL10n.of(context).goals,
@@ -500,6 +498,8 @@ class _FilterChips extends StatelessWidget {
                   border: const Color(0x337FBA00),
                   onTap: () => context.push(KaalRoutes.goals),
                 ),
+                SizedBox(width: 4),
+                _Chip(label: '⚡ ${AppL10n.of(context).auto}', textColor: const Color(0xFFFFB900), bg: const Color(0x1AFFB900), border: const Color(0x33FFB900), onTap: () => context.push(KaalRoutes.tasksSchedule)),
                 SizedBox(width: 4),
                 _Chip(
                   label: '📋 ${AppL10n.of(context).checklist}',
