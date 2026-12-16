@@ -123,7 +123,7 @@ class TasksScreen extends ConsumerStatefulWidget {
 }
 
 class _TasksScreenState extends ConsumerState<TasksScreen> {
-  bool _isListView = true;
+  bool _isListView = false;
   bool _q1Open = true;
   bool _q2Open = true;
   bool _q3Open = true;

@@ -650,7 +650,7 @@ class _RouterShell extends ConsumerWidget {
           actions: _actions(context),
           // The leaf match: a pushed sub-screen does not change the URI.
           topBar: GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation == KaalRoutes.cal
-              ? CalendarTopBar(title: _title(context), actions: _actions(context))
+              ? CalendarTopBar(title: _title(context), actions: _actions(context), leading: FocusTopBtn())
               : null,
           body: shell,
         );

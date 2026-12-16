@@ -48,7 +48,7 @@ class AppShell extends ConsumerWidget {
         loc.startsWith('/onboard') || loc.startsWith('/look') ||
         loc.startsWith('/signin') || loc.startsWith('/signup') ||
         loc.startsWith('/quote') || loc.startsWith('/paywall')) return null;
-    return _FocusTopBtn();
+    return FocusTopBtn();
   }
 
   Widget _contentColumn(BuildContext context, KaalColors colors) {
@@ -122,7 +122,7 @@ class AppShell extends ConsumerWidget {
 }
 
 // Focus shortcut button shown top-left on main tab screens.
-class _FocusTopBtn extends StatelessWidget {
+class FocusTopBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;

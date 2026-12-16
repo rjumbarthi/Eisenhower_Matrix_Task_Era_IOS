@@ -20,6 +20,7 @@ Future<void> seedDatabase(AppDatabase db, {int langIdx = 0}) async {
   if (count.isNotEmpty) return; // already seeded
   final lang = _seedLang(langIdx);
   await _seedTasks(db, lang);
+  await (db.update(db.tasks)).write(const TasksCompanion(labels: Value('demo')));
   await _seedHabits(db, lang);
   await _seedGoals(db, lang);
   await _seedNotes(db, lang);
@@ -43,6 +44,7 @@ Future<void> reseedDatabase(AppDatabase db, {int langIdx = 0}) async {
   await db.delete(db.calendarEvents).go();
   final lang = _seedLang(langIdx);
   await _seedTasks(db, lang);
+  await (db.update(db.tasks)).write(const TasksCompanion(labels: Value('demo')));
   await _seedHabits(db, lang);
   await _seedGoals(db, lang);
   await _seedNotes(db, lang);
@@ -82,7 +84,7 @@ Future<void> _seedTasks(AppDatabase db, int lang) async {
   final q1Over   = [true, false, true, true, false, false, true, false, false, false];
   final q1Score  = [9.2, 7.8, 9.0, 8.7, 8.5, 8.3, 8.0, 7.5, 7.2, 7.0];
 
-  for (var i = 0; i < q1Titles.length; i++) {
+  for (var i = 0; i < 1; i++) {
     final id = await db.tasksDao.insertTask(TasksCompanion(
       title:            Value(q1Titles[i]),
       quadrant:         const Value(1),
@@ -135,7 +137,7 @@ Future<void> _seedTasks(AppDatabase db, int lang) async {
     (q2Titles[8], 'Sun · Score 6.9',      null,  false, false, 6.9,  null,      false, 8),
     (q2Titles[9], 'Wed · Score 6.7',      null,  false, false, 6.7,  null,      false, 9),
   ];
-  for (final t in q2Rows) {
+  for (final t in q2Rows.take(1)) {
     await db.tasksDao.insertTask(TasksCompanion(
       title:           Value(t.$1),
       quadrant:        const Value(2),
@@ -167,7 +169,7 @@ Future<void> _seedTasks(AppDatabase db, int lang) async {
     'Today', 'This week', 'Tomorrow', 'Today', 'Today',
     'This week', 'Tomorrow', 'This week', 'Fri', 'Today',
   ];
-  for (var i = 0; i < q3Titles.length; i++) {
+  for (var i = 0; i < 1; i++) {
     await db.tasksDao.insertTask(TasksCompanion(
       title:     Value(q3Titles[i]),
       quadrant:  const Value(3),
@@ -189,7 +191,7 @@ Future<void> _seedTasks(AppDatabase db, int lang) async {
     _s(['Update LinkedIn header photo','LinkedInのヘッダー写真を更新','LinkedIn-Header-Foto aktualisieren','LinkedIn 헤더 사진 업데이트','Mettre à jour photo en-tête LinkedIn','更新LinkedIn封面照片','Actualizar foto portada LinkedIn','Atualizar foto capa do LinkedIn','LinkedIn हेडर फोटो अपडेट करें','تحديث صورة الغلاف في LinkedIn','LinkedIn హెడర్ ఫోటో నవీకరించండి','Aggiornare la foto di copertina LinkedIn','LinkedIn-omslagfoto bijwerken','LinkedIn தலைப்பு புகைப்படம் புதுப்பிக்கவும்','LinkedIn ಹೆಡರ್ ಫೋಟೋ ಅಪ್ಡೇಟ್ ಮಾಡಿ','LinkedIn ഹെ‌ഡ‌ർ ഫോ‌ട്ടോ അ‌പ്‌ഡേ‌റ്റ്','LinkedIn हेडर फोटो अपडेट करा','LinkedIn header photo update karo','LinkedIn হেডার ফটো আপডেট করুন'], lang),
     _s(['Make a "perfect" morning playlist','「完璧な」朝のプレイリストを作る','Die "perfekte" Morgen-Playlist erstellen','"완벽한" 아침 재생목록 만들기','Créer la "parfaite" playlist matinale','制作"完美"早晨播放列表','Crear la playlist matutina "perfecta"','Criar a playlist matinal "perfeita"','"परफेक्ट" सुबह की प्लेलिस्ट बनाएं','إنشاء قائمة تشغيل "مثالية" للصباح','"పరిపూర్ణ" ఉదయ ప్లేలిస్ట్ తయారు చేయండి','Creare la "perfetta" playlist mattutina','Een "perfecte" ochtendafspeellijst maken','"சரியான" காலை பாடல் பட்டியல் உருவாக்கவும்','"ಪರಿಪೂರ್ಣ" ಬೆಳಿಗ್ಗೆ ಪ್ಲೇಲಿಸ್ಟ್ ಮಾಡಿ','"മ‌നോ‌ഹ‌ര‌മാ‌യ" പ്ര‌ഭാ‌ത playlist','"परफेक्ट" सकाळची प्लेलिस्ट बनवा','"best" savare ni playlist banavo','"নিখুঁত" সকালের প্লেলিস্ট তৈরি করুন'], lang),
   ];
-  for (var i = 0; i < q4Titles.length; i++) {
+  for (var i = 0; i < 1; i++) {
     await db.tasksDao.insertTask(TasksCompanion(
       title:     Value(q4Titles[i]),
       quadrant:  const Value(4),
@@ -272,7 +274,7 @@ Future<void> _seedHabits(AppDatabase db, int lang) async {
     ),
   ];
 
-  for (final h in habits) {
+  for (final h in habits.take(2)) {
     final id = await db.habitsDao.insertHabit(HabitsCompanion(
       emoji:             Value(h.emoji),
       name:              Value(h.name),
@@ -374,17 +376,8 @@ Future<void> _seedNotes(AppDatabase db, int lang) async {
   await db.notesDao.insertTag(NoteTagsCompanion(noteId: Value(id2), label: Value(_s(['Review','レビュー','Rückblick','리뷰','Bilan','回顾','Revisión','Revisão','समीक्षा','مراجعة','సమీక్ష','Revisione','Beoordeling','மதிப்பாய்வு','ಪರಿಶೀಲನೆ','‌അ‌വ‌ലോ‌ക‌നം','आढावा','review','পর্যালোচনা'], lang)), bgColorValue: const Value(0x1F0A84FF), fgColorValue: const Value(0xFF409CFF), sortOrder: const Value(0)));
   await db.notesDao.insertTag(NoteTagsCompanion(noteId: Value(id2), label: const Value('✦ AI scored: 7.8'), bgColorValue: const Value(0x237FBA00), fgColorValue: const Value(0xFF9FCD44), sortOrder: const Value(1)));
 
-  await db.notesDao.insertNote(NotesCompanion(
-    title:     Value(_s(['Book recommendations','本のおすすめ','Buchempfehlungen','책 추천','Recommandations de livres','书籍推荐','Recomendaciones de libros','Recomendações de livros','किताब की सिफारिशें','توصيات كتب','పుస్తక సూచనలు','Consigli di libri','Boekenaanbevelingen','புத்தக பரிந்துரைகள்','ಪುಸ್ತಕ ಶಿಫಾರಸುಗಳು','‌പു‌സ്‌ത‌ക ‌ശു‌പ‌ാ‌ർ‌ശ‌കൾ','पुस्तक शिफारसी','pustak bhalamaNa','বই সুপারিশ'], lang)),
-    body:      Value(_s(['Deep Work, Atomic Habits, The 7 Habits — start with Deep Work this month','ディープ・ワーク、アトミックハビッツ、7つの習慣 — 今月はディープ・ワークから','Deep Work, Atomare Gewohnheiten, 7 Gewohnheiten — mit Deep Work beginnen','딥 워크, 아토믹 해빗, 7가지 습관 — 이번 달 딥 워크부터','Deep Work, Atomic Habits, 7 habitudes — commencer avec Deep Work','深度工作, 原子习惯, 7个习惯 — 本月从深度工作开始','Trabajo Profundo, Hábitos Atómicos, Los 7 Hábitos — empezar con Trabajo Profundo','Trabalho Profundo, Hábitos Atômicos, Os 7 Hábitos — começar com Trabalho Profundo','डीप वर्क, एटॉमिक हैबिट्स, 7 हैबिट्स — इस महीने डीप वर्क से शुरुआत','العمل العميق، العادات الذرية، العادات السبع — ابدأ بالعمل العميق','డీప్ వర్క్, అటామిక్ హ్యాబిట్స్, 7 అలవాట్లు — ఈ నెల డీప్ వర్క్‌తో మొదలుపెట్టండి','Deep Work, Abitudini Atomiche, Le 7 Abitudini — cominciare con Deep Work questo mese','Deep Work, Atomaire gewoonten, De 7 gewoonten — begin met Deep Work deze maand','டீப் வொர்க், அடாமிக் ஹாபிட்ஸ், 7 பழக்கங்கள் — இந்த மாதம் டீப் வொர்க்கிலிருந்து தொடங்கவும்','ಡೀಪ್ ವರ್ಕ್, ಅಟಾಮಿಕ್ ಹ್ಯಾಬಿಟ್ಸ್, 7 ಅಭ್ಯಾಸಗಳು — ಈ ತಿಂಗಳು ಡೀಪ್ ವರ್ಕ್‌ನಿಂದ ಪ್ರಾರಂಭ','Deep Work, Atomic Habits, 7 ‌ശീ‌ല‌ങ്ങൾ — ‌ഈ ‌മ‌ാ‌സം Deep Work ‌ആ‌ദ്യം','डीप वर्क, अॅटोमिक हॅबिट्स, 7 सवयी — या महिन्यात डीप वर्कपासून सुरुवात','Deep Work, Atomic Habits, 7 Tevo — aa mahine Deep Work thi sharu','ডিপ ওয়ার্ক, অ্যাটমিক হ্যাবিটস, ৭টি অভ্যাস — এই মাসে ডিপ ওয়ার্ক দিয়ে শুরু'], lang)),
-    timeLabel: const Value('2d ago'),
-  ));
-  await db.notesDao.insertNote(NotesCompanion(
-    title:     Value(_s(['Grocery list','買い物リスト','Einkaufsliste','장보기 목록','Liste de courses','购物清单','Lista de la compra','Lista de compras','किराने का सामान की सूची','قائمة البقالة','కిరాణా జాబితా','Lista della spesa','Boodschappenlijst','மளிகை பட்டியல்','ದಿನಸಿ ಪಟ್ಟಿ','‌ഭ‌ക്ഷ്യ ‌ലി‌സ്റ്റ്','किराणा यादी','kiraana saaman ni yaadi','মুদিখানার তালিকা'], lang)),
-    body:      Value(_s(['Eggs, milk, olive oil, spinach, protein powder, almonds…','卵、牛乳、オリーブオイル、ほうれん草、プロテイン、アーモンド…','Eier, Milch, Olivenöl, Spinat, Proteinpulver, Mandeln…','계란, 우유, 올리브 오일, 시금치, 단백질 파우더, 아몬드…','Œufs, lait, huile d\'olive, épinards, protéines, amandes…','鸡蛋、牛奶、橄榄油、菠菜、蛋白粉、杏仁…','Huevos, leche, aceite de oliva, espinacas, proteína, almendras…','Ovos, leite, azeite, espinafre, proteína em pó, amêndoas…','अंडे, दूध, जैतून का तेल, पालक, प्रोटीन पाउडर, बादाम…','بيض، حليب، زيت زيتون، سبانخ، بروتين، لوز…','గుడ్లు, పాలు, ఆలివ్ నూనె, పాలకూర, ప్రోటీన్ పౌడర్, బాదం…','Uova, latte, olio d\'oliva, spinaci, proteine in polvere, mandorle…','Eieren, melk, olijfolie, spinazie, eiwitpoeder, amandelen…','முட்டைகள், பால், ஆலிவ் எண்ணெய், கீரை, புரத தூள், பாதாம்…','ಮೊಟ್ಟೆ, ಹಾಲು, ಆಲಿವ್ ಎಣ್ಣೆ, ಪಾಲಕ್, ಪ್ರೋಟೀನ್ ಪೌಡರ್, ಬಾದಾಮಿ…','‌മു‌ട്ട, ‌പ‌ാൽ, ‌ഒ‌ലി‌വ് ‌ഓ‌യ‌ൽ, ‌പ‌ാ‌ല‌ക്, ‌പ്രോ‌ട്ടീ‌ൻ ‌പൗ‌ഡ‌ർ, ‌ബ‌ദ‌ാം…','अंडी, दूध, ऑलिव्ह तेल, पालक, प्रोटीन पावडर, बदाम…','Anda, daadh, olive oil, palak, protein powder, badam…','ডিম, দুধ, অলিভ অয়েল, পালংশাক, প্রোটিন পাউডার, বাদাম…'], lang)),
-    timeLabel: const Value('3d ago'),
-  ));
 }
+
 
 // ── Calendar ──────────────────────────────────────────────────────────────────
 

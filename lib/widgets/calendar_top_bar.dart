@@ -19,7 +19,8 @@ const _monthNames = ['', 'January', 'February', 'March', 'April', 'May', 'June',
 class CalendarTopBar extends ConsumerWidget {
   final String title;
   final List<Widget> actions;
-  const CalendarTopBar({super.key, required this.title, required this.actions});
+  final Widget? leading;
+  const CalendarTopBar({super.key, required this.title, required this.actions, this.leading});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,6 +72,7 @@ class CalendarTopBar extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(12, max(12.0, MediaQuery.of(context).padding.top), 4, 4),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
+          if (leading != null) leading!,
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,

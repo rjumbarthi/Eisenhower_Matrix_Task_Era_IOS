@@ -103,6 +103,8 @@ class KaalSettingsState {
       // Home-screen widgets: translucent and following the phone's theme and
       // wallpaper colors (on) vs. the app's solid theme backdrop (off).
       'widgetGlass': true,
+      // Show icons in the bottom navigation pill. When off, only labels show.
+      'navIcons': true,
     },
     this.theme = 3, // System — follows OS light/dark
     this.accent = 0,

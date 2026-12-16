@@ -12,6 +12,7 @@ import '../../widgets/reminders_section.dart';
 import '../../services/apple_calendar_service.dart';
 import '../../services/sync_service.dart';
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/integrations_provider.dart';
 import '../../services/notification_service.dart';
 import '../../routing/routes.dart';
 import '../../theme/kaal_colors.dart';
@@ -62,6 +63,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(integrationsProvider.notifier).checkStatus();
+    });
     // While the calendar is open, auto-sync every 5 minutes.
     _autoSync = Timer.periodic(const Duration(minutes: 5), (_) {
       if (mounted) _refresh();

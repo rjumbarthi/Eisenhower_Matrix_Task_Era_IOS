@@ -691,7 +691,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // QUADRANT
                 _FormRow(
@@ -705,7 +705,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     )).toList(),
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // PRIORITY
                 _FormRow(
@@ -719,7 +719,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     )).toList(),
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // LABELS
                 _FormRow(
@@ -742,7 +742,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // DUE
                 _FormRow(
@@ -787,7 +787,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // REMINDER
                 _FormRow(
@@ -827,7 +827,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // REMIND ME — schedules a real reminder/alarm that fires
                 _FormRow(
@@ -861,7 +861,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // TIME ALLOCATED
                 _FormRow(
@@ -908,7 +908,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // SUBTASKS
                 _FormRow(
@@ -959,7 +959,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: 7),
+                SizedBox(height: 14),
 
                 // NOTES
                 _FormRow(
@@ -1085,8 +1085,8 @@ class _FormRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3, height: 1)),
-        SizedBox(height: 4),
+        Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3, height: 1)),
+        SizedBox(height: 8),
         child,
       ],
     );
@@ -1107,13 +1107,13 @@ class _HfChip extends StatelessWidget {
     final colors    = KaalTheme.of(context).colors;
     final textColor = overrideColor ?? (on ? (onColor ?? KaalColors.acc2) : colors.ink3);
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+      padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(width: 0.5, color: on ? const Color(0x660A84FF) : colors.bdr),
       ),
-      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
+      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
     );
   }
 }

@@ -124,6 +124,7 @@ class KaalBottomNav extends ConsumerWidget {
     final installed  = AppLaunchPrefs.installDate(ref.read(sharedPreferencesProvider));
     final showLabels = settings.sw('navLabels') ||
         (installed != null && DateTime.now().difference(installed) < const Duration(days: 1));
+    final showIcons = settings.sw('navIcons');
     final l = AppL10n.of(context);
 
     // All four optional tabs are always shown (locked ones dimmed). Search,
@@ -148,6 +149,7 @@ class KaalBottomNav extends ConsumerWidget {
               tab: tab,
               isActive: tab == currentTab,
               enabled: _enabled(settings, tab),
+              showIcon: showIcons,
               label: showLabels ? switch (tab) {
                 KaalTab.focus    => l.focus,
                 KaalTab.tasks    => l.tasks,
@@ -210,6 +212,7 @@ class _NavItem extends StatefulWidget {
   final KaalTab tab;
   final bool isActive;
   final bool enabled;
+  final bool showIcon;
   final String? label; // shown under the icon (first day only)
   final KaalColors colors;
   final VoidCallback onTap;
@@ -218,6 +221,7 @@ class _NavItem extends StatefulWidget {
     required this.tab,
     required this.isActive,
     required this.enabled,
+    this.showIcon = true,
     this.label,
     required this.colors,
     required this.onTap,
@@ -285,24 +289,38 @@ class _NavItemState extends State<_NavItem> {
             // Locked tabs render dimmed so they read as "not yet available".
             child: Opacity(
               opacity: widget.enabled ? 1.0 : 0.35,
-              child: widget.label == null
-                  ? _icon
-                  : Column(mainAxisSize: MainAxisSize.min, children: [
-                      SizedBox(height: 26, child: Center(child: _icon)), // align Focus (26) with 20px icons
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.label!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: KaalTheme.of(context).fontFamily,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                          color: _iconColor,
-                          decoration: TextDecoration.none, // nav sits outside Material
-                        ),
+              child: !widget.showIcon && widget.label != null
+                  // icons-off: label only (no icon)
+                  ? Text(
+                      widget.label!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: KaalTheme.of(context).fontFamily,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                        color: _iconColor,
+                        decoration: TextDecoration.none,
                       ),
-                    ]),
+                    )
+                  : widget.label == null
+                      ? _icon
+                      : Column(mainAxisSize: MainAxisSize.min, children: [
+                          SizedBox(height: 26, child: Center(child: _icon)), // align Focus (26) with 20px icons
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.label!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: KaalTheme.of(context).fontFamily,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w600,
+                              color: _iconColor,
+                              decoration: TextDecoration.none, // nav sits outside Material
+                            ),
+                          ),
+                        ]),
             ),
           ),
         ),

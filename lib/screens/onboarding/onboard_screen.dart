@@ -55,12 +55,9 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     await AppLaunchPrefs.completeOnboarding(prefs);
     AnalyticsService.instance.capture('onboard_completed', props: {'skipped': !savePrefs});
     if (!mounted) return;
-    // Account next, then the Pro prompt. The paywall reads the skipAuth flag to
-    // decide mandatory (local-storage users) vs optional (signed-up users).
-    final hasAccount = Supabase.instance.client.auth.currentUser != null;
-    context.go(hasAccount || AppLaunchPrefs.skipAuth(prefs)
-        ? '${KaalRoutes.paywall}?from=onboard'
-        : KaalRoutes.signup);
+    // Go straight to the app — users explore with demo data first.
+    // The paywall is offered later from within the app.
+    context.go(KaalRoutes.focus);
   }
 
   @override

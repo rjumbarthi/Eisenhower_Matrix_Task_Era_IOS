@@ -170,12 +170,12 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     if (mounted) _close();
   }
 
-  int        _quadIdx   = 1; // Q2
+
   int        _goalIdx   = 9999; // defaults to "None" (the last chip)
   bool       _pinned    = false;
   final Set<int> _selLabels  = {0}; // #idea
 
-  static const _quadColors = [KaalColors.q1, KaalColors.q2, KaalColors.q3, KaalColors.q4, Color(0xFF8E8E93)];
+
   static const _labels = ['#idea', '#meeting', '#research', '#journal', '#braindump', '+ New'];
 
   @override
@@ -281,24 +281,6 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         child: Icon(Icons.mic_rounded, size: 14, color: Color(0xFFFF6B6B)),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              // Quadrant
-              _FormRow(
-                label: context.tr('Quadrant'),
-                colors: colors,
-                child: Wrap(
-                  spacing: 5, runSpacing: 5,
-                  children: [
-                    for (int i = 0; i < _quadColors.length; i++)
-                      _ColorChip(
-                        label: i < 4 ? context.quadLabel(i + 1) : context.tr('None'),
-                        selected: _quadIdx == i,
-                        activeColor: _quadColors[i],
-                        colors: colors,
-                        onTap: () => setState(() => _quadIdx = i),
-                      ),
                   ],
                 ),
               ),
@@ -493,13 +475,13 @@ class _FormRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 14),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 0.5, color: colors.bdr))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4, height: 1)),
-          SizedBox(height: 7),
+          Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4, height: 1)),
+          SizedBox(height: 10),
           child,
         ],
       ),
@@ -571,31 +553,6 @@ class _LinkedTaskChip extends StatelessWidget {
   }
 }
 
-class _ColorChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final Color activeColor;
-  final VoidCallback onTap;
-  final KaalColors colors;
-  const _ColorChip({required this.label, required this.selected, required this.activeColor, required this.onTap, required this.colors});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(9, 5, 9, 5),
-        decoration: BoxDecoration(
-          color: selected ? activeColor.withAlpha(0x1F) : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(width: 0.5, color: selected ? activeColor.withAlpha(0x80) : colors.bdr),
-        ),
-        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
-          color: selected ? activeColor : colors.ink2, height: 1)),
-      ),
-    );
-  }
-}
 
 class _Toggle extends StatelessWidget {
   final bool value;

@@ -178,8 +178,6 @@ class _SlideView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          slidePreview(context, index, s.color),
-          const SizedBox(height: 24),
           Text(context.tr(s.title),
               style: TextStyle(fontFamily: font, fontSize: 28, height: 1.15,
                   fontVariations: const [FontVariation('wght', 700)], color: colors.ink)),
@@ -212,6 +210,8 @@ class _SlideView extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          slidePreview(context, index, s.color),
         ],
       ),
     );
