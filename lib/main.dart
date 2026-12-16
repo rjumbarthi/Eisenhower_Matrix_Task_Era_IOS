@@ -439,9 +439,8 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
 
     final s = ref.watch(kaalSettingsProvider);
 
-    final systemDark = WidgetsBinding.instance.platformDispatcher
-            .platformBrightness ==
-        Brightness.dark;
+    final systemDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+
     final themeMode = switch (s.theme) {
       0 => KaalThemeMode.dark,
       1 => KaalThemeMode.light,

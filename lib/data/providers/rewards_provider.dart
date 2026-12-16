@@ -85,7 +85,8 @@ class Redemption {
 
 final offersProvider = FutureProvider<List<Offer>>((ref) async {
   ref.watch(authStateProvider);
-  if (Supabase.instance.client.auth.currentUser == null) return const [];
+  final local = _localBookOffers();
+  if (Supabase.instance.client.auth.currentUser == null) return local;
   final rows = await Supabase.instance.client
       .from('offers')
       // Named columns: affiliate_url is server-only since 031 ('*' is refused).
@@ -93,8 +94,36 @@ final offersProvider = FutureProvider<List<Offer>>((ref) async {
           'category, funding_source, image_url, currency, terms, instructions, disclosure, '
           'retail_price, user_price, regions, merchants(name)')
       .order('rp_cost');
-  return [for (final r in rows) Offer.fromRow(r)];
+  return [...[for (final r in rows) Offer.fromRow(r)], ...local];
 });
+
+List<Offer> _localBookOffers() => const [
+  Offer(id: 'local_alchemist', title: 'The Alchemist', merchant: 'Books for Achievers',
+      discount: 'Free book', rpCost: 150, validTo: DateTime(2029, 12, 31),
+      type: 'funded_claim', category: 'productivity', userPrice: 0,
+      description: 'Paulo Coelho — follow your personal legend.',
+      imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&q=80'),
+  Offer(id: 'local_atomic_habits', title: 'Atomic Habits', merchant: 'Books for Achievers',
+      discount: 'Free book', rpCost: 200, validTo: DateTime(2029, 12, 31),
+      type: 'funded_claim', category: 'productivity', userPrice: 0,
+      description: 'James Clear — tiny changes, remarkable results.',
+      imageUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&q=80'),
+  Offer(id: 'local_deep_work', title: 'Deep Work', merchant: 'Books for Achievers',
+      discount: 'Free book', rpCost: 180, validTo: DateTime(2029, 12, 31),
+      type: 'funded_claim', category: 'productivity', userPrice: 0,
+      description: 'Cal Newport — rules for focused success.',
+      imageUrl: 'https://images.unsplash.com/photo-1517842645767-c639042777db?w=400&q=80'),
+  Offer(id: 'local_essentialism', title: 'Essentialism', merchant: 'Books for Achievers',
+      discount: 'Free book', rpCost: 175, validTo: DateTime(2029, 12, 31),
+      type: 'funded_claim', category: 'productivity', userPrice: 0,
+      description: 'Greg McKeown — the disciplined pursuit of less.',
+      imageUrl: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=400&q=80'),
+  Offer(id: 'local_7habits', title: 'The 7 Habits', merchant: 'Books for Achievers',
+      discount: 'Free book', rpCost: 220, validTo: DateTime(2029, 12, 31),
+      type: 'funded_claim', category: 'productivity', userPrice: 0,
+      description: 'Stephen Covey — be highly effective.',
+      imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80'),
+];
 
 /// Offer category id → (label, habit category ids). Empty before migration 018.
 final offerCategoriesProvider = FutureProvider<Map<String, (String, List<String>)>>((ref) async {

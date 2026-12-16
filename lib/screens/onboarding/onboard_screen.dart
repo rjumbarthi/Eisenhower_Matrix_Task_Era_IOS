@@ -10,6 +10,8 @@ import '../../l10n/onboarding_strings.dart';
 import '../../routing/routes.dart';
 import '../../services/analytics_service.dart';
 import '../../settings/app_launch_prefs.dart';
+import '../../settings/kaal_settings.dart';
+import '../../widgets/appearance_controls.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -106,6 +108,8 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
 
   Widget _content(KaalColors colors) {
     final l = AppL10n.of(context);
+    final s = ref.watch(kaalSettingsProvider);
+    final n = ref.read(kaalSettingsProvider.notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -137,6 +141,14 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
           _ObOpt(emoji: _peakEmoji[i], title: l.peakOpts[i], subtitle: null,
               selected: _peak == i, onTap: () => setState(() => _peak = i), colors: colors),
         ],
+        SizedBox(height: 22),
+
+        // ── Appearance ────────────────────────────────────────────────────
+        _SectionHeader(l.themeAndAppearance, colors),
+        SizedBox(height: 10),
+        VtRow(label: l.themeAndAppearance, options: kThemeOptions, selected: s.theme, colors: colors, onTap: (i) => n.setTheme(i)),
+        VtRow(label: l.fontStyle, options: const ['System', 'Serif', 'Rounded'], selected: s.font, colors: colors, onTap: n.setFont),
+        VtRow(options: const ['Mono', 'Caveat Brush', 'Finger Paint'], selected: s.font - 3, colors: colors, onTap: (i) => n.setFont(i + 3)),
         SizedBox(height: 22),
 
         // ── Age / terms consent ───────────────────────────────────────────

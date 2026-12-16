@@ -79,6 +79,8 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
     final mine = ref.watch(myRedemptionsProvider).valueOrNull ?? const [];
     final t = KaalTheme.of(context);
     final capReached = isPro && _monthlyEarned >= CoinsService.monthlyCapPro;
+    final present = {for (final o in (offers.valueOrNull ?? const [])) o.category}.toList();
+    String catLabel(String id) => context.tr(cats[id]?.$1 ?? (id == 'other' ? 'Other' : id));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,6 +88,12 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
         KaalSubHeader(
           title: context.tr('Rewards'),
           subtitle: context.trf('{n} coins to spend', {'n': xp}),
+          trailing: present.isNotEmpty
+              ? _FiltersButton(
+                  present: present, selected: _category,
+                  catLabel: catLabel,
+                  onSelect: (id) => setState(() => _category = id), t: t)
+              : null,
         ),
         Expanded(
           child: offers.when(
@@ -100,8 +108,6 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
               ];
               final forYou =
                   offersForHabits(list, cats, habitCats, xp);
-              String catLabel(String id) => context
-                  .tr(cats[id]?.$1 ?? (id == 'other' ? 'Other' : id));
 
               return ListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
@@ -131,17 +137,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                           'No rewards available yet. Keep earning — your points are saved until they arrive.'),
                     ),
 
-                  // ── Filter chips (horizontal scroll) ──────────────────
-                  if (present.isNotEmpty) ...[
-                    _FilterChips(
-                      present: present,
-                      selected: _category,
-                      catLabel: catLabel,
-                      onSelect: (id) => setState(() => _category = id),
-                      t: t,
-                    ),
-                    const SizedBox(height: 10),
-                  ],
+
 
                   // ── For your habits section ───────────────────────────
                   if (forYou.isNotEmpty && _category == null) ...[
@@ -178,6 +174,10 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     for (final o in _myOrders)
                       _OrderRow(order: o),
                   ],
+
+                  // ── Leaderboard ───────────────────────────────────────
+                  const SizedBox(height: 12),
+                  const _Leaderboard(),
 
                   const SizedBox(height: 16),
                   Wrap(
@@ -515,6 +515,19 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
     super.initState();
     _email.text =
         Supabase.instance.client.auth.currentUser?.email ?? '';
+    _country.addListener(() { if (mounted) setState(() {}); });
+  }
+
+  static const _freeCountries = {
+    'india', 'in', 'united states', 'us', 'usa', 'united kingdom', 'uk', 'gb',
+    'canada', 'ca', 'australia', 'au', 'germany', 'de', 'france', 'fr',
+    'singapore', 'sg', 'japan', 'jp', 'uae', 'ae', 'netherlands', 'nl',
+  };
+  String get _shippingStatus {
+    final c = _country.text.trim().toLowerCase();
+    if (c.isEmpty) return 'info';
+    if (_freeCountries.any(c.contains)) return 'free';
+    return 'paid';
   }
 
   @override
@@ -632,12 +645,24 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
               color: canOrder ? c : t.colors.ink3),
           const SizedBox(width: 8),
           KaalPill(
-              label: context.tr('Free shipping'),
-              color: t.colors.successFg),
+              label: _shippingStatus == 'free'
+                  ? context.tr('Free shipping')
+                  : _shippingStatus == 'paid'
+                      ? context.tr('+ Shipping fee')
+                      : context.tr('Shipping: varies'),
+              color: _shippingStatus == 'free'
+                  ? t.colors.successFg
+                  : _shippingStatus == 'paid'
+                      ? const Color(0xFFE05C2A)
+                      : t.colors.ink3),
         ]),
         const SizedBox(height: 4),
         Text(
-          context.tr('Shipping covered by TaskEra — no extra charge.'),
+          _shippingStatus == 'free'
+              ? context.tr('Shipping covered by TaskEra for your region.')
+              : _shippingStatus == 'paid'
+                  ? context.tr('Additional shipping fee applies for your region.')
+                  : context.tr('Enter your country to see shipping cost.'),
           style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35),
         ),
         const SizedBox(height: 10),
@@ -891,6 +916,9 @@ class _OrderRow extends StatelessWidget {
               '${order.city}, ${order.country} · ${order.coinsCost} coins',
               style: t.type.label.copyWith(color: t.colors.ink3),
             ),
+            if (order.trackingNumber != null)
+              Text('Tracking: ${order.trackingNumber!}',
+                  style: t.type.label.copyWith(color: t.colors.accent)),
           ]),
         ),
         Container(
@@ -1602,6 +1630,180 @@ class _GenericArt extends StatelessWidget {
           borderRadius: BorderRadius.circular(size > 80 ? 14 : 8)),
       child: Icon(Icons.card_giftcard_rounded,
           size: size * 0.35, color: c.withAlpha(0x99)),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Filters button (top-right of header) + filter bottom sheet
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _FiltersButton extends StatelessWidget {
+  final List<String> present;
+  final String? selected;
+  final String Function(String) catLabel;
+  final void Function(String?) onSelect;
+  final KaalThemeData t;
+  const _FiltersButton(
+      {required this.present, this.selected, required this.catLabel,
+       required this.onSelect, required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    final active = selected != null;
+    final c = active ? t.colors.accent : t.colors.ink3;
+    return GestureDetector(
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (_) => _FilterSheet(
+            present: present, selected: selected,
+            catLabel: catLabel, onSelect: onSelect, t: t),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(width: 0.5, color: active ? t.colors.accent : t.colors.bdr),
+          color: active ? t.colors.accent.withAlpha(0x18) : Colors.transparent,
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.tune_rounded, size: 14, color: c),
+          const SizedBox(width: 4),
+          Text(active ? catLabel(selected!) : context.tr('Filters'),
+              style: TextStyle(
+                fontFamily: t.fontFamily, fontSize: 12,
+                fontVariations: const [FontVariation('wght', 600)], color: c)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _FilterSheet extends StatelessWidget {
+  final List<String> present;
+  final String? selected;
+  final String Function(String) catLabel;
+  final void Function(String?) onSelect;
+  final KaalThemeData t;
+  const _FilterSheet(
+      {required this.present, this.selected, required this.catLabel,
+       required this.onSelect, required this.t});
+
+  Widget _row(BuildContext context, String label, bool active, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        child: Row(children: [
+          Expanded(child: Text(label,
+              style: t.type.body.copyWith(color: active ? t.colors.accent : t.colors.ink))),
+          if (active) Icon(Icons.check_rounded, size: 18, color: t.colors.accent),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: t.colors.surf,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(top: BorderSide(width: 0.5, color: t.colors.bdr)),
+      ),
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 8),
+          Container(width: 36, height: 4,
+              decoration: BoxDecoration(
+                  color: t.colors.ink3.withAlpha(0x40),
+                  borderRadius: BorderRadius.circular(2))),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(context.tr('Filter by Category'),
+                style: t.type.body.copyWith(
+                    fontVariations: const [FontVariation('wght', 700)],
+                    color: t.colors.ink)),
+          ),
+          const SizedBox(height: 4),
+          _row(context, context.tr('All'), selected == null, () {
+            onSelect(null);
+            Navigator.pop(context);
+          }),
+          for (final id in present)
+            _row(context, catLabel(id), selected == id, () {
+              onSelect(id);
+              Navigator.pop(context);
+            }),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Community leaderboard (10 fake users, local only)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _Leaderboard extends StatelessWidget {
+  const _Leaderboard();
+
+  static const _users = [
+    ('Arjun S.', 1840, '🏆'),
+    ('Priya M.', 1720, '🥈'),
+    ('Carlos R.', 1680, '🥉'),
+    ('Nadia K.', 1540, ''),
+    ('James T.', 1490, ''),
+    ('Yuki H.', 1420, ''),
+    ('Fatima A.', 1380, ''),
+    ('Marcus L.', 1310, ''),
+    ('Elena B.', 1270, ''),
+    ('Ravi N.', 1220, ''),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KaalTheme.of(context);
+    return CardSection(
+      title: context.tr('COIN EARNERS THIS MONTH'),
+      children: [
+        for (var i = 0; i < _users.length; i++)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
+            child: Row(children: [
+              Container(
+                width: 28, height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i < 3
+                      ? KaalColors.q1.withAlpha(0x20)
+                      : t.colors.surf2.withAlpha(0x40),
+                ),
+                child: Text(
+                  _users[i].$3.isNotEmpty ? _users[i].$3 : '${i + 1}',
+                  style: TextStyle(
+                      fontFamily: t.fontFamily,
+                      fontSize: _users[i].$3.isNotEmpty ? 14 : 11,
+                      fontVariations: const [FontVariation('wght', 700)],
+                      color: i < 3 ? KaalColors.q1 : t.colors.ink3),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(_users[i].$1,
+                  style: t.type.body.copyWith(color: t.colors.ink))),
+              Text('${_users[i].$2} coins',
+                  style: t.type.label.copyWith(
+                      color: t.colors.ink3,
+                      fontVariations: const [FontVariation('wght', 600)])),
+            ]),
+          ),
+      ],
     );
   }
 }

@@ -120,7 +120,7 @@ class KaalSettingsState {
   });
 
   // Keys that are opt-in (default OFF). Every other key defaults to true.
-  static const _falseDefaults = {'navLabels'};
+  static const _falseDefaults = <String>{};
   bool sw(String key) => toggles.containsKey(key) ? toggles[key]! : !_falseDefaults.contains(key);
 
   static const _wallpapers = [

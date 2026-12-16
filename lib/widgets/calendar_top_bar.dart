@@ -2,11 +2,9 @@ import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../data/providers/calendar_provider.dart';
 import '../l10n/app_l10n.dart';
-import '../routing/routes.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 
@@ -141,20 +139,7 @@ class CalendarTopBar extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: Row(children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(KaalRoutes.calSync),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(width: 0.5, color: colors.bdr),
-                      ),
-                      child: Text(AppL10n.of(context).connections,
-                          style: style(10, FontWeight.w600, colors.ink3)),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
+
                   Container(
                     padding: const EdgeInsets.all(1),
                     decoration: BoxDecoration(

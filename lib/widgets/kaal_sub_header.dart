@@ -9,7 +9,8 @@ import 'add_back_button.dart';
 class KaalSubHeader extends StatelessWidget {
   final String title;
   final String subtitle;
-  const KaalSubHeader({super.key, required this.title, required this.subtitle});
+  final Widget? trailing;
+  const KaalSubHeader({super.key, required this.title, required this.subtitle, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -20,11 +21,12 @@ class KaalSubHeader extends StatelessWidget {
         children: [
           AddBackButton(onTap: () => context.pop()),
           const SizedBox(width: 2),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).type.numberFontFamily,
                   fontVariations: const [FontVariation('wght', 600)],
@@ -45,6 +47,8 @@ class KaalSubHeader extends StatelessWidget {
               ),
             ],
           ),
+          ),
+          if (trailing != null) trailing!,
         ],
       ),
     );

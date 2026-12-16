@@ -11,6 +11,7 @@ import '../../services/activity_log_service.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/wallpaper_background.dart';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -295,6 +296,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
 
     return Stack(
       children: [
+        const Positioned.fill(child: WallpaperBackground()),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

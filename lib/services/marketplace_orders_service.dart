@@ -8,6 +8,7 @@ class MarketplaceOrder {
   final String? addressLine2;
   final String city, state, country, postalCode;
   final String status;
+  final String? trackingNumber;
   final DateTime createdAt;
 
   const MarketplaceOrder({
@@ -24,6 +25,7 @@ class MarketplaceOrder {
     required this.country,
     required this.postalCode,
     this.status = 'pending',
+    this.trackingNumber,
     required this.createdAt,
   });
 
@@ -41,6 +43,7 @@ class MarketplaceOrder {
         'country': country,
         'postalCode': postalCode,
         'status': status,
+        'trackingNumber': trackingNumber,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -58,6 +61,7 @@ class MarketplaceOrder {
         country: j['country'] as String? ?? '',
         postalCode: j['postalCode'] as String? ?? '',
         status: j['status'] as String? ?? 'pending',
+        trackingNumber: j['trackingNumber'] as String?,
         createdAt: DateTime.parse(j['createdAt'] as String),
       );
 }
