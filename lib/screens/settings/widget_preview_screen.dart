@@ -149,6 +149,10 @@ class WidgetPreviewScreen extends ConsumerWidget {
                 SizedBox(height: 6),
                 _InboxMedium(),
                 SizedBox(height: 8),
+                _SectionLabel('Checklist · Medium', colors),
+                SizedBox(height: 6),
+                _ChecklistMedium(),
+                SizedBox(height: 8),
                 _SectionLabel('Lock Screen · Inline', colors),
                 SizedBox(height: 6),
                 _LockScreenInline(),
@@ -1777,6 +1781,87 @@ class _InboxItem extends StatelessWidget {
                   color: Color(0x66FFFFFF), height: 1.3)),
         ]),
       ),
+    ]);
+  }
+}
+
+// ── Checklist · Medium ───────────────────────────────────────────────────────
+
+class _ChecklistMedium extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final ff = KaalTheme.of(context).fontFamily;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0D0F1A), Color(0xFF141626)],
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('🛒 Grocery Shopping',
+              style: TextStyle(fontFamily: ff, fontSize: 12,
+                  fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
+          Text('2/5', style: TextStyle(fontFamily: ff, fontSize: 10,
+              color: const Color(0x99FFFFFF), height: 1)),
+        ]),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: Stack(children: [
+            Container(height: 3, color: const Color(0x1AFFFFFF)),
+            FractionallySizedBox(
+              widthFactor: 0.4,
+              child: Container(height: 3,
+                  decoration: BoxDecoration(color: const Color(0xFF0A84FF),
+                      borderRadius: BorderRadius.circular(2))),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        _ChecklistItemRow(title: 'Almond milk', done: false),
+        const SizedBox(height: 5),
+        _ChecklistItemRow(title: 'Greek yogurt', done: false),
+        const SizedBox(height: 5),
+        _ChecklistItemRow(title: 'Chicken thighs', done: false),
+        const SizedBox(height: 5),
+        Opacity(opacity: 0.65, child: _ChecklistItemRow(title: 'Protein bars', done: true)),
+        const SizedBox(height: 5),
+        Opacity(opacity: 0.65, child: _ChecklistItemRow(title: 'Olive oil', done: true)),
+      ]),
+    );
+  }
+}
+
+class _ChecklistItemRow extends StatelessWidget {
+  final String title;
+  final bool done;
+  const _ChecklistItemRow({required this.title, required this.done});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      Container(
+        width: 14, height: 14,
+        decoration: BoxDecoration(
+          color: done ? const Color(0xFF30D158) : Colors.transparent,
+          shape: BoxShape.circle,
+          border: Border.all(width: 1,
+              color: done ? const Color(0xFF30D158) : const Color(0x44FFFFFF)),
+        ),
+        child: done ? const Icon(Icons.check, size: 9, color: Colors.white) : null,
+      ),
+      const SizedBox(width: 7),
+      Text(title, style: TextStyle(
+        fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, height: 1,
+        color: done ? const Color(0x66FFFFFF) : Colors.white,
+        decoration: done ? TextDecoration.lineThrough : null,
+        decorationColor: const Color(0x66FFFFFF),
+      )),
     ]);
   }
 }
