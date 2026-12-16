@@ -1208,7 +1208,7 @@ struct ChecklistView: View {
 
     private var items: [BoardListItem] {
         let all = entry.list?.items ?? []
-        return all.filter { !$0.done } + all.filter { $0.done }
+        return all
     }
     private var doneCount: Int { items.filter { $0.done }.count }
     private var accent: Color { Color(argb: entry.look.accent) }
