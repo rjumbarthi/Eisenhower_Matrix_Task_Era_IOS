@@ -641,7 +641,7 @@ class _HabitCard extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: () {},
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.fromLTRB(8, 4, 20, 4),
                     child: GestureDetector(
                       onTap: onCheck,
                       behavior: HitTestBehavior.opaque,
