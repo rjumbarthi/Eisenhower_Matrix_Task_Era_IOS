@@ -200,7 +200,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  int? _open = 0;
+  int? _open;
 
   // Preset end-of-day reflection times (shown on app exit at/after this hour).
   static const _eodHourOptions = [17, 18, 20, 21, 22];
@@ -303,11 +303,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final notifier     = ref.read(kaalSettingsProvider.notifier);
     final integrations = ref.watch(integrationsProvider);
 
-    // Owner-set order (2026-12-12), the same for every plan.
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
-        _sgrpKaalPro(colors),
         _sgrpMarketplace(colors),
         _sgrpLanguage(colors, settings, notifier),
         _sgrpDisplay(colors, settings, notifier),
@@ -321,6 +319,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpSyncData(colors),
         _sgrpMessageTeam(colors),
         _sgrpAboutLegal(colors),
+        _sgrpKaalPro(colors),
         SizedBox(height: 12),
         Center(
           child: Text('TaskEra · ${ref.watch(appVersionProvider).valueOrNull ?? ''}',

@@ -57,105 +57,57 @@ class WidgetPreviewScreen extends ConsumerWidget {
                 SizedBox(height: 8),
                 _PreviewNote(colors: colors),
                 SizedBox(height: 8),
-                _SectionLabel('Active Focus · Home + Lock', colors),
-                SizedBox(height: 6),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _ActiveFocusHomeWidget(),
-                  SizedBox(width: 8),
-                  _ActiveFocusLockWidget(),
-                ]),
+                _WgtSection(label: 'Active Focus · Home + Lock', settingsKey: 'wgt_activeFocus', colors: colors,
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    _ActiveFocusHomeWidget(), SizedBox(width: 8), _ActiveFocusLockWidget(),
+                  ]),
+                ),
                 SizedBox(height: 8),
-                _SectionLabel('Top Task · Small', colors),
-                SizedBox(height: 6),
-                _TopTaskSmall(),
+                _WgtSection(label: 'Top Task · Small', settingsKey: 'wgt_topTask', colors: colors, child: _TopTaskSmall()),
                 SizedBox(height: 8),
-                _SectionLabel('Habit Streak · Small', colors),
-                SizedBox(height: 6),
-                _HabitStreakSmall(),
+                _WgtSection(label: 'Habit Streak · Small', settingsKey: 'wgt_habitStreak', colors: colors, child: _HabitStreakSmall()),
                 SizedBox(height: 8),
-                _SectionLabel('Focus Timer · Small', colors),
-                SizedBox(height: 6),
-                _FocusTimerSmall(),
+                _WgtSection(label: 'Focus Timer · Small', settingsKey: 'wgt_focusTimer', colors: colors, child: _FocusTimerSmall()),
                 SizedBox(height: 8),
-                _SectionLabel('Today Tasks · Medium', colors),
-                SizedBox(height: 6),
-                _TodayTasksMedium(),
+                _WgtSection(label: 'Today Tasks · Medium', settingsKey: 'wgt_todayTasks', colors: colors, child: _TodayTasksMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Goals Progress · Medium', colors),
-                SizedBox(height: 6),
-                _GoalsProgressMedium(),
+                _WgtSection(label: 'Goals Progress · Medium', settingsKey: 'wgt_goalsProgress', colors: colors, child: _GoalsProgressMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Quad Summary · Medium', colors),
-                SizedBox(height: 6),
-                _QuadSummaryMedium(),
+                _WgtSection(label: 'Quad Summary · Medium', settingsKey: 'wgt_quadSummary', colors: colors, child: _QuadSummaryMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Daily Quote · Medium', colors),
-                SizedBox(height: 6),
-                _DailyQuoteMedium(),
+                _WgtSection(label: 'Daily Quote · Medium', settingsKey: 'wgt_dailyQuote', colors: colors, child: _DailyQuoteMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Active Focus · Large', colors),
-                SizedBox(height: 6),
-                _ActiveFocusLarge(),
+                _WgtSection(label: 'Active Focus · Large', settingsKey: 'wgt_activeFocusLg', colors: colors, child: _ActiveFocusLarge()),
                 SizedBox(height: 8),
-                _SectionLabel('Today Command · Large', colors),
-                SizedBox(height: 6),
-                _TodayCommandLarge(),
+                _WgtSection(label: 'Today Command · Large', settingsKey: 'wgt_todayCommand', colors: colors, child: _TodayCommandLarge()),
                 SizedBox(height: 8),
-                _SectionLabel('Today Card · Large', colors),
-                SizedBox(height: 6),
-                _TodayCardLarge(),
+                _WgtSection(label: 'Today Card · Large', settingsKey: 'wgt_todayCard', colors: colors, child: _TodayCardLarge()),
                 SizedBox(height: 8),
-                _SectionLabel('Today Card · Lock Screen', colors),
-                SizedBox(height: 6),
-                _TodayCardLock(),
+                _WgtSection(label: 'Today Card · Lock Screen', settingsKey: 'wgt_todayCardLock', colors: colors, child: _TodayCardLock()),
                 SizedBox(height: 8),
-                _SectionLabel('Do This Task Now · Large', colors),
-                SizedBox(height: 6),
-                _DoThisNowLarge(),
+                _WgtSection(label: 'Do This Task Now · Large', settingsKey: 'wgt_doThisNow', colors: colors, child: _DoThisNowLarge()),
                 SizedBox(height: 8),
-                _SectionLabel('Do This Task Now · Lock Screen', colors),
-                SizedBox(height: 6),
-                _DoThisNowLock(),
+                _WgtSection(label: 'Do This Task Now · Lock Screen', settingsKey: 'wgt_doThisNowLock', colors: colors, child: _DoThisNowLock()),
                 SizedBox(height: 8),
-                _SectionLabel('Next Event · Small', colors),
-                SizedBox(height: 6),
-                _NextEventSmall(),
+                _WgtSection(label: 'Next Event · Small', settingsKey: 'wgt_nextEvent', colors: colors, child: _NextEventSmall()),
                 SizedBox(height: 8),
-                _SectionLabel("Today's Schedule · Medium", colors),
-                SizedBox(height: 6),
-                _TodaysScheduleMedium(),
+                _WgtSection(label: "Today's Schedule · Medium", settingsKey: 'wgt_todaySchedule', colors: colors, child: _TodaysScheduleMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Habit Check · Small', colors),
-                SizedBox(height: 6),
-                _HabitCheckSmall(),
+                _WgtSection(label: 'Habit Check · Small', settingsKey: 'wgt_habitCheck', colors: colors, child: _HabitCheckSmall()),
                 SizedBox(height: 8),
-                _SectionLabel('Habits Today · Medium', colors),
-                SizedBox(height: 6),
-                _HabitsTodayMedium(),
+                _WgtSection(label: 'Habits Today · Medium', settingsKey: 'wgt_habitsToday', colors: colors, child: _HabitsTodayMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Last Note · Small', colors),
-                SizedBox(height: 6),
-                _LastNoteSmall(),
+                _WgtSection(label: 'Last Note · Small', settingsKey: 'wgt_lastNote', colors: colors, child: _LastNoteSmall()),
                 SizedBox(height: 8),
-                _SectionLabel('Recent Notes · Medium', colors),
-                SizedBox(height: 6),
-                _RecentNotesMedium(),
+                _WgtSection(label: 'Recent Notes · Medium', settingsKey: 'wgt_recentNotes', colors: colors, child: _RecentNotesMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Inbox · Small', colors),
-                SizedBox(height: 6),
-                _InboxSmall(),
+                _WgtSection(label: 'Inbox · Small', settingsKey: 'wgt_inboxSmall', colors: colors, child: _InboxSmall()),
                 SizedBox(height: 8),
-                _SectionLabel('Inbox · Medium', colors),
-                SizedBox(height: 6),
-                _InboxMedium(),
+                _WgtSection(label: 'Inbox · Medium', settingsKey: 'wgt_inboxMed', colors: colors, child: _InboxMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Checklist · Medium', colors),
-                SizedBox(height: 6),
-                _ChecklistMedium(),
+                _WgtSection(label: 'Checklist · Medium', settingsKey: 'wgt_checklist', colors: colors, child: _ChecklistMedium()),
                 SizedBox(height: 8),
-                _SectionLabel('Lock Screen · Inline', colors),
-                SizedBox(height: 6),
-                _LockScreenInline(),
+                _WgtSection(label: 'Lock Screen · Inline', settingsKey: 'wgt_lockInline', colors: colors, child: _LockScreenInline()),
               ],
             ),
           ),
@@ -235,6 +187,64 @@ class _SectionLabel extends StatelessWidget {
         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
             fontWeight: FontWeight.w700, letterSpacing: 0.5,
             color: colors.ink3, height: 1));
+  }
+}
+
+// ── Widget section with enable/disable toggle ─────────────────────────────────
+
+class _WgtSection extends ConsumerWidget {
+  final String label;
+  final String settingsKey;
+  final KaalColors colors;
+  final Widget child;
+  const _WgtSection({required this.label, required this.settingsKey,
+      required this.colors, required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(kaalSettingsProvider.select((s) => s.sw(settingsKey)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(label.toUpperCase(),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                    fontWeight: FontWeight.w700, letterSpacing: 0.5,
+                    color: colors.ink3, height: 1)),
+            const Spacer(),
+            KaalToggle(
+              value: enabled,
+              onChanged: (v) =>
+                  ref.read(kaalSettingsProvider.notifier).toggle(settingsKey, v),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (enabled) child else _DisabledPlaceholder(colors: colors),
+      ],
+    );
+  }
+}
+
+class _DisabledPlaceholder extends StatelessWidget {
+  final KaalColors colors;
+  const _DisabledPlaceholder({required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(
+        border: Border.all(color: colors.bdr),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Center(
+        child: Text('Widget disabled',
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                fontSize: 12, color: colors.ink3)),
+      ),
+    );
   }
 }
 

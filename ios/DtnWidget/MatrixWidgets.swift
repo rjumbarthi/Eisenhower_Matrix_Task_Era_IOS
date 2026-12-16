@@ -87,14 +87,8 @@ private struct Chrome: ViewModifier {
 
     private var glass: Bool { look.glass ?? true }
 
-    private var scheme: ColorScheme {
-        if glass { return system }
-        switch look.theme {
-        case 0: return .dark
-        case 1: return .light
-        default: return system
-        }
-    }
+    // Always follow the device system appearance — the user's in-app theme is irrelevant for widgets.
+    private var scheme: ColorScheme { system }
     private var backdrop: LinearGradient {
         let c: [Color]
         if glass {
@@ -1128,8 +1122,7 @@ struct MatrixLiveActivity: Widget {
             .padding(9)
             .frame(height: 158)
             .environment(\.look, board.look)
-            .environment(\.colorScheme, board.look.theme == 1 ? .light : .dark)
-            .activityBackgroundTint(board.look.theme == 1 ? Color(argb: 0xFFFBFCFF) : Color(argb: 0xFF0D1B33))
+            .activityBackgroundTint(Color(argb: 0xFF0D1B33).opacity(0.5))
         } dynamicIsland: { context in
             let first = context.attributes.firstQuad, board = context.state.board
             return DynamicIsland {
