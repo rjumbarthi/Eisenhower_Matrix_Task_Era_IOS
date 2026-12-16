@@ -629,7 +629,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                 : Wrap(
                     spacing: 5,
                     runSpacing: 5,
-                    children: items.map((item) => _ItemChip(
+                    children: ([...items.where((i) => !i.isDone), ...items.where((i) => i.isDone)]).map((item) => _ItemChip(
                           item: item,
                           colors: colors,
                           onToggle: () async {
