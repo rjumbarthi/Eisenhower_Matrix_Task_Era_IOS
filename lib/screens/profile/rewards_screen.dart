@@ -79,7 +79,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
     final mine = ref.watch(myRedemptionsProvider).valueOrNull ?? const [];
     final t = KaalTheme.of(context);
     final capReached = isPro && _monthlyEarned >= CoinsService.monthlyCapPro;
-    final present = {for (final o in (offers.valueOrNull ?? const [])) o.category}.toList();
+    final present = <String>{for (final o in (offers.valueOrNull ?? const [])) o.category}.toList();
     String catLabel(String id) => context.tr(cats[id]?.$1 ?? (id == 'other' ? 'Other' : id));
 
     return Column(

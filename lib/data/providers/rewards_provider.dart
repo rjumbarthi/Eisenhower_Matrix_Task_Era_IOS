@@ -97,7 +97,7 @@ final offersProvider = FutureProvider<List<Offer>>((ref) async {
   return [...[for (final r in rows) Offer.fromRow(r)], ...local];
 });
 
-List<Offer> _localBookOffers() => const [
+List<Offer> _localBookOffers() => [
   Offer(id: 'local_alchemist', title: 'The Alchemist', merchant: 'Books for Achievers',
       discount: 'Free book', rpCost: 150, validTo: DateTime(2029, 12, 31),
       type: 'funded_claim', category: 'productivity', userPrice: 0,
