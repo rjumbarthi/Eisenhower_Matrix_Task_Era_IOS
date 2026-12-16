@@ -260,7 +260,9 @@ class ListsScreen extends ConsumerStatefulWidget {
   // When set, the screen opens scrolled to this checklist (deep-link from the
   // Tasks list view) instead of resting at the top of the full list.
   final int? initialListId;
-  const ListsScreen({super.key, this.initialListId});
+  /// When true (arrived via FAB+Checklist), open the create sheet immediately.
+  final bool autoCreate;
+  const ListsScreen({super.key, this.initialListId, this.autoCreate = false});
 
   @override
   ConsumerState<ListsScreen> createState() => _ListsScreenState();
@@ -270,6 +272,16 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
   final _scrollCtrl = ScrollController();
   final _cardKeys = <int, GlobalKey>{};
   bool _scrolled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoCreate) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showListSheet(context, ref);
+      });
+    }
+  }
 
   @override
   void dispose() {

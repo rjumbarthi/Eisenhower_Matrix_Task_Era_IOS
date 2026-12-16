@@ -1805,7 +1805,7 @@ void _showFabChooser(BuildContext ctx) {
               icon: Icons.checklist_rounded,
               label: 'Checklist',
               color: Colors.white,
-              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.tasksLists); },
+              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('${KaalRoutes.tasksLists}?create=true'); },
               colors: colors,
             ),
             _ContextItem(
