@@ -150,7 +150,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                       offers: forYou,
                       xp: xp,
                       locked: !isPro,
-                      onOpen: (o) => _open(context, o, isPro),
+                      onOpen: (o) => _open(context, o, isPro, xp),
                     ),
                     const SizedBox(height: 4),
                     _Caps(context.tr('ALL REWARDS')),
@@ -161,7 +161,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     offers: shown,
                     xp: xp,
                     locked: !isPro,
-                    onOpen: (o) => _open(context, o, isPro),
+                    onOpen: (o) => _open(context, o, isPro, xp),
                   ),
 
                   // ── Existing redemption codes (legacy) ───────────────
@@ -211,7 +211,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
     );
   }
 
-  void _open(BuildContext context, Offer o, bool isPro) =>
+  void _open(BuildContext context, Offer o, bool isPro, num xp) =>
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -221,6 +221,8 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
             ? _AffiliateSheet(offer: o)
             : _PlaceOrderSheet(
                 offer: o,
+                isPro: isPro,
+                userCoins: xp.toInt(),
                 onOrderPlaced: () async {
                   await _loadLocalData();
                   ref.invalidate(totalXpProvider);
@@ -480,8 +482,15 @@ class _OfferCard extends StatelessWidget {
 
 class _PlaceOrderSheet extends ConsumerStatefulWidget {
   final Offer offer;
+  final bool isPro;
+  final int userCoins;
   final VoidCallback onOrderPlaced;
-  const _PlaceOrderSheet({required this.offer, required this.onOrderPlaced});
+  const _PlaceOrderSheet({
+    required this.offer,
+    required this.isPro,
+    required this.userCoins,
+    required this.onOrderPlaced,
+  });
   @override
   ConsumerState<_PlaceOrderSheet> createState() => _PlaceOrderSheetState();
 }
@@ -583,6 +592,9 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
   }
 
   Widget _buildContent(BuildContext context, KaalThemeData t, Offer o, Color c) {
+    final canOrder = widget.isPro && widget.userCoins >= o.rpCost;
+    final shortage = o.rpCost - widget.userCoins;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -617,7 +629,7 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
         Row(children: [
           KaalPill(
               label: context.trf('{n} coins', {'n': o.rpCost}),
-              color: c),
+              color: canOrder ? c : t.colors.ink3),
           const SizedBox(width: 8),
           KaalPill(
               label: context.tr('Free shipping'),
@@ -628,14 +640,38 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
           context.tr('Shipping covered by TaskEra — no extra charge.'),
           style: t.type.label.copyWith(color: t.colors.ink3, height: 1.35),
         ),
-        const SizedBox(height: 14),
-        if (!_showForm)
+        const SizedBox(height: 10),
+        // ── Eligibility block ─────────────────────────────────────────
+        if (!widget.isPro) ...[
+          _EligibilityNote(
+            icon: Icons.lock_rounded,
+            text: context.tr('Pro plan required to place orders.'),
+            color: t.colors.ink3,
+            t: t,
+          ),
+          const SizedBox(height: 10),
+          _Button(
+            label: context.tr('Upgrade to Pro'),
+            color: c,
+            onTap: () => context.push(KaalRoutes.paywall),
+          ),
+        ] else if (!canOrder) ...[
+          _EligibilityNote(
+            icon: Icons.toll_rounded,
+            text: context.trf(
+                'You need {n} more coins to place this order.',
+                {'n': shortage}),
+            color: KaalColors.q1,
+            t: t,
+          ),
+        ] else if (!_showForm) ...[
           _Button(
             label: context.tr('Place Order'),
             color: c,
             onTap: () => setState(() => _showForm = true),
-          )
-        else ...[
+          ),
+        ],
+        if (canOrder && _showForm) ...[
           _Caps(context.tr('SHIPPING DETAILS')),
           const SizedBox(height: 8),
           Form(
@@ -658,9 +694,27 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
               ]),
             ]),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
+          // ── Final-sale disclaimer ─────────────────────────────────────
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: KaalColors.q1.withAlpha(0x0F),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(width: 0.5, color: KaalColors.q1.withAlpha(0x33)),
+            ),
+            child: Text(
+              context.tr(
+                  'All orders are final. No cancellations, exchanges, or refunds once confirmed.'),
+              style: t.type.label.copyWith(
+                  color: t.colors.textOrPlain(KaalColors.q1), height: 1.4),
+            ),
+          ),
+          const SizedBox(height: 10),
           _Button(
-            label: context.tr(_busy ? 'Placing order…' : 'Confirm order'),
+            label: _busy
+                ? context.tr('Placing order…')
+                : context.trf('Confirm & deduct {n} coins', {'n': o.rpCost}),
             color: c,
             onTap: _busy ? null : _submit,
           ),
@@ -885,6 +939,28 @@ class _CodeRow extends StatelessWidget {
 // Shared small widgets
 // ─────────────────────────────────────────────────────────────────────────────
 
+class _EligibilityNote extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Color color;
+  final KaalThemeData t;
+  const _EligibilityNote(
+      {required this.icon, required this.text, required this.color, required this.t});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(text,
+                style: t.type.label.copyWith(color: color, height: 1.4)),
+          ),
+        ],
+      );
+}
+
 class _Button extends StatelessWidget {
   final String label;
   final Color color;
@@ -1103,7 +1179,8 @@ class _BrandData {
 
 List<_BrandData>? _brandsFor(Offer o) {
   final t = o.title.toLowerCase();
-  if (t.contains('watch')) return const [
+
+  if (t.contains('watch') || t.contains('smartwatch')) return const [
     _BrandData('Apple', 'Watch Series 10', Icons.watch_rounded, Color(0xFF1D1D1F),
         'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400&q=80'),
     _BrandData('Samsung', 'Galaxy Watch 7', Icons.watch_rounded, Color(0xFF1428A0),
@@ -1111,6 +1188,7 @@ List<_BrandData>? _brandsFor(Offer o) {
     _BrandData('Garmin', 'Venu 3S', Icons.watch_rounded, Color(0xFF007DC3),
         'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=400&q=80'),
   ];
+
   if (t.contains('yoga')) return const [
     _BrandData('Lululemon', 'The Mat 5mm', Icons.self_improvement_rounded, Color(0xFF1A1A1A),
         'https://images.unsplash.com/photo-1601925228884-ce4e01b02e01?w=400&q=80'),
@@ -1119,7 +1197,8 @@ List<_BrandData>? _brandsFor(Offer o) {
     _BrandData('Gaiam', 'Premium 6mm', Icons.self_improvement_rounded, Color(0xFF2E7D32),
         'https://images.unsplash.com/photo-1483721310020-03333e577078?w=400&q=80'),
   ];
-  if (t.contains('bottle')) return const [
+
+  if (t.contains('bottle') || t.contains('tumbler') || t.contains('flask')) return const [
     _BrandData('Yeti', 'Rambler 36oz', Icons.local_drink_rounded, Color(0xFFC41230),
         'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&q=80'),
     _BrandData('Hydro Flask', '32oz Wide', Icons.local_drink_rounded, Color(0xFF1565C0),
@@ -1127,7 +1206,8 @@ List<_BrandData>? _brandsFor(Offer o) {
     _BrandData('Stanley', 'Quencher 40oz', Icons.local_drink_rounded, Color(0xFF2E7D32),
         'https://images.unsplash.com/photo-1512273222628-4daea6e55abb?w=400&q=80'),
   ];
-  if (t.contains('shoe') || t.contains('run')) return const [
+
+  if (t.contains('shoe') || t.contains('sneaker') || t.contains('run')) return const [
     _BrandData('Nike', 'Air Max 270', Icons.directions_run_rounded, Color(0xFF111111),
         'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80'),
     _BrandData('Adidas', 'Ultraboost 24', Icons.directions_run_rounded, Color(0xFF1C1C1C),
@@ -1135,7 +1215,234 @@ List<_BrandData>? _brandsFor(Offer o) {
     _BrandData('New Balance', 'Fresh Foam 1080', Icons.directions_run_rounded, Color(0xFFB71C1C),
         'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=400&q=80'),
   ];
-  return null;
+
+  if (t.contains('headphone') || t.contains('earbud') || t.contains('earphone') ||
+      t.contains('airpod') || t.contains('earpiece')) return const [
+    _BrandData('Apple', 'AirPods Pro 2', Icons.headphones_rounded, Color(0xFF1D1D1F),
+        'https://images.unsplash.com/photo-1588423771073-b8903febb85b?w=400&q=80'),
+    _BrandData('Sony', 'WH-1000XM5', Icons.headphones_rounded, Color(0xFF000000),
+        'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&q=80'),
+    _BrandData('Bose', 'QuietComfort 45', Icons.headphones_rounded, Color(0xFF1A237E),
+        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80'),
+  ];
+
+  if (t.contains('speaker') || t.contains('bluetooth') && t.contains('audio')) return const [
+    _BrandData('JBL', 'Flip 6', Icons.speaker_rounded, Color(0xFFE53935),
+        'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80'),
+    _BrandData('Bose', 'SoundLink Flex', Icons.speaker_rounded, Color(0xFF1A237E),
+        'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&q=80'),
+    _BrandData('UE', 'Boom 3', Icons.speaker_rounded, Color(0xFF880E4F),
+        'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'),
+  ];
+
+  if (t.contains('gym') || t.contains('dumbbell') || t.contains('kettlebell') ||
+      t.contains('weight') || t.contains('barbell')) return const [
+    _BrandData('Rogue', 'Kettlebell 16kg', Icons.fitness_center_rounded, Color(0xFF212121),
+        'https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=400&q=80'),
+    _BrandData('Bowflex', 'SelectTech 552', Icons.fitness_center_rounded, Color(0xFFB71C1C),
+        'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80'),
+    _BrandData('CAP Barbell', 'Hex Dumbbell Set', Icons.fitness_center_rounded, Color(0xFF37474F),
+        'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&q=80'),
+  ];
+
+  if (t.contains('backpack') || t.contains('bag') && !t.contains('gym')) return const [
+    _BrandData('Fjällräven', 'Kånken 16L', Icons.backpack_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1491637639811-60e2756cc1c7?w=400&q=80'),
+    _BrandData('Osprey', 'Daylite 13L', Icons.backpack_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80'),
+    _BrandData('The North Face', 'Borealis 28L', Icons.backpack_rounded, Color(0xFF212121),
+        'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=400&q=80'),
+  ];
+
+  if (t.contains('band') || t.contains('resistance') || t.contains('loop')) return const [
+    _BrandData('TheraBand', 'Pro Resistance Set', Icons.sports_gymnastics_rounded, Color(0xFFE53935),
+        'https://images.unsplash.com/photo-1598971639058-0e695d7ef6de?w=400&q=80'),
+    _BrandData('Fit Simplify', 'Loop Bands 5-Pack', Icons.sports_gymnastics_rounded, Color(0xFF7B1FA2),
+        'https://images.unsplash.com/photo-1517637382994-f02da38c6728?w=400&q=80'),
+    _BrandData('WODFitters', 'Pull-Up Bands', Icons.sports_gymnastics_rounded, Color(0xFF00695C),
+        'https://images.unsplash.com/photo-1598971639058-0e695d7ef6de?w=400&q=80'),
+  ];
+
+  if (t.contains('foam') || t.contains('roller') || t.contains('massage')) return const [
+    _BrandData('TriggerPoint', 'GRID Foam Roller', Icons.sports_gymnastics_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1517517003900-7e2522892938?w=400&q=80'),
+    _BrandData('Hyperice', 'Hypervolt Go 2', Icons.sports_gymnastics_rounded, Color(0xFF212121),
+        'https://images.unsplash.com/photo-1619951090088-1770c3f6c16e?w=400&q=80'),
+    _BrandData('RumbleRoller', 'Full-Size 31"', Icons.sports_gymnastics_rounded, Color(0xFF880E4F),
+        'https://images.unsplash.com/photo-1517517003900-7e2522892938?w=400&q=80'),
+  ];
+
+  if (t.contains('protein') || t.contains('supplement') || t.contains('whey') ||
+      t.contains('creatine') || t.contains('preworkout') || t.contains('pre-workout')) return const [
+    _BrandData('Optimum Nutrition', 'Gold Standard Whey', Icons.local_pharmacy_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=400&q=80'),
+    _BrandData('Myprotein', 'Impact Whey 2.5kg', Icons.local_pharmacy_rounded, Color(0xFFE53935),
+        'https://images.unsplash.com/photo-1610614991563-0f7b39b7ff2d?w=400&q=80'),
+    _BrandData('Garden of Life', 'Sport Organic', Icons.local_pharmacy_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=400&q=80'),
+  ];
+
+  if (t.contains('journal') || t.contains('planner') || t.contains('notebook') ||
+      t.contains('book') && !t.contains('audio')) return const [
+    _BrandData('Moleskine', 'Classic Notebook', Icons.menu_book_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1517842645767-c639042777db?w=400&q=80'),
+    _BrandData('Leuchtturm1917', 'Hardcover A5', Icons.menu_book_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=400&q=80'),
+    _BrandData('Rocketbook', 'Fusion Smart', Icons.menu_book_rounded, Color(0xFF7B1FA2),
+        'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&q=80'),
+  ];
+
+  if (t.contains('shirt') || t.contains('apparel') || t.contains('clothing') ||
+      t.contains('tee') || t.contains('hoodie') || t.contains('jacket')) return const [
+    _BrandData('Nike', 'Dri-FIT Training', Icons.checkroom_rounded, Color(0xFF111111),
+        'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80'),
+    _BrandData('Under Armour', 'HeatGear Tee', Icons.checkroom_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1593404912232-5b5e30d7dcf4?w=400&q=80'),
+    _BrandData('Lululemon', 'Metal Vent Tee', Icons.checkroom_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1562183241-840b8af0721e?w=400&q=80'),
+  ];
+
+  if (t.contains('sunglass') || t.contains('glass') || t.contains('eyewear')) return const [
+    _BrandData('Oakley', 'Holbrook XL', Icons.wb_sunny_rounded, Color(0xFF880E4F),
+        'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&q=80'),
+    _BrandData('Ray-Ban', 'Wayfarer Classic', Icons.wb_sunny_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400&q=80'),
+    _BrandData('Maui Jim', 'Punchbowl', Icons.wb_sunny_rounded, Color(0xFF01579B),
+        'https://images.unsplash.com/photo-1508296695146-257a814070b4?w=400&q=80'),
+  ];
+
+  if (t.contains('tracker') || t.contains('fitbit') || t.contains('band') && t.contains('fit')) return const [
+    _BrandData('Fitbit', 'Charge 6', Icons.monitor_heart_rounded, Color(0xFF01579B),
+        'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?w=400&q=80'),
+    _BrandData('Garmin', 'Vivosmart 5', Icons.monitor_heart_rounded, Color(0xFF007DC3),
+        'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?w=400&q=80'),
+    _BrandData('Whoop', 'Strap 4.0', Icons.monitor_heart_rounded, Color(0xFF212121),
+        'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?w=400&q=80'),
+  ];
+
+  if (t.contains('jump') || t.contains('rope') || t.contains('skip')) return const [
+    _BrandData('CrossRope', 'Get Lean Set', Icons.sports_gymnastics_rounded, Color(0xFFE53935),
+        'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=400&q=80'),
+    _BrandData('Rogue', 'SR-1 Speed Rope', Icons.sports_gymnastics_rounded, Color(0xFF212121),
+        'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=400&q=80'),
+    _BrandData('WOD Nation', 'Speed Jump Rope', Icons.sports_gymnastics_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=400&q=80'),
+  ];
+
+  if (t.contains('bike') || t.contains('cycle') || t.contains('cycling')) return const [
+    _BrandData('Peloton', 'Bike+ Bundle', Icons.directions_bike_rounded, Color(0xFF000000),
+        'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80'),
+    _BrandData('Trek', 'FX Sport 4', Icons.directions_bike_rounded, Color(0xFFB71C1C),
+        'https://images.unsplash.com/photo-1476612574061-edd1a40ac8b5?w=400&q=80'),
+    _BrandData('Specialized', 'Sirrus X 3.0', Icons.directions_bike_rounded, Color(0xFFE53935),
+        'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?w=400&q=80'),
+  ];
+
+  if (t.contains('mat') && !t.contains('yoga')) return const [
+    _BrandData('Lululemon', 'Reversible Mat 5mm', Icons.self_improvement_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1601925228884-ce4e01b02e01?w=400&q=80'),
+    _BrandData('Liforme', 'Original Mat', Icons.self_improvement_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&q=80'),
+    _BrandData('Jade Yoga', 'Harmony Mat', Icons.self_improvement_rounded, Color(0xFF33691E),
+        'https://images.unsplash.com/photo-1483721310020-03333e577078?w=400&q=80'),
+  ];
+
+  if (t.contains('gift') || t.contains('voucher') || t.contains('gift card') ||
+      t.contains('credit')) return const [
+    _BrandData('Amazon', 'Gift Card', Icons.card_giftcard_rounded, Color(0xFFFF9900),
+        'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&q=80'),
+    _BrandData('Flipkart', 'Gift Card', Icons.card_giftcard_rounded, Color(0xFF047BD5),
+        'https://images.unsplash.com/photo-1612103198005-b238154f4590?w=400&q=80'),
+    _BrandData('TaskEra', 'Store Credit', Icons.card_giftcard_rounded, Color(0xFF6C47FF),
+        'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&q=80'),
+  ];
+
+  // ── Category-level fallback ────────────────────────────────────────────
+  final cat = o.category.toLowerCase();
+
+  if (cat.contains('health') || cat.contains('wellness') || cat.contains('medical')) return const [
+    _BrandData('Fitbit', 'Health Tracker', Icons.monitor_heart_rounded, Color(0xFF01579B),
+        'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?w=400&q=80'),
+    _BrandData('Withings', 'ScanWatch 2', Icons.monitor_heart_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&q=80'),
+    _BrandData('Oura', 'Ring Gen 3', Icons.monitor_heart_rounded, Color(0xFF363636),
+        'https://images.unsplash.com/photo-1616348436168-de43ad0db179?w=400&q=80'),
+  ];
+
+  if (cat.contains('fitness') || cat.contains('sport') || cat.contains('exercise')) return const [
+    _BrandData('Nike', 'Training Gear', Icons.fitness_center_rounded, Color(0xFF111111),
+        'https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=400&q=80'),
+    _BrandData('Under Armour', 'UA Rush Set', Icons.fitness_center_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=80'),
+    _BrandData('Rogue', 'Fitness Bundle', Icons.fitness_center_rounded, Color(0xFF212121),
+        'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&q=80'),
+  ];
+
+  if (cat.contains('tech') || cat.contains('gadget') || cat.contains('electronic')) return const [
+    _BrandData('Apple', 'AirPods Pro 2', Icons.headphones_rounded, Color(0xFF1D1D1F),
+        'https://images.unsplash.com/photo-1588423771073-b8903febb85b?w=400&q=80'),
+    _BrandData('Samsung', 'Galaxy Buds3', Icons.headphones_rounded, Color(0xFF1428A0),
+        'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&q=80'),
+    _BrandData('Sony', 'WH-1000XM5', Icons.headphones_rounded, Color(0xFF000000),
+        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80'),
+  ];
+
+  if (cat.contains('food') || cat.contains('nutrition') || cat.contains('meal') ||
+      cat.contains('drink') || cat.contains('coffee')) return const [
+    _BrandData('Blue Apron', 'Meal Kit 4-serving', Icons.restaurant_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=400&q=80'),
+    _BrandData('Nespresso', 'Vertuo Pop', Icons.local_cafe_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80'),
+    _BrandData('AG1', '30-day Supply', Icons.local_pharmacy_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&q=80'),
+  ];
+
+  if (cat.contains('home') || cat.contains('lifestyle') || cat.contains('living')) return const [
+    _BrandData('Dyson', 'Air Purifier', Icons.air_rounded, Color(0xFF880E4F),
+        'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'),
+    _BrandData('Philips Hue', 'Starter Kit', Icons.lightbulb_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'),
+    _BrandData('Echelon', 'Smart Bike', Icons.pedal_bike_rounded, Color(0xFFE53935),
+        'https://images.unsplash.com/photo-1476612574061-edd1a40ac8b5?w=400&q=80'),
+  ];
+
+  if (cat.contains('apparel') || cat.contains('fashion') || cat.contains('clothing') ||
+      cat.contains('wear')) return const [
+    _BrandData('Lululemon', 'ABC Pants', Icons.checkroom_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1562183241-840b8af0721e?w=400&q=80'),
+    _BrandData('Nike', 'Dri-FIT Set', Icons.checkroom_rounded, Color(0xFF111111),
+        'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80'),
+    _BrandData('Adidas', 'Ultraboost 24', Icons.checkroom_rounded, Color(0xFF1C1C1C),
+        'https://images.unsplash.com/photo-1593341646782-e0b495cff86d?w=400&q=80'),
+  ];
+
+  if (cat.contains('travel') || cat.contains('outdoor') || cat.contains('adventure')) return const [
+    _BrandData('Patagonia', 'Nano Puff Jacket', Icons.hiking_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=400&q=80'),
+    _BrandData('Osprey', 'Farpoint 40L', Icons.backpack_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80'),
+    _BrandData('Allbirds', 'Tree Runner', Icons.directions_run_rounded, Color(0xFF33691E),
+        'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=400&q=80'),
+  ];
+
+  if (cat.contains('productivity') || cat.contains('education') || cat.contains('learn')) return const [
+    _BrandData('Moleskine', 'Smart Notebook', Icons.menu_book_rounded, Color(0xFF1A1A1A),
+        'https://images.unsplash.com/photo-1517842645767-c639042777db?w=400&q=80'),
+    _BrandData('Rocketbook', 'Fusion Planner', Icons.menu_book_rounded, Color(0xFF7B1FA2),
+        'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&q=80'),
+    _BrandData('Kindle', 'Paperwhite', Icons.menu_book_rounded, Color(0xFF1565C0),
+        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'),
+  ];
+
+  // ── Absolute catch-all: wellness lifestyle photos so nothing shows a placeholder ──
+  return const [
+    _BrandData('Active Living', 'Wellness Pack', Icons.spa_rounded, Color(0xFF2E7D32),
+        'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&q=80'),
+    _BrandData('Premium Gear', 'Lifestyle Set', Icons.card_giftcard_rounded, Color(0xFF6C47FF),
+        'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&q=80'),
+    _BrandData('Performance', 'Pro Bundle', Icons.fitness_center_rounded, Color(0xFF880E4F),
+        'https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=400&q=80'),
+  ];
 }
 
 String? offerArtAsset(Offer o) => _brandsFor(o) != null ? '' : null;
