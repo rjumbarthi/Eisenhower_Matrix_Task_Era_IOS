@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import 'habit_math.dart';
 import '../services/analytics_service.dart';
+import '../services/coins_service.dart';
 import '../services/review_prompt_service.dart';
 import 'db_connection.dart';
 import 'sync_store.dart';
@@ -75,7 +76,16 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
       doneAt: Value(done ? DateTime.now() : null),
     ));
     await db.recomputeGoalForTask(id);
-    if (done) unawaited(ReviewPromptService.onTaskCompleted());
+    if (done) {
+      unawaited(ReviewPromptService.onTaskCompleted());
+      final task = await getTask(id);
+      if (task != null) {
+        unawaited(CoinsService.instance.award(
+          CoinsService.taskCoins[task.quadrant] ?? 1,
+          reason: 'task_q${task.quadrant}',
+        ));
+      }
+    }
   }
 
   Future<void> toggleSubtaskDone(int id, bool done) =>
@@ -270,7 +280,10 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
       }
     });
     await _saveStreak(id);
-    if (check) unawaited(ReviewPromptService.onHabitChecked());
+    if (check) {
+      unawaited(ReviewPromptService.onHabitChecked());
+      unawaited(CoinsService.instance.award(1, reason: 'habit'));
+    }
   }
 
   // All non-skipped log entries across ALL habits for a given date range [start, end).
