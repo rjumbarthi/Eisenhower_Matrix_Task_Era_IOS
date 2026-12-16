@@ -629,7 +629,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                 : Wrap(
                     spacing: 5,
                     runSpacing: 5,
-                    children: ([...items.where((i) => !i.isDone), ...items.where((i) => i.isDone)]).map((item) => _ItemChip(
+                    children: (List<CustomListItem>.from(items)..sort(_sortListItems)).map((item) => _ItemChip(
                           item: item,
                           colors: colors,
                           onToggle: () async {
@@ -748,6 +748,28 @@ class _ListCardState extends ConsumerState<_ListCard> {
 }
 
 // ── Item chip ─────────────────────────────────────────────────────────────────
+
+// Category index for grocery-style grouping (unknown items → last).
+int _groceryCategory(String s) {
+  final t = s.toLowerCase();
+  if (RegExp(r'milk|yoghurt|yogurt|cheese|butter|cream|ghee|paneer|curd|egg').hasMatch(t)) return 0;
+  if (RegExp(r'chicken|beef|pork|lamb|mutton|fish|shrimp|prawn|turkey|bacon|sausage|salmon|meat|seafood').hasMatch(t)) return 1;
+  if (RegExp(r'apple|banana|orange|mango|berry|grape|tomato|potato|carrot|onion|garlic|spinach|broccoli|lettuce|cucumber|pepper|zucchini|avocado|lemon|lime|fruit|vegetable|veggie|salad|herb').hasMatch(t)) return 2;
+  if (RegExp(r'bread|bagel|muffin|cake|cookie|pastry|bun|roll|tortilla|wrap|bakery').hasMatch(t)) return 3;
+  if (RegExp(r'rice|pasta|flour|sugar|salt|oil|vinegar|sauce|spice|seasoning|cereal|oat|grain|quinoa|lentil|bean|noodle|soup|stock|broth').hasMatch(t)) return 4;
+  if (RegExp(r'juice|coffee|tea|soda|water|drink|beverage|wine|beer|smoothie').hasMatch(t)) return 5;
+  if (RegExp(r'chip|cracker|nut|snack|chocolate|candy|bar|popcorn|biscuit').hasMatch(t)) return 6;
+  if (RegExp(r'frozen|ice.?cream|pizza').hasMatch(t)) return 7;
+  if (RegExp(r'shampoo|soap|detergent|toothpaste|tissue|toilet|cleaning|hygiene|beauty|lotion').hasMatch(t)) return 8;
+  return 9;
+}
+
+int _sortListItems(CustomListItem a, CustomListItem b) {
+  final ca = _groceryCategory(a.content), cb = _groceryCategory(b.content);
+  if (ca != cb) return ca.compareTo(cb);
+  if (a.isDone != b.isDone) return a.isDone ? 1 : -1;
+  return a.content.toLowerCase().compareTo(b.content.toLowerCase());
+}
 
 class _ItemChip extends StatelessWidget {
   final CustomListItem item;
