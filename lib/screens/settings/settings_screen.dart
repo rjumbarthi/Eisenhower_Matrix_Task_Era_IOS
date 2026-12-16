@@ -904,6 +904,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _SwRow(settingKey: 'navLabels', label: context.tr('Show tab titles'), colors: colors),
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _SwRow(settingKey: 'navIcons', label: context.tr('Show tab icons'), colors: colors),
+          if (!s.sw('navLabels') && !s.sw('navIcons'))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+              child: Text(
+                'Enable at least icons or titles — tabs are invisible when both are off.',
+                style: TextStyle(
+                  fontFamily: KaalTheme.of(context).fontFamily,
+                  fontSize: 11.5,
+                  color: const Color(0xFFFF9500),
+                ),
+              ),
+            ),
         ]),
       ),
     );
