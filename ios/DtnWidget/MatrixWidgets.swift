@@ -90,7 +90,7 @@ private struct Chrome: ViewModifier {
     private var scheme: ColorScheme {
         if glass { return system }
         switch look.theme {
-        case 0, 2: return .dark
+        case 0: return .dark
         case 1: return .light
         default: return system
         }
