@@ -726,8 +726,8 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
   void _showFullArt(BuildContext context, Offer o) => showDialog<void>(
         context: context,
         barrierColor: const Color(0xE6000000),
-        builder: (_) => GestureDetector(
-          onTap: () => Navigator.pop(_),
+        builder: (ctx) => GestureDetector(
+          onTap: () => Navigator.pop(ctx),
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
