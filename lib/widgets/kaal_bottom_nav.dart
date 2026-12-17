@@ -247,19 +247,11 @@ class _NavItemState extends State<_NavItem> {
   Color get _iconColor =>
       widget.isActive ? KaalColors.acc : widget.colors.ink2;
 
-  // Focus renders at 26px (slightly larger, matching prototype); others at 20px.
   Widget get _icon {
-    final size   = switch (widget.tab) { KaalTab.focus => 26.0, KaalTab.tasks => 24.0, _ => 20.0 };
+    final size   = switch (widget.tab) { KaalTab.tasks => 24.0, _ => 20.0 };
     final filter = ColorFilter.mode(_iconColor, BlendMode.srcIn);
 
-    if (widget.tab == KaalTab.focus) {
-      return SvgPicture.asset(
-        'assets/icons/focus_nav.svg',
-        width: size,
-        height: size,
-        colorFilter: filter,
-      );
-    }
+    if (widget.tab == KaalTab.focus) return const SizedBox(height: 26);
 
     return SvgPicture.string(
       _svg,
