@@ -12,11 +12,18 @@ import '../../widgets/kaal_toggle.dart';
 import '../../widgets/kaal_top_bar.dart';
 import '../../widgets/wallpaper_background.dart';
 
-class WidgetPreviewScreen extends ConsumerWidget {
+class WidgetPreviewScreen extends ConsumerStatefulWidget {
   const WidgetPreviewScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WidgetPreviewScreen> createState() => _WidgetPreviewScreenState();
+}
+
+class _WidgetPreviewScreenState extends ConsumerState<WidgetPreviewScreen> {
+  int _wgtTheme = 0; // 0=Glass, 1=Light, 2=Dark
+
+  @override
+  Widget build(BuildContext context) {
     final colors    = KaalTheme.of(context).colors;
     final safeBot   = MediaQuery.of(context).padding.bottom;
     final wallpaper = ref.watch(kaalSettingsProvider).wallpaper;
@@ -46,18 +53,24 @@ class WidgetPreviewScreen extends ConsumerWidget {
             ],
           ),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(12, 0, 12, safeBot + 24),
-              children: [
-                if (MatrixWidgetBridge.liveSupported) ...[
-                  const _LiveMatrixRow(),
+            child: _WCtx(
+              wc: _WC.of(_wgtTheme),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(12, 8, 12, safeBot + 24),
+                children: [
+                  if (MatrixWidgetBridge.liveSupported) ...[
+                    const _LiveMatrixRow(),
+                    SizedBox(height: 8),
+                  ],
+                  _ProGateBanner(colors: colors),
                   SizedBox(height: 8),
-                ],
-                _ProGateBanner(colors: colors),
-                SizedBox(height: 8),
-                _PreviewNote(colors: colors),
-                SizedBox(height: 8),
-                _WgtSection(label: 'Active Focus · Home + Lock', settingsKey: 'wgt_activeFocus', colors: colors,
+                  _PreviewNote(colors: colors),
+                  SizedBox(height: 8),
+                  _ThemeSelector(selected: _wgtTheme,
+                      onSelect: (v) => setState(() => _wgtTheme = v),
+                      colors: colors),
+                  SizedBox(height: 12),
+                  _WgtSection(label: 'Active Focus · Home + Lock', settingsKey: 'wgt_activeFocus', colors: colors,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _ActiveFocusHomeWidget(), SizedBox(width: 8), _ActiveFocusLockWidget(),
                   ]),
@@ -111,6 +124,7 @@ class WidgetPreviewScreen extends ConsumerWidget {
               ],
             ),
           ),
+        ),
         ]),
       ),
     ]);
@@ -203,26 +217,39 @@ class _WgtSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(kaalSettingsProvider.select((s) => s.sw(settingsKey)));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(label.toUpperCase(),
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
-                    fontWeight: FontWeight.w700, letterSpacing: 0.5,
-                    color: colors.ink3, height: 1)),
-            const Spacer(),
-            KaalToggle(
-              value: enabled,
-              onChanged: (v) =>
-                  ref.read(kaalSettingsProvider.notifier).toggle(settingsKey, v),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        if (enabled) child else _DisabledPlaceholder(colors: colors),
-      ],
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: colors.surf,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.bdr, width: 0.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(label.toUpperCase(),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                      fontWeight: FontWeight.w700, letterSpacing: 0.5,
+                      color: colors.ink3, height: 1)),
+              const Spacer(),
+              KaalToggle(
+                value: enabled,
+                onChanged: (v) =>
+                    ref.read(kaalSettingsProvider.notifier).toggle(settingsKey, v),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (enabled) ...[
+            child,
+            const SizedBox(height: 10),
+            _AddToHomeBtn(colors: colors),
+          ] else
+            _DisabledPlaceholder(colors: colors),
+        ],
+      ),
     );
   }
 }
@@ -328,17 +355,12 @@ class _ActiveFocusHomeWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 170, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF071426), Color(0xFF101923)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x590A84FF)),
-      ),
+      gradient: const [Color(0xFF071426), Color(0xFF101923)],
+      gradBorder: const Color(0x590A84FF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 13),
@@ -361,11 +383,11 @@ class _ActiveFocusHomeWidget extends StatelessWidget {
         SizedBox(height: 7),
         Text('Gym workout',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                fontWeight: FontWeight.w700, color: Colors.white, height: 1.25)),
+                fontWeight: FontWeight.w700, color: wc.text, height: 1.25)),
         SizedBox(height: 2),
         Text('Habit · In progress',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                color: Color(0x85FFFFFF), height: 1.25)),
+                color: wc.sub, height: 1.25)),
         const Spacer(),
         ClipRRect(
           borderRadius: BorderRadius.circular(3),
@@ -380,7 +402,7 @@ class _ActiveFocusHomeWidget extends StatelessWidget {
         Text('35:00',
             style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 13,
                 fontVariations: [FontVariation('wght', 700)],
-                color: Colors.white, height: 1)),
+                color: wc.text, height: 1)),
       ]),
     );
   }
@@ -435,17 +457,12 @@ class _ActiveFocusLockWidget extends StatelessWidget {
 class _TopTaskSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 130, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A0A0C), Color(0xFF1E1E22)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x40FFFFFF)),
-      ),
+      gradient: const [Color(0xFF0A0A0C), Color(0xFF1E1E22)],
+      gradBorder: const Color(0x40FFFFFF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 8, height: 8,
@@ -460,17 +477,17 @@ class _TopTaskSmall extends StatelessWidget {
           SizedBox(width: 5),
           Text('TaskEra',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1)),
         ]),
         SizedBox(height: 4),
         Text('Top task today',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
-                color: Color(0x80FFFFFF), height: 1.3)),
+                color: wc.sub, height: 1.3)),
         SizedBox(height: 4),
         Expanded(
           child: Text('Assignment submission',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                  fontWeight: FontWeight.w500, color: Colors.white, height: 1.3)),
+                  fontWeight: FontWeight.w500, color: wc.text, height: 1.3)),
         ),
         Row(children: [
           Container(width: 5, height: 5,
@@ -478,7 +495,7 @@ class _TopTaskSmall extends StatelessWidget {
           SizedBox(width: 4),
           Text('Q1 · Score 9.2',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x73FFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
         ]),
       ]),
     );
@@ -489,17 +506,12 @@ class _HabitStreakSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 130, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF120A1F), Color(0xFF1A0D2E)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x4DBF5AF2)),
-      ),
+      gradient: const [Color(0xFF120A1F), Color(0xFF1A0D2E)],
+      gradBorder: const Color(0x4DBF5AF2),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 8, height: 8,
@@ -513,10 +525,10 @@ class _HabitStreakSmall extends StatelessWidget {
         Text('14🔥',
             style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 24,
                 fontVariations: [FontVariation('wght', 700)],
-                color: Colors.white, height: 1)),
+                color: wc.text, height: 1)),
         Text('streak · 3/4 today',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x73FFFFFF), height: 1.3)),
+                color: wc.sub, height: 1.3)),
         const Spacer(),
         Row(children: [
           Expanded(child: Container(height: 4,
@@ -543,17 +555,12 @@ class _HabitStreakSmall extends StatelessWidget {
 class _FocusTimerSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 130, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A1628), Color(0xFF0D1E3A)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
-      ),
+      gradient: const [Color(0xFF0A1628), Color(0xFF0D1E3A)],
+      gradBorder: const Color(0x4D0A84FF),
+      wc: wc,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -565,7 +572,7 @@ class _FocusTimerSmall extends StatelessWidget {
                 child: Text('23:41',
                     style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 12,
                         fontVariations: [FontVariation('wght', 700)],
-                        color: Colors.white, height: 1)),
+                        color: wc.text, height: 1)),
               ),
             ),
           ),
@@ -573,7 +580,7 @@ class _FocusTimerSmall extends StatelessWidget {
           Text('Chapter 4 study',
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x80FFFFFF), height: 1.3)),
+                  color: wc.sub, height: 1.3)),
         ],
       ),
     );
@@ -615,25 +622,20 @@ class _CircularTimerPainter extends CustomPainter {
 class _TodayTasksMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A0A0C), Color(0xFF1E1E22)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x40FFFFFF)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF0A0A0C), Color(0xFF1E1E22)],
+      gradBorder: const Color(0x40FFFFFF),
+      wc: wc,
       child: Column(children: [
         Row(children: [
           Text('Today · 6 tasks',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1)),
           const Spacer(),
           Text('Tue 29',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  color: Color(0x4DFFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
         ]),
         SizedBox(height: 8),
         _TaskLine(dot: KaalColors.q1, text: 'Assignment submission', badge: 'P1',
@@ -663,7 +665,7 @@ class _TaskLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plainText = KaalTheme.of(context).colors.plainText;
+    final wc = _WCtx.of(context);
     return Row(children: [
       Container(width: 10, height: 10,
         decoration: BoxDecoration(
@@ -676,7 +678,7 @@ class _TaskLine extends StatelessWidget {
         child: Text(text,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                color: Colors.white, height: 1.2)),
+                color: wc.text, height: 1.2)),
       ),
       SizedBox(width: 4),
       Container(
@@ -684,7 +686,7 @@ class _TaskLine extends StatelessWidget {
         decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(3)),
         child: Text(badge,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: plainText ? Colors.white : badgeFg, height: 1)),
+                color: wc.isGlass ? badgeFg : wc.sub, height: 1)),
       ),
     ]);
   }
@@ -694,16 +696,11 @@ class _GoalsProgressMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0D1A0D), Color(0xFF0A1E14)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x407FBA00)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF0D1A0D), Color(0xFF0A1E14)],
+      gradBorder: const Color(0x407FBA00),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 8, height: 8,
@@ -711,7 +708,9 @@ class _GoalsProgressMedium extends StatelessWidget {
           SizedBox(width: 5),
           Text('Goals · April',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
+                  fontWeight: FontWeight.w600,
+                  color: wc.isGlass ? (plainText ? Colors.white : const Color(0xFF9FCD44)) : const Color(0xFF9FCD44),
+                  height: 1)),
         ]),
         SizedBox(height: 10),
         _GoalBar(label: 'Launch MVP', percent: 0.60,
@@ -738,14 +737,17 @@ class _GoalBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
+    final wc = _WCtx.of(context);
     return Column(children: [
       Row(children: [
         Expanded(child: Text(label,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                color: Colors.white, height: 1.2))),
+                color: wc.text, height: 1.2))),
         Text('${(percent * 100).round()}%',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                fontWeight: FontWeight.w700, color: plainText ? Colors.white : pctColor, height: 1)),
+                fontWeight: FontWeight.w700,
+                color: wc.isGlass ? (plainText ? Colors.white : pctColor) : pctColor,
+                height: 1)),
       ]),
       SizedBox(height: 3),
       ClipRRect(
@@ -764,25 +766,20 @@ class _GoalBar extends StatelessWidget {
 class _QuadSummaryMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A0A0C), Color(0xFF1E1E22)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x40FFFFFF)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF0A0A0C), Color(0xFF1E1E22)],
+      gradBorder: const Color(0x40FFFFFF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text("Today's quads",
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1)),
           const Spacer(),
           Text('Tue 29',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x4DFFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
         ]),
         SizedBox(height: 8),
         Row(children: [
@@ -821,6 +818,7 @@ class _QuadMiniCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
+    final wc = _WCtx.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
       decoration: BoxDecoration(
@@ -831,12 +829,13 @@ class _QuadMiniCell extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label.toUpperCase(),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
-                fontWeight: FontWeight.w700, color: plainText ? Colors.white : labelColor,
+                fontWeight: FontWeight.w700,
+                color: wc.isGlass ? (plainText ? Colors.white : labelColor) : wc.sub,
                 letterSpacing: 0.3, height: 1)),
         Text(count,
             style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18,
                 fontVariations: [FontVariation('wght', 600)],
-                color: Colors.white, height: 1.1)),
+                color: wc.text, height: 1.1)),
       ]),
     );
   }
@@ -845,31 +844,27 @@ class _QuadMiniCell extends StatelessWidget {
 class _DailyQuoteMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0D0D1A), Color(0xFF1A0D2E)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x33BF5AF2)),
-      ),
+      gradient: const [Color(0xFF0D0D1A), Color(0xFF1A0D2E)],
+      gradBorder: const Color(0x33BF5AF2),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('"',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 20,
-                color: Color(0x99BF5AF2), height: 1)),
+                color: const Color(0x99BF5AF2), height: 1)),
         SizedBox(height: 6),
         Text(
           'What is important is seldom urgent and what is urgent is seldom important.',
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
               fontStyle: FontStyle.italic,
-              color: Color(0xCCFFFFFF), height: 1.55),
+              color: wc.text, height: 1.55),
         ),
         SizedBox(height: 8),
         Text('— Dwight D. Eisenhower',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                color: Color(0x4DFFFFFF), height: 1)),
+                color: wc.sub, height: 1)),
       ]),
     );
   }
@@ -881,17 +876,14 @@ class _ActiveFocusLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       height: 245,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF061120), Color(0xFF101923)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(width: 0.5, color: const Color(0x520A84FF)),
-      ),
+      gradient: const [Color(0xFF061120), Color(0xFF101923)],
+      gradBorder: const Color(0x520A84FF),
+      radius: 22,
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(Icons.access_time_rounded, color: Color(0xFF0A84FF), size: 17),
@@ -899,7 +891,8 @@ class _ActiveFocusLarge extends StatelessWidget {
           Text('TASKERA LIVE',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w800, letterSpacing: 0.6,
-                  color: plainText ? Colors.white : Color(0xFF409CFF), height: 1)),
+                  color: wc.isGlass ? (plainText ? Colors.white : const Color(0xFF409CFF)) : const Color(0xFF409CFF),
+                  height: 1)),
           const Spacer(),
           Container(
             padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
@@ -909,7 +902,9 @@ class _ActiveFocusLarge extends StatelessWidget {
             ),
             child: Text('HABIT',
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                    fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
+                    fontWeight: FontWeight.w700,
+                    color: wc.isGlass ? (plainText ? Colors.white : const Color(0xFF9FCD44)) : const Color(0xFF9FCD44),
+                    height: 1)),
           ),
         ]),
         SizedBox(height: 12),
@@ -923,7 +918,7 @@ class _ActiveFocusLarge extends StatelessWidget {
                   child: Text('35:00',
                       style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 20,
                           fontVariations: [FontVariation('wght', 700)],
-                          color: Colors.white, height: 1)),
+                          color: wc.text, height: 1)),
                 ),
               ),
             ),
@@ -932,11 +927,11 @@ class _ActiveFocusLarge extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Gym workout',
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 22,
-                        fontWeight: FontWeight.w700, color: Colors.white, height: 1.16)),
+                        fontWeight: FontWeight.w700, color: wc.text, height: 1.16)),
                 SizedBox(height: 6),
                 Text('Habit · In progress',
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                        color: Color(0x8CFFFFFF), height: 1.35)),
+                        color: wc.sub, height: 1.35)),
                 SizedBox(height: 12),
                 Row(children: [
                   Expanded(child: Container(height: 5,
@@ -962,7 +957,7 @@ class _ActiveFocusLarge extends StatelessWidget {
         SizedBox(height: 8),
         Text('Shows the running habit/task outside the app.',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                color: Color(0x73FFFFFF), height: 1.3)),
+                color: wc.sub, height: 1.3)),
       ]),
     );
   }
@@ -972,27 +967,26 @@ class _TodayCommandLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       height: 245,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A0A0C), Color(0xFF18181D)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(width: 0.5, color: const Color(0x40FFFFFF)),
-      ),
+      gradient: const [Color(0xFF0A0A0C), Color(0xFF18181D)],
+      gradBorder: const Color(0x40FFFFFF),
+      radius: 22,
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
             child: Text('Today · 11 tasks',
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                    fontWeight: FontWeight.w800, color: Colors.white, height: 1)),
+                    fontWeight: FontWeight.w800, color: wc.text, height: 1)),
           ),
           Text('25% done',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
+                  fontWeight: FontWeight.w700,
+                  color: wc.isGlass ? (plainText ? Colors.white : const Color(0xFF9FCD44)) : const Color(0xFF9FCD44),
+                  height: 1)),
         ]),
         SizedBox(height: 8),
         ClipRRect(
@@ -1036,6 +1030,7 @@ class _CommandQuadCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
+    final wc = _WCtx.of(context);
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -1046,14 +1041,16 @@ class _CommandQuadCell extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                fontWeight: FontWeight.w800, color: plainText ? Colors.white : color, height: 1)),
+                fontWeight: FontWeight.w800,
+                color: wc.isGlass ? (plainText ? Colors.white : color) : color,
+                height: 1)),
         Text(count,
             style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 28,
                 fontVariations: [FontVariation('wght', 700)],
-                color: Colors.white, height: 1.1)),
+                color: wc.text, height: 1.1)),
         Text(sub,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                color: Color(0x80FFFFFF), height: 1)),
+                color: wc.sub, height: 1)),
       ]),
     );
   }
@@ -1066,6 +1063,7 @@ class _LargeLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wc = _WCtx.of(context);
     return Row(children: [
       Container(width: 9, height: 9,
         decoration: BoxDecoration(shape: BoxShape.circle,
@@ -1075,7 +1073,7 @@ class _LargeLine extends StatelessWidget {
       Expanded(child: Text(text,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-              color: Colors.white, height: 1.2))),
+              color: wc.text, height: 1.2))),
     ]);
   }
 }
@@ -1084,27 +1082,24 @@ class _TodayCardLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       height: 245,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A0A0C), Color(0xFF18181D)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(width: 0.5, color: const Color(0x40FFFFFF)),
-      ),
+      gradient: const [Color(0xFF0A0A0C), Color(0xFF18181D)],
+      gradBorder: const Color(0x40FFFFFF),
+      radius: 22,
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text('Today',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                  fontWeight: FontWeight.w800, color: Colors.white,
+                  fontWeight: FontWeight.w800, color: wc.text,
                   letterSpacing: -0.2, height: 1)),
           const Spacer(),
           Text('Wed 13',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x4DFFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
         ]),
         SizedBox(height: 8),
         ClipRRect(
@@ -1119,11 +1114,13 @@ class _TodayCardLarge extends StatelessWidget {
         Row(children: [
           Text('3 of 11 done',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x66FFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
           const Spacer(),
           Text('25%',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFF9FCD44), height: 1)),
+                  fontWeight: FontWeight.w700,
+                  color: wc.isGlass ? (plainText ? Colors.white : const Color(0xFF9FCD44)) : const Color(0xFF9FCD44),
+                  height: 1)),
         ]),
         SizedBox(height: 10),
         _TodayCardLine(dot: KaalColors.q1, text: 'Submit assignment before deadline',
@@ -1140,7 +1137,7 @@ class _TodayCardLarge extends StatelessWidget {
         const Spacer(),
         Text('+8 more · TaskEra',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                color: Color(0x33FFFFFF), height: 1)),
+                color: wc.sub, height: 1)),
       ]),
     );
   }
@@ -1156,6 +1153,7 @@ class _TodayCardLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
+    final wc = _WCtx.of(context);
     return Row(children: [
       Container(width: 9, height: 9,
           decoration: BoxDecoration(shape: BoxShape.circle,
@@ -1163,13 +1161,13 @@ class _TodayCardLine extends StatelessWidget {
       SizedBox(width: 7),
       Expanded(child: Text(text, overflow: TextOverflow.ellipsis,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-              color: Colors.white, height: 1.2))),
+              color: wc.text, height: 1.2))),
       SizedBox(width: 4),
       Container(
         padding: const EdgeInsets.fromLTRB(5, 1, 5, 1),
         decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(3)),
         child: Text(badge, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-            color: plainText ? Colors.white : badgeFg, height: 1)),
+            color: wc.isGlass ? (plainText ? Colors.white : badgeFg) : wc.sub, height: 1)),
       ),
     ]);
   }
@@ -1219,17 +1217,14 @@ class _DoThisNowLarge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       height: 245,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF120808), Color(0xFF1E1008)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(width: 0.5, color: const Color(0x4DF25022)),
-      ),
+      gradient: const [Color(0xFF120808), Color(0xFF1E1008)],
+      gradBorder: const Color(0x4DF25022),
+      radius: 22,
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(Icons.play_arrow_rounded, color: KaalColors.q1, size: 13),
@@ -1237,7 +1232,8 @@ class _DoThisNowLarge extends StatelessWidget {
           Text('DO THIS TASK NOW',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w800, letterSpacing: 0.6,
-                  color: plainText ? Colors.white : KaalColors.q1, height: 1)),
+                  color: wc.isGlass ? (plainText ? Colors.white : KaalColors.q1) : KaalColors.q1,
+                  height: 1)),
           const Spacer(),
           Container(
             padding: const EdgeInsets.fromLTRB(7, 2, 7, 2),
@@ -1247,13 +1243,15 @@ class _DoThisNowLarge extends StatelessWidget {
             ),
             child: Text('Q1 · URGENT',
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                    fontWeight: FontWeight.w700, color: plainText ? Colors.white : KaalColors.q1, height: 1)),
+                    fontWeight: FontWeight.w700,
+                    color: wc.isGlass ? (plainText ? Colors.white : KaalColors.q1) : KaalColors.q1,
+                    height: 1)),
           ),
         ]),
         const Spacer(),
         Text('Submit assignment before deadline',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 21,
-                fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
+                fontWeight: FontWeight.w700, color: wc.text, height: 1.2)),
         SizedBox(height: 8),
         Row(children: [
           Container(width: 7, height: 7,
@@ -1262,7 +1260,7 @@ class _DoThisNowLarge extends StatelessWidget {
           SizedBox(width: 6),
           Text('Overdue · AI Score 9.2',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  color: Color(0x8CFFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
         ]),
         SizedBox(height: 12),
         ClipRRect(
@@ -1277,11 +1275,11 @@ class _DoThisNowLarge extends StatelessWidget {
         Row(children: [
           Text('Tap to start · Skip →',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x59FFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
           const Spacer(),
           Text('TaskEra',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w700, color: Color(0x4DFFFFFF), height: 1)),
+                  fontWeight: FontWeight.w700, color: wc.sub, height: 1)),
         ]),
       ]),
     );
@@ -1329,17 +1327,12 @@ class _NextEventSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 130, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A1628), Color(0xFF0D1E3A)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x4D00A4EF)),
-      ),
+      gradient: const [Color(0xFF0A1628), Color(0xFF0D1E3A)],
+      gradBorder: const Color(0x4D00A4EF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 7, height: 7,
@@ -1347,20 +1340,22 @@ class _NextEventSmall extends StatelessWidget {
           SizedBox(width: 4),
           Text('Calendar',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.q3, height: 1)),
+                  fontWeight: FontWeight.w600,
+                  color: wc.isGlass ? (plainText ? Colors.white : KaalColors.q3) : KaalColors.q3,
+                  height: 1)),
         ]),
         const Spacer(),
         Text('Next · 11:00 AM',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x73FFFFFF), height: 1.3)),
+                color: wc.sub, height: 1.3)),
         SizedBox(height: 3),
         Text('Q2 planning review',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                fontWeight: FontWeight.w600, color: Colors.white, height: 1.3)),
+                fontWeight: FontWeight.w600, color: wc.text, height: 1.3)),
         SizedBox(height: 4),
         Text('30 min · 6 people',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x59FFFFFF), height: 1)),
+                color: wc.sub, height: 1)),
       ]),
     );
   }
@@ -1369,24 +1364,19 @@ class _NextEventSmall extends StatelessWidget {
 class _TodaysScheduleMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0A1628), Color(0xFF0D1E3A)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x4000A4EF)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF0A1628), Color(0xFF0D1E3A)],
+      gradBorder: const Color(0x4000A4EF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('Today · 3 events',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1))),
           Text('Tue 29',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x4DFFFFFF), height: 1)),
+                  color: wc.sub, height: 1)),
         ]),
         SizedBox(height: 8),
         _ScheduleLine(time: '9 AM', label: 'Team standup',
@@ -1414,12 +1404,13 @@ class _ScheduleLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
+    final wc = _WCtx.of(context);
     return Row(children: [
       SizedBox(
         width: 36,
         child: Text(time,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x66FFFFFF), height: 1)),
+                color: wc.sub, height: 1)),
       ),
       Expanded(
         child: Container(
@@ -1432,7 +1423,9 @@ class _ScheduleLine extends StatelessWidget {
           ),
           child: Text(label, overflow: TextOverflow.ellipsis,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : labelColor, height: 1.2)),
+                  fontWeight: FontWeight.w600,
+                  color: wc.isGlass ? (plainText ? Colors.white : labelColor) : labelColor,
+                  height: 1.2)),
         ),
       ),
     ]);
@@ -1443,17 +1436,12 @@ class _HabitCheckSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 130, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF120A1F), Color(0xFF1A0D2E)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x4DBF5AF2)),
-      ),
+      gradient: const [Color(0xFF120A1F), Color(0xFF1A0D2E)],
+      gradBorder: const Color(0x4DBF5AF2),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 7, height: 7,
@@ -1461,12 +1449,14 @@ class _HabitCheckSmall extends StatelessWidget {
           SizedBox(width: 4),
           Text('Habits',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : Color(0xFFBF5AF2), height: 1)),
+                  fontWeight: FontWeight.w600,
+                  color: wc.isGlass ? (plainText ? Colors.white : const Color(0xFFBF5AF2)) : const Color(0xFFBF5AF2),
+                  height: 1)),
         ]),
         SizedBox(height: 4),
         Text('Today · 1 of 4 done',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x73FFFFFF), height: 1)),
+                color: wc.sub, height: 1)),
         const Spacer(),
         _HabitCheckLine(done: true, label: 'Morning journal'),
         SizedBox(height: 4),
@@ -1508,24 +1498,21 @@ class _HabitsTodayMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF120A1F), Color(0xFF1A0D2E)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x33BF5AF2)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF120A1F), Color(0xFF1A0D2E)],
+      gradBorder: const Color(0x33BF5AF2),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('Habits · 1 of 4',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1))),
           Text('14🔥',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w700, color: plainText ? Colors.white : Color(0xFFBF5AF2), height: 1)),
+                  fontWeight: FontWeight.w700,
+                  color: wc.isGlass ? (plainText ? Colors.white : const Color(0xFFBF5AF2)) : const Color(0xFFBF5AF2),
+                  height: 1)),
         ]),
         SizedBox(height: 8),
         ClipRRect(
@@ -1556,6 +1543,7 @@ class _HabitMediumLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wc = _WCtx.of(context);
     return Row(children: [
       Container(
         width: 11, height: 11,
@@ -1569,7 +1557,7 @@ class _HabitMediumLine extends StatelessWidget {
       SizedBox(width: 7),
       Text(label,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-              color: done ? Colors.white : const Color(0x73FFFFFF), height: 1.2)),
+              color: done ? wc.text : wc.sub, height: 1.2)),
     ]);
   }
 }
@@ -1578,17 +1566,12 @@ class _LastNoteSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 130, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1A1400), Color(0xFF2A1F00)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x40FFB900)),
-      ),
+      gradient: const [Color(0xFF1A1400), Color(0xFF2A1F00)],
+      gradBorder: const Color(0x40FFB900),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 7, height: 7,
@@ -1596,17 +1579,19 @@ class _LastNoteSmall extends StatelessWidget {
           SizedBox(width: 4),
           Text('Notes',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.q4, height: 1)),
+                  fontWeight: FontWeight.w600,
+                  color: wc.isGlass ? (plainText ? Colors.white : KaalColors.q4) : KaalColors.q4,
+                  height: 1)),
         ]),
         SizedBox(height: 8),
         Expanded(
           child: Text('MVP launch plan v2',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1.3)),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1.3)),
         ),
         Text('Updated today',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x59FFFFFF), height: 1)),
+                color: wc.sub, height: 1)),
       ]),
     );
   }
@@ -1616,24 +1601,20 @@ class _RecentNotesMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1A1400), Color(0xFF2A1F00)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x33FFB900)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF1A1400), Color(0xFF2A1F00)],
+      gradBorder: const Color(0x33FFB900),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('Notes · 3 recent',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1))),
           Text('TaskEra',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: plainText ? Colors.white : Color(0x99FFB900), height: 1)),
+                  color: wc.isGlass ? (plainText ? Colors.white : const Color(0x99FFB900)) : KaalColors.q4,
+                  height: 1)),
         ]),
         SizedBox(height: 8),
         Container(
@@ -1646,10 +1627,10 @@ class _RecentNotesMedium extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('MVP launch plan v2',
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                    fontWeight: FontWeight.w500, color: Colors.white, height: 1.2)),
+                    fontWeight: FontWeight.w500, color: wc.text, height: 1.2)),
             Text('Updated today',
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                    color: Color(0x40FFFFFF), height: 1.3)),
+                    color: wc.sub, height: 1.3)),
           ]),
         ),
         SizedBox(height: 5),
@@ -1667,6 +1648,7 @@ class _NoteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wc = _WCtx.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
       decoration: BoxDecoration(
@@ -1676,10 +1658,10 @@ class _NoteRow extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                color: Color(0xB3FFFFFF), height: 1.2)),
+                color: wc.text, height: 1.2)),
         Text(time,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x40FFFFFF), height: 1.3)),
+                color: wc.sub, height: 1.3)),
       ]),
     );
   }
@@ -1689,17 +1671,12 @@ class _InboxSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
+    final wc = _WCtx.of(context);
+    return _WF(
       width: 130, height: 130,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0D0F1A), Color(0xFF141626)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x400A84FF)),
-      ),
+      gradient: const [Color(0xFF0D0F1A), Color(0xFF141626)],
+      gradBorder: const Color(0x400A84FF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 7, height: 7,
@@ -1707,20 +1684,24 @@ class _InboxSmall extends StatelessWidget {
           SizedBox(width: 4),
           Text('Inbox',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.acc, height: 1)),
+                  fontWeight: FontWeight.w600,
+                  color: wc.isGlass ? (plainText ? Colors.white : KaalColors.acc) : KaalColors.acc,
+                  height: 1)),
         ]),
         SizedBox(height: 6),
         Text('3',
             style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 28,
                 fontVariations: [FontVariation('wght', 700)],
-                color: Colors.white, height: 1)),
+                color: wc.text, height: 1)),
         Text('items need action',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                color: Color(0x73FFFFFF), height: 1.3)),
+                color: wc.sub, height: 1.3)),
         const Spacer(),
         Text('Review →',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                fontWeight: FontWeight.w600, color: plainText ? Colors.white : KaalColors.acc, height: 1)),
+                fontWeight: FontWeight.w600,
+                color: wc.isGlass ? (plainText ? Colors.white : KaalColors.acc) : KaalColors.acc,
+                height: 1)),
       ]),
     );
   }
@@ -1730,21 +1711,16 @@ class _InboxMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plainText = KaalTheme.of(context).colors.plainText;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0D0F1A), Color(0xFF141626)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF0D0F1A), Color(0xFF141626)],
+      gradBorder: const Color(0x330A84FF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('Inbox · 3 items',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1))),
           Container(
             padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
             decoration: BoxDecoration(
@@ -1753,7 +1729,9 @@ class _InboxMedium extends StatelessWidget {
             ),
             child: Text('New',
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
-                    fontWeight: FontWeight.w700, color: plainText ? Colors.white : KaalColors.acc, height: 1)),
+                    fontWeight: FontWeight.w700,
+                    color: wc.isGlass ? (plainText ? Colors.white : KaalColors.acc) : KaalColors.acc,
+                    height: 1)),
           ),
         ]),
         SizedBox(height: 8),
@@ -1777,6 +1755,7 @@ class _InboxItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wc = _WCtx.of(context);
     return Row(children: [
       Container(width: 7, height: 7,
           decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
@@ -1785,10 +1764,10 @@ class _InboxItem extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
-                  color: Colors.white, height: 1.2)),
+                  color: wc.text, height: 1.2)),
           Text(sub,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
-                  color: Color(0x66FFFFFF), height: 1.3)),
+                  color: wc.sub, height: 1.3)),
         ]),
       ),
     ]);
@@ -1801,23 +1780,18 @@ class _ChecklistMedium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ff = KaalTheme.of(context).fontFamily;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0D0F1A), Color(0xFF141626)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
-      ),
+    final wc = _WCtx.of(context);
+    return _WF(
+      gradient: const [Color(0xFF0D0F1A), Color(0xFF141626)],
+      gradBorder: const Color(0x330A84FF),
+      wc: wc,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('🛒 Grocery Shopping',
               style: TextStyle(fontFamily: ff, fontSize: 12,
-                  fontWeight: FontWeight.w600, color: Colors.white, height: 1))),
+                  fontWeight: FontWeight.w600, color: wc.text, height: 1))),
           Text('2/5', style: TextStyle(fontFamily: ff, fontSize: 10,
-              color: const Color(0x99FFFFFF), height: 1)),
+              color: wc.sub, height: 1)),
         ]),
         const SizedBox(height: 6),
         ClipRRect(
@@ -1854,6 +1828,7 @@ class _ChecklistItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wc = _WCtx.of(context);
     return Row(children: [
       Container(
         width: 14, height: 14,
@@ -1868,9 +1843,9 @@ class _ChecklistItemRow extends StatelessWidget {
       const SizedBox(width: 7),
       Text(title, style: TextStyle(
         fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, height: 1,
-        color: done ? const Color(0x66FFFFFF) : Colors.white,
+        color: done ? wc.sub : wc.text,
         decoration: done ? TextDecoration.lineThrough : null,
-        decorationColor: const Color(0x66FFFFFF),
+        decorationColor: wc.sub,
       )),
     ]);
   }
@@ -1912,6 +1887,254 @@ class _LockScreenInline extends StatelessWidget {
                     color: Color(0x73FFFFFF), height: 1.3)),
           ]),
         ),
+      ]),
+    );
+  }
+}
+
+// ── _WC — widget preview color scheme ────────────────────────────────────────
+
+class _WC {
+  final bool isGlass;
+  final Color bg;
+  final Color text;
+  final Color sub;
+  final Color bdr;
+  const _WC({required this.isGlass, required this.bg, required this.text,
+      required this.sub, required this.bdr});
+
+  static const glass = _WC(isGlass: true, bg: Colors.transparent,
+      text: Colors.white, sub: Color(0x73FFFFFF), bdr: Colors.transparent);
+  static const light = _WC(isGlass: false, bg: Colors.white,
+      text: Color(0xFF1C1C1E), sub: Color(0xFF8A8A8E), bdr: Color(0x20000000));
+  static const dark = _WC(isGlass: false, bg: Color(0xFF1C1C1E),
+      text: Colors.white, sub: Color(0xFF98989A), bdr: Color(0xFF3A3A3C));
+
+  static _WC of(int idx) {
+    if (idx == 1) return light;
+    if (idx == 2) return dark;
+    return glass;
+  }
+}
+
+// ── _WCtx — widget preview theme context ─────────────────────────────────────
+
+class _WCtx extends InheritedWidget {
+  final _WC wc;
+  const _WCtx({required this.wc, required super.child});
+
+  static _WC of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_WCtx>()?.wc ?? _WC.glass;
+
+  @override
+  bool updateShouldNotify(_WCtx old) => wc != old.wc;
+}
+
+// ── _ThemeSelector — Glass / Light / Dark pill ────────────────────────────────
+
+class _ThemeSelector extends StatelessWidget {
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final KaalColors colors;
+  const _ThemeSelector({required this.selected, required this.onSelect,
+      required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final ff = KaalTheme.of(context).fontFamily;
+    const labels = ['Glass', 'Light', 'Dark'];
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: colors.surf2,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(children: List.generate(3, (i) {
+        final active = selected == i;
+        return Expanded(
+          child: GestureDetector(
+            onTap: () => onSelect(i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              decoration: BoxDecoration(
+                color: active ? KaalColors.acc : Colors.transparent,
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: Center(
+                child: Text(labels[i],
+                    style: TextStyle(fontFamily: ff, fontSize: 12,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        color: active ? Colors.white : colors.ink3, height: 1)),
+              ),
+            ),
+          ),
+        );
+      })),
+    );
+  }
+}
+
+// ── _WF — theme-aware widget frame ────────────────────────────────────────────
+
+class _WF extends StatelessWidget {
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry padding;
+  final List<Color> gradient;
+  final Color gradBorder;
+  final double radius;
+  final _WC wc;
+  final Widget child;
+  const _WF({this.width, this.height,
+      this.padding = const EdgeInsets.all(12),
+      required this.gradient, required this.gradBorder,
+      this.radius = 18,
+      required this.wc, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width, height: height,
+      padding: padding,
+      decoration: wc.isGlass
+          ? BoxDecoration(
+              gradient: LinearGradient(colors: gradient,
+                  begin: Alignment.topLeft, end: Alignment.bottomRight),
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(width: 0.5, color: gradBorder),
+            )
+          : BoxDecoration(
+              color: wc.bg,
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(width: 0.5, color: wc.bdr),
+            ),
+      child: child,
+    );
+  }
+}
+
+// ── _AddToHomeBtn ─────────────────────────────────────────────────────────────
+
+class _AddToHomeBtn extends StatelessWidget {
+  final KaalColors colors;
+  const _AddToHomeBtn({required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        builder: (_) => _AddToHomeSheet(colors: colors),
+      ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: const Color(0x120A84FF),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0x330A84FF), width: 0.5),
+        ),
+        child: Row(children: [
+          Icon(Icons.add_to_home_screen_rounded, color: KaalColors.acc, size: 14),
+          SizedBox(width: 7),
+          Expanded(
+            child: Text('Add to Home Screen',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                    fontSize: 12, fontWeight: FontWeight.w600,
+                    color: KaalColors.acc, height: 1)),
+          ),
+          Icon(Icons.chevron_right_rounded, color: KaalColors.acc, size: 16),
+        ]),
+      ),
+    );
+  }
+}
+
+// ── _AddToHomeSheet ───────────────────────────────────────────────────────────
+
+class _AddToHomeSheet extends StatelessWidget {
+  final KaalColors colors;
+  const _AddToHomeSheet({required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final ff = KaalTheme.of(context).fontFamily;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final safeBot = MediaQuery.of(context).padding.bottom;
+    return Container(
+      padding: EdgeInsets.fromLTRB(20, 20, 20, safeBot + 20),
+      decoration: BoxDecoration(
+        color: colors.surf,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: colors.bdr, width: 0.5)),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Center(child: Container(width: 36, height: 4,
+            decoration: BoxDecoration(color: colors.bdr,
+                borderRadius: BorderRadius.circular(2)))),
+        SizedBox(height: 16),
+        Text('Add to Home Screen',
+            style: TextStyle(fontFamily: ff, fontSize: 16,
+                fontWeight: FontWeight.w700, color: colors.ink, height: 1.2)),
+        SizedBox(height: 4),
+        Text(isIOS
+            ? 'Follow these steps on your iPhone:'
+            : 'Follow these steps on your Android device:',
+            style: TextStyle(fontFamily: ff, fontSize: 13,
+                color: colors.ink3, height: 1.4)),
+        SizedBox(height: 14),
+        if (isIOS) ...[
+          _Step(n: '1', text: 'Go to your iPhone Home Screen', colors: colors),
+          _Step(n: '2', text: 'Long-press on an empty space until icons wiggle', colors: colors),
+          _Step(n: '3', text: 'Tap the + icon in the top-left corner', colors: colors),
+          _Step(n: '4', text: 'Search for "TaskEra" in the widget picker', colors: colors),
+          _Step(n: '5', text: 'Choose your widget size and tap Add Widget', colors: colors),
+        ] else ...[
+          _Step(n: '1', text: 'Long-press on your Home Screen', colors: colors),
+          _Step(n: '2', text: 'Tap Widgets', colors: colors),
+          _Step(n: '3', text: 'Find "TaskEra" in the widget list', colors: colors),
+          _Step(n: '4', text: 'Long-press the widget and drag it to your Home Screen', colors: colors),
+        ],
+        SizedBox(height: 14),
+        Text('Make sure this widget is enabled above for it to appear on your device.',
+            style: TextStyle(fontFamily: ff, fontSize: 11,
+                color: colors.ink3, height: 1.5)),
+      ]),
+    );
+  }
+}
+
+class _Step extends StatelessWidget {
+  final String n, text;
+  final KaalColors colors;
+  const _Step({required this.n, required this.text, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final ff = KaalTheme.of(context).fontFamily;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: 20, height: 20,
+          decoration: const BoxDecoration(
+            color: Color(0x120A84FF), shape: BoxShape.circle,
+            border: Border.fromBorderSide(BorderSide(color: Color(0x330A84FF), width: 0.5)),
+          ),
+          child: Center(child: Text(n,
+              style: TextStyle(fontFamily: ff, fontSize: 10,
+                  fontWeight: FontWeight.w700, color: KaalColors.acc, height: 1))),
+        ),
+        SizedBox(width: 10),
+        Expanded(child: Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(text,
+              style: TextStyle(fontFamily: ff, fontSize: 13,
+                  color: colors.ink, height: 1.4)),
+        )),
       ]),
     );
   }
