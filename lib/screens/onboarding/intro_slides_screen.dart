@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -89,73 +91,85 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
         Scaffold(
           backgroundColor: Colors.transparent,
           body: Padding(
-            padding: EdgeInsets.fromLTRB(0, pad.top + 12, 0, pad.bottom + 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(children: [
-                    Text('TaskEra',
-                        style: TextStyle(fontFamily: font, fontSize: 15,
-                            fontVariations: const [FontVariation('wght', 700)], color: colors.ink)),
-                    const Spacer(),
-                    if (!last)
-                      GestureDetector(
-                        onTap: _finish,
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Text(context.tr('Skip'),
-                              style: TextStyle(fontFamily: font, fontSize: 13, color: colors.ink3)),
+            padding: EdgeInsets.fromLTRB(16, pad.top + 20, 16, pad.bottom + 20),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: colors.surf,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: colors.bdr, width: 0.5),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+                        child: Row(children: [
+                          Text('TaskEra',
+                              style: TextStyle(fontFamily: font, fontSize: 15,
+                                  fontVariations: const [FontVariation('wght', 700)], color: colors.ink)),
+                          const Spacer(),
+                          if (!last)
+                            GestureDetector(
+                              onTap: _finish,
+                              child: Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: Text(context.tr('Skip'),
+                                    style: TextStyle(fontFamily: font, fontSize: 13, color: colors.ink3)),
+                              ),
+                            ),
+                        ]),
+                      ),
+                      Expanded(
+                        child: PageView.builder(
+                          controller: _page,
+                          itemCount: _slides.length,
+                          onPageChanged: (i) {
+                            AnalyticsService.instance.screen(i == 0 ? KaalRoutes.intro : '${KaalRoutes.intro}/${i + 1}');
+                            setState(() => _i = i);
+                          },
+                          itemBuilder: (_, i) => _SlideView(_slides[i], index: i, colors: colors, font: font),
                         ),
                       ),
-                  ]),
-                ),
-                Expanded(
-                  child: PageView.builder(
-                    controller: _page,
-                    itemCount: _slides.length,
-                    onPageChanged: (i) {
-                      // Slide 1 is the '/intro' route view itself.
-                      AnalyticsService.instance.screen(i == 0 ? KaalRoutes.intro : '${KaalRoutes.intro}/${i + 1}');
-                      setState(() => _i = i);
-                    },
-                    itemBuilder: (_, i) => _SlideView(_slides[i], index: i, colors: colors, font: font),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                        child: Row(children: [
+                          for (var d = 0; d < _slides.length; d++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: d == _i ? 18 : 6, height: 6,
+                              margin: const EdgeInsets.only(right: 5),
+                              decoration: BoxDecoration(
+                                color: d == _i ? KaalColors.acc : colors.bdr0,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: last
+                                ? _finish
+                                : () => _page.nextPage(
+                                    duration: const Duration(milliseconds: 280), curve: Curves.easeOut),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
+                              decoration: BoxDecoration(
+                                color: KaalColors.acc,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(context.tr(last ? 'Get started' : 'Next'),
+                                  style: TextStyle(fontFamily: font, fontSize: 14,
+                                      fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(children: [
-                    for (var d = 0; d < _slides.length; d++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: d == _i ? 18 : 6, height: 6,
-                        margin: const EdgeInsets.only(right: 5),
-                        decoration: BoxDecoration(
-                          color: d == _i ? KaalColors.acc : colors.bdr0,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: last
-                          ? _finish
-                          : () => _page.nextPage(
-                              duration: const Duration(milliseconds: 280), curve: Curves.easeOut),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
-                        decoration: BoxDecoration(
-                          color: KaalColors.acc,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(context.tr(last ? 'Get started' : 'Next'),
-                            style: TextStyle(fontFamily: font, fontSize: 14,
-                                fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
-                      ),
-                    ),
-                  ]),
-                ),
-              ],
+              ),
             ),
           ),
         ),
