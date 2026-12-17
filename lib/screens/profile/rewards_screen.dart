@@ -1056,7 +1056,7 @@ class _EditOrderSheetState extends State<_EditOrderSheet> {
         padding: EdgeInsets.fromLTRB(16, 20, 16, mq.viewInsets.bottom + 24),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Edit Order', style: t.type.title.copyWith(color: t.colors.ink)),
+            Text('Edit Order', style: t.type.topBarTitle.copyWith(color: t.colors.ink)),
             const SizedBox(height: 4),
             Text(widget.order.offerTitle,
                 style: t.type.label.copyWith(color: t.colors.ink3)),
