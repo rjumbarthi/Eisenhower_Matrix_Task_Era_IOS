@@ -38,16 +38,29 @@ class AppShell extends ConsumerWidget {
   // Floating bottom-nav content height (must match _NavShell._kNavContentHeight).
   static const _kNavContentHeight = 50.0;
 
-  // Returns the Focus icon leading button, or null if the current route IS focus
-  // or is a utility route (settings, profile, search, onboarding).
+  // Returns the Focus icon leading: accent (non-tappable) on Focus itself,
+  // blue shortcut on other main tabs, null on utility routes.
   Widget? _focusLeading(BuildContext context) {
-    if (leading != null) return leading; // caller override
+    if (leading != null) return leading;
     final loc = GoRouterState.of(context).matchedLocation;
-    if (loc.startsWith('/focus') || loc.startsWith('/settings') ||
-        loc.startsWith('/profile') || loc.startsWith('/search') ||
-        loc.startsWith('/onboard') || loc.startsWith('/look') ||
-        loc.startsWith('/signin') || loc.startsWith('/signup') ||
-        loc.startsWith('/quote') || loc.startsWith('/paywall')) return null;
+    if (loc == '/focus' || loc.startsWith('/focus/')) {
+      // On the Focus screen — show icon as active visual identifier
+      return SizedBox(
+        width: 42, height: 42,
+        child: Center(
+          child: SvgPicture.asset(
+            'assets/icons/focus_nav.svg',
+            width: 24, height: 24,
+            colorFilter: const ColorFilter.mode(KaalColors.acc, BlendMode.srcIn),
+          ),
+        ),
+      );
+    }
+    if (loc.startsWith('/settings') || loc.startsWith('/profile') ||
+        loc.startsWith('/search') || loc.startsWith('/onboard') ||
+        loc.startsWith('/look') || loc.startsWith('/signin') ||
+        loc.startsWith('/signup') || loc.startsWith('/quote') ||
+        loc.startsWith('/paywall')) return null;
     return FocusTopBtn();
   }
 

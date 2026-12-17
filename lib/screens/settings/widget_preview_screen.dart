@@ -245,7 +245,7 @@ class _WgtSection extends ConsumerWidget {
           if (enabled) ...[
             child,
             const SizedBox(height: 10),
-            _AddToHomeBtn(colors: colors),
+            _AddToHomeBtn(colors: colors, sizes: _sizesFromLabel(label)),
           ] else
             _DisabledPlaceholder(colors: colors),
         ],
@@ -2018,7 +2018,8 @@ class _WF extends StatelessWidget {
 
 class _AddToHomeBtn extends StatelessWidget {
   final KaalColors colors;
-  const _AddToHomeBtn({required this.colors});
+  final List<String> sizes;
+  const _AddToHomeBtn({required this.colors, required this.sizes});
 
   @override
   Widget build(BuildContext context) {
@@ -2027,7 +2028,7 @@ class _AddToHomeBtn extends StatelessWidget {
         context: context,
         backgroundColor: Colors.transparent,
         isScrollControlled: true,
-        builder: (_) => _AddToHomeSheet(colors: colors),
+        builder: (_) => _AddToHomeSheet(colors: colors, sizes: sizes),
       ),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -2052,17 +2053,38 @@ class _AddToHomeBtn extends StatelessWidget {
   }
 }
 
+List<String> _sizesFromLabel(String label) {
+  if (label.contains('Home + Lock')) return ['Small', 'Lock Screen'];
+  if (label.contains('Small')) return ['Small'];
+  if (label.contains('Medium')) return ['Medium'];
+  if (label.contains('Large')) return ['Large'];
+  if (label.contains('Lock Screen')) return ['Lock Screen'];
+  if (label.contains('Inline')) return ['Inline'];
+  return ['Default'];
+}
+
 // ── _AddToHomeSheet ───────────────────────────────────────────────────────────
 
-class _AddToHomeSheet extends StatelessWidget {
+class _AddToHomeSheet extends StatefulWidget {
   final KaalColors colors;
-  const _AddToHomeSheet({required this.colors});
+  final List<String> sizes;
+  const _AddToHomeSheet({required this.colors, required this.sizes});
+
+  @override
+  State<_AddToHomeSheet> createState() => _AddToHomeSheetState();
+}
+
+class _AddToHomeSheetState extends State<_AddToHomeSheet> {
+  int _sel = 0;
 
   @override
   Widget build(BuildContext context) {
     final ff = KaalTheme.of(context).fontFamily;
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     final safeBot = MediaQuery.of(context).padding.bottom;
+    final colors = widget.colors;
+    final sizes = widget.sizes;
+    final selectedSize = sizes[_sel];
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, safeBot + 20),
       decoration: BoxDecoration(
@@ -2079,24 +2101,54 @@ class _AddToHomeSheet extends StatelessWidget {
         Text('Add to Home Screen',
             style: TextStyle(fontFamily: ff, fontSize: 16,
                 fontWeight: FontWeight.w700, color: colors.ink, height: 1.2)),
-        SizedBox(height: 4),
+        SizedBox(height: 10),
+        // ── Size selector ────────────────────────────────────────────────────
+        Row(children: [
+          Text('Size:',
+              style: TextStyle(fontFamily: ff, fontSize: 13,
+                  fontWeight: FontWeight.w600, color: colors.ink2, height: 1)),
+          SizedBox(width: 10),
+          for (var i = 0; i < sizes.length; i++) ...[
+            GestureDetector(
+              onTap: () => setState(() => _sel = i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: i == _sel ? const Color(0x200A84FF) : colors.surf2,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                    color: i == _sel ? KaalColors.acc : colors.bdr,
+                    width: i == _sel ? 1.0 : 0.5,
+                  ),
+                ),
+                child: Text(sizes[i],
+                    style: TextStyle(fontFamily: ff, fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: i == _sel ? KaalColors.acc : colors.ink3,
+                        height: 1)),
+              ),
+            ),
+            if (i < sizes.length - 1) SizedBox(width: 6),
+          ],
+        ]),
+        SizedBox(height: 14),
         Text(isIOS
             ? 'Follow these steps on your iPhone:'
             : 'Follow these steps on your Android device:',
             style: TextStyle(fontFamily: ff, fontSize: 13,
                 color: colors.ink3, height: 1.4)),
-        SizedBox(height: 14),
+        SizedBox(height: 10),
         if (isIOS) ...[
           _Step(n: '1', text: 'Go to your iPhone Home Screen', colors: colors),
           _Step(n: '2', text: 'Long-press on an empty space until icons wiggle', colors: colors),
           _Step(n: '3', text: 'Tap the + icon in the top-left corner', colors: colors),
           _Step(n: '4', text: 'Search for "TaskEra" in the widget picker', colors: colors),
-          _Step(n: '5', text: 'Choose your widget size and tap Add Widget', colors: colors),
+          _Step(n: '5', text: 'Select "$selectedSize" and tap Add Widget', colors: colors),
         ] else ...[
           _Step(n: '1', text: 'Long-press on your Home Screen', colors: colors),
           _Step(n: '2', text: 'Tap Widgets', colors: colors),
           _Step(n: '3', text: 'Find "TaskEra" in the widget list', colors: colors),
-          _Step(n: '4', text: 'Long-press the widget and drag it to your Home Screen', colors: colors),
+          _Step(n: '4', text: 'Choose "$selectedSize" and drag it to your Home Screen', colors: colors),
         ],
         SizedBox(height: 14),
         Text('Make sure this widget is enabled above for it to appear on your device.',

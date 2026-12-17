@@ -363,14 +363,45 @@ class _FilterChips extends StatelessWidget {
         for (final id in [null, ...present]) ...[
           GestureDetector(
             onTap: () => onSelect(id),
-            child: KaalPill(
+            child: _FilterChip(
               label: id == null ? context.tr('All') : catLabel(id),
-              color: selected == id ? t.colors.accent : t.colors.ink3,
+              active: selected == id,
+              t: t,
             ),
           ),
           const SizedBox(width: 6),
         ],
       ]),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool active;
+  final KaalThemeData t;
+  const _FilterChip({required this.label, required this.active, required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: active ? t.colors.accent.withAlpha(0x28) : t.colors.surf2,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: active ? t.colors.accent.withAlpha(0x80) : t.colors.bdr,
+          width: active ? 1.0 : 0.5,
+        ),
+      ),
+      child: Text(label,
+          style: TextStyle(
+            fontFamily: t.fontFamily,
+            fontSize: 12,
+            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+            color: active ? t.colors.accent : t.colors.ink2,
+            height: 1,
+          )),
     );
   }
 }
