@@ -82,7 +82,6 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final font = KaalTheme.of(context).fontFamily;
-    final pad = MediaQuery.paddingOf(context);
     final last = _i == _slides.length - 1;
 
     return Stack(
@@ -90,9 +89,12 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
         const Positioned.fill(child: WallpaperBackground()),
         Scaffold(
           backgroundColor: Colors.transparent,
-          body: Padding(
-            padding: EdgeInsets.fromLTRB(16, pad.top + 20, 16, pad.bottom + 20),
-            child: ClipRRect(
+          body: SafeArea(
+            child: Center(
+              child: FractionallySizedBox(
+                widthFactor: 0.88,
+                heightFactor: 0.87,
+                child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
@@ -170,6 +172,8 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                   ),
                 ),
               ),
+            ),
+          ),
             ),
           ),
         ),
