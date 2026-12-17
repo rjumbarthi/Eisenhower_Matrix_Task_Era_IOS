@@ -18,7 +18,8 @@ class CalendarTopBar extends ConsumerWidget {
   final String title;
   final List<Widget> actions;
   final Widget? leading;
-  const CalendarTopBar({super.key, required this.title, required this.actions, this.leading});
+  final Widget? syncStatus;
+  const CalendarTopBar({super.key, required this.title, required this.actions, this.leading, this.syncStatus});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -143,10 +144,11 @@ class CalendarTopBar extends ConsumerWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Row(children: [
-
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (syncStatus != null) syncStatus!,
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child:
                   Container(
                     padding: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
@@ -155,8 +157,8 @@ class CalendarTopBar extends ConsumerWidget {
                     ),
                     child: Row(children: [viewBtn('Month', true), viewBtn('Week', false)]),
                   ),
-                ]),
-              ),
+                ),
+              ]),
             ),
           ),
         ]),

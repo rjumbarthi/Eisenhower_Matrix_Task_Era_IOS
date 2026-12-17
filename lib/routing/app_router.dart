@@ -579,7 +579,6 @@ class _RouterShell extends ConsumerWidget {
       case KaalTab.calendar:
         return [
           TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          const _CalSyncDot(),
           TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
@@ -650,7 +649,12 @@ class _RouterShell extends ConsumerWidget {
           actions: _actions(context),
           // The leaf match: a pushed sub-screen does not change the URI.
           topBar: GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation == KaalRoutes.cal
-              ? CalendarTopBar(title: _title(context), actions: _actions(context), leading: FocusTopBtn())
+              ? CalendarTopBar(
+                  title: _title(context),
+                  actions: _actions(context),
+                  leading: FocusTopBtn(),
+                  syncStatus: const _CalSyncDot(),
+                )
               : null,
           body: shell,
         );

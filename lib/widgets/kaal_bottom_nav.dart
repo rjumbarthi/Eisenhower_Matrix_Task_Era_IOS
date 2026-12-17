@@ -82,10 +82,7 @@ class KaalBottomNav extends ConsumerWidget {
     this.onTabChanged,
   });
 
-  // Whether a tab is currently unlocked. The four optional tabs unlock either
-  // automatically by install age (see _applyTabUnlocks in main.dart) or manually
-  // in Settings → Tabs. Locked tabs still show their icon (dimmed) so users know
-  // what's coming; tapping one explains how to unlock it.
+  // Tabs enabled in Settings → Tabs; disabled tabs are removed from the bar.
   static List<KaalTab> unlockedTabs(KaalSettingsState s) => [
         for (final t in KaalTab.values)
           if (t.index <= KaalTab.notes.index && _enabled(s, t)) t,
@@ -124,19 +121,12 @@ class KaalBottomNav extends ConsumerWidget {
     final showIcons = settings.sw('navIcons');
     final l = AppL10n.of(context);
 
-    // All four optional tabs are always shown (locked ones dimmed). Search,
-    // Settings and Profile are reached elsewhere, never from the bottom nav.
-    final visibleTabs = KaalTab.values.where((tab) => switch (tab) {
-      KaalTab.focus    => true,
-      KaalTab.tasks    => true,
-      KaalTab.habits   => true,
-      KaalTab.calendar => true,
-      KaalTab.notes    => true,
-      KaalTab.inbox  => true,
-      KaalTab.search   => false,
-      KaalTab.settings => false,
-      KaalTab.profile  => false,
-    }).toList();
+    // Focus is reached from the top title bar; other enabled tabs follow Settings.
+    // Search, Settings and Profile are reached elsewhere.
+    final visibleTabs = KaalTab.values
+        .where((tab) => tab != KaalTab.focus &&
+            tab.index <= KaalTab.notes.index && _enabled(settings, tab))
+        .toList();
 
     return _GlassPill(
       child: Row(
