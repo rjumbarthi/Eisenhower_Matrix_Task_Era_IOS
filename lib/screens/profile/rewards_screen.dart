@@ -172,7 +172,7 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     const SizedBox(height: 12),
                     _Caps(context.tr('YOUR ORDERS')),
                     for (final o in _myOrders)
-                      _OrderRow(order: o),
+                      _OrderRow(order: o, onUpdated: _loadLocalData),
                   ],
 
                   // ── Leaderboard ───────────────────────────────────────
@@ -898,14 +898,24 @@ class _AffiliateSheetState extends ConsumerState<_AffiliateSheet> {
 
 class _OrderRow extends StatelessWidget {
   final MarketplaceOrder order;
-  const _OrderRow({required this.order});
+  final VoidCallback onUpdated;
+  const _OrderRow({required this.order, required this.onUpdated});
+
+  void _edit(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _EditOrderSheet(order: order, onSaved: onUpdated),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-      child: Row(children: [
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(order.offerTitle,
@@ -916,23 +926,177 @@ class _OrderRow extends StatelessWidget {
               '${order.city}, ${order.country} · ${order.coinsCost} coins',
               style: t.type.label.copyWith(color: t.colors.ink3),
             ),
+            const SizedBox(height: 2),
             if (order.trackingNumber != null)
               Text('Tracking: ${order.trackingNumber!}',
-                  style: t.type.label.copyWith(color: t.colors.accent)),
+                  style: t.type.label.copyWith(color: t.colors.accent))
+            else
+              Text('Tracking info will be updated',
+                  style: t.type.label.copyWith(color: t.colors.ink3)),
           ]),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: t.colors.successFg.withAlpha(0x18),
-            borderRadius: BorderRadius.circular(6),
+        const SizedBox(width: 8),
+        Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: t.colors.successFg.withAlpha(0x18),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              context.tr(order.status == 'pending' ? 'Pending' : order.status),
+              style: t.type.label.copyWith(color: t.colors.successFg),
+            ),
           ),
-          child: Text(
-            context.tr(order.status == 'pending' ? 'Pending' : order.status),
-            style: t.type.label.copyWith(color: t.colors.successFg),
+          const SizedBox(height: 6),
+          GestureDetector(
+            onTap: () => _edit(context),
+            child: Icon(Icons.edit_outlined, size: 16, color: t.colors.ink3),
           ),
-        ),
+        ]),
       ]),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Edit order details + tracking sheet
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _EditOrderSheet extends StatefulWidget {
+  final MarketplaceOrder order;
+  final VoidCallback onSaved;
+  const _EditOrderSheet({required this.order, required this.onSaved});
+  @override
+  State<_EditOrderSheet> createState() => _EditOrderSheetState();
+}
+
+class _EditOrderSheetState extends State<_EditOrderSheet> {
+  late final TextEditingController _name, _email, _addr1, _addr2,
+      _city, _state, _country, _postal, _tracking;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final o = widget.order;
+    _name     = TextEditingController(text: o.fullName);
+    _email    = TextEditingController(text: o.email);
+    _addr1    = TextEditingController(text: o.addressLine1);
+    _addr2    = TextEditingController(text: o.addressLine2 ?? '');
+    _city     = TextEditingController(text: o.city);
+    _state    = TextEditingController(text: o.state);
+    _country  = TextEditingController(text: o.country);
+    _postal   = TextEditingController(text: o.postalCode);
+    _tracking = TextEditingController(text: o.trackingNumber ?? '');
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_name, _email, _addr1, _addr2, _city, _state, _country, _postal, _tracking]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _busy = true);
+    final updated = widget.order.copyWith(
+      fullName: _name.text.trim(),
+      email: _email.text.trim(),
+      addressLine1: _addr1.text.trim(),
+      addressLine2: _addr2.text.trim().isEmpty ? null : _addr2.text.trim(),
+      city: _city.text.trim(),
+      state: _state.text.trim(),
+      country: _country.text.trim(),
+      postalCode: _postal.text.trim(),
+      trackingNumber: _tracking.text.trim().isEmpty ? null : _tracking.text.trim(),
+    );
+    await MarketplaceOrdersService.instance.updateOrder(updated);
+    if (mounted) {
+      Navigator.of(context).pop();
+      widget.onSaved();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = KaalTheme.of(context);
+    final mq = MediaQuery.of(context);
+
+    Widget field(String label, TextEditingController ctrl, {TextInputType? type}) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: t.type.label.copyWith(color: t.colors.ink3)),
+            const SizedBox(height: 4),
+            TextField(
+              controller: ctrl,
+              keyboardType: type,
+              style: t.type.body.copyWith(color: t.colors.ink),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: t.colors.surf2,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: t.colors.bdr, width: 0.5),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: t.colors.bdr, width: 0.5),
+                ),
+              ),
+            ),
+          ]),
+        );
+
+    return KaalSheetSurface(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 20, 16, mq.viewInsets.bottom + 24),
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Edit Order', style: t.type.title.copyWith(color: t.colors.ink)),
+            const SizedBox(height: 4),
+            Text(widget.order.offerTitle,
+                style: t.type.label.copyWith(color: t.colors.ink3)),
+            const SizedBox(height: 16),
+            Text('Tracking Number',
+                style: t.type.label.copyWith(color: t.colors.accent, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            field('Tracking #', _tracking, type: TextInputType.text),
+            const Divider(height: 20),
+            Text('Shipping Details', style: t.type.label.copyWith(color: t.colors.ink3, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 10),
+            field('Full name', _name),
+            field('Email', _email, type: TextInputType.emailAddress),
+            field('Address line 1', _addr1),
+            field('Address line 2 (optional)', _addr2),
+            field('City', _city),
+            field('State / Province', _state),
+            field('Country', _country),
+            field('Postal code', _postal, type: TextInputType.number),
+            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: _busy ? null : _save,
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  color: t.colors.accent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Center(
+                  child: Text(
+                    _busy ? 'Saving…' : 'Save',
+                    style: t.type.body.copyWith(
+                        color: Colors.white, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

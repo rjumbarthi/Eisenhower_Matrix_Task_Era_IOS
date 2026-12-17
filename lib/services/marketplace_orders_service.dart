@@ -29,6 +29,32 @@ class MarketplaceOrder {
     required this.createdAt,
   });
 
+  MarketplaceOrder copyWith({
+    String? fullName,
+    String? email,
+    String? addressLine1,
+    String? addressLine2,
+    String? city,
+    String? state,
+    String? country,
+    String? postalCode,
+    String? trackingNumber,
+    String? status,
+  }) => MarketplaceOrder(
+    id: id, offerId: offerId, offerTitle: offerTitle, coinsCost: coinsCost,
+    createdAt: createdAt,
+    fullName: fullName ?? this.fullName,
+    email: email ?? this.email,
+    addressLine1: addressLine1 ?? this.addressLine1,
+    addressLine2: addressLine2 ?? this.addressLine2,
+    city: city ?? this.city,
+    state: state ?? this.state,
+    country: country ?? this.country,
+    postalCode: postalCode ?? this.postalCode,
+    trackingNumber: trackingNumber ?? this.trackingNumber,
+    status: status ?? this.status,
+  );
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'offerId': offerId,
@@ -86,6 +112,16 @@ class MarketplaceOrdersService {
   Future<void> saveOrder(MarketplaceOrder order) async {
     final orders = await getOrders();
     orders.insert(0, order);
+    final p = await SharedPreferences.getInstance();
+    await p.setString(
+        _key, jsonEncode([for (final o in orders) o.toJson()]));
+  }
+
+  Future<void> updateOrder(MarketplaceOrder updated) async {
+    final orders = await getOrders();
+    final idx = orders.indexWhere((o) => o.id == updated.id);
+    if (idx < 0) return;
+    orders[idx] = updated;
     final p = await SharedPreferences.getInstance();
     await p.setString(
         _key, jsonEncode([for (final o in orders) o.toJson()]));
