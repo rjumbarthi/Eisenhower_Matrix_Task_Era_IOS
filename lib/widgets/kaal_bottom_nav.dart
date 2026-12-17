@@ -287,18 +287,22 @@ class _NavItemState extends State<_NavItem> {
             child: Opacity(
               opacity: widget.enabled ? 1.0 : 0.35,
               child: !widget.showIcon && widget.label != null
-                  // icons-off: label only — centered so it sits where the icon would be
-                  ? Center(
-                      child: Text(
-                        widget.label!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: KaalTheme.of(context).fontFamily,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                          color: _iconColor,
-                          decoration: TextDecoration.none,
+                  // icons-off: label only — fixed-height box matches the icon slot so
+                  // Center gets a bounded constraint and doesn't expand to fill the screen.
+                  ? SizedBox(
+                      height: 26,
+                      child: Center(
+                        child: Text(
+                          widget.label!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: KaalTheme.of(context).fontFamily,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w600,
+                            color: _iconColor,
+                            decoration: TextDecoration.none,
+                          ),
                         ),
                       ),
                     )
