@@ -120,10 +120,10 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
           SizedBox(height: 5),
           utilGrid,
           SizedBox(height: 5),
-          const _ProgressCard(),
+          const CoinBalanceCard(),
           SizedBox(height: 5),
           const SizedBox(height: 5),
-          const CoinBalanceCard(),
+          const _ProgressCard(),
         ],
       ),
     );

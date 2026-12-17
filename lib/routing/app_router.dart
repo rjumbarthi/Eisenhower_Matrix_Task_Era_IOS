@@ -578,8 +578,8 @@ class _RouterShell extends ConsumerWidget {
         ];
       case KaalTab.calendar:
         return [
-          const _CalSyncDot(),
           TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          const _CalSyncDot(),
           TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];

@@ -77,7 +77,7 @@ class KaalSettingsState {
     this.widgetOpacity = 0.35,
     this.toggles = const {
       'scoreRec':    true, 'quoteSplash': true, 'eodReflect':   true,
-      'habits':      true, 'calendar':   true, 'notes':        true, 'inbox':      true,
+      'habits':      true, 'calendar':   true, 'notes':        true, 'inbox':      false,
       'listsGrid':   true, 'quadColors': true,
       'focusPeak':   true, 'focusBrain':  true,
       'calSync':     true, 'gmailSync':   true, 'suggestTasks':  true, 'messages':   true,
