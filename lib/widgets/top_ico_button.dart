@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-// 38×38 transparent tap area for top-bar action icons.
+// Shared fixed-size tap area for top-bar action icons on every main screen.
 class TopIcoButton extends StatelessWidget {
+  static const double size = 40;
+
   final Widget icon;
   final VoidCallback? onTap;
 
@@ -13,8 +15,8 @@ class TopIcoButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 38,
-        height: 38,
+        width: size,
+        height: size,
         child: Center(child: icon),
       ),
     );

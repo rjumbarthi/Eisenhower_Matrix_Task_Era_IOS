@@ -15,6 +15,7 @@ import '../../data/providers/feature_flags_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/integrations_provider.dart';
 import '../../services/apple_notes_service.dart';
+import '../../services/dtn_widget_bridge.dart';
 import '../../services/notification_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/providers/ai_access_provider.dart';
@@ -306,7 +307,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
-        _sgrpMarketplace(colors),
         _sgrpLanguage(colors, settings, notifier),
         _sgrpDisplay(colors, settings, notifier),
         _sgrpWidgets(colors, settings, notifier),
@@ -319,12 +319,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpSyncData(colors),
         _sgrpMessageTeam(colors),
         _sgrpAboutLegal(colors),
-        _sgrpKaalPro(colors),
+        _sgrpMarketplace(colors),
         SizedBox(height: 12),
         Center(
           child: Text('TaskEra · ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
         ),
+        SizedBox(height: 8),
+        _sgrpKaalPro(colors),
       ],
     );
   }
@@ -692,7 +694,72 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Future<void> _handleWidgetEnable(
+    BuildContext context, {
+    required String name,
+    required String selectedSize,
+    required bool androidPinSupported,
+  }) async {
+    final platform = Theme.of(context).platform;
+    if (platform == TargetPlatform.iOS) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text('Add $name'),
+          content: Text(
+            'On iPhone, hold an empty Home Screen area, tap +, choose TaskEra, '
+            'select $selectedSize, then tap Add Widget. iOS requires you to place it from the widget picker.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('OK')),
+          ],
+        ),
+      );
+      return;
+    }
+
+    if (platform == TargetPlatform.android && androidPinSupported) {
+      final requested = await DtnWidgetBridge.requestPin();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(requested
+            ? 'Add request sent. Confirm in the launcher, then resize it to $selectedSize.'
+            : 'Your launcher could not start the add request.'),
+        behavior: SnackBarBehavior.floating,
+      ));
+    } else if (platform == TargetPlatform.android) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('This widget is not available on Android yet.'),
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
+  }
+
   Widget _sgrpWidgets(KaalColors colors, KaalSettingsState s, KaalSettingsNotifier n) {
+    const widgets = <(List<String>, String, List<String>)>[
+      (['wgt_activeFocus', 'wgt_activeFocusLg'], 'Active Focus', ['Small', 'Medium', 'Large', 'Lock Screen']),
+      (['wgt_topTask'], 'Top Task', ['Small']),
+      (['wgt_habitStreak'], 'Habit Streak', ['Small']),
+      (['wgt_focusTimer'], 'Focus Timer', ['Small']),
+      (['wgt_todayTasks'], 'Today Tasks', ['Medium']),
+      (['wgt_goalsProgress'], 'Goals Progress', ['Medium']),
+      (['wgt_quadSummary'], 'Quad Summary', ['Medium']),
+      (['wgt_dailyQuote'], 'Daily Quote', ['Medium']),
+      (['wgt_todayCommand'], 'Today Command', ['Large']),
+      (['wgt_todayCard', 'wgt_todayCardLock'], 'Today Card', ['Large', 'Lock Screen']),
+      (['wgt_doThisNow', 'wgt_doThisNowLock'], 'Do This Task Now', ['Small', 'Medium', 'Large', 'Lock Screen']),
+      (['wgt_nextEvent'], 'Next Event', ['Small']),
+      (['wgt_todaySchedule'], "Today's Schedule", ['Medium']),
+      (['wgt_habitCheck'], 'Habit Check', ['Small']),
+      (['wgt_habitsToday'], 'Habits Today', ['Medium']),
+      (['wgt_lastNote'], 'Last Note', ['Small']),
+      (['wgt_recentNotes'], 'Recent Notes', ['Medium']),
+      (['wgt_inboxSmall', 'wgt_inboxMed'], 'Inbox', ['Small', 'Medium']),
+      (['wgt_checklist'], 'Checklist', ['Medium']),
+      (['wgt_lockInline'], 'Lock Screen', ['Inline']),
+    ];
+    const sizes = ['Small', 'Medium', 'Large'];
+    final preferredSize = sizes[s.widgetSize.clamp(0, sizes.length - 1).toInt()];
     return _Sgrp(
       isOpen: _open == 21,
       onToggle: () => _toggle(21),
@@ -704,6 +771,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _SetCard(colors: colors, children: [
+            VtRow(
+              label: context.tr('Preferred widget size'),
+              options: sizes,
+              selected: s.widgetSize.clamp(0, sizes.length - 1).toInt(),
+              colors: colors,
+              onTap: n.setWidgetSize,
+            ),
+            Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+            for (var i = 0; i < widgets.length; i++) ...[
+              _WidgetSettingRow(
+                settingKeys: widgets[i].$1,
+                label: widgets[i].$2,
+                sizes: widgets[i].$3,
+                preferredSize: preferredSize,
+                colors: colors,
+                onEnabled: (ctx, ref, selectedSize) => _handleWidgetEnable(
+                  ctx,
+                  name: widgets[i].$2,
+                  selectedSize: selectedSize,
+                  androidPinSupported: widgets[i].$1.contains('wgt_doThisNow'),
+                ),
+              ),
+              if (i < widgets.length - 1)
+                Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+            ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+              child: Text(
+                Theme.of(context).platform == TargetPlatform.iOS
+                    ? 'The size control sets your preference. iOS still requires adding each widget from its Home Screen picker.'
+                    : 'Do This Task Now can request an Android launcher add; other widget designs are iPhone-only.',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                    fontSize: 11, color: colors.ink3, height: 1.4),
+              ),
+            ),
+            Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             VtRow(
               label: context.tr('Widget style'),
               options: const ['Glass', 'Solid'],
@@ -1544,11 +1647,69 @@ class _AboutPara extends StatelessWidget {
       );
 }
 
+class _WidgetSettingRow extends ConsumerWidget {
+  final List<String> settingKeys;
+  final String label;
+  final List<String> sizes;
+  final String preferredSize;
+  final KaalColors colors;
+  final Future<void> Function(BuildContext, WidgetRef, String)? onEnabled;
+
+  const _WidgetSettingRow({
+    required this.settingKeys,
+    required this.label,
+    required this.sizes,
+    required this.preferredSize,
+    required this.colors,
+    this.onEnabled,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(kaalSettingsProvider);
+    final enabled = settingKeys.every(settings.sw);
+    final appliesPreferred = sizes.contains(preferredSize);
+    final selectedSize = appliesPreferred ? preferredSize : sizes.first;
+    final sizeCaption = appliesPreferred
+        ? 'Sizes: ${sizes.join(' · ')}'
+        : 'Sizes: ${sizes.join(' · ')} · Uses $selectedSize';
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                    fontSize: 13, color: colors.ink, height: 1)),
+            const SizedBox(height: 3),
+            Text(sizeCaption,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                    fontSize: 10.5, color: colors.ink3, height: 1.25)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        _Sw(
+          value: enabled,
+          onChanged: (value) {
+            final notifier = ref.read(kaalSettingsProvider.notifier);
+            for (final key in settingKeys) {
+              notifier.toggle(key, value);
+            }
+            if (value) onEnabled?.call(context, ref, selectedSize);
+          },
+        ),
+      ]),
+    );
+  }
+}
+
 class _SwRow extends ConsumerWidget {
   final String settingKey;
   final String label;
   final KaalColors colors;
-  const _SwRow({required this.settingKey, required this.label, required this.colors});
+  final Future<void> Function(BuildContext, WidgetRef)? onEnabled;
+  const _SwRow({required this.settingKey, required this.label, required this.colors, this.onEnabled});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1560,7 +1721,10 @@ class _SwRow extends ConsumerWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
         _Sw(
           value: value,
-          onChanged: (v) => ref.read(kaalSettingsProvider.notifier).toggle(settingKey, v),
+          onChanged: (v) {
+            ref.read(kaalSettingsProvider.notifier).toggle(settingKey, v);
+            if (v) onEnabled?.call(context, ref);
+          },
         ),
       ]),
     );

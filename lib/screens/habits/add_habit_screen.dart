@@ -242,7 +242,10 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 14),
                   child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: KaalColors.acc)),
                 )
-              : _SaveBtn(onTap: _save),
+              : _SaveBtn(
+                  onTap: _save,
+                  enabled: _isEdit || _nameCtrl.text.trim().isNotEmpty,
+                ),
         ),
         Expanded(
           child: ListView(
@@ -291,17 +294,12 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                     ),
                   ),
                 ),
-              // Suggestions (new habit only)
+              // Suggestions (new habit only), aligned with the other labeled options.
               if (!_isEdit)
-                Container(
-                  padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 0.5, color: colors.bdr))),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('SUGGESTIONS', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.4, color: colors.ink3, height: 1)),
-                      const SizedBox(height: 9),
-                      Wrap(
+                _FormRow(
+                  label: 'Suggestions',
+                  colors: colors,
+                  child: Wrap(
                         spacing: 7, runSpacing: 7,
                         children: [
                           for (final s in _kSuggestions)
@@ -329,9 +327,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                               ),
                             ),
                         ],
-                      ),
-                    ],
-                  ),
+                ),
                 ),
               // Colour
               _FormRow(
@@ -623,16 +619,17 @@ class _SubBar extends StatelessWidget {
 
 class _SaveBtn extends StatelessWidget {
   final VoidCallback onTap;
-  const _SaveBtn({required this.onTap});
+  final bool enabled;
+  const _SaveBtn({required this.onTap, this.enabled = true});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-        decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
-        child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+        decoration: BoxDecoration(color: enabled ? KaalColors.acc : KaalTheme.of(context).colors.surf2, borderRadius: BorderRadius.circular(8)),
+        child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: enabled ? Colors.white : KaalTheme.of(context).colors.ink3, height: 1)),
       ),
     );
   }

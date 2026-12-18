@@ -146,9 +146,15 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
         // ── Appearance ────────────────────────────────────────────────────
         _SectionHeader(l.themeAndAppearance, colors),
         SizedBox(height: 10),
-        VtRow(label: l.themeAndAppearance, options: kThemeOptions, selected: s.theme, colors: colors, onTap: (i) => n.setTheme(i)),
-        VtRow(label: l.fontStyle, options: const ['System', 'Serif', 'Rounded'], selected: s.font, colors: colors, onTap: n.setFont),
-        VtRow(options: const ['Mono', 'Caveat Brush', 'Finger Paint'], selected: s.font - 3, colors: colors, onTap: (i) => n.setFont(i + 3)),
+        VtRow(label: l.themeAndAppearance, options: kThemeOptions, selected: s.theme,
+            colors: colors, onTap: (i) => n.setTheme(i), optionFontSize: 13,
+            optionFontWeight: FontWeight.w600),
+        VtRow(label: l.fontStyle, options: const ['System', 'Serif', 'Rounded'], selected: s.font,
+            colors: colors, onTap: n.setFont, optionFontSize: 13,
+            optionFontWeight: FontWeight.w600),
+        VtRow(options: const ['Mono', 'Caveat Brush', 'Finger Paint'], selected: s.font - 3,
+            colors: colors, onTap: (i) => n.setFont(i + 3), optionFontSize: 13,
+            optionFontWeight: FontWeight.w600),
         SizedBox(height: 22),
 
         // ── Age / terms consent ───────────────────────────────────────────

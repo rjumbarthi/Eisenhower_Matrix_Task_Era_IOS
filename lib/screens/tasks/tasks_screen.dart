@@ -1799,6 +1799,13 @@ void _showFabChooser(BuildContext ctx) {
               colors: colors,
             ),
             _ContextItem(
+              icon: Icons.flag_outlined,
+              label: 'Goal',
+              color: Colors.white,
+              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('/focus/editgoal'); },
+              colors: colors,
+            ),
+            _ContextItem(
               icon: Icons.repeat_rounded,
               label: 'Habit',
               color: Colors.white,

@@ -188,6 +188,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
+    final canSave = _isEdit || _titleCtrl.text.trim().isNotEmpty;
     final allTasks    = ref.watch(allTasksProvider).value ?? const <Task>[];
     // Real goals from the DB + a trailing "None" chip (selection is display-only
     // for now — note→goal linking persistence is a separate feature).
@@ -216,11 +217,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 ),
               ),
               GestureDetector(
-                onTap: _save,
+                onTap: canSave ? _save : null,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-                  decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
-                  child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                  decoration: BoxDecoration(color: canSave ? KaalColors.acc : colors.surf2, borderRadius: BorderRadius.circular(8)),
+                  child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3, height: 1)),
                 ),
               ),
             ],

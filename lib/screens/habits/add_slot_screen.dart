@@ -42,6 +42,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
   @override
   void initState() {
     super.initState();
+    _titleCtrl.addListener(() { if (mounted) setState(() {}); });
     if (_isEdit) WidgetsBinding.instance.addPostFrameCallback((_) => _loadEvent());
   }
 
@@ -151,6 +152,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
+    final canSave = _isEdit || _titleCtrl.text.trim().isNotEmpty;
     final dateStr = '${_date.year}-${_date.month.toString().padLeft(2,'0')}-${_date.day.toString().padLeft(2,'0')}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,11 +168,11 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 child: Text(_isEdit ? 'Edit time block' : 'Add time block', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
               ),
               GestureDetector(
-                onTap: _save,
+                onTap: canSave ? _save : null,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-                  decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
-                  child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+                  decoration: BoxDecoration(color: canSave ? KaalColors.acc : colors.surf2, borderRadius: BorderRadius.circular(8)),
+                  child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3, height: 1)),
                 ),
               ),
             ],
@@ -201,6 +203,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                   _Chip(label: _periods[i], selected: _periodIdx == i, colors: colors,
                     onTap: () => setState(() => _periodIdx = i))],
               )),
+              if (_isEdit || _titleCtrl.text.trim().isNotEmpty) ...[
               // Start time
               _FormRow(label: context.tr('Start time'), colors: colors, child: GestureDetector(
                 onTap: () => _pickTime(isStart: true),
@@ -265,6 +268,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                   contentPadding: const EdgeInsets.fromLTRB(10, 9, 10, 9), isDense: true,
                 ),
               )),
+              ],
               if (_isEdit) ...[
                 const SizedBox(height: 16),
                 GestureDetector(
@@ -302,12 +306,14 @@ class _FormRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 0.5, color: colors.bdr))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4, height: 1)),
-          const SizedBox(height: 7),
-          child,
+          SizedBox(width: 104, child: Padding(
+            padding: const EdgeInsets.only(top: 5, right: 8),
+            child: Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.35, height: 1.2)),
+          )),
+          Expanded(child: child),
         ],
       ),
     );

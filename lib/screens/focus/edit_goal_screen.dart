@@ -231,6 +231,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
+    final canSave = !_isNew || _nameCtrl.text.trim().isNotEmpty;
     final allHabits = ref.watch(habitsProvider).value ?? const <Habit>[];
     final selectedHabits = allHabits.where((h) => _habitIds.contains(h.id)).toList();
     return Column(
@@ -257,18 +258,18 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 ),
               ),
               GestureDetector(
-                onTap: _loading ? null : _save,
+                onTap: _loading || !canSave ? null : _save,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                   decoration: BoxDecoration(
-                    color: _loading ? const Color(0xFF636366) : KaalColors.acc,
+                    color: _loading || !canSave ? colors.surf2 : KaalColors.acc,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: _loading
                       ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Text(
                           context.tr('Save'),
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3),
                         ),
                 ),
               ),

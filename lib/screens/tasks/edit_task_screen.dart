@@ -578,6 +578,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final dueText = _selectedDueDate != null ? _formatDate(_selectedDueDate!) : '';
+    final canSave = !_isNew || _titleCtrl.text.trim().isNotEmpty;
     final allLabels = {..._allLabels, ...ref.watch(kaalSettingsProvider).customLabels}.toList();
 
     return Column(
@@ -604,16 +605,16 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                       ),
               ),
               GestureDetector(
-                onTap: _loading ? null : _save,
+                onTap: _loading || !canSave ? null : _save,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 5, 14, 5),
                   decoration: BoxDecoration(
-                    color: _loading ? colors.surf2 : KaalColors.acc,
+                    color: _loading || !canSave ? colors.surf2 : KaalColors.acc,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: _loading
                       ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                      : Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3)),
                 ),
               ),
             ],
@@ -646,7 +647,10 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                             Expanded(
                               child: TextField(
                                 controller: _titleCtrl,
-                                onChanged: _parseTitle,
+                                onChanged: (value) {
+                                  setState(() {});
+                                  _parseTitle(value);
+                                },
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink),
                                 decoration: InputDecoration(
                                   hintText: "e.g. 'Call dentist Friday 3pm Q2'",

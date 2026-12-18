@@ -22,8 +22,11 @@ class VtRow extends StatelessWidget {
   final int selected;
   final KaalColors colors;
   final ValueChanged<int> onTap;
+  final double optionFontSize;
+  final FontWeight optionFontWeight;
   const VtRow({super.key, this.label, required this.options, required this.selected,
-    required this.colors, required this.onTap});
+    required this.colors, required this.onTap, this.optionFontSize = 10,
+    this.optionFontWeight = FontWeight.w500});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +61,8 @@ class VtRow extends StatelessWidget {
                       child: Text(context.tr(options[i]),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w500,
+                            fontFamily: KaalTheme.of(context).fontFamily,
+                            fontSize: optionFontSize, fontWeight: optionFontWeight,
                             color: selected == i ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
                             height: 1,
                           )),

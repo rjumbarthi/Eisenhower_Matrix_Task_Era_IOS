@@ -23,6 +23,7 @@ Map<String, dynamic> settingsAnalyticsProps(KaalSettingsState s) => {
       'wallpaperIndex': s.wallpaperIndex,
       'glassOpacity': s.glassOpacity,
       'appBrightness': s.appBrightness,
+      'widgetSize': s.widgetSize,
       'widgetOpacity': s.widgetOpacity,
       'customLabelsCount': s.customLabels.length,
       for (final e in s.toggles.entries) 'toggle_${e.key}': e.value,
@@ -45,6 +46,7 @@ class KaalSettingsState {
   // Home-screen widget backing, 0..1, used when the 'widgetGlass' toggle is on
   // (lower = more phone wallpaper shows through).
   final double widgetOpacity;
+  final int widgetSize;
   final Map<String, bool> toggles;
   final int theme;
   final int accent;
@@ -75,6 +77,7 @@ class KaalSettingsState {
     this.glassOpacity = 0.5,
     this.appBrightness = 0.0,
     this.widgetOpacity = 0.35,
+    this.widgetSize = 1,
     this.toggles = const {
       'scoreRec':    true, 'quoteSplash': true, 'eodReflect':   true,
       'habits':      true, 'calendar':   true, 'notes':        true, 'inbox':      false,
@@ -122,7 +125,14 @@ class KaalSettingsState {
   });
 
   // Keys that are opt-in (default OFF). Every other key defaults to true.
-  static const _falseDefaults = <String>{};
+  static const _falseDefaults = <String>{
+    'wgt_activeFocus', 'wgt_topTask', 'wgt_habitStreak', 'wgt_focusTimer',
+    'wgt_todayTasks', 'wgt_goalsProgress', 'wgt_quadSummary', 'wgt_dailyQuote',
+    'wgt_activeFocusLg', 'wgt_todayCommand', 'wgt_todayCard', 'wgt_todayCardLock',
+    'wgt_doThisNow', 'wgt_doThisNowLock', 'wgt_nextEvent', 'wgt_todaySchedule',
+    'wgt_habitCheck', 'wgt_habitsToday', 'wgt_lastNote', 'wgt_recentNotes',
+    'wgt_inboxSmall', 'wgt_inboxMed', 'wgt_checklist', 'wgt_lockInline',
+  };
   bool sw(String key) => toggles.containsKey(key) ? toggles[key]! : !_falseDefaults.contains(key);
 
   static const _wallpapers = [
@@ -147,7 +157,8 @@ class KaalSettingsState {
   KaalSettingsState withToggle(String key, bool value) => KaalSettingsState(
     wallpaperIndex: wallpaperIndex,
     dimDark: dimDark, dimLight: dimLight, dimGlass: dimGlass,
-    glassOpacity: glassOpacity, widgetOpacity: widgetOpacity, appBrightness: appBrightness,
+    glassOpacity: glassOpacity, widgetOpacity: widgetOpacity, widgetSize: widgetSize,
+    appBrightness: appBrightness,
     toggles: {...toggles, key: value},
     theme: theme, accent: accent, font: font, numberFont: numberFont,
     fontSize: fontSize, lineSpacing: lineSpacing,
@@ -157,7 +168,7 @@ class KaalSettingsState {
 
   KaalSettingsState copyWith({
     int? wallpaperIndex, double? dimDark, double? dimLight, double? dimGlass,
-    double? glassOpacity, double? widgetOpacity, double? appBrightness,
+    double? glassOpacity, double? widgetOpacity, int? widgetSize, double? appBrightness,
     int? theme, int? accent, int? font, int? numberFont,
     int? fontSize, int? lineSpacing, int? layout, int? qnames, int? lang,
     List<String>? customLabels, List<String>? quadNames,
@@ -169,6 +180,7 @@ class KaalSettingsState {
     glassOpacity: glassOpacity ?? this.glassOpacity,
     appBrightness: appBrightness ?? this.appBrightness,
     widgetOpacity: widgetOpacity ?? this.widgetOpacity,
+    widgetSize: widgetSize ?? this.widgetSize,
     toggles: toggles,
     theme: theme ?? this.theme,
     accent: accent ?? this.accent,
@@ -195,6 +207,7 @@ class _K {
   static const glassOpacity = 'kaal.glassOpacity';
   static const appBrightness = 'kaal.appBrightness';
   static const widgetOpacity = 'kaal.widgetOpacity';
+  static const widgetSize = 'kaal.widgetSize';
   static const theme        = 'kaal.theme';
   static const accent      = 'kaal.accent';
   static const font        = 'kaal.font';
@@ -238,6 +251,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       glassOpacity: p.getDouble(_K.glassOpacity) ?? d.glassOpacity,
       appBrightness: p.getDouble(_K.appBrightness) ?? d.appBrightness,
       widgetOpacity: p.getDouble(_K.widgetOpacity) ?? d.widgetOpacity,
+      widgetSize: p.getInt(_K.widgetSize) ?? d.widgetSize,
       toggles:        loadedToggles,
       theme:          p.getInt(_K.theme)        ?? d.theme,
       accent:         p.getInt(_K.accent)       ?? d.accent,
@@ -262,6 +276,7 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
       ..setDouble(_K.glassOpacity, s.glassOpacity)
       ..setDouble(_K.appBrightness, s.appBrightness)
       ..setDouble(_K.widgetOpacity, s.widgetOpacity)
+      ..setInt(_K.widgetSize, s.widgetSize)
       ..setInt(_K.theme,           s.theme)
       ..setInt(_K.accent,      s.accent)
       ..setInt(_K.font,        s.font)
@@ -365,6 +380,11 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
 
   void setWidgetOpacity(double v) {
     state = state.copyWith(widgetOpacity: v.clamp(0.0, 1.0));
+    _persist(state);
+  }
+
+  void setWidgetSize(int size) {
+    state = state.copyWith(widgetSize: size.clamp(0, 2).toInt());
     _persist(state);
   }
 

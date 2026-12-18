@@ -48,16 +48,20 @@ Future<void> _showListSheet(
 
   await showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.transparent,
+    backgroundColor: colors.surf,
+    barrierColor: const Color(0x99000000),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
     isScrollControlled: true,
     builder: (sheetCtx) => StatefulBuilder(
       builder: (_, setSS) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
         child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          margin: EdgeInsets.zero,
           decoration: BoxDecoration(
             color: colors.surf,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             border: Border.all(width: 0.5, color: colors.bdr),
           ),
           child: Padding(
@@ -229,7 +233,8 @@ Future<void> _showListSheet(
 
                 // Confirm button
                 GestureDetector(
-                  onTap: () async {
+                  onTap: existing != null || titleCtrl.text.trim().isNotEmpty
+                      ? () async {
                     final t = titleCtrl.text.trim();
                     if (t.isEmpty) return;
                     if (existing == null) {
@@ -253,13 +258,20 @@ Future<void> _showListSheet(
                       ref.logActivity('Checklist "$t" updated', type: 'checklist');
                     }
                     if (sheetCtx.mounted) Navigator.pop(sheetCtx);
-                  },
+                        }
+                      : null,
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(vertical: 11),
-                    decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(
+                      color: existing != null || titleCtrl.text.trim().isNotEmpty
+                          ? KaalColors.acc
+                          : colors.surf2,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Text(existing == null ? 'Create Checklist' : 'Save Changes',
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700,
+                            color: existing != null || titleCtrl.text.trim().isNotEmpty ? Colors.white : colors.ink3)),
                   ),
                 ),
               ],

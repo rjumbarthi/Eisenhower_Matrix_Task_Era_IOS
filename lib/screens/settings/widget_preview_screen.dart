@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_l10n.dart';
 import '../../services/matrix_widget_bridge.dart';
+import '../../services/dtn_widget_bridge.dart';
 import '../../settings/kaal_settings.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
@@ -34,7 +35,7 @@ class _WidgetPreviewScreenState extends ConsumerState<WidgetPreviewScreen> {
         backgroundColor: Colors.transparent,
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           KaalTopBar(
-            title: AppL10n.of(context).widgetPreview,
+            title: context.tr('Choose widgets and sizes'),
             leading: AddBackButton(onTap: () => Navigator.of(context).pop()),
             actions: [
               Container(
@@ -64,6 +65,15 @@ class _WidgetPreviewScreenState extends ConsumerState<WidgetPreviewScreen> {
                   ],
                   _ProGateBanner(colors: colors),
                   SizedBox(height: 8),
+                  if (Theme.of(context).platform == TargetPlatform.android)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 2, 4, 8),
+                      child: Text(
+                        'Android currently supports adding the Do This Task Now widget. Other widget designs are iPhone previews.',
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
+                            fontSize: 11, color: colors.ink3, height: 1.4),
+                      ),
+                    ),
                   _PreviewNote(colors: colors),
                   SizedBox(height: 8),
                   _ThemeSelector(selected: _wgtTheme,
@@ -236,8 +246,33 @@ class _WgtSection extends ConsumerWidget {
               const Spacer(),
               KaalToggle(
                 value: enabled,
-                onChanged: (v) =>
-                    ref.read(kaalSettingsProvider.notifier).toggle(settingsKey, v),
+                onChanged: (v) {
+                  ref.read(kaalSettingsProvider.notifier).toggle(settingsKey, v);
+                  if (!v) return;
+
+                  final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+                  final isAndroid = Theme.of(context).platform == TargetPlatform.android;
+                  if (isIOS || (isAndroid && settingsKey == 'wgt_doThisNow')) {
+                    final sizes = settingsKey == 'wgt_doThisNow'
+                        ? const ['Small', 'Medium', 'Large']
+                        : _sizesFromLabel(label);
+                    showModalBottomSheet<void>(
+                      context: context,
+                      backgroundColor: Colors.transparent,
+                      isScrollControlled: true,
+                      builder: (_) => WidgetAddToHomeSheet(
+                        colors: colors,
+                        sizes: sizes,
+                        settingsKey: settingsKey,
+                      ),
+                    );
+                  } else if (isAndroid) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('This widget is not available on Android yet.'),
+                      behavior: SnackBarBehavior.floating,
+                    ));
+                  }
+                },
               ),
             ],
           ),
@@ -245,7 +280,13 @@ class _WgtSection extends ConsumerWidget {
           if (enabled) ...[
             child,
             const SizedBox(height: 10),
-            _AddToHomeBtn(colors: colors, sizes: _sizesFromLabel(label)),
+            _AddToHomeBtn(
+              colors: colors,
+              sizes: settingsKey == 'wgt_doThisNow'
+                  ? const ['Small', 'Medium', 'Large']
+                  : _sizesFromLabel(label),
+              settingsKey: settingsKey,
+            ),
           ] else
             _DisabledPlaceholder(colors: colors),
         ],
@@ -2019,7 +2060,8 @@ class _WF extends StatelessWidget {
 class _AddToHomeBtn extends StatelessWidget {
   final KaalColors colors;
   final List<String> sizes;
-  const _AddToHomeBtn({required this.colors, required this.sizes});
+  final String settingsKey;
+  const _AddToHomeBtn({required this.colors, required this.sizes, required this.settingsKey});
 
   @override
   Widget build(BuildContext context) {
@@ -2028,7 +2070,7 @@ class _AddToHomeBtn extends StatelessWidget {
         context: context,
         backgroundColor: Colors.transparent,
         isScrollControlled: true,
-        builder: (_) => _AddToHomeSheet(colors: colors, sizes: sizes),
+        builder: (_) => WidgetAddToHomeSheet(colors: colors, sizes: sizes, settingsKey: settingsKey),
       ),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -2065,26 +2107,44 @@ List<String> _sizesFromLabel(String label) {
 
 // ── _AddToHomeSheet ───────────────────────────────────────────────────────────
 
-class _AddToHomeSheet extends StatefulWidget {
+class WidgetAddToHomeSheet extends StatefulWidget {
   final KaalColors colors;
   final List<String> sizes;
-  const _AddToHomeSheet({required this.colors, required this.sizes});
+  final String settingsKey;
+  const WidgetAddToHomeSheet({required this.colors, required this.sizes, required this.settingsKey});
 
   @override
-  State<_AddToHomeSheet> createState() => _AddToHomeSheetState();
+  State<WidgetAddToHomeSheet> createState() => _WidgetAddToHomeSheetState();
 }
 
-class _AddToHomeSheetState extends State<_AddToHomeSheet> {
+class _WidgetAddToHomeSheetState extends State<WidgetAddToHomeSheet> {
   int _sel = 0;
 
   @override
   Widget build(BuildContext context) {
     final ff = KaalTheme.of(context).fontFamily;
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final isAndroid = Theme.of(context).platform == TargetPlatform.android;
     final safeBot = MediaQuery.of(context).padding.bottom;
     final colors = widget.colors;
     final sizes = widget.sizes;
     final selectedSize = sizes[_sel];
+
+    Future<void> selectSize(int index) async {
+      setState(() => _sel = index);
+      if (!isAndroid || widget.settingsKey != 'wgt_doThisNow') return;
+      final requested = await DtnWidgetBridge.requestPin();
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(
+        content: Text(requested
+            ? 'Add request sent. Confirm in the launcher, then resize it to ${sizes[index]}.'
+            : 'Your launcher could not start the add request. Add TaskEra from its widget picker.'),
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
+
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, safeBot + 20),
       decoration: BoxDecoration(
@@ -2110,7 +2170,7 @@ class _AddToHomeSheetState extends State<_AddToHomeSheet> {
           SizedBox(width: 10),
           for (var i = 0; i < sizes.length; i++) ...[
             GestureDetector(
-              onTap: () => setState(() => _sel = i),
+              onTap: () => selectSize(i),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
@@ -2134,7 +2194,9 @@ class _AddToHomeSheetState extends State<_AddToHomeSheet> {
         SizedBox(height: 14),
         Text(isIOS
             ? 'Follow these steps on your iPhone:'
-            : 'Follow these steps on your Android device:',
+            : isAndroid && widget.settingsKey == 'wgt_doThisNow'
+                ? 'Select a preferred size; Android controls the final size after placement:'
+                : 'Follow these steps on your Android device:',
             style: TextStyle(fontFamily: ff, fontSize: 13,
                 color: colors.ink3, height: 1.4)),
         SizedBox(height: 10),
@@ -2144,14 +2206,24 @@ class _AddToHomeSheetState extends State<_AddToHomeSheet> {
           _Step(n: '3', text: 'Tap the + icon in the top-left corner', colors: colors),
           _Step(n: '4', text: 'Search for "TaskEra" in the widget picker', colors: colors),
           _Step(n: '5', text: 'Select "$selectedSize" and tap Add Widget', colors: colors),
+        ] else if (isAndroid && widget.settingsKey == 'wgt_doThisNow') ...[
+          _Step(n: '1', text: 'Tapping a size sends an add request to the launcher.', colors: colors),
+          _Step(n: '2', text: 'The launcher may ask for confirmation. Resize the widget to $selectedSize after placing it.', colors: colors),
+        ] else if (isAndroid) ...[
+          Text('This widget is currently available on iPhone only.',
+              style: TextStyle(fontFamily: ff, fontSize: 13, color: colors.ink, height: 1.4)),
         ] else ...[
-          _Step(n: '1', text: 'Long-press on your Home Screen', colors: colors),
-          _Step(n: '2', text: 'Tap Widgets', colors: colors),
-          _Step(n: '3', text: 'Find "TaskEra" in the widget list', colors: colors),
-          _Step(n: '4', text: 'Choose "$selectedSize" and drag it to your Home Screen', colors: colors),
+          Text('Add widgets from your device’s widget picker.',
+              style: TextStyle(fontFamily: ff, fontSize: 13, color: colors.ink, height: 1.4)),
         ],
         SizedBox(height: 14),
-        Text('Make sure this widget is enabled above for it to appear on your device.',
+        Text(isIOS
+            ? 'iOS requires adding and removing widgets from the Home Screen. This toggle opens the add steps; it cannot place or remove the widget for you.'
+            : isAndroid && widget.settingsKey == 'wgt_doThisNow'
+                ? 'Android may require launcher confirmation and does not guarantee the selected size. Turning this off does not remove a widget already on your Home Screen.'
+                : isAndroid
+                    ? 'This preview is not an Android widget and cannot be added on Android yet.'
+                    : 'Add the widget from your device’s widget picker.',
             style: TextStyle(fontFamily: ff, fontSize: 11,
                 color: colors.ink3, height: 1.5)),
       ]),

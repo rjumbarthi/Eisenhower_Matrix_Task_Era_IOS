@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../data/database.dart' show Task;
 import '../util/platform_layout.dart';
@@ -12,6 +13,21 @@ import 'widget_io.dart';
 /// No-op on Windows, Linux and web, where the plugin isn't available.
 class DtnWidgetBridge {
   DtnWidgetBridge._();
+
+  static const _pinChannel = MethodChannel('taskera/home_widget_pin');
+
+  /// Requests Android's launcher to pin the installed Do This Task Now widget.
+  /// The launcher may show its own confirmation and the user can decline.
+  static Future<bool> requestPin() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await _pinChannel.invokeMethod<bool>('requestPin') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 
   static Future<void> update({
     required String title,
