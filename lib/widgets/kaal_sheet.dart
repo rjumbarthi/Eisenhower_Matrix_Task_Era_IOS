@@ -1,7 +1,10 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../settings/kaal_settings.dart';
+import '../theme/kaal_theme.dart';
 import 'wallpaper_background.dart';
 
 /// Opaque themed backdrop for bottom sheets / modals. Renders the app wallpaper
@@ -31,14 +34,23 @@ class KaalSheetSurface extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(kaalSettingsProvider);
+    final colors = KaalTheme.of(context).colors;
     return ClipRRect(
       borderRadius: borderRadius,
       child: Stack(
         children: [
           Positioned.fill(
-            child: WallpaperBackground(
-              wallpaper: settings.wallpaper,
-              dim: settings.wallpaperDim,
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: WallpaperBackground(
+                wallpaper: settings.wallpaper,
+                dim: settings.wallpaperDim,
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: ColoredBox(
+              color: colors.appBg.withValues(alpha: 0.90),
             ),
           ),
           child,

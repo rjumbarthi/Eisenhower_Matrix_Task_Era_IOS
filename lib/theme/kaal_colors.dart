@@ -69,6 +69,9 @@ class KaalColors {
   Color readable(Color semantic) =>
       plainText ? ink : legible(semantic, lightTheme: ink.computeLuminance() < 0.5);
 
+  /// Theme-tinted glass fill for interactive checklist chips.
+  Color get glassChip => appBg.withValues(alpha: 0.76);
+
   // Shifts [c]'s lightness (hue kept) until it reaches WCAG AA 4.5:1 against
   // the theme's backdrop — near-black scrim on dark/glass, white wash on light.
   // Colours that already pass come back unchanged.

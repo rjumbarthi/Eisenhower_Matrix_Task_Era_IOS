@@ -178,7 +178,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         ),
         Positioned(
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          right: 16,
+          right: 32,
           child: _Fab(),
         ),
       ],
@@ -1634,7 +1634,7 @@ class _ListCardInTasks extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: doneCount == items.length
                           ? const Color(0x1F30D158)
-                          : colors.surf2,
+                          : colors.glassChip,
                       borderRadius: BorderRadius.circular(5),
                       border: Border.all(
                         width: 0.5,
@@ -1711,7 +1711,7 @@ class _ListItemChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
         decoration: BoxDecoration(
-          color: done ? const Color(0x1430D158) : colors.surf2,
+          color: done ? const Color(0x3030D158) : colors.glassChip,
           borderRadius: BorderRadius.circular(7),
           border: Border.all(width: 0.5, color: done ? const Color(0x4030D158) : colors.bdr),
         ),
@@ -1771,70 +1771,69 @@ void _showFabChooser(BuildContext ctx) {
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x8C000000),
     builder: (sheetCtx) => SafeArea(
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1C1C24),
-          borderRadius: BorderRadius.circular(16),
-          // Fixed-dark surface regardless of app theme (like the long-press
-          // action sheet) — so its contents must be fixed-light too, never
-          // colors.ink/colors.bdr, which flip to near-black on light theme and
-          // disappear against this background.
-          border: Border.all(width: 0.5, color: const Color(0x1AFFFFFF)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              child: Text(AppL10n.of(ctx).addNew, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white, height: 1.3)),
-            ),
-            Container(height: 0.5, color: const Color(0x1AFFFFFF)),
-            _ContextItem(
-              icon: Icons.check_box_outline_blank_rounded,
-              label: 'Task',
-              color: Colors.white,
-              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.tasksQuickAdd); },
-              colors: colors,
-            ),
-            _ContextItem(
-              icon: Icons.flag_outlined,
-              label: 'Goal',
-              color: Colors.white,
-              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('/focus/editgoal'); },
-              colors: colors,
-            ),
-            _ContextItem(
-              icon: Icons.repeat_rounded,
-              label: 'Habit',
-              color: Colors.white,
-              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.habitsAddHabit); },
-              colors: colors,
-            ),
-            _ContextItem(
-              icon: Icons.sticky_note_2_outlined,
-              label: 'Note',
-              color: Colors.white,
-              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.notesEditor); },
-              colors: colors,
-            ),
-            _ContextItem(
-              icon: Icons.checklist_rounded,
-              label: 'Checklist',
-              color: Colors.white,
-              onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('${KaalRoutes.tasksLists}?create=true'); },
-              colors: colors,
-            ),
-            _ContextItem(
-              icon: Icons.person_add_outlined,
-              label: 'Invite',
-              color: Colors.white,
-              onTap: () { Navigator.of(sheetCtx).pop(); },
-              colors: colors,
-            ),
-            SizedBox(height: 8),
-          ],
+      child: KaalSheetSurface(
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          decoration: BoxDecoration(
+            color: colors.surf,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(width: 0.5, color: colors.bdr),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                child: Text(AppL10n.of(ctx).addNew, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink, height: 1.3)),
+              ),
+              Container(height: 0.5, color: colors.bdr),
+              _ContextItem(
+                icon: Icons.check_box_outline_blank_rounded,
+                label: 'Task',
+                color: colors.ink,
+                onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.tasksQuickAdd); },
+                colors: colors,
+              ),
+              _ContextItem(
+                icon: Icons.flag_outlined,
+                label: 'Goal',
+                color: colors.ink,
+                onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('/focus/editgoal'); },
+                colors: colors,
+              ),
+              _ContextItem(
+                icon: Icons.repeat_rounded,
+                label: 'Habit',
+                color: colors.ink,
+                onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.habitsAddHabit); },
+                colors: colors,
+              ),
+              _ContextItem(
+                icon: Icons.sticky_note_2_outlined,
+                label: 'Note',
+                color: colors.ink,
+                onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.notesEditor); },
+                colors: colors,
+              ),
+              _ContextItem(
+                icon: Icons.checklist_rounded,
+                label: 'Checklist',
+                color: colors.ink,
+                onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('${KaalRoutes.tasksLists}?create=true'); },
+                colors: colors,
+              ),
+              _ContextItem(
+                icon: Icons.person_add_outlined,
+                label: 'Invite',
+                color: colors.ink,
+                onTap: () { Navigator.of(sheetCtx).pop(); },
+                colors: colors,
+              ),
+              SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     ),

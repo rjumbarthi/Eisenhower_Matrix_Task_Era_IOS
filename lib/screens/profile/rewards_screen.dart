@@ -1851,9 +1851,11 @@ class _FiltersButton extends StatelessWidget {
       onTap: () => showModalBottomSheet<void>(
         context: context,
         backgroundColor: Colors.transparent,
-        builder: (_) => _FilterSheet(
+        builder: (_) => KaalSheetSurface(
+          child: _FilterSheet(
             present: present, selected: selected,
             catLabel: catLabel, onSelect: onSelect, t: t),
+        ),
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1904,7 +1906,7 @@ class _FilterSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: t.colors.appBg,
+        color: t.colors.appBg.withValues(alpha: 0.92),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         border: Border(top: BorderSide(width: 0.5, color: t.colors.bdr)),
       ),

@@ -11,6 +11,7 @@ import '../../services/activity_log_service.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/kaal_sheet.dart';
 import '../../widgets/wallpaper_background.dart';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -48,16 +49,15 @@ Future<void> _showListSheet(
 
   await showModalBottomSheet(
     context: context,
-    backgroundColor: colors.surf,
+    backgroundColor: Colors.transparent,
     barrierColor: const Color(0x99000000),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
     isScrollControlled: true,
     builder: (sheetCtx) => StatefulBuilder(
       builder: (_, setSS) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
-        child: Container(
+        child: KaalSheetSurface(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          child: Container(
           margin: EdgeInsets.zero,
           decoration: BoxDecoration(
             color: colors.surf,
@@ -85,7 +85,7 @@ Future<void> _showListSheet(
                           margin: const EdgeInsets.only(right: 6),
                           padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
                           decoration: BoxDecoration(
-                            color: colors.surf2,
+                            color: colors.glassChip,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(width: 0.5, color: colors.bdr),
                           ),
@@ -103,7 +103,7 @@ Future<void> _showListSheet(
                   children: [
                     Container(
                       width: 44, height: 44,
-                      decoration: BoxDecoration(color: colors.surf2, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: colors.glassChip, borderRadius: BorderRadius.circular(10)),
                       child: TextField(
                         controller: emojiCtrl,
                         textAlign: TextAlign.center,
@@ -128,7 +128,7 @@ Future<void> _showListSheet(
                           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: KaalColors.acc)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           filled: true,
-                          fillColor: colors.surf2,
+                          fillColor: colors.glassChip,
                         ),
                       ),
                     ),
@@ -266,7 +266,7 @@ Future<void> _showListSheet(
                     decoration: BoxDecoration(
                       color: existing != null || titleCtrl.text.trim().isNotEmpty
                           ? KaalColors.acc
-                          : colors.surf2,
+                          : colors.glassChip,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(existing == null ? 'Create Checklist' : 'Save Changes',
@@ -276,6 +276,7 @@ Future<void> _showListSheet(
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),
@@ -549,7 +550,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(vertical: 11),
                     decoration: BoxDecoration(
-                      color: newDate != null ? KaalColors.acc : colors.surf2,
+                          color: newDate != null ? KaalColors.acc : colors.glassChip,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(context.tr('Duplicate'),
@@ -734,7 +735,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                         decoration: BoxDecoration(
-                          color: colors.surf2,
+                          color: colors.glassChip,
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(width: 0.5, color: colors.bdr),
                         ),
@@ -822,7 +823,7 @@ class _ItemChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.fromLTRB(8, 5, 4, 5),
         decoration: BoxDecoration(
-          color: done ? const Color(0x1430D158) : colors.surf2,
+          color: done ? const Color(0x3030D158) : colors.glassChip,
           borderRadius: BorderRadius.circular(7),
           border: Border.all(width: 0.5, color: done ? const Color(0x4030D158) : colors.bdr),
         ),
