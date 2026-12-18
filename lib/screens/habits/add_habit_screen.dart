@@ -104,6 +104,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   @override
   void initState() {
     super.initState();
+    _nameCtrl.addListener(() { if (mounted) setState(() {}); });
     if (_isEdit) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadHabit());
     }
@@ -270,6 +271,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                   ],
                 ),
               ),
+              if (!_isEdit || _nameCtrl.text.trim().isNotEmpty) ...[
               if (_showIconPicker)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -561,6 +563,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 colors: colors,
                 child: _InputField(controller: _notesCtrl, hint: AppL10n.of(context).optionalNotesHint, colors: colors),
               ),
+              ],
               if (_isEdit) ...[
                 const SizedBox(height: 8),
                 GestureDetector(
@@ -646,12 +649,14 @@ class _FormRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 0.5, color: colors.bdr))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4, height: 1)),
-          const SizedBox(height: 7),
-          child,
+          SizedBox(width: 104, child: Padding(
+            padding: const EdgeInsets.only(top: 5, right: 8),
+            child: Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.35, height: 1.2)),
+          )),
+          Expanded(child: child),
         ],
       ),
     );

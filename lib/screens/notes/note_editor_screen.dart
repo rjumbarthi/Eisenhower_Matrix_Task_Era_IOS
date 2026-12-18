@@ -54,6 +54,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   @override
   void initState() {
     super.initState();
+    _titleCtrl.addListener(() { if (mounted) setState(() {}); });
     if (_parsedId != null) {
       _loadNote();
     } else {
@@ -284,6 +285,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                   ],
                 ),
               ),
+              if (_isEdit || _titleCtrl.text.trim().isNotEmpty) ...[
               // Linked goal
               _FormRow(
                 label: context.tr('Linked goal · optional'),
@@ -434,6 +436,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                   ],
                 ),
               ),
+              ],
               if (_isEdit) ...[
                 SizedBox(height: 16),
                 GestureDetector(
@@ -477,12 +480,14 @@ class _FormRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(0, 14, 0, 14),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 0.5, color: colors.bdr))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4, height: 1)),
-          SizedBox(height: 10),
-          child,
+          SizedBox(width: 104, child: Padding(
+            padding: const EdgeInsets.only(top: 8, right: 8),
+            child: Text(label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.35, height: 1.2)),
+          )),
+          Expanded(child: child),
         ],
       ),
     );

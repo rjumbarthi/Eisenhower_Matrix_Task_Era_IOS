@@ -693,6 +693,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                 ),
                 SizedBox(height: 14),
 
+                if (!_isNew || _titleCtrl.text.trim().isNotEmpty) ...[
                 // QUADRANT
                 _FormRow(
                   label: 'QUADRANT',
@@ -967,6 +968,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                   colors: colors,
                   child: _notesField(_notesCtrl, 'Add notes…', colors),
                 ),
+                ],
                 if (!_isNew) ...[
                   SizedBox(height: 16),
                   GestureDetector(
@@ -1082,12 +1084,17 @@ class _FormRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3, height: 1)),
-        SizedBox(height: 8),
-        child,
+        SizedBox(
+          width: 96,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8, right: 8),
+            child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.35, color: colors.ink3, height: 1.2)),
+          ),
+        ),
+        Expanded(child: child),
       ],
     );
   }

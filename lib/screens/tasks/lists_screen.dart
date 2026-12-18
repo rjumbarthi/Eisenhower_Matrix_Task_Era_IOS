@@ -70,8 +70,8 @@ Future<void> _showListSheet(
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 SizedBox(height: 10),
 
-                // Templates (only on create)
-                if (existing == null) ...[
+                // Suggestions appear after the checklist title is entered.
+                if (existing == null && titleCtrl.text.trim().isNotEmpty) ...[
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -114,6 +114,7 @@ Future<void> _showListSheet(
                       child: TextField(
                         controller: titleCtrl,
                         autofocus: existing == null,
+                        onChanged: (_) => setSS(() {}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink),
                         decoration: InputDecoration(
                           hintText: AppL10n.of(context).listNameHint,
@@ -131,9 +132,19 @@ Future<void> _showListSheet(
                 ),
                 SizedBox(height: 10),
 
+                if (existing == null && titleCtrl.text.trim().isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('Add a title to show checklist options',
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+                  ),
+
                 // Date picker row
+                if (existing != null || titleCtrl.text.trim().isNotEmpty)
                 Row(
                   children: [
+                    SizedBox(width: 96, child: Text('DUE DATE',
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3))),
                     GestureDetector(
                       onTap: () async {
                         final picked = await showDatePicker(
@@ -176,9 +187,14 @@ Future<void> _showListSheet(
                 SizedBox(height: 10),
 
                 // Repeat chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                if (existing != null || titleCtrl.text.trim().isNotEmpty)
+                Row(
+                  children: [
+                  SizedBox(width: 96, child: Text('REPEAT',
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3))),
+                  Expanded(child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
                     children: repeats.map((r) {
                       final active = selectedRepeat == r;
                       return GestureDetector(
@@ -206,7 +222,8 @@ Future<void> _showListSheet(
                         ),
                       );
                     }).toList(),
-                  ),
+                  ))),
+                  ],
                 ),
                 SizedBox(height: 14),
 

@@ -62,6 +62,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
   @override
   void initState() {
     super.initState();
+    _nameCtrl.addListener(() { if (mounted) setState(() {}); });
     if (!_isNew) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadGoal());
     }
@@ -315,6 +316,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 ),
                 SizedBox(height: 10),
 
+                if (!_isNew || _nameCtrl.text.trim().isNotEmpty) ...[
                 // Category
                 _FormRow(
                   label: 'CATEGORY',
@@ -650,6 +652,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                     ],
                   ),
                 ),
+                ],
                 if (!_isNew) ...[
                   SizedBox(height: 16),
                   GestureDetector(
@@ -737,35 +740,34 @@ class _FormRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RichText(
-          text: TextSpan(
-            style: TextStyle(
-              fontFamily: KaalTheme.of(context).fontFamily,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: colors.ink3,
+        SizedBox(
+          width: 112,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4, right: 8),
+            child: RichText(
+              text: TextSpan(
+                style: TextStyle(
+                  fontFamily: KaalTheme.of(context).fontFamily,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.35,
+                  color: colors.ink3,
+                ),
+                children: [
+                  TextSpan(text: label),
+                  if (required)
+                    TextSpan(text: ' *', style: TextStyle(color: colors.textOrPlain(KaalColors.warn))),
+                  if (labelSuffix != null)
+                    TextSpan(text: labelSuffix, style: TextStyle(fontWeight: FontWeight.w400, letterSpacing: 0)),
+                ],
+              ),
             ),
-            children: [
-              TextSpan(text: label),
-              if (required)
-                TextSpan(
-                  text: ' *',
-                  style: TextStyle(color: colors.textOrPlain(KaalColors.warn)),
-                ),
-              if (labelSuffix != null)
-                TextSpan(
-                  text: labelSuffix,
-                  style: TextStyle(fontWeight: FontWeight.w400, letterSpacing: 0),
-                ),
-            ],
           ),
         ),
-        SizedBox(height: 4),
-        child,
+        Expanded(child: child),
       ],
     );
   }
