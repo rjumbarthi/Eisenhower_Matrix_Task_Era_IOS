@@ -123,7 +123,6 @@ class TasksScreen extends ConsumerStatefulWidget {
 }
 
 class _TasksScreenState extends ConsumerState<TasksScreen> {
-  bool _isListView = false;
   bool _q1Open = true;
   bool _q2Open = true;
   bool _q3Open = true;
@@ -146,6 +145,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final l10n = AppL10n.of(context);
     final settings = ref.watch(kaalSettingsProvider);
     final showLists = settings.sw('listsGrid');
+    final isListView = settings.layout == 0;
     final lists = ref.watch(listsProvider).valueOrNull ?? [];
     final qn = {for (var q = 1; q <= 4; q++) q: context.quadLabel(q)};
 
@@ -153,6 +153,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final q2 = ref.watch(quadrantTasksProvider(2)).value?.map(_rowToTask).toList() ?? [];
     final q3 = ref.watch(quadrantTasksProvider(3)).value?.map(_rowToTask).toList() ?? [];
     final q4 = ref.watch(quadrantTasksProvider(4)).value?.map(_rowToTask).toList() ?? [];
+    final allTasks = ref.watch(allTasksProvider).valueOrNull ?? const [];
+    final activeTasks = allTasks.where((task) => !task.isDone).toList();
+    final activeCount = activeTasks.length;
+    final overdueCount = activeTasks.where((task) => task.isOverdue).length;
     final rawDone = ref.watch(doneTasksProvider).value ?? [];
     final done = rawDone.map((r) => _rowToDone(r, qn, l10n)).toList();
 
@@ -168,9 +172,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _FilterChips(colors: colors, isListView: _isListView, onToggle: (v) => setState(() => _isListView = v)),
+            _FilterChips(
+              colors: colors,
+              isListView: isListView,
+              onToggle: (v) => ref.read(kaalSettingsProvider.notifier).setLayout(v ? 0 : 1),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
+              child: Text(
+                '$activeCount ${activeCount == 1 ? 'task' : 'tasks'} active${overdueCount > 0 ? ' · $overdueCount overdue' : ''}',
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
+              ),
+            ),
             Expanded(
-              child: _isListView
+              child: isListView
                   ? _listView(context, colors, q1, q2, q3, q4, done, qn, frac, showLists, lists, settings.sw('quadColors'))
                   : _gridView(context, colors, q1, q2, q3, q4, done, qn, frac, showLists, lists),
             ),

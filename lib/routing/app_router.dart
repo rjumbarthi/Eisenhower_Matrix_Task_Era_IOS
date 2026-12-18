@@ -10,13 +10,11 @@ import '../data/providers/auth_provider.dart';
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/integrations_provider.dart';
 import '../data/providers/habits_provider.dart';
-import '../data/providers/notes_provider.dart';
-import '../data/providers/tasks_provider.dart';
 import '../l10n/app_l10n.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
 import '../settings/prefs_provider.dart';
-import '../widgets/guided_tour.dart' show shouldShowFocusDiscovery;
+import '../widgets/guided_tour.dart' show kFocusVisitedKey, maybeShowFocusDiscoveryStep;
 import '../screens/focus/focus_screen.dart';
 import '../screens/calendar/calendar_screen.dart';
 import '../screens/habits/habits_screen.dart';
@@ -417,7 +415,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
 
 // ── Global nav shell — renders KaalBottomNav over every authenticated screen ─
 
-class _NavShell extends StatelessWidget {
+class _NavShell extends ConsumerWidget {
   final String path;
   final Widget child;
   const _NavShell({required this.path, required this.child});
@@ -447,6 +445,19 @@ class _NavShell extends StatelessWidget {
     KaalTab.profile  => KaalRoutes.profile,
   };
 
+  static void _switchToTab(BuildContext context, WidgetRef ref, KaalTab tab) {
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (tab == KaalTab.focus) {
+      prefs.setBool(kFocusVisitedKey, true);
+    } else if (tab == KaalTab.tasks ||
+        tab == KaalTab.habits ||
+        tab == KaalTab.calendar ||
+        tab == KaalTab.notes) {
+      maybeShowFocusDiscoveryStep(context, prefs);
+    }
+    context.go(_routeForTab(tab));
+  }
+
   // Nav bar fixed content height: 6px top-pad + 44px minHeight = 50px above the
   // system safe area. We inject this into MediaQuery.padding.bottom so every
   // descendant screen's SafeArea / scroll padding / Positioned offsets clear the
@@ -454,7 +465,7 @@ class _NavShell extends StatelessWidget {
   static const _kNavContentHeight = 64.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Full-screen modals with no tab context — show without the bottom nav.
     // (Paywall included so the post-onboarding mandatory gate can't be escaped
     // by tapping a tab.)
@@ -481,9 +492,7 @@ class _NavShell extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(12, 0, 12, mq.padding.bottom + 12),
               child: KaalBottomNav(
                 currentTab: tab,
-                onTabChanged: (t) {
-                  context.go(_routeForTab(t));
-                },
+                onTabChanged: (t) => _switchToTab(context, ref, t),
               ),
             ),
           ),
@@ -526,18 +535,13 @@ class _RouterShell extends ConsumerWidget {
 
   String? _subtitle({
     required int streakDays,
-    required int activeCount,
-    required int overdueCount,
     required int habitCount,
     required int eventCount,
     required int inviteCount,
-    required int noteCount,
   }) => switch (_tab) {
         KaalTab.focus    => '${_focusDateLabel()} · 🔥 ${streakDays}d streak',
-        KaalTab.tasks    => '$activeCount ${activeCount == 1 ? 'task' : 'tasks'} active${overdueCount > 0 ? ' · $overdueCount overdue' : ''}',
         KaalTab.habits   => '$habitCount active · 🔥 ${streakDays}d streak',
         KaalTab.calendar => '$eventCount ${eventCount == 1 ? 'event' : 'events'}${inviteCount > 0 ? ' · $inviteCount ${inviteCount == 1 ? 'invite' : 'invites'}' : ''}',
-        KaalTab.notes    => '$noteCount ${noteCount == 1 ? 'note' : 'notes'}',
         KaalTab.inbox  => 'Email · Parsed',
         _                => null,
       };
@@ -621,10 +625,6 @@ class _RouterShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final habits       = ref.watch(habitsProvider).valueOrNull ?? const [];
     final streak       = maxStreakDays(habits);
-    final allTasks     = ref.watch(allTasksProvider).valueOrNull ?? const [];
-    final active       = allTasks.where((t) => !t.isDone).toList();
-    final activeCount  = active.length;
-    final overdueCount = active.where((t) => t.isOverdue).length;
     final events       = ref.watch(calendarEventsProvider).valueOrNull ?? const [];
     final today        = DateTime.now();
     final todayEvents  = events.where((e) {
@@ -632,7 +632,6 @@ class _RouterShell extends ConsumerWidget {
       return d != null && d.year == today.year && d.month == today.month && d.day == today.day;
     }).toList();
     final inviteCount  = todayEvents.where((e) => e.isInvite).length;
-    final notes        = ref.watch(notesProvider).valueOrNull ?? const [];
     final tab = _tab;
     if (tab.index <= KaalTab.notes.index) _lastBarTab = tab;
 
@@ -640,12 +639,9 @@ class _RouterShell extends ConsumerWidget {
           title: _title(context),
           subtitle: _subtitle(
             streakDays:    streak,
-            activeCount:   activeCount,
-            overdueCount:  overdueCount,
             habitCount:    habits.length,
             eventCount:    todayEvents.length,
             inviteCount:   inviteCount,
-            noteCount:     notes.length,
           ),
           actions: _actions(context),
           // The leaf match: a pushed sub-screen does not change the URI.
@@ -653,9 +649,7 @@ class _RouterShell extends ConsumerWidget {
               ? CalendarTopBar(
                   title: _title(context),
                   actions: _actions(context),
-                  leading: FocusTopBtn(
-                    showDiscovery: shouldShowFocusDiscovery(ref.read(sharedPreferencesProvider)),
-                  ),
+                  leading: const FocusTopBtn(),
                   syncStatus: const _CalSyncDot(),
                 )
           : null,
@@ -731,9 +725,10 @@ class _RouterShell extends ConsumerWidget {
     final tabs = KaalBottomNav.unlockedTabs(ref.read(kaalSettingsProvider));
     final i = tabs.indexOf(_tab);
     if (i < 0) {
-      context.go(_NavShell._routeForTab(tabs.contains(_lastBarTab) ? _lastBarTab : KaalTab.focus));
+      _NavShell._switchToTab(context, ref,
+          tabs.contains(_lastBarTab) ? _lastBarTab : KaalTab.focus);
     } else if (i + dir >= 0 && i + dir < tabs.length) {
-      context.go(_NavShell._routeForTab(tabs[i + dir]));
+      _NavShell._switchToTab(context, ref, tabs[i + dir]);
     }
   }
 

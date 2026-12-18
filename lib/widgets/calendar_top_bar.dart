@@ -1,5 +1,3 @@
-import 'dart:math' show max;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,19 +5,40 @@ import '../data/providers/calendar_provider.dart';
 import '../l10n/app_l10n.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
+import 'kaal_top_bar.dart';
 
-const _monthNames = ['', 'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'];
+const _monthNames = [
+  '', 'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 
-/// Calendar tab header. Row 1: title · ‹ month › · actions.
-/// Row 2: events count (expands events into the grid) · year · connections + view.
-/// The outer columns are equal, so the year sits exactly under the month.
-class CalendarTopBar extends ConsumerWidget {
+/// Calendar's shared title bar with its date and view controls below the title.
+class CalendarTopBar extends StatelessWidget {
   final String title;
   final List<Widget> actions;
   final Widget? leading;
   final Widget? syncStatus;
-  const CalendarTopBar({super.key, required this.title, required this.actions, this.leading, this.syncStatus});
+
+  const CalendarTopBar({
+    super.key,
+    required this.title,
+    required this.actions,
+    this.leading,
+    this.syncStatus,
+  });
+
+  @override
+  Widget build(BuildContext context) => KaalTopBar(
+        title: title,
+        actions: actions,
+        leading: leading,
+        bottomRow: _CalendarControls(syncStatus: syncStatus),
+      );
+}
+
+class _CalendarControls extends ConsumerWidget {
+  final Widget? syncStatus;
+  const _CalendarControls({this.syncStatus});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +49,12 @@ class CalendarTopBar extends ConsumerWidget {
     void set(CalendarView v) => ref.read(calendarViewProvider.notifier).state = v;
 
     TextStyle style(double size, FontWeight weight, Color color) => TextStyle(
-        fontFamily: t.fontFamily, fontSize: size, fontWeight: weight, color: color, height: 1);
+          fontFamily: t.fontFamily,
+          fontSize: size,
+          fontWeight: weight,
+          color: color,
+          height: 1,
+        );
 
     Widget arrow(IconData icon, String label, int step) => Semantics(
           button: true,
@@ -38,11 +62,14 @@ class CalendarTopBar extends ConsumerWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => set(view.step(step)),
-            child: SizedBox(width: 28, height: 38, child: Icon(icon, size: 20, color: colors.ink2)),
+            child: SizedBox(
+              width: 28,
+              height: 32,
+              child: Icon(icon, size: 20, color: colors.ink2),
+            ),
           ),
         );
 
-    // Tapping the month or year returns to today.
     Widget toToday(Widget child) => Semantics(
           button: true,
           hint: AppL10n.of(context).today,
@@ -63,104 +90,87 @@ class CalendarTopBar extends ConsumerWidget {
               borderRadius: BorderRadius.circular(5),
             ),
             child: Text(label,
-                style: style(10, FontWeight.w600, view.month == month ? Colors.white : colors.ink3)),
+                style: style(10, FontWeight.w600,
+                    view.month == month ? Colors.white : colors.ink3)),
           ),
         );
 
-    final leftPad = leading != null ? 4.0 : 16.0;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(leftPad, max(12.0, MediaQuery.of(context).padding.top), 0, 4),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 4)],
-            Expanded(
-              child: Text(title, style: t.type.topBarTitle.copyWith(color: colors.ink), maxLines: 1),
-            ),
-            SizedBox(
-              height: 40,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (int i = 0; i < actions.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 7),
-                    actions[i],
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-        Row(children: [
-          Expanded(
-            child: Align(
+    return Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                arrow(Icons.chevron_left_rounded, view.month ? 'Previous month' : 'Previous week', -1),
+                arrow(Icons.chevron_left_rounded,
+                    view.month ? 'Previous month' : 'Previous week', -1),
                 toToday(SizedBox(
                   width: 68,
                   child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(_monthNames[view.day.month], style: style(14, FontWeight.w700, colors.ink)),
+                      child: Text(_monthNames[view.day.month],
+                          style: style(14, FontWeight.w700, colors.ink)),
                     ),
                   ),
                 )),
-                arrow(Icons.chevron_right_rounded, view.month ? 'Next month' : 'Next week', 1),
-                const SizedBox(width: 4),
-                Semantics(
-                  button: true,
-                  expanded: view.expanded,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => set(view.copyWith(expanded: !view.expanded)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text('$count ${count == 1 ? 'event' : 'events'}',
-                              style: style(11, FontWeight.w600, colors.ink2)),
-                          Icon(
-                              view.expanded
-                                  ? Icons.keyboard_arrow_up_rounded
-                                  : Icons.keyboard_arrow_down_rounded,
-                              size: 18,
-                              color: colors.ink2),
-                        ]),
-                      ),
+                arrow(Icons.chevron_right_rounded,
+                    view.month ? 'Next month' : 'Next week', 1),
+              ]),
+            ),
+          ),
+        ),
+        toToday(Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+          child: Text('${view.day.year}',
+              style: style(12, FontWeight.w600, colors.ink2)),
+        )),
+        const SizedBox(width: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Semantics(
+              button: true,
+              expanded: view.expanded,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => set(view.copyWith(expanded: !view.expanded)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text('$count ${count == 1 ? 'event' : 'events'}',
+                        style: style(11, FontWeight.w600, colors.ink2)),
+                    Icon(
+                      view.expanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      size: 18,
+                      color: colors.ink2,
                     ),
-                  ),
+                  ]),
                 ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            if (syncStatus != null) syncStatus!,
+            const SizedBox(width: 4),
+            Container(
+              padding: const EdgeInsets.all(1),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(width: 0.5, color: colors.bdr),
+              ),
+              child: Row(children: [
+                viewBtn('Month', true),
+                viewBtn('Week', false),
               ]),
             ),
-          ),
-          toToday(Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-            child: Text('${view.day.year}', style: style(12, FontWeight.w600, colors.ink2)),
-          )),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (syncStatus != null) syncStatus!,
-                const SizedBox(width: 4),
-                Container(
-                    padding: const EdgeInsets.all(1),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(width: 0.5, color: colors.bdr),
-                    ),
-                    child: Row(children: [viewBtn('Month', true), viewBtn('Week', false)]),
-                  ),
-                const SizedBox(width: 4),
-              ]),
-            ),
-          ),
-        ]),
-      ]),
+          ]),
+        ),
+      ],
     );
   }
 }

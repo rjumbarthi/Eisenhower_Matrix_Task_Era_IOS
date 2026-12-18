@@ -77,7 +77,7 @@ class DatabasesListScreen extends ConsumerWidget {
               AddBackButton(onTap: () => context.pop()),
               SizedBox(width: 8),
               Expanded(
-                child: Text(context.tr('Databases'),
+                child: Text(context.tr('Documents'),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
               ),
               GestureDetector(
@@ -128,7 +128,7 @@ class DatabasesListScreen extends ConsumerWidget {
         children: [
           Text('🗂️', style: TextStyle(fontSize: 44)),
           SizedBox(height: 12),
-          Text(context.tr('No databases yet'),
+          Text(context.tr('No documents yet'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink)),
           SizedBox(height: 4),
           Text(context.tr('Tables, boards & lists for anything.'),
@@ -143,7 +143,7 @@ class DatabasesListScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
               ),
-              child: Text('+ New database',
+              child: Text(context.tr('+ New document'),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
             ),
           ),

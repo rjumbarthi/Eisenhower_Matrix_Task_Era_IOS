@@ -2100,13 +2100,14 @@ class _Sw extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = KaalTheme.of(context).colors;
     return GestureDetector(
       onTap: () => onChanged?.call(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: 32, height: 17,
         decoration: BoxDecoration(
-          color: value ? KaalColors.acc : const Color(0x33FFFFFF),
+          color: value ? colors.accent : colors.bdr2,
           borderRadius: BorderRadius.circular(999),
         ),
         child: AnimatedAlign(
@@ -2115,7 +2116,10 @@ class _Sw extends StatelessWidget {
           child: Container(
             width: 13, height: 13,
             margin: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: value ? Colors.white : colors.appBg,
+              shape: BoxShape.circle,
+            ),
           ),
         ),
       ),

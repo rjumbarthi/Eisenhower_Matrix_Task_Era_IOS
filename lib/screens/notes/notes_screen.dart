@@ -177,7 +177,7 @@ class NotesScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.tr('Databases'),
+                        Text(context.tr('Documents'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14.5, fontWeight: FontWeight.w600, color: colors.ink)),
                         Text(context.tr('Tables, boards & lists — Notion-style'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
@@ -187,6 +187,11 @@ class NotesScreen extends ConsumerWidget {
                   Icon(Icons.chevron_right_rounded, size: 20, color: colors.ink3),
                 ]),
               ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${AppL10n.of(context).notes}: ${noteRows.length}',
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
             ),
             const SizedBox(height: 8),
             if (pinned.isNotEmpty) ...[

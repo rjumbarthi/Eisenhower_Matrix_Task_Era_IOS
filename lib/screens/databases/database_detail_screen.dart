@@ -59,7 +59,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surf,
-        title: Text(context.tr('Rename database'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
+        title: Text(context.tr('Rename document'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
         content: TextField(
           controller: ctrl, autofocus: true,
           style: TextStyle(color: colors.ink),
@@ -195,7 +195,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       error: (e, _) => Center(child: Text('$e', style: TextStyle(color: colors.ink3))),
       data: (db) {
         if (db == null) {
-          return Center(child: Text(context.tr('Database not found'), style: TextStyle(color: colors.ink3)));
+          return Center(child: Text(context.tr('Document not found'), style: TextStyle(color: colors.ink3)));
         }
         final view = _view ?? db.defaultView;
         return Column(

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/database.dart' show Habit, SubHabit;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/habits_provider.dart';
+import '../../data/providers/reminders_provider.dart';
 import '../../data/reminder.dart' show ReminderRepeat;
 import '../../services/activity_log_service.dart';
 import '../../l10n/app_l10n.dart';
@@ -109,13 +110,13 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _WeekStrip(colors: colors),
-            _StatsGrid(colors: colors),
-            _StreakBanner(),
             Expanded(
               child: ListView(
                 // AppShell reserves the bottom-nav footprint; only a small gap here.
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                 children: [
+                  _StreakBanner(),
+                  _StatsGrid(colors: colors),
                   ...() {
                     final rows = ref.watch(habitsProvider).value ?? [];
                     return [
@@ -477,6 +478,7 @@ class _StreakBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = KaalTheme.of(context).colors;
     final habits = ref.watch(habitsProvider).valueOrNull ?? [];
+    final hasReminder = ref.watch(remindersProvider).isNotEmpty;
     final streak = maxStreakDays(habits);
     if (habits.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -514,6 +516,7 @@ class _StreakBanner extends ConsumerWidget {
                 ],
               ),
             ),
+            if (!hasReminder) ...[
             const SizedBox(width: 7),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -531,6 +534,7 @@ class _StreakBanner extends ConsumerWidget {
               ),
             ),
             ),
+            ],
           ],
         ),
       ),

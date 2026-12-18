@@ -13,20 +13,7 @@ import '../theme/kaal_theme.dart';
 /// tab (see [maybeShowGuidedTour]) and replayable from Settings.
 const _kTourSeen = 'kaal.tourSeen';
 const kFocusVisitedKey = 'kaal.focusVisited';
-const kFirstRunAtKey = 'kaal.firstRunAt';
-
-/// Shows a short Focus discovery prompt on supported tabs during the first
-/// two days, until the user has opened Focus once.
-bool shouldShowFocusDiscovery(SharedPreferences prefs) {
-  if (prefs.getBool(kFocusVisitedKey) ?? false) return false;
-  final now = DateTime.now();
-  final firstRunAt = prefs.getInt(kFirstRunAtKey) ?? now.millisecondsSinceEpoch;
-  if (!prefs.containsKey(kFirstRunAtKey)) {
-    prefs.setInt(kFirstRunAtKey, firstRunAt);
-  }
-  return now.difference(DateTime.fromMillisecondsSinceEpoch(firstRunAt)) <=
-      const Duration(days: 2);
-}
+const _kFirstRunAt = 'kaal.firstRunAt';
 
 class _Step {
   final IconData icon;
@@ -34,8 +21,7 @@ class _Step {
   const _Step(this.icon, this.title, this.body, this.route);
 }
 
-// Goals (a Focus sub-screen) is followed by Focus itself, and the tour ends on
-// Tasks, so every tab is back at its root afterwards.
+// The tour ends with the Focus dashboard, then returns to Tasks.
 const _steps = [
   _Step(Icons.grid_view_rounded, 'Tasks',
       'Your tasks, sorted into four quadrants. Tap + here to add one after the tour.',
@@ -52,21 +38,25 @@ const _steps = [
   _Step(Icons.flag_outlined, 'Goals',
       'Bigger goals with milestones. Link tasks to see your progress.',
       KaalRoutes.goals),
-  _Step(Icons.bolt_rounded, 'Focus dashboard',
-      'See your next task, goals, and progress in one place. Start a focus timer right from the dashboard.',
-      KaalRoutes.focus),
   _Step(Icons.insights_rounded, 'Analytics',
       'Where your time goes: completion by quadrant, focus time and trends.',
       KaalRoutes.tasksAnalytics),
   _Step(Icons.history_rounded, 'History',
       'Everything you have finished and changed, day by day.',
       '/tasks/logs'),
+  _Step(Icons.swipe_rounded, 'Swipe between Focus and Tasks',
+      'Swipe left or right to switch between Focus and Tasks.',
+      KaalRoutes.tasks),
+  _Step(Icons.bolt_rounded, 'Focus dashboard',
+      'Access your dashboard from the Focus icon.',
+      KaalRoutes.focus),
 ];
 
 /// Shows the tour once per install. Returns true if it was shown.
 bool maybeShowGuidedTour(BuildContext context, SharedPreferences prefs) {
   if (prefs.getBool(_kTourSeen) ?? false) return false;
   prefs.setBool(_kTourSeen, true);
+  prefs.setInt(_kFirstRunAt, DateTime.now().millisecondsSinceEpoch);
   showGuidedTour(context);
   return true;
 }
@@ -89,16 +79,55 @@ void showGuidedTour(BuildContext context) {
   router.go(_steps.first.route);
 }
 
+/// Replays only the Focus dashboard step during tab changes in the first two days.
+void maybeShowFocusDiscoveryStep(
+    BuildContext context, SharedPreferences prefs) {
+  if (_entry != null || (prefs.getBool(kFocusVisitedKey) ?? false)) return;
+  final now = DateTime.now();
+  final startedAt = prefs.getInt(_kFirstRunAt) ?? now.millisecondsSinceEpoch;
+  if (!prefs.containsKey(_kFirstRunAt)) prefs.setInt(_kFirstRunAt, startedAt);
+  final elapsed = now.millisecondsSinceEpoch - startedAt;
+  if (elapsed < 0 || elapsed > const Duration(days: 2).inMilliseconds) return;
+
+  final overlay = Overlay.of(context, rootOverlay: true);
+  void dismiss() {
+    _entry?.remove();
+    _entry = null;
+  }
+  _entry = OverlayEntry(
+    builder: (_) => _Tour(
+      initialStep: _steps.length - 1,
+      singleStep: true,
+      onStep: (_) {},
+      onEnd: dismiss,
+    ),
+  );
+  overlay.insert(_entry!);
+}
+
 class _Tour extends StatefulWidget {
   final ValueChanged<int> onStep;
   final VoidCallback onEnd;
-  const _Tour({required this.onStep, required this.onEnd});
+  final int initialStep;
+  final bool singleStep;
+  const _Tour({
+    required this.onStep,
+    required this.onEnd,
+    this.initialStep = 0,
+    this.singleStep = false,
+  });
   @override
   State<_Tour> createState() => _TourState();
 }
 
 class _TourState extends State<_Tour> {
   int _i = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _i = widget.initialStep;
+  }
 
   void _go(int i) {
     setState(() => _i = i);
@@ -117,7 +146,7 @@ class _TourState extends State<_Tour> {
         // Light enough to see the screen behind; absorbs every tap on it.
         const Positioned.fill(child: AbsorbPointer(child: ColoredBox(color: Color(0x66000000)))),
         Positioned(
-          left: 0, right: 0, bottom: 0,
+          left: 0, right: 0, bottom: 64,
           child: SafeArea(
             top: false,
             child: Container(
@@ -168,7 +197,7 @@ class _TourState extends State<_Tour> {
                         ),
                       ),
                     const Spacer(),
-                    if (_i > 0) ...[
+                    if (_i > 0 && !widget.singleStep) ...[
                       _Btn(context.tr('Back'), filled: false, onTap: () => _go(_i - 1)),
                       const SizedBox(width: 8),
                     ],

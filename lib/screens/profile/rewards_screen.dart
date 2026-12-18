@@ -944,6 +944,12 @@ class _OrderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
+    final date = order.createdAt;
+    final orderNumber =
+        '${date.year.toString().padLeft(4, '0')}'
+        '${date.month.toString().padLeft(2, '0')}'
+        '${date.day.toString().padLeft(2, '0')}'
+        '#${order.id.toUpperCase()}';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -953,6 +959,8 @@ class _OrderRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.type.body.copyWith(color: t.colors.ink)),
+            Text('Order number: $orderNumber',
+                style: t.type.label.copyWith(color: t.colors.ink3)),
             Text(
               '${order.city}, ${order.country} · ${order.coinsCost} coins',
               style: t.type.label.copyWith(color: t.colors.ink3),
@@ -962,7 +970,7 @@ class _OrderRow extends StatelessWidget {
               Text('Tracking: ${order.trackingNumber!}',
                   style: t.type.label.copyWith(color: t.colors.accent))
             else
-              Text('Tracking info will be updated',
+              Text('Tracking info will be added once order is shipped.',
                   style: t.type.label.copyWith(color: t.colors.ink3)),
           ]),
         ),

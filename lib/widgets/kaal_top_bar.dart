@@ -12,6 +12,7 @@ class KaalTopBar extends StatelessWidget {
 
   // Right-side icons. Wrap each in TopIcoButton before passing.
   final List<Widget> actions;
+  final Widget? bottomRow;
 
   // Sub-screens with a parent tab use a smaller title (15sp) and hide actions.
   final bool isSubScreen;
@@ -25,6 +26,7 @@ class KaalTopBar extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.actions = const [],
+    this.bottomRow,
     this.isSubScreen = false,
     this.leading,
   });
@@ -46,7 +48,7 @@ class KaalTopBar extends StatelessWidget {
 
     return Container(
       color: Colors.transparent,
-      padding: EdgeInsets.fromLTRB(leftPad, topPad, 4, 8),
+      padding: EdgeInsets.fromLTRB(leftPad, topPad, 4, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -72,6 +74,10 @@ class KaalTopBar extends StatelessWidget {
                 style: type.topBarSubtitle.copyWith(color: colors.ink2),
               ),
             ),
+          ],
+          if (bottomRow != null) ...[
+            const SizedBox(height: 4),
+            bottomRow!,
           ],
         ],
       ),
