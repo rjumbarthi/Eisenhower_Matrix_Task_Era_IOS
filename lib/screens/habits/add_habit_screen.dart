@@ -274,7 +274,55 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                   ],
                 ),
               ),
-              if (!_isEdit || _nameCtrl.text.trim().isNotEmpty) ...[
+              if (!_isEdit && _nameCtrl.text.trim().isNotEmpty)
+                _FormRow(
+                  label: 'Suggestions',
+                  colors: colors,
+                  child: Wrap(
+                    spacing: 7,
+                    runSpacing: 7,
+                    children: [
+                      for (final s in _kSuggestions)
+                        GestureDetector(
+                          onTap: () => setState(() {
+                            _nameCtrl.text = s.name;
+                            _icon = s.emoji;
+                            _colorIdx = _closestColorIdx(s.accent);
+                          }),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Color(s.accent).withAlpha(0x18),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(width: 0.5, color: Color(s.accent).withAlpha(0x44)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(s.emoji, style: const TextStyle(fontSize: 13, height: 1)),
+                                const SizedBox(width: 5),
+                                Text(s.name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.ink, height: 1)),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              if (!_isEdit && _nameCtrl.text.trim().isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 12),
+                  child: Text(
+                    'Start typing a habit name to see suggestions and options',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: KaalTheme.of(context).fontFamily,
+                      fontSize: 12,
+                      color: colors.ink3,
+                    ),
+                  ),
+                ),
+              if (_isEdit || _nameCtrl.text.trim().isNotEmpty) ...[
               if (_showIconPicker)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -293,41 +341,6 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                       )).toList(),
                     ),
                   ),
-                ),
-              // Suggestions (new habit only), aligned with the other labeled options.
-              if (!_isEdit)
-                _FormRow(
-                  label: 'Suggestions',
-                  colors: colors,
-                  child: Wrap(
-                        spacing: 7, runSpacing: 7,
-                        children: [
-                          for (final s in _kSuggestions)
-                            GestureDetector(
-                              onTap: () => setState(() {
-                                _nameCtrl.text = s.name;
-                                _icon = s.emoji;
-                                _colorIdx = _closestColorIdx(s.accent);
-                              }),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                decoration: BoxDecoration(
-                                  color: Color(s.accent).withAlpha(0x18),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(width: 0.5, color: Color(s.accent).withAlpha(0x44)),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(s.emoji, style: TextStyle(fontSize: 13, height: 1)),
-                                    const SizedBox(width: 5),
-                                    Text(s.name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.ink, height: 1)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                ),
                 ),
               // Colour
               _FormRow(
