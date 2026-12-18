@@ -1904,7 +1904,7 @@ class _FilterSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: t.colors.surf,
+        color: t.colors.appBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         border: Border(top: BorderSide(width: 0.5, color: t.colors.bdr)),
       ),

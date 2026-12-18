@@ -97,7 +97,7 @@ class CalendarTopBar extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (int i = 0; i < actions.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 4),
+                    if (i > 0) const SizedBox(width: 7),
                     actions[i],
                   ],
                   const SizedBox(width: 4),
