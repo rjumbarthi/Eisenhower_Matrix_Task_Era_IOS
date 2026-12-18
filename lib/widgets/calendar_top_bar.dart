@@ -71,28 +71,15 @@ class CalendarTopBar extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(leftPad, max(12.0, MediaQuery.of(context).padding.top), 4, 4),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          if (leading != null) ...[leading!, const SizedBox(width: 4)],
-          Flexible(
-            fit: FlexFit.loose,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(title, style: t.type.topBarTitle.copyWith(color: colors.ink)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (leading != null) ...[leading!, const SizedBox(width: 4)],
+            Expanded(
+              child: Text(title, style: t.type.topBarTitle.copyWith(color: colors.ink), maxLines: 1),
             ),
-          ),
-          arrow(Icons.chevron_left_rounded, view.month ? 'Previous month' : 'Previous week', -1),
-          toToday(SizedBox(
-            width: 68,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(_monthNames[view.day.month], style: style(14, FontWeight.w700, colors.ink)),
-            ),
-          )),
-          arrow(Icons.chevron_right_rounded, view.month ? 'Next month' : 'Next week', 1),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
+            SizedBox(
+              height: 40,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -104,36 +91,50 @@ class CalendarTopBar extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
-        ]),
+          ],
+        ),
         Row(children: [
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Semantics(
-                button: true,
-                expanded: view.expanded,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => set(view.copyWith(expanded: !view.expanded)),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 5, 4, 5),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                arrow(Icons.chevron_left_rounded, view.month ? 'Previous month' : 'Previous week', -1),
+                toToday(SizedBox(
+                  width: 68,
+                  child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('$count ${count == 1 ? 'event' : 'events'}',
-                            style: style(11, FontWeight.w600, colors.ink2)),
-                        Icon(
-                            view.expanded
-                                ? Icons.keyboard_arrow_up_rounded
-                                : Icons.keyboard_arrow_down_rounded,
-                            size: 18,
-                            color: colors.ink2),
-                      ]),
+                      child: Text(_monthNames[view.day.month], style: style(14, FontWeight.w700, colors.ink)),
+                    ),
+                  ),
+                )),
+                arrow(Icons.chevron_right_rounded, view.month ? 'Next month' : 'Next week', 1),
+                const SizedBox(width: 8),
+                Semantics(
+                  button: true,
+                  expanded: view.expanded,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => set(view.copyWith(expanded: !view.expanded)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text('$count ${count == 1 ? 'event' : 'events'}',
+                              style: style(11, FontWeight.w600, colors.ink2)),
+                          Icon(
+                              view.expanded
+                                  ? Icons.keyboard_arrow_up_rounded
+                                  : Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: colors.ink2),
+                        ]),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ]),
             ),
           ),
           toToday(Padding(
