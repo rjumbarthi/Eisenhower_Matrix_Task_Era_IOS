@@ -6,10 +6,12 @@ import 'package:go_router/go_router.dart';
 
 import '../routing/routes.dart';
 import '../settings/kaal_settings.dart';
+import '../settings/prefs_provider.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import '../util/platform_layout.dart';
 import 'kaal_top_bar.dart';
+import 'guided_tour.dart' show kFocusVisitedKey, shouldShowFocusDiscovery;
 import 'wallpaper_background.dart';
 
 // Root chrome for every full-tab screen.
@@ -135,21 +137,58 @@ class AppShell extends ConsumerWidget {
 }
 
 // Focus shortcut button shown top-left on main tab screens.
-class FocusTopBtn extends StatelessWidget {
+class FocusTopBtn extends ConsumerWidget {
+  final bool? showDiscovery;
+  const FocusTopBtn({super.key, this.showDiscovery});
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = KaalTheme.of(context).colors;
+    final prefs = ref.read(sharedPreferencesProvider);
+    final showHint = showDiscovery ?? shouldShowFocusDiscovery(prefs);
     return GestureDetector(
-      onTap: () => context.go(KaalRoutes.focus),
+      onTap: () {
+        prefs.setBool(kFocusVisitedKey, true);
+        context.go(KaalRoutes.focus);
+      },
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
         width: 42, height: 42,
-        child: Center(
-          child: SvgPicture.asset(
-            'assets/icons/focus_nav.svg',
-            width: 24, height: 24,
-            colorFilter: ColorFilter.mode(colors.ink2, BlendMode.srcIn),
-          ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            SvgPicture.asset(
+              'assets/icons/focus_nav.svg',
+              width: 24, height: 24,
+              colorFilter: ColorFilter.mode(colors.ink2, BlendMode.srcIn),
+            ),
+            if (showHint)
+              Positioned(
+                left: -4,
+                top: 42,
+                width: 224,
+                child: IgnorePointer(
+                  child: Material(
+                    color: colors.surf,
+                    elevation: 8,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      child: Text(
+                        'Tap Focus for your next task, goals, and progress dashboard.',
+                        style: TextStyle(
+                          fontFamily: KaalTheme.of(context).fontFamily,
+                          fontSize: 12,
+                          height: 1.3,
+                          color: colors.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

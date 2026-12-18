@@ -69,7 +69,7 @@ class CalendarTopBar extends ConsumerWidget {
 
     final leftPad = leading != null ? 4.0 : 16.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(leftPad, max(12.0, MediaQuery.of(context).padding.top), 4, 4),
+      padding: EdgeInsets.fromLTRB(leftPad, max(12.0, MediaQuery.of(context).padding.top), 0, 4),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -87,7 +87,6 @@ class CalendarTopBar extends ConsumerWidget {
                     if (i > 0) const SizedBox(width: 7),
                     actions[i],
                   ],
-                  const SizedBox(width: 4),
                 ],
               ),
             ),
@@ -109,7 +108,7 @@ class CalendarTopBar extends ConsumerWidget {
                   ),
                 )),
                 arrow(Icons.chevron_right_rounded, view.month ? 'Next month' : 'Next week', 1),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
                 Semantics(
                   button: true,
                   expanded: view.expanded,
@@ -147,10 +146,8 @@ class CalendarTopBar extends ConsumerWidget {
               alignment: Alignment.centerRight,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (syncStatus != null) syncStatus!,
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child:
-                  Container(
+                const SizedBox(width: 4),
+                Container(
                     padding: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
@@ -158,7 +155,7 @@ class CalendarTopBar extends ConsumerWidget {
                     ),
                     child: Row(children: [viewBtn('Month', true), viewBtn('Week', false)]),
                   ),
-                ),
+                const SizedBox(width: 4),
               ]),
             ),
           ),

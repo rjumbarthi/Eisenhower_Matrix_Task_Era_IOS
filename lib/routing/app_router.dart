@@ -16,6 +16,7 @@ import '../l10n/app_l10n.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
 import '../settings/prefs_provider.dart';
+import '../widgets/guided_tour.dart' show kFocusVisitedKey, shouldShowFocusDiscovery;
 import '../screens/focus/focus_screen.dart';
 import '../screens/calendar/calendar_screen.dart';
 import '../screens/habits/habits_screen.dart';
@@ -481,6 +482,9 @@ class _NavShell extends StatelessWidget {
               child: KaalBottomNav(
                 currentTab: tab,
                 onTabChanged: (t) {
+                  if (t == KaalTab.focus) {
+                    ref.read(sharedPreferencesProvider).setBool(kFocusVisitedKey, true);
+                  }
                   context.go(_routeForTab(t));
                 },
               ),
@@ -652,10 +656,12 @@ class _RouterShell extends ConsumerWidget {
               ? CalendarTopBar(
                   title: _title(context),
                   actions: _actions(context),
-                  leading: FocusTopBtn(),
+                  leading: FocusTopBtn(
+                    showDiscovery: shouldShowFocusDiscovery(ref.read(sharedPreferencesProvider)),
+                  ),
                   syncStatus: const _CalSyncDot(),
                 )
-              : null,
+          : null,
           body: shell,
         );
 

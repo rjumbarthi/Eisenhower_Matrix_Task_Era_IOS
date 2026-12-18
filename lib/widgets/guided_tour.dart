@@ -12,6 +12,21 @@ import '../theme/kaal_theme.dart';
 /// added or changed until the tour ends. Shown once automatically on the Tasks
 /// tab (see [maybeShowGuidedTour]) and replayable from Settings.
 const _kTourSeen = 'kaal.tourSeen';
+const kFocusVisitedKey = 'kaal.focusVisited';
+const kFirstRunAtKey = 'kaal.firstRunAt';
+
+/// Shows a short Focus discovery prompt on supported tabs during the first
+/// two days, until the user has opened Focus once.
+bool shouldShowFocusDiscovery(SharedPreferences prefs) {
+  if (prefs.getBool(kFocusVisitedKey) ?? false) return false;
+  final now = DateTime.now();
+  final firstRunAt = prefs.getInt(kFirstRunAtKey) ?? now.millisecondsSinceEpoch;
+  if (!prefs.containsKey(kFirstRunAtKey)) {
+    prefs.setInt(kFirstRunAtKey, firstRunAt);
+  }
+  return now.difference(DateTime.fromMillisecondsSinceEpoch(firstRunAt)) <=
+      const Duration(days: 2);
+}
 
 class _Step {
   final IconData icon;
@@ -37,8 +52,8 @@ const _steps = [
   _Step(Icons.flag_outlined, 'Goals',
       'Bigger goals with milestones. Link tasks to see your progress.',
       KaalRoutes.goals),
-  _Step(Icons.bolt_rounded, 'Do This Task Now',
-      'The Focus tab shows the one task to do next. Start a timer right from the card.',
+  _Step(Icons.bolt_rounded, 'Focus dashboard',
+      'See your next task, goals, and progress in one place. Start a focus timer right from the dashboard.',
       KaalRoutes.focus),
   _Step(Icons.insights_rounded, 'Analytics',
       'Where your time goes: completion by quadrant, focus time and trends.',
