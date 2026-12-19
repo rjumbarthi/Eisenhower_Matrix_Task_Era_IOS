@@ -10,6 +10,7 @@ import '../../data/providers/goals_provider.dart';
 import '../../util/input_limits.dart';
 import '../../widgets/block_editor/block_editor.dart';
 import '../../data/providers/tasks_provider.dart';
+import '../../data/providers/notes_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
@@ -20,6 +21,7 @@ import '../../services/ai_service.dart';
 import '../../data/providers/ai_access_provider.dart';
 import '../../routing/routes.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/creation_suggestions.dart';
 import '../../widgets/goal_link_pickers.dart';
 
 class NoteEditorScreen extends ConsumerStatefulWidget {
@@ -190,6 +192,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     final colors = KaalTheme.of(context).colors;
     final canSave = _isEdit || _titleCtrl.text.trim().isNotEmpty;
     final allTasks    = ref.watch(allTasksProvider).value ?? const <Task>[];
+    final savedNotes = ref.watch(notesProvider).valueOrNull ?? const [];
+    final noteSuggestions = savedNotes.isNotEmpty
+        ? savedNotes.map((note) => note.title).toList()
+        : allTasks.map((task) => task.title).toList();
     // Real goals from the DB + a trailing "None" chip (selection is display-only
     // for now — note→goal linking persistence is a separate feature).
     final goalChips = <String>[
@@ -286,6 +292,11 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                   ],
                 ),
               ),
+              if (!_isEdit && _titleCtrl.text.trim().isEmpty)
+                CreationSuggestions(
+                  titles: noteSuggestions,
+                  onSelected: (title) => setState(() => _titleCtrl.text = title),
+                ),
               if (_isEdit || _titleCtrl.text.trim().isNotEmpty) ...[
               // Linked goal
               _FormRow(

@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../data/database.dart' show GoalsCompanion, Habit;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/habits_provider.dart';
+import '../../data/providers/goals_provider.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/creation_suggestions.dart';
 import '../../widgets/goal_link_pickers.dart';
 import '../../l10n/app_l10n.dart';
 
@@ -233,6 +235,8 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
     final colors = KaalTheme.of(context).colors;
     final canSave = !_isNew || _nameCtrl.text.trim().isNotEmpty;
     final allHabits = ref.watch(habitsProvider).value ?? const <Habit>[];
+    final goalSuggestions = (ref.watch(goalsProvider).valueOrNull ?? const [])
+        .map((goal) => goal.title).toList();
     final selectedHabits = allHabits.where((h) => _habitIds.contains(h.id)).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -315,6 +319,13 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                     ],
                   ),
                 ),
+                if (_isNew && _nameCtrl.text.trim().isEmpty)
+                  CreationSuggestions(
+                    titles: goalSuggestions.isNotEmpty
+                        ? goalSuggestions
+                        : allHabits.map((habit) => habit.name).toList(),
+                    onSelected: (title) => setState(() => _nameCtrl.text = title),
+                  ),
                 SizedBox(height: 10),
 
                 if (!_isNew || _nameCtrl.text.trim().isNotEmpty) ...[

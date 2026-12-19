@@ -5,11 +5,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/database.dart' show TasksCompanion, SubtasksCompanion;
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/tasks_provider.dart';
+import '../../data/providers/habits_provider.dart';
+import '../../data/providers/goals_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/creation_suggestions.dart';
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
@@ -228,6 +232,13 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final canSave = _titleCtrl.text.trim().isNotEmpty;
+    final savedTasks = ref.watch(allTasksProvider).valueOrNull ?? const [];
+    final taskSuggestions = savedTasks.isNotEmpty
+        ? savedTasks.map((task) => task.title).toList()
+        : [
+            ...(ref.watch(goalsProvider).valueOrNull ?? const []).map((goal) => goal.title),
+            ...(ref.watch(habitsProvider).valueOrNull ?? const []).map((habit) => habit.name),
+          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -329,6 +340,15 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                   ),
                 ),
                 SizedBox(height: 10),
+
+                if (!canSave)
+                  CreationSuggestions(
+                    titles: taskSuggestions,
+                    onSelected: (title) {
+                      setState(() => _titleCtrl.text = title);
+                      _parseTitle(title);
+                    },
+                  ),
 
                 if (canSave) ...[
                 // QUADRANT

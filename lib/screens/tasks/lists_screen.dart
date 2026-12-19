@@ -46,6 +46,13 @@ Future<void> _showListSheet(
     ('🧳', 'Packing List'),
     ('✅', 'To-Do'),
   ];
+  final savedLists = existing == null
+      ? (ref.read(listsProvider).valueOrNull ?? const <CustomList>[])
+      : const <CustomList>[];
+  final suggestions = <(String, String)>[
+    ...savedLists.map((list) => (list.emoji, list.title)),
+    ...templates,
+  ].where((item) => item.$2.trim().isNotEmpty).toList();
 
   await showModalBottomSheet(
     context: context,
@@ -74,12 +81,12 @@ Future<void> _showListSheet(
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 SizedBox(height: 10),
 
-                // Suggestions appear after the checklist title is entered.
-                if (existing == null && titleCtrl.text.trim().isNotEmpty) ...[
+                // Saved checklist titles appear first, followed by starter choices.
+                if (existing == null) ...[
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: templates.map((t) => GestureDetector(
+                      children: suggestions.map((t) => GestureDetector(
                         onTap: () { setSS(() { emojiCtrl.text = t.$1; titleCtrl.text = t.$2; }); },
                         child: Container(
                           margin: const EdgeInsets.only(right: 6),

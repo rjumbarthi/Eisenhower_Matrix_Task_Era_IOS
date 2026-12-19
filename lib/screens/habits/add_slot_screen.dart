@@ -6,12 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/database.dart' show CalendarEventsCompanion;
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/calendar_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../services/review_prompt_service.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/creation_suggestions.dart';
 
 class AddSlotScreen extends ConsumerStatefulWidget {
   final String? eventId;
@@ -153,6 +155,8 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final canSave = _isEdit || _titleCtrl.text.trim().isNotEmpty;
+    final blockSuggestions = (ref.watch(calendarEventsProvider).valueOrNull ?? const [])
+        .map((event) => event.title).toList();
     final dateStr = '${_date.year}-${_date.month.toString().padLeft(2,'0')}-${_date.day.toString().padLeft(2,'0')}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,7 +200,13 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                   contentPadding: const EdgeInsets.fromLTRB(10, 9, 10, 9), isDense: true,
                 ),
               )),
+              if (!_isEdit && _titleCtrl.text.trim().isEmpty)
+                CreationSuggestions(
+                  titles: blockSuggestions,
+                  onSelected: (title) => setState(() => _titleCtrl.text = title),
+                ),
               // Period
+              if (_isEdit || _titleCtrl.text.trim().isNotEmpty)
               _FormRow(label: context.tr('Period'), colors: colors, child: Wrap(
                 spacing: 5, runSpacing: 5,
                 children: [for (int i = 0; i < _periods.length; i++)

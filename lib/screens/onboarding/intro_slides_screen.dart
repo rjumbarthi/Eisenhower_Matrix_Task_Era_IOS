@@ -206,9 +206,9 @@ class _SlideView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
-              color: s.color.withAlpha(0x12),
+              color: colors.surf2,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(width: 0.5, color: s.color.withAlpha(0x33)),
+              border: Border.all(width: 1, color: colors.bdr2),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

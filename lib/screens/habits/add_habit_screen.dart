@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/database.dart';
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/habits_provider.dart';
 import '../../domain/progression/habit_categories.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/creation_suggestions.dart';
 import '../../widgets/reminders_section.dart';
 import '../../services/activity_log_service.dart';
 
@@ -231,6 +233,8 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
+    final savedHabitNames = (ref.watch(habitsProvider).valueOrNull ?? const [])
+        .map((habit) => habit.name).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -274,6 +278,13 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                   ],
                 ),
               ),
+              if (!_isEdit && _nameCtrl.text.trim().isEmpty)
+                CreationSuggestions(
+                  titles: savedHabitNames.isNotEmpty
+                      ? savedHabitNames
+                      : _kSuggestions.map((suggestion) => suggestion.name).toList(),
+                  onSelected: (title) => setState(() => _nameCtrl.text = title),
+                ),
               if (!_isEdit && _nameCtrl.text.trim().isNotEmpty)
                 _FormRow(
                   label: 'Suggestions',
