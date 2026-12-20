@@ -25,33 +25,33 @@ class _Slide {
 }
 
 const _slides = [
-  _Slide(Icons.grid_view_rounded, Color(0xFF0A84FF), 'Tasks',
+  _Slide(Icons.grid_view_rounded, Color(0xFF7C83F7), 'Tasks',
       'Sort every task by what matters: Do, Schedule, Delegate, Eliminate.',
       ['Four quadrants on the Tasks tab', 'Due dates, labels and checklists', 'Swipe to finish or move a task']),
-  _Slide(Icons.bolt_rounded, Color(0xFFFF6B35), 'Do This Task Now',
+  _Slide(Icons.bolt_rounded, Color(0xFFF2A45E), 'Do This Task Now',
       'One card that always shows the single next thing to do.',
       ['Picked from your most urgent work', 'Start a focus timer in one tap', 'Also on your lock screen and widgets']),
-  _Slide(Icons.favorite_rounded, Color(0xFFFF2D55), 'Habits',
+  _Slide(Icons.favorite_rounded, Color(0xFFE87998), 'Habits',
       'Build routines that stick, one check-in a day.',
       ['Daily or weekly habits', 'Streaks that keep you going', 'Reminders at the time you choose']),
-  _Slide(Icons.card_giftcard_rounded, Color(0xFF34C759), 'Coins & rewards',
+  _Slide(Icons.card_giftcard_rounded, Color(0xFFD5AE62), 'Coins & rewards',
       'With Pro, finish a task or a habit to get 5 Coins, then redeem them for goods.',
       ['Up to 350 Coins a month from tasks and habits', 'Coins you do not earn go to the community bank',
        'Reach 350 to claim from the bank, first come, first served',
        'Coins never expire: save them up and redeem when you have enough']),
-  _Slide(Icons.calendar_month_rounded, Color(0xFF00BCD4), 'Calendar',
+  _Slide(Icons.calendar_month_rounded, Color(0xFF58BFC2), 'Calendar',
       'Your tasks and meetings in one timeline.',
       ['Block time for what matters', 'Connect Google or Outlook', 'Spot clashes before they happen']),
-  _Slide(Icons.sticky_note_2_rounded, Color(0xFFFFD60A), 'Notes',
+  _Slide(Icons.sticky_note_2_rounded, Color(0xFFD6AD5F), 'Notes',
       'Capture ideas the moment you have them.',
       ['Quick notes and checklists', 'Turn a note into a task', 'Import from Apple Notes']),
-  _Slide(Icons.flag_rounded, Color(0xFF7FBA00), 'Goals',
+  _Slide(Icons.flag_rounded, Color(0xFF88B78B), 'Goals',
       'Connect daily work to the bigger picture.',
       ['Set goals with milestones', 'Link tasks to a goal', 'See progress as you go']),
-  _Slide(Icons.insights_rounded, Color(0xFFBF5AF2), 'Analytics',
+  _Slide(Icons.insights_rounded, Color(0xFFA78AE8), 'Analytics',
       'See where your time and energy really go.',
       ['Completion by quadrant', 'Focus time and peak hours', 'Weekly trends']),
-  _Slide(Icons.history_rounded, Color(0xFF6264A7), 'History',
+  _Slide(Icons.history_rounded, Color(0xFF858BB8), 'History',
       'Everything you have done, in one place.',
       ['Completed tasks by day', 'Activity log of changes', 'Look back on your week']),
 ];
@@ -100,9 +100,9 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                 filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: colors.surf,
+                    color: Color.alphaBlend(_slides[_i].color.withAlpha(0x08), colors.surf),
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: colors.bdr, width: 0.5),
+                    border: Border.all(color: _slides[_i].color.withAlpha(0x55), width: 1),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -206,9 +206,9 @@ class _SlideView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
-              color: colors.surf2,
+              color: Color.alphaBlend(s.color.withAlpha(0x0D), colors.surf),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(width: 1, color: colors.bdr2),
+              border: Border.all(width: 1, color: s.color.withAlpha(0x66)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

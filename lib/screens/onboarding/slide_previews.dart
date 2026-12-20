@@ -25,9 +25,9 @@ Widget slidePreview(BuildContext context, int index, Color color) {
     width: double.infinity,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: t.colors.surf,
+      color: Color.alphaBlend(color.withAlpha(0x10), t.colors.surf),
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(width: 1.2, color: t.colors.bdr2),
+      border: Border.all(width: 1.2, color: color.withAlpha(0x70)),
     ),
     child: body,
   );

@@ -30,7 +30,7 @@ class KaalTopBar extends StatelessWidget {
     this.subtitleOnTap,
     this.actions = const [],
     this.bottomRow,
-    this.bottomPadding = 16,
+    this.bottomPadding = 1,
     this.isSubScreen = false,
     this.leading,
   });

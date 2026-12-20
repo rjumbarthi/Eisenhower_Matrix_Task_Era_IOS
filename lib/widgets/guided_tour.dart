@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,16 +124,36 @@ class _Tour extends StatefulWidget {
 
 class _TourState extends State<_Tour> {
   int _i = 0;
+  bool _swipeRight = true;
+  Timer? _swipeTimer;
+
+  bool get _isSwipeStep => _steps[_i].title == 'Swipe between Focus and Tasks';
 
   @override
   void initState() {
     super.initState();
     _i = widget.initialStep;
+    _startSwipeCue();
+  }
+
+  void _startSwipeCue() {
+    _swipeTimer?.cancel();
+    if (!_isSwipeStep) return;
+    _swipeTimer = Timer.periodic(const Duration(milliseconds: 520), (_) {
+      if (mounted) setState(() => _swipeRight = !_swipeRight);
+    });
   }
 
   void _go(int i) {
     setState(() => _i = i);
+    _startSwipeCue();
     widget.onStep(i);
+  }
+
+  @override
+  void dispose() {
+    _swipeTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -145,6 +167,14 @@ class _TourState extends State<_Tour> {
       child: Stack(children: [
         // Light enough to see the screen behind; absorbs every tap on it.
         const Positioned.fill(child: AbsorbPointer(child: ColoredBox(color: Color(0x66000000)))),
+        if (last)
+          Positioned(
+            left: 12,
+            top: MediaQuery.paddingOf(context).top + 42,
+            child: const IgnorePointer(
+              child: Icon(Icons.north_west_rounded, size: 34, color: KaalColors.acc2),
+            ),
+          ),
         Positioned(
           left: 0, right: 0, bottom: 64,
           child: SafeArea(
@@ -183,8 +213,24 @@ class _TourState extends State<_Tour> {
                     ),
                   ]),
                   const SizedBox(height: 6),
-                  Text(context.tr(step.body),
-                      style: TextStyle(fontFamily: font, fontSize: 13.5, height: 1.45, color: const Color(0xD9FFFFFF))),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(context.tr(step.body),
+                            style: TextStyle(fontFamily: font, fontSize: 13.5, height: 1.45, color: const Color(0xD9FFFFFF))),
+                      ),
+                      if (_isSwipeStep) ...[
+                        const SizedBox(width: 8),
+                        AnimatedSlide(
+                          offset: _swipeRight ? const Offset(0.18, 0) : const Offset(-0.18, 0),
+                          duration: const Duration(milliseconds: 450),
+                          curve: Curves.easeInOut,
+                          child: const Icon(Icons.swipe_rounded, size: 24, color: KaalColors.acc2),
+                        ),
+                      ],
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   Row(children: [
                     for (var d = 0; d < _steps.length; d++)
