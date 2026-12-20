@@ -148,7 +148,7 @@ class NotesScreen extends ConsumerWidget {
             await Future.delayed(const Duration(milliseconds: 400));
           },
           child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
           children: [
             AiInsightCard(
               input: noteRows.isEmpty
@@ -187,11 +187,6 @@ class NotesScreen extends ConsumerWidget {
                   Icon(Icons.chevron_right_rounded, size: 20, color: colors.ink3),
                 ]),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${AppL10n.of(context).notes}: ${noteRows.length}',
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
             ),
             const SizedBox(height: 8),
             if (pinned.isNotEmpty) ...[

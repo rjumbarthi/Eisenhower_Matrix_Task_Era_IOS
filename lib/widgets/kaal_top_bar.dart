@@ -9,10 +9,12 @@ import '../theme/kaal_theme.dart';
 class KaalTopBar extends StatelessWidget {
   final String title;
   final String? subtitle;
+  final VoidCallback? subtitleOnTap;
 
   // Right-side icons. Wrap each in TopIcoButton before passing.
   final List<Widget> actions;
   final Widget? bottomRow;
+  final double bottomPadding;
 
   // Sub-screens with a parent tab use a smaller title (15sp) and hide actions.
   final bool isSubScreen;
@@ -25,8 +27,10 @@ class KaalTopBar extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleOnTap,
     this.actions = const [],
     this.bottomRow,
+    this.bottomPadding = 16,
     this.isSubScreen = false,
     this.leading,
   });
@@ -48,7 +52,7 @@ class KaalTopBar extends StatelessWidget {
 
     return Container(
       color: Colors.transparent,
-      padding: EdgeInsets.fromLTRB(leftPad, topPad, 4, 16),
+      padding: EdgeInsets.fromLTRB(leftPad, topPad, 4, bottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -69,9 +73,13 @@ class KaalTopBar extends StatelessWidget {
             // Indent subtitle to align under the title when leading is present.
             Padding(
               padding: EdgeInsets.only(left: leading != null ? 42.0 : 0),
-              child: Text(
-                subtitle!,
-                style: type.topBarSubtitle.copyWith(color: colors.ink2),
+              child: GestureDetector(
+                onTap: subtitleOnTap,
+                behavior: subtitleOnTap == null ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
+                child: Text(
+                  subtitle!,
+                  style: type.topBarSubtitle.copyWith(color: colors.ink2),
+                ),
               ),
             ),
           ],

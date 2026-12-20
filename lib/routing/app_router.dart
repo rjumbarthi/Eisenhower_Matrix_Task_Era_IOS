@@ -10,6 +10,8 @@ import '../data/providers/auth_provider.dart';
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/integrations_provider.dart';
 import '../data/providers/habits_provider.dart';
+import '../data/providers/tasks_provider.dart';
+import '../data/providers/notes_provider.dart';
 import '../l10n/app_l10n.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
@@ -536,11 +538,16 @@ class _RouterShell extends ConsumerWidget {
   String? _subtitle({
     required int streakDays,
     required int habitCount,
+    required int taskCount,
+    required int overdueTaskCount,
+    required String notesSummary,
     required int eventCount,
     required int inviteCount,
   }) => switch (_tab) {
         KaalTab.focus    => '${_focusDateLabel()} · 🔥 ${streakDays}d streak',
+        KaalTab.tasks    => '$taskCount ${taskCount == 1 ? 'task' : 'tasks'} active${overdueTaskCount > 0 ? ' · $overdueTaskCount overdue' : ''}',
         KaalTab.habits   => '$habitCount active · 🔥 ${streakDays}d streak',
+        KaalTab.notes    => notesSummary,
         KaalTab.calendar => '$eventCount ${eventCount == 1 ? 'event' : 'events'}${inviteCount > 0 ? ' · $inviteCount ${inviteCount == 1 ? 'invite' : 'invites'}' : ''}',
         KaalTab.inbox  => 'Email · Parsed',
         _                => null,
@@ -625,6 +632,9 @@ class _RouterShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final habits       = ref.watch(habitsProvider).valueOrNull ?? const [];
     final streak       = maxStreakDays(habits);
+    final activeTasks  = (ref.watch(allTasksProvider).valueOrNull ?? const []).where((task) => !task.isDone).toList();
+    final overdueTasks = activeTasks.where((task) => task.isOverdue).length;
+    final noteCount = ref.watch(notesProvider).valueOrNull?.length ?? 0;
     final events       = ref.watch(calendarEventsProvider).valueOrNull ?? const [];
     final today        = DateTime.now();
     final todayEvents  = events.where((e) {
@@ -640,6 +650,9 @@ class _RouterShell extends ConsumerWidget {
           subtitle: _subtitle(
             streakDays:    streak,
             habitCount:    habits.length,
+            taskCount:     activeTasks.length,
+            overdueTaskCount: overdueTasks,
+            notesSummary: '${AppL10n.of(context).notes}: $noteCount',
             eventCount:    todayEvents.length,
             inviteCount:   inviteCount,
           ),

@@ -115,8 +115,8 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                 // AppShell reserves the bottom-nav footprint; only a small gap here.
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                 children: [
-                  _StreakBanner(),
                   _StatsGrid(colors: colors),
+                  _StreakBanner(),
                   ...() {
                     final rows = ref.watch(habitsProvider).value ?? [];
                     return [
@@ -236,7 +236,7 @@ class _WeekStrip extends ConsumerWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: Row(
         children: [
           for (int i = 0; i < 7; i++) ...[
@@ -480,7 +480,7 @@ class _StreakBanner extends ConsumerWidget {
     final habits = ref.watch(habitsProvider).valueOrNull ?? [];
     final hasReminder = ref.watch(remindersProvider).isNotEmpty;
     final streak = maxStreakDays(habits);
-    if (habits.isEmpty) return const SizedBox.shrink();
+    if (habits.isEmpty || hasReminder) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: GestureDetector(

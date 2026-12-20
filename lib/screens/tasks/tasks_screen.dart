@@ -177,13 +177,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               isListView: isListView,
               onToggle: (v) => ref.read(kaalSettingsProvider.notifier).setLayout(v ? 0 : 1),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
-              child: Text(
-                '$activeCount ${activeCount == 1 ? 'task' : 'tasks'} active${overdueCount > 0 ? ' · $overdueCount overdue' : ''}',
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
-              ),
-            ),
             Expanded(
               child: isListView
                   ? _listView(context, colors, q1, q2, q3, q4, done, qn, frac, showLists, lists, settings.sw('quadColors'))
@@ -443,7 +436,7 @@ class _FilterChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 5, 0, 4),
+      padding: const EdgeInsets.fromLTRB(12, 0, 0, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -501,10 +494,13 @@ class _FilterChips extends StatelessWidget {
             ],
           ),
           SizedBox(height: 4),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+          Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
                 _Chip(
                   icon: SvgPicture.string(_goalsIconSvg, width: 10, height: 10),
                   label: AppL10n.of(context).goals,
@@ -536,8 +532,11 @@ class _FilterChips extends StatelessWidget {
                   onTap: () => context.push('/tasks/logs'),
                 ),
                 SizedBox(width: 12),
-              ],
-            ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

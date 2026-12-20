@@ -13,7 +13,7 @@ const _monthNames = [
 ];
 
 /// Calendar's shared title bar with its date and view controls below the title.
-class CalendarTopBar extends StatelessWidget {
+class CalendarTopBar extends ConsumerWidget {
   final String title;
   final List<Widget> actions;
   final Widget? leading;
@@ -28,12 +28,20 @@ class CalendarTopBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => KaalTopBar(
-        title: title,
-        actions: actions,
-        leading: leading,
-        bottomRow: _CalendarControls(syncStatus: syncStatus),
-      );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(calendarViewProvider);
+    final count = ref.watch(calendarViewEventsProvider).length;
+    return KaalTopBar(
+      title: title,
+      subtitle: '$count ${count == 1 ? 'event' : 'events'}',
+      subtitleOnTap: () => ref.read(calendarViewProvider.notifier).state =
+          view.copyWith(expanded: !view.expanded),
+      actions: actions,
+      leading: leading,
+      bottomPadding: 4,
+      bottomRow: _CalendarControls(syncStatus: syncStatus),
+    );
+  }
 }
 
 class _CalendarControls extends ConsumerWidget {
@@ -45,7 +53,6 @@ class _CalendarControls extends ConsumerWidget {
     final t = KaalTheme.of(context);
     final colors = t.colors;
     final view = ref.watch(calendarViewProvider);
-    final count = ref.watch(calendarViewEventsProvider).length;
     void set(CalendarView v) => ref.read(calendarViewProvider.notifier).state = v;
 
     TextStyle style(double size, FontWeight weight, Color color) => TextStyle(
@@ -97,64 +104,37 @@ class _CalendarControls extends ConsumerWidget {
 
     return Row(
       children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                arrow(Icons.chevron_left_rounded,
-                    view.month ? 'Previous month' : 'Previous week', -1),
-                toToday(SizedBox(
-                  width: 68,
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(_monthNames[view.day.month],
-                          style: style(14, FontWeight.w700, colors.ink)),
-                    ),
-                  ),
-                )),
-                arrow(Icons.chevron_right_rounded,
-                    view.month ? 'Next month' : 'Next week', 1),
-              ]),
-            ),
-          ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            arrow(Icons.chevron_left_rounded,
+                view.month ? 'Previous month' : 'Previous week', -1),
+            toToday(SizedBox(
+              width: 68,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(_monthNames[view.day.month],
+                      style: style(14, FontWeight.w700, colors.ink)),
+                ),
+              ),
+            )),
+            arrow(Icons.chevron_right_rounded,
+                view.month ? 'Next month' : 'Next week', 1),
+            const SizedBox(width: 4),
+            toToday(Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              child: Text('${view.day.year}',
+                  style: style(12, FontWeight.w600, colors.ink2)),
+            )),
+          ]),
         ),
-        toToday(Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-          child: Text('${view.day.year}',
-              style: style(12, FontWeight.w600, colors.ink2)),
-        )),
         const SizedBox(width: 4),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerRight,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Semantics(
-              button: true,
-              expanded: view.expanded,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => set(view.copyWith(expanded: !view.expanded)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('$count ${count == 1 ? 'event' : 'events'}',
-                        style: style(11, FontWeight.w600, colors.ink2)),
-                    Icon(
-                      view.expanded
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                      color: colors.ink2,
-                    ),
-                  ]),
-                ),
-              ),
-            ),
-            const SizedBox(width: 4),
             if (syncStatus != null) syncStatus!,
             const SizedBox(width: 4),
             Container(

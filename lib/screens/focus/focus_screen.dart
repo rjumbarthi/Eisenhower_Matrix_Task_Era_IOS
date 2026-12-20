@@ -106,7 +106,7 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
       showBrain: s.sw('focusBrain'),
     );
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -122,7 +122,6 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
           SizedBox(height: 5),
           const CoinBalanceCard(),
           SizedBox(height: 5),
-          const SizedBox(height: 5),
           const _ProgressCard(),
         ],
       ),
