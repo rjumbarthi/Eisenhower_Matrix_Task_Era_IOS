@@ -2118,6 +2118,7 @@ class _Sw extends StatelessWidget {
         decoration: BoxDecoration(
           color: sw.track,
           borderRadius: BorderRadius.circular(999),
+          border: Border.all(width: 1, color: sw.border),
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 200),

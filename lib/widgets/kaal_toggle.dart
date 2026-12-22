@@ -3,12 +3,18 @@ import '../theme/kaal_colors.dart';
 import '../theme/kaal_shape.dart';
 import '../theme/kaal_theme.dart';
 
-/// Track and thumb colors for a switch, from the active theme so dark, glass and system
-/// (resolved) look like light: a tinted track, with a thumb that stands out from it.
-({Color track, Color thumb}) kaalSwitchColors(KaalColors c, bool on) {
+/// Track, border and thumb colors for a switch, from the active theme so it reads on
+/// light, dark, glass and system (resolved). Every state has a border so a translucent track
+/// never disappears into a busy wallpaper; on = accent fill + white thumb, off = neutral
+/// ink-tinted fill + a thumb that contrasts with it.
+({Color track, Color border, Color thumb}) kaalSwitchColors(KaalColors c, bool on) {
   final darkTheme = c.ink.computeLuminance() > 0.5; // light ink = dark/glass theme
-  if (on) return (track: c.accent, thumb: Colors.white);
-  return (track: c.bdr2, thumb: darkTheme ? Colors.white : c.appBg);
+  if (on) return (track: c.accent, border: Color.alphaBlend(c.ink.withAlpha(0x55), c.accent), thumb: Colors.white);
+  return (
+    track: c.ink.withAlpha(darkTheme ? 0x40 : 0x2E),
+    border: c.ink.withAlpha(darkTheme ? 0x8C : 0x66),
+    thumb: darkTheme ? Colors.white : c.appBg,
+  );
 }
 
 class KaalToggle extends StatelessWidget {
@@ -30,6 +36,7 @@ class KaalToggle extends StatelessWidget {
         decoration: BoxDecoration(
           color: sw.track,
           borderRadius: KaalShape.switchTrack,
+          border: Border.all(width: 1, color: sw.border),
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 200),

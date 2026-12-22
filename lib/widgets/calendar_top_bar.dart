@@ -31,16 +31,29 @@ class CalendarTopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(calendarViewProvider);
     final count = ref.watch(calendarViewEventsProvider).length;
-    return KaalTopBar(
-      title: title,
-      subtitle: '$count ${count == 1 ? 'event' : 'events'}',
-      subtitleOnTap: () => ref.read(calendarViewProvider.notifier).state =
-          view.copyWith(expanded: !view.expanded),
-      actions: actions,
-      leading: leading,
-      bottomPadding: 0.5,
-      bottomRow: _CalendarControls(syncStatus: syncStatus),
-    );
+    final t = KaalTheme.of(context);
+    return LayoutBuilder(builder: (context, box) {
+      // Where the "Su" weekday label starts in the grid below: 12px grid padding, 7 equal
+      // cells, label centered in its cell (mirrors calendar_screen.dart _WeekdayRow).
+      final su = TextPainter(
+        text: TextSpan(text: 'Su', style: TextStyle(fontFamily: t.fontFamily, fontSize: 9, height: 1)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final cell = (box.maxWidth - 24) / 7;
+      final suX = 12 + (cell - su.width) / 2;
+      return KaalTopBar(
+        title: title,
+        subtitle: '$count ${count == 1 ? 'event' : 'events'}',
+        subtitleOnTap: () => ref.read(calendarViewProvider.notifier).state =
+            view.copyWith(expanded: !view.expanded),
+        actions: actions,
+        leading: leading,
+        bottomPadding: 0.5,
+        rightPadding: 12, // a little air after the Month/Week toggle
+        contentInset: suX,
+        bottomRow: _CalendarControls(syncStatus: syncStatus),
+      );
+    });
   }
 }
 
@@ -104,37 +117,25 @@ class _CalendarControls extends ConsumerWidget {
 
     return Row(
       children: [
-        // Expanded keeps the Month/Week toggle pinned to the right edge; the -4 offset lines the
-        // chevron's glyph (inset in its 28px tap box) up with the subtitle's left edge.
+        // Expanded keeps the Month/Week toggle pinned to the right edge. The month name
+        // leads so its first letter lines up with the subtitle and the "Su" label.
         Expanded(
-          child: Transform.translate(
-            offset: const Offset(-4, 0),
-            child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            arrow(Icons.chevron_left_rounded,
-                view.month ? 'Previous month' : 'Previous week', -1),
-            toToday(SizedBox(
-              width: 68,
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(_monthNames[view.day.month],
-                      style: style(14, FontWeight.w700, colors.ink)),
-                ),
-              ),
-            )),
-            arrow(Icons.chevron_right_rounded,
-                view.month ? 'Next month' : 'Next week', 1),
-            const SizedBox(width: 4),
-            toToday(Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-              child: Text('${view.day.year}',
-                  style: style(12, FontWeight.w600, colors.ink2)),
-            )),
-          ]),
-        ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              toToday(Text(_monthNames[view.day.month],
+                  style: style(14, FontWeight.w700, colors.ink))),
+              arrow(Icons.chevron_left_rounded,
+                  view.month ? 'Previous month' : 'Previous week', -1),
+              arrow(Icons.chevron_right_rounded,
+                  view.month ? 'Next month' : 'Next week', 1),
+              toToday(Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                child: Text('${view.day.year}',
+                    style: style(12, FontWeight.w600, colors.ink2)),
+              )),
+            ]),
           ),
         ),
         const SizedBox(width: 4),

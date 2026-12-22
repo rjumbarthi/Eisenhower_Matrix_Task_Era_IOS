@@ -42,7 +42,7 @@ class KaalSubHeader extends StatelessWidget {
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 12,
                   color: colors.ink3,
-                  height: 1.3,
+                  height: 1.1,
                 ),
               ),
             ],

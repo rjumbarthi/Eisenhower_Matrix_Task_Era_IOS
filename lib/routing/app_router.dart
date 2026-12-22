@@ -657,6 +657,7 @@ class _RouterShell extends ConsumerWidget {
             inviteCount:   inviteCount,
           ),
           actions: _actions(context),
+          bottomPadding: tab == KaalTab.habits ? 1.5 : 0.5, // Habits: +1px after the subtitle
           // The leaf match: a pushed sub-screen does not change the URI.
           topBar: GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation == KaalRoutes.cal
               ? CalendarTopBar(

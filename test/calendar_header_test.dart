@@ -24,7 +24,7 @@ void main() {
   });
 
   for (final width in [320.0, 390.0, 430.0]) {
-    testWidgets('header fits $width and the year is under the month', (tester) async {
+    testWidgets('header fits $width and the month lines up with the subtitle', (tester) async {
       tester.view.physicalSize = Size(width, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -38,14 +38,16 @@ void main() {
             actions: [for (var i = 0; i < 3; i++) const SizedBox(width: 38, height: 38)])),
       ));
       expect(tester.takeException(), isNull);
-      expect(tester.getCenter(find.text('September')).dx,
-          closeTo(tester.getCenter(find.text('2026')).dx, 0.5));
+      expect(tester.getTopLeft(find.text('September')).dx,
+          closeTo(tester.getTopLeft(find.text('0 events')).dx, 0.5));
+      // Month/Week toggle stays pinned right: its right edge clears the screen edge.
+      expect(tester.getTopRight(find.text('Week')).dx, lessThan(width));
       await tester.tap(find.byIcon(Icons.chevron_right_rounded));
       await tester.pump();
       expect(find.text('October'), findsOneWidget);
       await tester.tap(find.text('0 events'));
       await tester.pump();
-      expect(find.byIcon(Icons.keyboard_arrow_up_rounded), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 

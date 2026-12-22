@@ -26,6 +26,7 @@ class AppShell extends ConsumerWidget {
   final Widget body;
   final Widget? topBar; // replaces the standard top bar
   final Widget? leading; // overrides the auto-injected Focus button
+  final double bottomPadding; // gap between the subtitle and the screen content
 
   const AppShell({
     super.key,
@@ -34,6 +35,7 @@ class AppShell extends ConsumerWidget {
     this.subtitle,
     this.topBar,
     this.leading,
+    this.bottomPadding = 0.5,
     this.actions = const [],
   });
 
@@ -76,7 +78,7 @@ class AppShell extends ConsumerWidget {
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        topBar ?? KaalTopBar(title: title, subtitle: subtitle, actions: actions, leading: _focusLeading(context)),
+        topBar ?? KaalTopBar(title: title, subtitle: subtitle, actions: actions, leading: _focusLeading(context), bottomPadding: bottomPadding),
         Expanded(
           child: ColoredBox(
             color: colors.bg,
