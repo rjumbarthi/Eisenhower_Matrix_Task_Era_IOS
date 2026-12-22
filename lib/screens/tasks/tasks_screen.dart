@@ -503,7 +503,7 @@ class _FilterChips extends StatelessWidget {
                     children: [
                 _Chip(
                   icon: SvgPicture.string(_goalsIconSvg, width: 10, height: 10),
-                  label: AppL10n.of(context).goals,
+                  label: ' ${AppL10n.of(context).goals}',
                   textColor: colors.successFg,
                   bg: const Color(0x1A7FBA00),
                   border: const Color(0x337FBA00),
