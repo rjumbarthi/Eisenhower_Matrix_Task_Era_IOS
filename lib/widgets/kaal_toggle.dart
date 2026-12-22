@@ -3,18 +3,16 @@ import '../theme/kaal_colors.dart';
 import '../theme/kaal_shape.dart';
 import '../theme/kaal_theme.dart';
 
-/// Track, border and thumb colors for a switch, from the active theme so it reads on
-/// light, dark, glass and system (resolved). Every state has a border so a translucent track
-/// never disappears into a busy wallpaper; on = accent fill + white thumb, off = neutral
-/// ink-tinted fill + a thumb that contrasts with it.
+/// Track, border and thumb colors for a switch, resolved from the active theme.
+/// Light: off = dark-tinted track + light thumb. Dark/glass/system (resolved) mirror it:
+/// off = light-tinted track + dark thumb. On is the accent fill with a white thumb in both.
+/// Every state has a border so a translucent track never vanishes into a busy wallpaper.
 ({Color track, Color border, Color thumb}) kaalSwitchColors(KaalColors c, bool on) {
   final darkTheme = c.ink.computeLuminance() > 0.5; // light ink = dark/glass theme
   if (on) return (track: c.accent, border: Color.alphaBlend(c.ink.withAlpha(0x55), c.accent), thumb: Colors.white);
-  return (
-    track: c.ink.withAlpha(darkTheme ? 0x40 : 0x2E),
-    border: c.ink.withAlpha(darkTheme ? 0x8C : 0x66),
-    thumb: darkTheme ? Colors.white : c.appBg,
-  );
+  return darkTheme
+      ? (track: c.ink.withAlpha(0x73), border: c.ink.withAlpha(0xB3), thumb: const Color(0xFF16161D))
+      : (track: c.ink.withAlpha(0x2E), border: c.ink.withAlpha(0x66), thumb: c.appBg);
 }
 
 class KaalToggle extends StatelessWidget {
