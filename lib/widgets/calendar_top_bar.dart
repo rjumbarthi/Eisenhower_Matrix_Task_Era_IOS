@@ -57,6 +57,9 @@ class CalendarTopBar extends ConsumerWidget {
   }
 }
 
+// Tap-box width of each chevron; the left one is shifted out so the month name aligns.
+const double _arrowW = 24;
+
 class _CalendarControls extends ConsumerWidget {
   final Widget? syncStatus;
   const _CalendarControls({this.syncStatus});
@@ -83,7 +86,7 @@ class _CalendarControls extends ConsumerWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => set(view.step(step)),
             child: SizedBox(
-              width: 28,
+              width: _arrowW,
               height: 32,
               child: Icon(icon, size: 20, color: colors.ink2),
             ),
@@ -117,25 +120,29 @@ class _CalendarControls extends ConsumerWidget {
 
     return Row(
       children: [
-        // Expanded keeps the Month/Week toggle pinned to the right edge. The month name
-        // leads so its first letter lines up with the subtitle and the "Su" label.
+        // Expanded keeps the Month/Week toggle pinned to the right edge. Layout is
+        // ‹ Month › Year; the group is shifted left by one arrow so the month name's first
+        // letter (not the arrow) lines up with the subtitle and the "Su" label.
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              toToday(Text(_monthNames[view.day.month],
-                  style: style(14, FontWeight.w700, colors.ink))),
-              arrow(Icons.chevron_left_rounded,
-                  view.month ? 'Previous month' : 'Previous week', -1),
-              arrow(Icons.chevron_right_rounded,
-                  view.month ? 'Next month' : 'Next week', 1),
-              toToday(Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-                child: Text('${view.day.year}',
-                    style: style(12, FontWeight.w600, colors.ink2)),
-              )),
-            ]),
+          child: Transform.translate(
+            offset: const Offset(-_arrowW, 0),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                arrow(Icons.chevron_left_rounded,
+                    view.month ? 'Previous month' : 'Previous week', -1),
+                toToday(Text(_monthNames[view.day.month],
+                    style: style(14, FontWeight.w700, colors.ink))),
+                arrow(Icons.chevron_right_rounded,
+                    view.month ? 'Next month' : 'Next week', 1),
+                toToday(Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                  child: Text('${view.day.year}',
+                      style: style(12, FontWeight.w600, colors.ink2)),
+                )),
+              ]),
+            ),
           ),
         ),
         const SizedBox(width: 4),
