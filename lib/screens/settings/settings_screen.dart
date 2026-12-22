@@ -25,6 +25,7 @@ import '../../routing/routes.dart';
 import '../../settings/app_launch_prefs.dart';
 import '../../settings/kaal_settings.dart';
 import '../../settings/prefs_provider.dart';
+import '../../widgets/kaal_toggle.dart';
 import '../../widgets/appearance_controls.dart';
 import '../../widgets/apple_notes_sheet.dart';
 import '../../widgets/google_access_sheet.dart';
@@ -2108,14 +2109,14 @@ class _Sw extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = KaalTheme.of(context).colors;
+    final sw = kaalSwitchColors(KaalTheme.of(context).colors, value);
     return GestureDetector(
       onTap: () => onChanged?.call(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: 32, height: 17,
         decoration: BoxDecoration(
-          color: value ? colors.accent : colors.bdr2,
+          color: sw.track,
           borderRadius: BorderRadius.circular(999),
         ),
         child: AnimatedAlign(
@@ -2125,7 +2126,7 @@ class _Sw extends StatelessWidget {
             width: 13, height: 13,
             margin: const EdgeInsets.all(2),
             decoration: BoxDecoration(
-              color: value ? Colors.white : colors.appBg,
+              color: sw.thumb,
               shape: BoxShape.circle,
             ),
           ),

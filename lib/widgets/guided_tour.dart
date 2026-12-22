@@ -122,7 +122,10 @@ class _Tour extends StatefulWidget {
   State<_Tour> createState() => _TourState();
 }
 
-class _TourState extends State<_Tour> {
+class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
+  // Drives the flashing arrow on the last step (points at the Focus icon).
+  late final AnimationController _pulse =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 650))..repeat(reverse: true);
   int _i = 0;
   bool _swipeRight = true;
   Timer? _swipeTimer;
@@ -153,6 +156,7 @@ class _TourState extends State<_Tour> {
   @override
   void dispose() {
     _swipeTimer?.cancel();
+    _pulse.dispose();
     super.dispose();
   }
 
@@ -171,8 +175,16 @@ class _TourState extends State<_Tour> {
           Positioned(
             left: 12,
             top: MediaQuery.paddingOf(context).top + 42,
-            child: const IgnorePointer(
-              child: Icon(Icons.north_west_rounded, size: 34, color: KaalColors.acc2),
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _pulse,
+                // Blinks and nudges toward the icon (up-left).
+                builder: (_, child) => Opacity(
+                  opacity: 0.25 + 0.75 * _pulse.value,
+                  child: Transform.translate(offset: Offset(-6 * _pulse.value, -6 * _pulse.value), child: child),
+                ),
+                child: const Icon(Icons.north_west_rounded, size: 34, color: KaalColors.acc2),
+              ),
             ),
           ),
         Positioned(
