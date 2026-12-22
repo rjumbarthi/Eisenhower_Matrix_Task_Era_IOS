@@ -217,6 +217,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
       'accent': (theme?.colors.accent ?? KaalColors.acc).toARGB32(),
       'glass': s.sw('widgetGlass'),
       'opacity': s.widgetOpacity,
+      'left': s.sw('leftHanded'),
     };
   }
 
@@ -277,7 +278,7 @@ class _DtnControllerState extends ConsumerState<DtnController>
           (_, _) => _syncBoard());
     }
     ref.listen(
-        kaalSettingsProvider.select((s) => (s.theme, s.font, s.accent, s.sw('widgetGlass'), s.widgetOpacity)),
+        kaalSettingsProvider.select((s) => (s.theme, s.font, s.accent, s.sw('widgetGlass'), s.widgetOpacity, s.sw('leftHanded'))),
         // After the rebuild, so the new theme is the one read.
         (_, _) => WidgetsBinding.instance.addPostFrameCallback((_) async {
               if (!mounted) return;

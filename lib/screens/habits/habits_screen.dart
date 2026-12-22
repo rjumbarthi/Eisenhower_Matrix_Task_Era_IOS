@@ -1,6 +1,7 @@
 import 'dart:math' show min, max;
 
 import 'package:flutter/material.dart';
+import '../../settings/kaal_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -545,7 +546,7 @@ class _StreakBanner extends ConsumerWidget {
 
 // ── Habit card ────────────────────────────────────────────────────────────────
 
-class _HabitCard extends StatelessWidget {
+class _HabitCard extends ConsumerWidget {
   final _Habit habit;
   final int index;
   final bool isExpanded;
@@ -579,8 +580,43 @@ class _HabitCard extends StatelessWidget {
       '<path d="M5 12l4 4 8-8"/></svg>';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ac = habit.accentColor;
+    final left = ref.watch(kaalSettingsProvider.select((s) => s.sw('leftHanded')));
+    final Widget check =
+        // Dead-zone buffer: taps in the padding around the checkmark are
+        // absorbed (never open habit details); only the icon toggles.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {},
+          child: Padding(
+            padding: left ? const EdgeInsets.fromLTRB(20, 4, 8, 4) : const EdgeInsets.fromLTRB(8, 4, 20, 4),
+            child: GestureDetector(
+              onTap: onCheck,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: habit.checkedToday ? ac : ac.withAlpha(0x1A),
+                  shape: BoxShape.circle,
+                  border: Border.all(width: 0.5, color: ac.withAlpha(0x99)),
+                ),
+                child: Center(
+                  child: SvgPicture.string(
+                    _checkSvg,
+                    width: 18,
+                    height: 18,
+                    colorFilter: ColorFilter.mode(
+                      habit.checkedToday ? Colors.white : ac.withAlpha(0x80),
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
     return GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
@@ -603,6 +639,7 @@ class _HabitCard extends StatelessWidget {
             // Icon + meta row
             Row(
               children: [
+                if (left) ...[check, const SizedBox(width: 4)],
                 Container(
                   width: 28,
                   height: 28,
@@ -638,40 +675,7 @@ class _HabitCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
-                // Dead-zone buffer: taps in the padding around the checkmark are
-                // absorbed (never open habit details); only the icon toggles.
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {},
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 4, 20, 4),
-                    child: GestureDetector(
-                      onTap: onCheck,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: habit.checkedToday ? ac : ac.withAlpha(0x1A),
-                          shape: BoxShape.circle,
-                          border: Border.all(width: 0.5, color: ac.withAlpha(0x99)),
-                        ),
-                        child: Center(
-                          child: SvgPicture.string(
-                            _checkSvg,
-                            width: 18,
-                            height: 18,
-                            colorFilter: ColorFilter.mode(
-                              habit.checkedToday ? Colors.white : ac.withAlpha(0x80),
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                if (!left) ...[const SizedBox(width: 4), check],
               ],
             ),
             const SizedBox(height: 8),

@@ -5,7 +5,7 @@ import '../theme/kaal_theme.dart';
 // Primary top bar. NO BackdropFilter — wallpaper shows through directly.
 // Padding: left=16, top=max(12,safeArea), right=4, bottom=4.
 // Row1: title (Fraunces 600 23sp) + right-side action icons.
-// Row2 (optional): subtitle (Inter 400 11sp). Gap between rows = 2px.
+// Row2 (optional): subtitle (Inter 400 11sp). Gap between rows = 1px, to content 0.5px.
 class KaalTopBar extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -30,7 +30,7 @@ class KaalTopBar extends StatelessWidget {
     this.subtitleOnTap,
     this.actions = const [],
     this.bottomRow,
-    this.bottomPadding = 1,
+    this.bottomPadding = 0.5,
     this.isSubScreen = false,
     this.leading,
   });
@@ -69,7 +69,7 @@ class KaalTopBar extends StatelessWidget {
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 1),
             // Indent subtitle to align under the title when leading is present.
             Padding(
               padding: EdgeInsets.only(left: leading != null ? 42.0 : 0),
@@ -84,7 +84,7 @@ class KaalTopBar extends StatelessWidget {
             ),
           ],
           if (bottomRow != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 0.5),
             bottomRow!,
           ],
         ],

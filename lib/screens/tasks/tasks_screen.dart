@@ -962,6 +962,9 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
             ),
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(
+              // Left-handed: checkbox first (Row order only; text keeps its direction).
+              textDirection: ref.watch(kaalSettingsProvider.select((s) => s.sw('leftHanded')))
+                  ? TextDirection.rtl : TextDirection.ltr,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
@@ -1710,14 +1713,14 @@ class _ListCardInTasks extends ConsumerWidget {
   }
 }
 
-class _ListItemChip extends StatelessWidget {
+class _ListItemChip extends ConsumerWidget {
   final CustomListItem item;
   final KaalColors colors;
   final WidgetRef ref;
   const _ListItemChip({required this.item, required this.colors, required this.ref});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final done = item.isDone;
     return GestureDetector(
       onTap: () => ref.read(appDatabaseProvider).listsDao.toggleItem(item.id, !done),
@@ -1731,6 +1734,8 @@ class _ListItemChip extends StatelessWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          textDirection: ref.watch(kaalSettingsProvider.select((s) => s.sw('leftHanded')))
+              ? TextDirection.ltr : TextDirection.rtl,
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 180),

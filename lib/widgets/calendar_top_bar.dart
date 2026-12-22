@@ -38,7 +38,7 @@ class CalendarTopBar extends ConsumerWidget {
           view.copyWith(expanded: !view.expanded),
       actions: actions,
       leading: leading,
-      bottomPadding: 4,
+      bottomPadding: 0.5,
       bottomRow: _CalendarControls(syncStatus: syncStatus),
     );
   }
@@ -104,7 +104,12 @@ class _CalendarControls extends ConsumerWidget {
 
     return Row(
       children: [
-        FittedBox(
+        // Expanded keeps the Month/Week toggle pinned to the right edge; the -4 offset lines the
+        // chevron's glyph (inset in its 28px tap box) up with the subtitle's left edge.
+        Expanded(
+          child: Transform.translate(
+            offset: const Offset(-4, 0),
+            child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -129,6 +134,8 @@ class _CalendarControls extends ConsumerWidget {
                   style: style(12, FontWeight.w600, colors.ink2)),
             )),
           ]),
+        ),
+          ),
         ),
         const SizedBox(width: 4),
         FittedBox(

@@ -1007,6 +1007,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _SwRow(settingKey: 'navLabels', label: context.tr('Show tab titles'), colors: colors),
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _SwRow(settingKey: 'navIcons', label: context.tr('Show tab icons'), colors: colors),
+          Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+          VtRow(
+            label: 'Handedness (checkbox side)',
+            options: const ['Right', 'Left'],
+            selected: s.sw('leftHanded') ? 1 : 0,
+            colors: colors,
+            onTap: (i) => n.toggle('leftHanded', i == 1),
+          ),
           if (!s.sw('navLabels') && !s.sw('navIcons'))
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),

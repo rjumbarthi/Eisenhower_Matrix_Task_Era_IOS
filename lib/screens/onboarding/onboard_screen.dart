@@ -143,6 +143,16 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
         ],
         SizedBox(height: 22),
 
+        // ── Handedness ────────────────────────────────────────────────────
+        _SectionHeader('Which hand do you use?', colors, sub: 'Checkboxes sit on that side. Change it anytime in Settings.'),
+        SizedBox(height: 10),
+        _ObOpt(emoji: '🫱', title: 'Right-handed', subtitle: null,
+            selected: !s.sw('leftHanded'), onTap: () => n.toggle('leftHanded', false), colors: colors),
+        SizedBox(height: 6),
+        _ObOpt(emoji: '🫲', title: 'Left-handed', subtitle: null,
+            selected: s.sw('leftHanded'), onTap: () => n.toggle('leftHanded', true), colors: colors),
+        SizedBox(height: 22),
+
         // ── Appearance ────────────────────────────────────────────────────
         _SectionHeader(l.themeAndAppearance, colors),
         SizedBox(height: 10),

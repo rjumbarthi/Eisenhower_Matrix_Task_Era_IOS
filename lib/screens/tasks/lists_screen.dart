@@ -8,6 +8,7 @@ import '../../data/database.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/lists_provider.dart';
 import '../../services/activity_log_service.dart';
+import '../../settings/kaal_settings.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
@@ -808,7 +809,7 @@ int _sortListItems(CustomListItem a, CustomListItem b) {
   return a.content.toLowerCase().compareTo(b.content.toLowerCase());
 }
 
-class _ItemChip extends StatelessWidget {
+class _ItemChip extends ConsumerWidget {
   final CustomListItem item;
   final KaalColors colors;
   final VoidCallback onToggle;
@@ -822,7 +823,7 @@ class _ItemChip extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final done = item.isDone;
     return GestureDetector(
       onTap: onToggle,
@@ -837,25 +838,32 @@ class _ItemChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 14, height: 14,
-              decoration: BoxDecoration(
-                color: done ? const Color(0xFF30D158) : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(width: 1, color: done ? const Color(0xFF30D158) : colors.bdr2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              textDirection: ref.watch(kaalSettingsProvider.select((s) => s.sw('leftHanded')))
+                  ? TextDirection.ltr : TextDirection.rtl,
+              children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 14, height: 14,
+                decoration: BoxDecoration(
+                  color: done ? const Color(0xFF30D158) : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: Border.all(width: 1, color: done ? const Color(0xFF30D158) : colors.bdr2),
+                ),
+                child: done ? Icon(Icons.check, size: 9, color: Colors.white) : null,
               ),
-              child: done ? Icon(Icons.check, size: 9, color: Colors.white) : null,
-            ),
-            SizedBox(width: 6),
-            Text(
-              item.content,
-              style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, height: 1,
-                color: done ? colors.ink3 : colors.ink,
-                decoration: done ? TextDecoration.lineThrough : null,
-                decorationColor: colors.ink3,
+              SizedBox(width: 6),
+              Text(
+                item.content,
+                style: TextStyle(
+                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, height: 1,
+                  color: done ? colors.ink3 : colors.ink,
+                  decoration: done ? TextDecoration.lineThrough : null,
+                  decorationColor: colors.ink3,
+                ),
               ),
+              ],
             ),
             GestureDetector(
               onTap: onDelete,

@@ -132,6 +132,7 @@ class KaalSettingsState {
     'wgt_doThisNow', 'wgt_doThisNowLock', 'wgt_nextEvent', 'wgt_todaySchedule',
     'wgt_habitCheck', 'wgt_habitsToday', 'wgt_lastNote', 'wgt_recentNotes',
     'wgt_inboxSmall', 'wgt_inboxMed', 'wgt_checklist', 'wgt_lockInline',
+    'leftHanded', // checkboxes on the right (default) or left
   };
   bool sw(String key) => toggles.containsKey(key) ? toggles[key]! : !_falseDefaults.contains(key);
 

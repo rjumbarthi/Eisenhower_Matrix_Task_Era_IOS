@@ -108,11 +108,18 @@ private struct Chrome: ViewModifier {
         return LinearGradient(colors: c, startPoint: .top, endPoint: .bottom)
     }
     func body(content: Content) -> some View {
-        let inner = content
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .environment(\.look, look)
-            .environment(\.colorScheme, scheme)
-            .padding(12)
+        // Overlay, not a bare frame: a frame grows to fit content taller than the widget and
+        // WidgetKit then centers it, cutting off the title at the top. The overlay is pinned
+        // to the top-left and any overflow is clipped at the bottom instead.
+        let inner = Color.clear
+            .overlay(alignment: .topLeading) {
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .environment(\.look, look)
+                    .environment(\.colorScheme, scheme)
+                    .padding(12)
+            }
+            .clipped()
         if #available(iOS 17.0, *) {
             inner.containerBackground(for: .widget) { backdrop }
         } else {
@@ -232,12 +239,15 @@ struct HabitTick: View {
 }
 
 struct TaskRow: View {
+    @Environment(\.look) private var look
     let task: BoardTask
     var font: CGFloat = 12
     var live = false
     var body: some View {
+        let left = look.left ?? false
+        let tick = TaskTick(id: task.id, title: task.title, color: task.color, done: task.done, size: font + 3, live: live)
         HStack(spacing: 6) {
-            TaskTick(id: task.id, title: task.title, color: task.color, done: task.done, size: font + 3, live: live)
+            if left { tick }
             Text(task.title).tx(font).lineLimit(1).strikethrough(task.done)
                 .foregroundColor(task.done ? .secondary : .primary)
             Spacer(minLength: 0)
@@ -246,6 +256,7 @@ struct TaskRow: View {
                     .padding(.horizontal, 4).padding(.vertical, 1)
                     .background(RoundedRectangle(cornerRadius: 4).fill(task.color.opacity(0.15)))
             }
+            if !left { tick }
         }
     }
 }
@@ -466,7 +477,7 @@ struct QuadView: View {
             header
             Bar(value: entry.board.progress(entry.q), color: quadColor(entry.q)).padding(.bottom, 1)
             if tasks.isEmpty { Text("Nothing queued").tx(13).foregroundColor(.secondary) }
-            ForEach(tasks.prefix(family == .systemLarge ? 13 : 4)) { TaskRow(task: $0, font: 13) }
+            ForEach(tasks.prefix(family == .systemLarge ? 11 : 4)) { TaskRow(task: $0, font: 13) }
             Spacer(minLength: 0)
         }
         .padding(9)
@@ -515,7 +526,7 @@ struct TaskListView: View {
                 .card(.primary)
             }
             if open.isEmpty { Text("Nothing queued").tx(13).foregroundColor(.secondary) }
-            ForEach(open.prefix(family == .systemLarge ? 11 : 3)) { TaskRow(task: $0, font: 13) }
+            ForEach(open.prefix(family == .systemLarge ? 9 : 3)) { TaskRow(task: $0, font: 13) }
         }
     }
 }
@@ -614,13 +625,16 @@ extension Board {
 }
 
 struct PlanRow: View {
+    @Environment(\.look) private var look
     let item: PlanItem
     var time = true
     var meta = false
 
     var body: some View {
         let done = item.task?.done ?? item.habit?.done ?? false
+        let left = look.left ?? false
         HStack(spacing: 7) {
+            if left { planTick }
             if time {
                 Text(item.time).tx(10).foregroundColor(.secondary).lineLimit(1)
                     .minimumScaleFactor(0.8).frame(width: 48, alignment: .leading)
@@ -637,11 +651,15 @@ struct PlanRow: View {
                 if meta { Text(item.meta).tx(9.5).foregroundColor(.secondary).lineLimit(1) }
             }
             Spacer(minLength: 0)
-            if let h = item.habit {
-                HabitTick(habit: h, size: 20)
-            } else if let t = item.task {
-                TaskTick(id: t.id, title: t.title, color: t.color, done: t.done, size: 20)
-            }
+            if !left { planTick }
+        }
+    }
+
+    @ViewBuilder private var planTick: some View {
+        if let h = item.habit {
+            HabitTick(habit: h, size: 20)
+        } else if let t = item.task {
+            TaskTick(id: t.id, title: t.title, color: t.color, done: t.done, size: 20)
         }
     }
 }
@@ -694,12 +712,14 @@ struct Segments: View {
 }
 
 struct HabitCard: View {
+    @Environment(\.look) private var look
     let habit: BoardHabit
     var big = false
     var body: some View {
         let c = Color(argb: habit.color)
         VStack(spacing: big ? 6 : 4) {
             HStack(spacing: 8) {
+                if look.left ?? false { HabitTick(habit: habit, size: big ? 24 : 20) }
                 Text(habit.emoji).font(.system(size: big ? 15 : 12))
                     .frame(width: big ? 26 : 20, height: big ? 26 : 20)
                     .background(RoundedRectangle(cornerRadius: 6).fill(c.opacity(0.16)))
@@ -709,7 +729,7 @@ struct HabitCard: View {
                 }
                 Spacer(minLength: 0)
                 Text(habit.streak).tx(11, .semibold).lineLimit(1)
-                HabitTick(habit: habit, size: big ? 24 : 20)
+                if !(look.left ?? false) { HabitTick(habit: habit, size: big ? 24 : 20) }
             }
             Segments(habit: habit)
         }
@@ -749,6 +769,7 @@ struct HabitWeek: View {
 
 struct HabitsView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.look) private var look
     let entry: BoardEntry
 
     var body: some View {
@@ -761,10 +782,11 @@ struct HabitsView: View {
             case .systemSmall:
                 ForEach(habits.prefix(4)) { h in
                     HStack(spacing: 6) {
+                        if look.left ?? false { HabitTick(habit: h, size: 20) }
                         Text(h.emoji).font(.system(size: 13))
                         Text(h.name).tx(12).lineLimit(1)
                         Spacer(minLength: 0)
-                        HabitTick(habit: h, size: 20)
+                        if !(look.left ?? false) { HabitTick(habit: h, size: 20) }
                     }
                 }
             case .systemMedium:
@@ -1220,13 +1242,14 @@ struct ChecklistView: View {
                   trailing: items.isEmpty ? "" : "\(doneCount)/\(items.count)")
             if !items.isEmpty { Bar(value: Double(doneCount) / Double(items.count), color: accent) }
             if items.isEmpty { Text("No items yet").tx(13).foregroundColor(.secondary) }
-            ForEach(items.prefix(family == .systemLarge ? 12 : 4)) { item in
+            ForEach(items.prefix(family == .systemLarge ? 11 : 4)) { item in
                 toggle(item) {
                     HStack(spacing: 7) {
-                        Tick(color: accent, done: item.done, size: 17)
+                        if entry.look.left ?? false { Tick(color: accent, done: item.done, size: 17) }
                         Text(item.title).tx(13).lineLimit(1).strikethrough(item.done)
                             .foregroundColor(item.done ? .secondary : .primary)
                         Spacer(minLength: 0)
+                        if !(entry.look.left ?? false) { Tick(color: accent, done: item.done, size: 17) }
                     }
                 }
             }

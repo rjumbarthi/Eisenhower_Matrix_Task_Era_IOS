@@ -9,6 +9,7 @@ import 'package:drift/drift.dart' show Value;
 import '../../data/database.dart' show Task, TasksCompanion;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/tasks_provider.dart';
+import '../../settings/kaal_settings.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/kaal_sheet.dart';
@@ -406,6 +407,8 @@ class _QuadTaskRow extends ConsumerWidget {
           border: Border.all(width: 0.5, color: colors.bdr),
         ),
         child: Row(
+          textDirection: ref.watch(kaalSettingsProvider.select((s) => s.sw('leftHanded')))
+              ? TextDirection.rtl : TextDirection.ltr,
           children: [
             Expanded(
                 child: Text(task.title,

@@ -60,6 +60,7 @@ struct Look: Codable, Hashable {
     // Settings > Display > Home screen widgets. Optional: absent in boards an older app wrote.
     var glass: Bool? = nil   // true: translucent, follows the phone's light/dark mode
     var opacity: Double? = nil
+    var left: Bool? = nil     // left-handed: ticks sit on the left (default right)
 }
 
 struct Board: Codable, Hashable {
