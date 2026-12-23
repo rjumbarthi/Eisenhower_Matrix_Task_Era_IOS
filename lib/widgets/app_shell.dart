@@ -35,7 +35,7 @@ class AppShell extends ConsumerWidget {
     this.subtitle,
     this.topBar,
     this.leading,
-    this.bottomPadding = 0.5,
+    this.bottomPadding = 4,
     this.actions = const [],
   });
 

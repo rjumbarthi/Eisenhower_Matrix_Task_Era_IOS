@@ -5,7 +5,7 @@ import '../theme/kaal_theme.dart';
 // Primary top bar. NO BackdropFilter — wallpaper shows through directly.
 // Padding: left=16, top=max(12,safeArea), right=4, bottom=4.
 // Row1: title (Fraunces 600 23sp) + right-side action icons.
-// Row2 (optional): subtitle (Inter 400 11sp). Gap between rows = 0.5px, to content 0.5px.
+// Row2 (optional): subtitle (Inter 400 11sp). Gap between rows = 3px, to content 4px.
 class KaalTopBar extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -32,7 +32,7 @@ class KaalTopBar extends StatelessWidget {
     this.subtitleOnTap,
     this.actions = const [],
     this.bottomRow,
-    this.bottomPadding = 0.5,
+    this.bottomPadding = 4,
     this.rightPadding = 4,
     this.contentInset,
     this.isSubScreen = false,
@@ -67,6 +67,8 @@ class KaalTopBar extends StatelessWidget {
     final inset = contentInset;
     final stacked = inset != null && subtitle != null;
 
+    final titleText = Text(title, style: titleStyle, maxLines: 1);
+
     return Container(
       color: Colors.transparent,
       padding: EdgeInsets.fromLTRB(leftPad, topPad, rightPadding, bottomPadding),
@@ -74,25 +76,31 @@ class KaalTopBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Title and subtitle share one column, so the subtitle is always flush under the
-          // title and left-aligned with it — the tall leading icon / actions only center
-          // the pair instead of pushing the subtitle down.
+          // One line: leading icon, title and actions share a 40px row, so their centers match.
+          // The subtitle sits in the title's column, which keeps it left-aligned with the title.
           Align(
             alignment: Alignment.topLeft,
             // Stacked mode: trim the empty band the tall icon leaves under the title row.
             heightFactor: stacked ? 0.8 : 1,
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 4)],
+                if (leading != null) ...[
+                  SizedBox(height: 40, child: Center(child: leading)),
+                  const SizedBox(width: 4),
+                ],
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: titleStyle, maxLines: 1),
-                      if (subtitle != null && !stacked) ...[
-                        const SizedBox(height: 0.5),
+                      if (subtitle == null || stacked)
+                        SizedBox(height: 40, child: Align(alignment: Alignment.centerLeft, child: titleText))
+                      else ...[
+                        // Bottom-aligned in 32px: the title stays on the icons' center line
+                        // and the subtitle follows it closely.
+                        SizedBox(height: 32, child: Align(alignment: Alignment.bottomLeft, child: titleText)),
+                        const SizedBox(height: 3),
                         subtitleText(),
                       ],
                     ],
