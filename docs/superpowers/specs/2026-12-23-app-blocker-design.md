@@ -8,7 +8,7 @@ Let a user limit distracting apps from Settings → App blocker, on Android and 
 
 ## Stages
 
-1. **Stage 1 (this spec):** block native apps by schedule, daily time limit and Focus lock. Reel limit on Android.
+1. **Stage 1 (this spec):** block native apps by schedule, daily time limit and Focus lock. Sleep presets, Post Mode, and a reel limit on Android.
 2. **Stage 2 (separate spec):** web versions of the social apps inside Kaal, with reel limits and hiding of ads and suggested posts.
 
 Not in either stage yet: earning minutes from tasks or coins, weekly review charts, syncing rules between devices, Windows, macOS.
@@ -39,6 +39,26 @@ A rule has a name, a set of apps, an on/off switch, strict mode, and at least on
 - Counters reset at local midnight.
 - At most 10 rules, because Apple caps concurrent schedules.
 
+## Sleep presets
+
+Templates that prefill a schedule rule for every day. The user picks the apps and can change the times.
+
+| Preset | Default time |
+|---|---|
+| Wind-down | 21:30 to 22:30 |
+| Overnight | 22:30 to 06:30 |
+| Morning | 06:30 to 07:30 |
+
+Each one is an ordinary rule, so it counts toward the rule limits (free users can have one).
+
+## Post Mode
+
+Unlocks one blocked app for 5, 10, 15 or 30 minutes, then locks it again. Started from the App blocker screen, after the same 30-second wait as the block screen. Free.
+
+- Not available for strict rules or during Focus lock.
+- Does not lift reel limits, so the user can post without opening the reel feed.
+- iPhone: the minutes are minutes of use.
+
 ## When something is blocked
 
 - Android: full-screen block with the rule name, the user's top task, **Close** and **5 more minutes**. The second button enables after 30 seconds.
@@ -66,7 +86,7 @@ Channel calls: permission status, request a permission, pick apps, apply rules a
 
 **Android (Kotlin):**
 - `AccessibilityService` watches the foreground app, counts usage, and draws the block screen as an accessibility overlay.
-- Reels and Shorts are detected by screen identifiers, and swipes on those screens are counted. Supported apps at launch: Instagram, YouTube. Others are added once detection is verified on a device.
+- Reels and Shorts are detected by screen identifiers, and swipes on those screens are counted. Supported apps at launch: Instagram, YouTube and TikTok, each shipped only once detection is verified on a device. TikTok's limit applies to its video feed, leaving messages and posting usable.
 - The block-or-allow decision is one pure function of rules, app, time and today's usage.
 - App list comes from a launcher-intent query. Do not request `QUERY_ALL_PACKAGES`.
 
@@ -84,9 +104,9 @@ Channel calls: permission status, request a permission, pick apps, apply rules a
 
 ## Testing
 
-- Dart unit tests: rule storage round trip, Pro limits and lapse.
-- Kotlin unit tests: the decision function, including midnight crossover, shared limits and overrides.
-- Device checklist on real Android and iPhone: each limit type, override, strict mode, Focus lock with Kaal killed, permission revoked, reboot.
+- Dart unit tests: rule storage round trip, Pro limits and lapse, Sleep presets, Post Mode eligibility.
+- Kotlin unit tests: the decision function, including midnight crossover, shared limits, overrides and Post Mode expiry.
+- Device checklist on real Android and iPhone: each limit type, override, Post Mode, strict mode, Focus lock with Kaal killed, permission revoked, reboot.
 
 ## Release requirements
 
@@ -98,4 +118,4 @@ Channel calls: permission status, request a permission, pick apps, apply rules a
 ## Risks
 
 - Play or Apple may reject the feature. Ship it behind a feature flag so the rest of the app can still release.
-- Instagram and YouTube updates can break reel detection.
+- Instagram, YouTube and TikTok updates can break reel detection.
