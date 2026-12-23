@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../l10n/app_l10n.dart';
-import '../settings/app_launch_prefs.dart';
-import '../settings/prefs_provider.dart';
 import '../settings/kaal_settings.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_motion.dart';

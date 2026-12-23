@@ -15,7 +15,6 @@ import '../../l10n/app_l10n.dart';
 import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
-import '../../widgets/quad_names.dart';
 import '../../services/activity_log_service.dart';
 import '../../services/ai_service.dart';
 import '../../data/providers/ai_access_provider.dart';

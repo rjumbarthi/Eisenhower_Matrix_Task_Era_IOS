@@ -153,10 +153,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final q2 = ref.watch(quadrantTasksProvider(2)).value?.map(_rowToTask).toList() ?? [];
     final q3 = ref.watch(quadrantTasksProvider(3)).value?.map(_rowToTask).toList() ?? [];
     final q4 = ref.watch(quadrantTasksProvider(4)).value?.map(_rowToTask).toList() ?? [];
-    final allTasks = ref.watch(allTasksProvider).valueOrNull ?? const [];
-    final activeTasks = allTasks.where((task) => !task.isDone).toList();
-    final activeCount = activeTasks.length;
-    final overdueCount = activeTasks.where((task) => task.isOverdue).length;
     final rawDone = ref.watch(doneTasksProvider).value ?? [];
     final done = rawDone.map((r) => _rowToDone(r, qn, l10n)).toList();
 

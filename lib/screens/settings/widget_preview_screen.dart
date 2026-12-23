@@ -198,22 +198,6 @@ class _LiveMatrixRowState extends State<_LiveMatrixRow> {
   }
 }
 
-// ── Section label ─────────────────────────────────────────────────────────────
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  final KaalColors colors;
-  const _SectionLabel(this.text, this.colors);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(text.toUpperCase(),
-        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
-            fontWeight: FontWeight.w700, letterSpacing: 0.5,
-            color: colors.ink3, height: 1));
-  }
-}
-
 // ── Widget section with enable/disable toggle ─────────────────────────────────
 
 class _WgtSection extends ConsumerWidget {

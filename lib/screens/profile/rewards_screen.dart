@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/providers/ai_access_provider.dart' show isProProvider;
-import '../../data/providers/community_provider.dart';
 import '../../data/providers/rewards_provider.dart';
 import '../../data/providers/xp_provider.dart';
 import '../../routing/routes.dart';
@@ -20,7 +19,6 @@ import '../../widgets/kaal_pressable.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/tinted_card.dart';
-import 'community_screen.dart' show ShareToCommunityButton;
 
 /// Phase 8: spend coins on partner goods. Reached from the RP figure on Profile.
 class RewardsScreen extends ConsumerStatefulWidget {
@@ -101,7 +99,6 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
             error: (_, _) =>
                 _Message(text: context.tr("Couldn't load rewards")),
             data: (list) {
-              final present = {for (final o in list) o.category}.toList();
               final shown = [
                 for (final o in list)
                   if (_category == null || o.category == _category) o
@@ -331,77 +328,6 @@ class _CapBanner extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Horizontal scrollable filter chips
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _FilterChips extends StatelessWidget {
-  final List<String> present;
-  final String? selected;
-  final String Function(String) catLabel;
-  final ValueChanged<String?> onSelect;
-  final KaalThemeData t;
-
-  const _FilterChips({
-    required this.present,
-    required this.selected,
-    required this.catLabel,
-    required this.onSelect,
-    required this.t,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(left: 2),
-      child: Row(children: [
-        for (final id in [null, ...present]) ...[
-          GestureDetector(
-            onTap: () => onSelect(id),
-            child: _FilterChip(
-              label: id == null ? context.tr('All') : catLabel(id),
-              active: selected == id,
-              t: t,
-            ),
-          ),
-          const SizedBox(width: 6),
-        ],
-      ]),
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool active;
-  final KaalThemeData t;
-  const _FilterChip({required this.label, required this.active, required this.t});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: active ? t.colors.accent.withAlpha(0x28) : t.colors.surf2,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: active ? t.colors.accent.withAlpha(0x80) : t.colors.bdr,
-          width: active ? 1.0 : 0.5,
-        ),
-      ),
-      child: Text(label,
-          style: TextStyle(
-            fontFamily: t.fontFamily,
-            fontSize: 12,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-            color: active ? t.colors.accent : t.colors.ink2,
-            height: 1,
-          )),
     );
   }
 }

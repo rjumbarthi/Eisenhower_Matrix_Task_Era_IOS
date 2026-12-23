@@ -1733,8 +1733,7 @@ class _SwRow extends ConsumerWidget {
   final String settingKey;
   final String label;
   final KaalColors colors;
-  final Future<void> Function(BuildContext, WidgetRef)? onEnabled;
-  const _SwRow({required this.settingKey, required this.label, required this.colors, this.onEnabled});
+  const _SwRow({required this.settingKey, required this.label, required this.colors});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1748,7 +1747,6 @@ class _SwRow extends ConsumerWidget {
           value: value,
           onChanged: (v) {
             ref.read(kaalSettingsProvider.notifier).toggle(settingKey, v);
-            if (v) onEnabled?.call(context, ref);
           },
         ),
       ]),
