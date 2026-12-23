@@ -14,7 +14,7 @@ PLANS = [  # productId, period, USD price, display name, description
     ("com.port443.kaal.basic.annual", "ONE_YEAR", "9.99",
      "TaskEra Basic Annual", "No ads. Billed yearly"),
 ]
-LEVEL = 2  # Pro is level 1, so Pro -> Basic is a downgrade
+LEVEL = 3  # below Pro monthly (1) and Pro annual (2)
 
 
 def pages(path):
