@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocker_service_name">TaskEra app blocker</string>
+    <string name="blocker_service_description">Lets TaskEra see which app is in front, and when Reels or Shorts are on screen, so it can block the apps and limits you choose. It reads nothing you type and sends nothing off your phone.</string>
+    <string name="blocker_blocked">Blocked for now</string>
+    <string name="blocker_reels_done">That\'s your reels for today</string>
+    <string name="blocker_next">NEXT UP</string>
+    <string name="blocker_close">Close</string>
+    <string name="blocker_more">5 more minutes</string>
+    <string name="blocker_more_wait">5 more minutes (%1$d)</string>
+</resources>

@@ -4,4 +4,21 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- App blocker. Debug builds only until the Play AccessibilityService
+         declaration is filed; then move this block to src/main. -->
+    <application>
+        <service
+            android:name="com.port443.kaal.blocker.BlockerService"
+            android:label="@string/blocker_service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/blocker_service"/>
+        </service>
+    </application>
 </manifest>
