@@ -1,0 +1,22 @@
+name: Create Basic subscriptions
+
+# Creates com.port443.kaal.basic.monthly/.annual in App Store Connect.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what exists and what is missing"
+        type: boolean
+        default: true
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography
+      - env:
+          ASC_KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: python3 tools/iap_create_basic.py ${{ inputs.dry_run && '--dry-run' || '' }}

@@ -80,7 +80,9 @@ def main():
               call("GET", f"/subscriptions/{s['id']}/subscriptionLocalizations?limit=200")["data"]}
         en = ex.get("en-US", {}).get("attributes", {})
         print(f"{pid}: en-US = {en.get('name')!r} / {en.get('description')!r}")
-        todo = {loc: {"name": v[kind + "_name"], "description": v[kind + "_desc"]} for loc, v in T["locales"].items()}
+        # iap_texts.json describes Pro only; Basic keeps en-US (and its English copies).
+        texts = {} if ".basic." in pid else T["locales"]
+        todo = {loc: {"name": v[kind + "_name"], "description": v[kind + "_desc"]} for loc, v in texts.items()}
         if en:
             todo.update({loc: {"name": en["name"], "description": en.get("description") or ""} for loc in T["english"]})
         for loc, attrs in todo.items():
