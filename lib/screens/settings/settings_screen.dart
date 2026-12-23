@@ -353,10 +353,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return _Sgrp(
       isOpen: false,
       onToggle: () => context.push(KaalRoutes.blocker), // opens the page directly
-      iconBg: const Color(0x1FFF453A),
-      iconWidget: const SizedBox(
+      iconWidget: Container(
         width: 24, height: 24,
-        child: Icon(Icons.block, size: 14, color: Color(0xFFFF453A)),
+        decoration: BoxDecoration(color: const Color(0x1FFF453A), borderRadius: BorderRadius.circular(6)),
+        child: const Icon(Icons.block, size: 14, color: Color(0xFFFF453A)),
       ),
       title: context.tr('App blocker'),
       body: const SizedBox.shrink(),
