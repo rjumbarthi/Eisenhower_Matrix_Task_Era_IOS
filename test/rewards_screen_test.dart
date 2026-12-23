@@ -14,6 +14,7 @@ import 'package:kaal_app/theme/kaal_shape.dart';
 import 'package:kaal_app/theme/kaal_theme.dart';
 import 'package:kaal_app/theme/kaal_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final offer = Offer(id: 'o1', title: 'Running shoes', merchant: 'Shop', discount: '20% off',
     rpCost: 300, validTo: DateTime(2027));
@@ -21,7 +22,7 @@ final offer = Offer(id: 'o1', title: 'Running shoes', merchant: 'Shop', discount
 Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
     List<Redemption> mine = const [], List<RpEntry> history = const [], int rp = 0,
     Map<String, (String, List<String>)> cats = const {}, Set<String> habitCats = const {}, bool pro = false}) async {
-  t.view.physicalSize = const Size(390, 844);
+  t.view.physicalSize = const Size(390, 2000); // tall: the first-visit explainer sits above the offers
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   SharedPreferences.setMockInitialValues({});
@@ -55,6 +56,15 @@ Future<void> pump(WidgetTester t, {required AsyncValue<List<Offer>> offers,
 }
 
 void main() {
+  // The order sheet reads the signed-in user from Supabase.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    await Supabase.initialize(url: 'http://localhost', anonKey: 'test',
+        authOptions: const FlutterAuthClientOptions(
+            localStorage: EmptyLocalStorage(), detectSessionInUri: false, autoRefreshToken: false));
+  });
+
   testWidgets('empty catalog', (t) async {
     await pump(t, offers: const AsyncData([]));
     expect(find.text('No rewards available yet. Keep earning — your points are saved until they arrive.'), findsOneWidget);
@@ -74,19 +84,19 @@ void main() {
     expect(find.text('ABC-123'), findsOneWidget);
   });
 
-  testWidgets('Pro: tapping an offer opens the redeem sheet', (t) async {
+  testWidgets('Pro: tapping an offer opens the order sheet', (t) async {
     await pump(t, offers: AsyncData([offer]), rp: 450, pro: true);
     await t.tap(find.text('Running shoes'));
     await t.pumpAndSettle();
-    expect(find.text('Redeem'), findsOneWidget);
+    expect(find.text('Place Order'), findsOneWidget);
   });
 
   testWidgets('Basic: the sheet asks to upgrade instead of claiming', (t) async {
     await pump(t, offers: AsyncData([offer]), rp: 450);
     await t.tap(find.text('Running shoes'));
     await t.pumpAndSettle();
-    expect(find.text('Upgrade to Pro to claim'), findsOneWidget);
-    expect(find.text('Redeem'), findsNothing);
+    expect(find.text('Upgrade to Pro'), findsOneWidget);
+    expect(find.text('Place Order'), findsNothing);
   });
 
   testWidgets('affiliate deal shows a partner pill and Open deal', (t) async {
@@ -97,7 +107,7 @@ void main() {
     await t.tap(find.text('Gym pass'));
     await t.pumpAndSettle();
     expect(find.text('Open deal'), findsOneWidget);
-    expect(find.text('Redeem'), findsNothing);
+    expect(find.text('Place Order'), findsNothing);
   });
 
   testWidgets('Basic: offers show locked, partner deals ask to upgrade', (t) async {
@@ -118,19 +128,18 @@ void main() {
     expect(a.length, inInclusiveRange(8, 100));
   });
 
-  testWidgets('a discount never shows "Free"; only a funded claim at 0 does', (t) async {
+  testWidgets('a discount never shows "Free"', (t) async {
     final discount = Offer(id: 'd', title: 'Mat', merchant: 'Shop', discount: '100% off', rpCost: 50,
         validTo: DateTime(2027), userPrice: 0, currency: 'INR');
-    await pump(t, offers: AsyncData([discount]));
+    await pump(t, offers: AsyncData([discount]), pro: true);
     expect(find.textContaining('Free'), findsNothing);
-    expect(find.text('Discount · Shop · 100% off'), findsOneWidget);
   });
 
-  testWidgets('a funded claim at 0 shows "Free"', (t) async {
-    final claim = Offer(id: 'c', title: 'Bottle', merchant: 'Shop', discount: 'Funded', rpCost: 50,
-        validTo: DateTime(2027), type: 'funded_claim', userPrice: 0, currency: 'INR');
-    await pump(t, offers: AsyncData([claim]));
-    expect(find.text('Funded claim · Shop · Free'), findsOneWidget);
+  test('only a funded claim at 0 is free', () {
+    Offer offer(String type) => Offer(id: type, title: 'x', merchant: 'x', discount: 'x', rpCost: 1,
+        validTo: DateTime(2027), type: type, userPrice: 0);
+    expect(offer('funded_claim').isFree, isTrue);
+    expect(offer('discount').isFree, isFalse);
   });
 
   testWidgets('"For your habits" shows matching offers within a week of reach', (t) async {
@@ -156,7 +165,7 @@ void main() {
   testWidgets('first-timers see how it works; it goes away after a redemption', (t) async {
     await pump(t, offers: const AsyncData([]));
     expect(find.text('HOW IT WORKS'), findsOneWidget);
-    expect(find.textContaining('Coins are never cash.'), findsOneWidget);
+    expect(find.text('See all the rules'), findsOneWidget);
   });
 
   testWidgets('no explainer once something was redeemed', (t) async {

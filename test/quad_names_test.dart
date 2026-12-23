@@ -20,7 +20,7 @@ void main() {
     final b = open();
     final s = b.read(kaalSettingsProvider);
     expect(resolveQuadName(s, en, 1), 'Fires');
-    expect(resolveQuadName(s, en, 2), 'Schedule');
+    expect(resolveQuadName(s, en, 2), 'Important');
     b.read(kaalSettingsProvider.notifier).setQuadNames(['', '', '', '']);
     expect(resolveQuadName(b.read(kaalSettingsProvider), en, 1), def);
     await t.pump(const Duration(seconds: 10)); // flush analytics debounce

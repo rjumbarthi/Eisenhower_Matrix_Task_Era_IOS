@@ -1,6 +1,8 @@
 
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaal_app/data/database.dart';
 import 'package:kaal_app/data/sync_store.dart';
@@ -48,6 +50,16 @@ class Device {
 }
 
 void main() {
+  // Completing a habit awards coins, which live in SharedPreferences.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await Supabase.initialize(url: 'http://localhost', anonKey: 'test',
+        authOptions: const FlutterAuthClientOptions(
+            localStorage: EmptyLocalStorage(), detectSessionInUri: false, autoRefreshToken: false));
+  });
+
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late Server server;
   late Device phone, mac;
