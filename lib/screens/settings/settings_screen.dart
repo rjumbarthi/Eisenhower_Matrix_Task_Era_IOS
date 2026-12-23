@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../blocker/blocker_provider.dart';
 import '../../data/providers/app_version_provider.dart';
 import '../../data/providers/announcements_provider.dart';
 import '../../data/providers/database_provider.dart';
@@ -314,6 +315,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpTasks(colors, settings, notifier),
         _sgrpCalInbox(colors, settings, notifier, integrations),
         _sgrpFeatures(colors, settings, notifier),
+        if (ref.watch(blockerVisibleProvider)) _sgrpBlocker(),
         _sgrpNotifications(colors, settings, notifier),
         _sgrpIntegrations(colors),
         _sgrpWidgets(colors, settings, notifier),
@@ -343,6 +345,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       iconColor: const Color(0xFF34C759),
       title: context.tr('Marketplace'),
       badge: _proBadge(context),
+      body: const SizedBox.shrink(),
+    );
+  }
+
+  Widget _sgrpBlocker() {
+    return _Sgrp(
+      isOpen: false,
+      onToggle: () => context.push(KaalRoutes.blocker), // opens the page directly
+      iconBg: const Color(0x1FFF453A),
+      iconWidget: const SizedBox(
+        width: 24, height: 24,
+        child: Icon(Icons.block, size: 14, color: Color(0xFFFF453A)),
+      ),
+      title: context.tr('App blocker'),
       body: const SizedBox.shrink(),
     );
   }

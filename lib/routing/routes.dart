@@ -65,6 +65,7 @@ abstract final class KaalRoutes {
   static const settings     = '/settings';
   static const activityLogs = '/settings/activitylogs';
   static const studentMode  = '/settings/studentmode';
+  static const blocker      = '/settings/blocker';
   static const notifCenter  = '/settings/notifcenter';
   static const widget       = '/settings/widget';
   static const messages     = '/settings/messages';

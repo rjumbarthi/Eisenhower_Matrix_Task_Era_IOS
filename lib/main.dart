@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'blocker/blocker_provider.dart';
 import 'l10n/app_l10n.dart';
 import 'l10n/app_strings.dart';
 import 'package:go_router/go_router.dart';
@@ -393,6 +394,8 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // ponytail: idempotent call from build; fine while setAdFree stays a cheap flag + one-time start.
     AdService.instance.setAdFree(ref.watch(isAdFreeProvider));
     ref.watch(adBreaksProvider); // interstitials at natural breaks only
+    // Keeps Android's copy of the blocker rules current.
+    if (defaultTargetPlatform == TargetPlatform.android) ref.watch(blockerProvider);
     ref.listen(serverProProvider, (_, next) {
       next.whenData((_) => refreshProEntitlement(ref));
     });

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../blocker/blocker_provider.dart';
 import '../../data/database.dart' show Task;
 import '../../data/providers/database_provider.dart';
 import '../../data/repositories/focus_session_repository.dart';
@@ -44,11 +45,13 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
   bool _logged = false;
   Timer? _timer;
   late final FocusSessionRepository _repo;
+  late final BlockerNotifier _blocker; // held so dispose can lift Focus lock
 
   @override
   void initState() {
     super.initState();
     _repo = ref.read(focusSessionRepositoryProvider);
+    _blocker = ref.read(blockerProvider.notifier);
     _load();
   }
 
@@ -65,6 +68,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
   @override
   void dispose() {
     _timer?.cancel();
+    _blocker.setFocusUntil(null);
     // Persist an in-progress session if the sheet is dismissed mid-focus.
     _logSession();
     super.dispose();
@@ -94,6 +98,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
 
   void _setMins(int m) {
     _timer?.cancel();
+    _blocker.setFocusUntil(null);
     setState(() {
       _mins = m;
       _secondsLeft = m * 60;
@@ -105,6 +110,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
     if (_running) {
       _timer?.cancel();
       setState(() => _running = false);
+      _blocker.setFocusUntil(null);
       return;
     }
     _startedAt ??= DateTime.now();
@@ -115,9 +121,11 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
         _timer?.cancel();
         setState(() { _secondsLeft = 0; _running = false; _done = true; });
         _logSession();
+        _blocker.setFocusUntil(null);
       }
     });
     setState(() => _running = true);
+    _blocker.setFocusUntil(DateTime.now().add(Duration(seconds: _secondsLeft)));
   }
 
   void _end() {
