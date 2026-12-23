@@ -10,322 +10,506 @@
    "monthly_desc": "جميع ميزات برو، تُدفع شهريًا",
    "annual_name": "TaskEra برو سنوي",
    "annual_desc": "جميع ميزات برو، تُدفع سنويًا",
-   "group_name": "اشتراك TaskEra برو"
+   "group_name": "اشتراك TaskEra برو",
+   "basic_monthly_name": "TaskEra Basic شهري",
+   "basic_monthly_desc": "بلا إعلانات، تُدفع شهريًا",
+   "basic_annual_name": "TaskEra Basic سنوي",
+   "basic_annual_desc": "بلا إعلانات، تُدفع سنويًا"
   },
   "bn-BD": {
    "monthly_name": "TaskEra প্রো মাসিক",
    "monthly_desc": "সব প্রো ফিচার, মাসিক বিল",
    "annual_name": "TaskEra প্রো বার্ষিক",
    "annual_desc": "সব প্রো ফিচার, বার্ষিক বিল",
-   "group_name": "TaskEra প্রো সাবস্ক্রিপশন"
+   "group_name": "TaskEra প্রো সাবস্ক্রিপশন",
+   "basic_monthly_name": "TaskEra Basic মাসিক",
+   "basic_monthly_desc": "বিজ্ঞাপন নেই, মাসিক বিল",
+   "basic_annual_name": "TaskEra Basic বার্ষিক",
+   "basic_annual_desc": "বিজ্ঞাপন নেই, বার্ষিক বিল"
   },
   "ca": {
    "monthly_name": "TaskEra Pro mensual",
    "monthly_desc": "Totes les funcions Pro, cobrament mensual",
    "annual_name": "TaskEra Pro anual",
    "annual_desc": "Totes les funcions Pro, cobrament anual",
-   "group_name": "Subscripció TaskEra Pro"
+   "group_name": "Subscripció TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensual",
+   "basic_monthly_desc": "Sense anuncis, cobrament mensual",
+   "basic_annual_name": "TaskEra Basic anual",
+   "basic_annual_desc": "Sense anuncis, cobrament anual"
   },
   "cs": {
    "monthly_name": "TaskEra Pro měsíčně",
    "monthly_desc": "Všechny funkce Pro, platba měsíčně",
    "annual_name": "TaskEra Pro ročně",
    "annual_desc": "Všechny funkce Pro, platba ročně",
-   "group_name": "Předplatné TaskEra Pro"
+   "group_name": "Předplatné TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic měsíčně",
+   "basic_monthly_desc": "Bez reklam, platba měsíčně",
+   "basic_annual_name": "TaskEra Basic ročně",
+   "basic_annual_desc": "Bez reklam, platba ročně"
   },
   "da": {
    "monthly_name": "TaskEra Pro månedlig",
    "monthly_desc": "Alle Pro-funktioner, betales månedligt",
    "annual_name": "TaskEra Pro årlig",
    "annual_desc": "Alle Pro-funktioner, betales årligt",
-   "group_name": "TaskEra Pro-abonnement"
+   "group_name": "TaskEra Pro-abonnement",
+   "basic_monthly_name": "TaskEra Basic månedlig",
+   "basic_monthly_desc": "Ingen annoncer, betales månedligt",
+   "basic_annual_name": "TaskEra Basic årlig",
+   "basic_annual_desc": "Ingen annoncer, betales årligt"
   },
   "de-DE": {
    "monthly_name": "TaskEra Pro monatlich",
    "monthly_desc": "Alle Pro-Funktionen, monatliche Abrechnung",
    "annual_name": "TaskEra Pro jährlich",
    "annual_desc": "Alle Pro-Funktionen, jährliche Abrechnung",
-   "group_name": "TaskEra Pro-Abo"
+   "group_name": "TaskEra Pro-Abo",
+   "basic_monthly_name": "TaskEra Basic monatlich",
+   "basic_monthly_desc": "Keine Werbung, monatliche Abrechnung",
+   "basic_annual_name": "TaskEra Basic jährlich",
+   "basic_annual_desc": "Keine Werbung, jährliche Abrechnung"
   },
   "el": {
    "monthly_name": "TaskEra Pro μηνιαία",
    "monthly_desc": "Όλες οι λειτουργίες Pro, μηνιαία χρέωση",
    "annual_name": "TaskEra Pro ετήσια",
    "annual_desc": "Όλες οι λειτουργίες Pro, ετήσια χρέωση",
-   "group_name": "Συνδρομή TaskEra Pro"
+   "group_name": "Συνδρομή TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic μηνιαία",
+   "basic_monthly_desc": "Χωρίς διαφημίσεις, μηνιαία χρέωση",
+   "basic_annual_name": "TaskEra Basic ετήσια",
+   "basic_annual_desc": "Χωρίς διαφημίσεις, ετήσια χρέωση"
   },
   "es-ES": {
    "monthly_name": "TaskEra Pro mensual",
    "monthly_desc": "Todas las funciones Pro, pago mensual",
    "annual_name": "TaskEra Pro anual",
    "annual_desc": "Todas las funciones Pro, pago anual",
-   "group_name": "Suscripción TaskEra Pro"
+   "group_name": "Suscripción TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensual",
+   "basic_monthly_desc": "Sin anuncios, pago mensual",
+   "basic_annual_name": "TaskEra Basic anual",
+   "basic_annual_desc": "Sin anuncios, pago anual"
   },
   "es-MX": {
    "monthly_name": "TaskEra Pro mensual",
    "monthly_desc": "Todas las funciones Pro, pago mensual",
    "annual_name": "TaskEra Pro anual",
    "annual_desc": "Todas las funciones Pro, pago anual",
-   "group_name": "Suscripción TaskEra Pro"
+   "group_name": "Suscripción TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensual",
+   "basic_monthly_desc": "Sin anuncios, pago mensual",
+   "basic_annual_name": "TaskEra Basic anual",
+   "basic_annual_desc": "Sin anuncios, pago anual"
   },
   "fi": {
    "monthly_name": "TaskEra Pro kuukausi",
    "monthly_desc": "Kaikki Pro-ominaisuudet, kuukausilaskutus",
    "annual_name": "TaskEra Pro vuosi",
    "annual_desc": "Kaikki Pro-ominaisuudet, vuosilaskutus",
-   "group_name": "TaskEra Pro -tilaus"
+   "group_name": "TaskEra Pro -tilaus",
+   "basic_monthly_name": "TaskEra Basic kuukausi",
+   "basic_monthly_desc": "Ei mainoksia, kuukausilaskutus",
+   "basic_annual_name": "TaskEra Basic vuosi",
+   "basic_annual_desc": "Ei mainoksia, vuosilaskutus"
   },
   "fr-FR": {
    "monthly_name": "TaskEra Pro mensuel",
    "monthly_desc": "Toutes les fonctions Pro, facturé par mois",
    "annual_name": "TaskEra Pro annuel",
    "annual_desc": "Toutes les fonctions Pro, facturé par an",
-   "group_name": "Abonnement TaskEra Pro"
+   "group_name": "Abonnement TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensuel",
+   "basic_monthly_desc": "Sans publicité, facturé par mois",
+   "basic_annual_name": "TaskEra Basic annuel",
+   "basic_annual_desc": "Sans publicité, facturé par an"
   },
   "fr-CA": {
    "monthly_name": "TaskEra Pro mensuel",
    "monthly_desc": "Toutes les fonctions Pro, facturé par mois",
    "annual_name": "TaskEra Pro annuel",
    "annual_desc": "Toutes les fonctions Pro, facturé par an",
-   "group_name": "Abonnement TaskEra Pro"
+   "group_name": "Abonnement TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensuel",
+   "basic_monthly_desc": "Sans publicité, facturé par mois",
+   "basic_annual_name": "TaskEra Basic annuel",
+   "basic_annual_desc": "Sans publicité, facturé par an"
   },
   "gu-IN": {
    "monthly_name": "TaskEra પ્રો માસિક",
    "monthly_desc": "બધી પ્રો સુવિધાઓ, માસિક બિલિંગ",
    "annual_name": "TaskEra પ્રો વાર્ષિક",
    "annual_desc": "બધી પ્રો સુવિધાઓ, વાર્ષિક બિલિંગ",
-   "group_name": "TaskEra પ્રો સબ્સ્ક્રિપ્શન"
+   "group_name": "TaskEra પ્રો સબ્સ્ક્રિપ્શન",
+   "basic_monthly_name": "TaskEra Basic માસિક",
+   "basic_monthly_desc": "જાહેરાત નહીં, માસિક બિલિંગ",
+   "basic_annual_name": "TaskEra Basic વાર્ષિક",
+   "basic_annual_desc": "જાહેરાત નહીં, વાર્ષિક બિલિંગ"
   },
   "he": {
    "monthly_name": "TaskEra Pro חודשי",
    "monthly_desc": "כל תכונות Pro, חיוב חודשי",
    "annual_name": "TaskEra Pro שנתי",
    "annual_desc": "כל תכונות Pro, חיוב שנתי",
-   "group_name": "מינוי TaskEra Pro"
+   "group_name": "מינוי TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic חודשי",
+   "basic_monthly_desc": "ללא פרסומות, חיוב חודשי",
+   "basic_annual_name": "TaskEra Basic שנתי",
+   "basic_annual_desc": "ללא פרסומות, חיוב שנתי"
   },
   "hi": {
    "monthly_name": "TaskEra प्रो मासिक",
    "monthly_desc": "सभी प्रो सुविधाएँ, मासिक बिलिंग",
    "annual_name": "TaskEra प्रो वार्षिक",
    "annual_desc": "सभी प्रो सुविधाएँ, वार्षिक बिलिंग",
-   "group_name": "TaskEra प्रो सदस्यता"
+   "group_name": "TaskEra प्रो सदस्यता",
+   "basic_monthly_name": "TaskEra Basic मासिक",
+   "basic_monthly_desc": "कोई विज्ञापन नहीं, मासिक बिलिंग",
+   "basic_annual_name": "TaskEra Basic वार्षिक",
+   "basic_annual_desc": "कोई विज्ञापन नहीं, वार्षिक बिलिंग"
   },
   "hr": {
    "monthly_name": "TaskEra Pro mjesečno",
    "monthly_desc": "Sve Pro značajke, mjesečna naplata",
    "annual_name": "TaskEra Pro godišnje",
    "annual_desc": "Sve Pro značajke, godišnja naplata",
-   "group_name": "Pretplata TaskEra Pro"
+   "group_name": "Pretplata TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mjesečno",
+   "basic_monthly_desc": "Bez oglasa, mjesečna naplata",
+   "basic_annual_name": "TaskEra Basic godišnje",
+   "basic_annual_desc": "Bez oglasa, godišnja naplata"
   },
   "hu": {
    "monthly_name": "TaskEra Pro havi",
    "monthly_desc": "Minden Pro funkció, havi számlázás",
    "annual_name": "TaskEra Pro éves",
    "annual_desc": "Minden Pro funkció, éves számlázás",
-   "group_name": "TaskEra Pro előfizetés"
+   "group_name": "TaskEra Pro előfizetés",
+   "basic_monthly_name": "TaskEra Basic havi",
+   "basic_monthly_desc": "Reklámmentes, havi számlázás",
+   "basic_annual_name": "TaskEra Basic éves",
+   "basic_annual_desc": "Reklámmentes, éves számlázás"
   },
   "id": {
    "monthly_name": "TaskEra Pro Bulanan",
    "monthly_desc": "Semua fitur Pro, ditagih bulanan",
    "annual_name": "TaskEra Pro Tahunan",
    "annual_desc": "Semua fitur Pro, ditagih tahunan",
-   "group_name": "Langganan TaskEra Pro"
+   "group_name": "Langganan TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic Bulanan",
+   "basic_monthly_desc": "Tanpa iklan, ditagih bulanan",
+   "basic_annual_name": "TaskEra Basic Tahunan",
+   "basic_annual_desc": "Tanpa iklan, ditagih tahunan"
   },
   "it": {
    "monthly_name": "TaskEra Pro mensile",
    "monthly_desc": "Tutte le funzioni Pro, addebito mensile",
    "annual_name": "TaskEra Pro annuale",
    "annual_desc": "Tutte le funzioni Pro, addebito annuale",
-   "group_name": "Abbonamento TaskEra Pro"
+   "group_name": "Abbonamento TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensile",
+   "basic_monthly_desc": "Senza pubblicità, addebito mensile",
+   "basic_annual_name": "TaskEra Basic annuale",
+   "basic_annual_desc": "Senza pubblicità, addebito annuale"
   },
   "ja": {
    "monthly_name": "TaskEra Pro 月額",
    "monthly_desc": "すべてのPro機能、月額払い",
    "annual_name": "TaskEra Pro 年額",
    "annual_desc": "すべてのPro機能、年額払い",
-   "group_name": "TaskEra Pro サブスクリプション"
+   "group_name": "TaskEra Pro サブスクリプション",
+   "basic_monthly_name": "TaskEra Basic 月額",
+   "basic_monthly_desc": "広告なし、月額払い",
+   "basic_annual_name": "TaskEra Basic 年額",
+   "basic_annual_desc": "広告なし、年額払い"
   },
   "kn-IN": {
    "monthly_name": "TaskEra ಪ್ರೊ ಮಾಸಿಕ",
    "monthly_desc": "ಎಲ್ಲಾ ಪ್ರೊ ವೈಶಿಷ್ಟ್ಯಗಳು, ಮಾಸಿಕ ಬಿಲ್",
    "annual_name": "TaskEra ಪ್ರೊ ವಾರ್ಷಿಕ",
    "annual_desc": "ಎಲ್ಲಾ ಪ್ರೊ ವೈಶಿಷ್ಟ್ಯಗಳು, ವಾರ್ಷಿಕ ಬಿಲ್",
-   "group_name": "TaskEra ಪ್ರೊ ಚಂದಾದಾರಿಕೆ"
+   "group_name": "TaskEra ಪ್ರೊ ಚಂದಾದಾರಿಕೆ",
+   "basic_monthly_name": "TaskEra Basic ಮಾಸಿಕ",
+   "basic_monthly_desc": "ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಮಾಸಿಕ ಬಿಲ್",
+   "basic_annual_name": "TaskEra Basic ವಾರ್ಷಿಕ",
+   "basic_annual_desc": "ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ವಾರ್ಷಿಕ ಬಿಲ್"
   },
   "ko": {
    "monthly_name": "TaskEra Pro 월간",
    "monthly_desc": "모든 Pro 기능, 매월 결제",
    "annual_name": "TaskEra Pro 연간",
    "annual_desc": "모든 Pro 기능, 매년 결제",
-   "group_name": "TaskEra Pro 구독"
+   "group_name": "TaskEra Pro 구독",
+   "basic_monthly_name": "TaskEra Basic 월간",
+   "basic_monthly_desc": "광고 없음, 매월 결제",
+   "basic_annual_name": "TaskEra Basic 연간",
+   "basic_annual_desc": "광고 없음, 매년 결제"
   },
   "ml-IN": {
    "monthly_name": "TaskEra പ്രോ പ്രതിമാസം",
    "monthly_desc": "എല്ലാ പ്രോ ഫീച്ചറുകളും, പ്രതിമാസ ബിൽ",
    "annual_name": "TaskEra പ്രോ വാർഷികം",
    "annual_desc": "എല്ലാ പ്രോ ഫീച്ചറുകളും, വാർഷിക ബിൽ",
-   "group_name": "TaskEra പ്രോ സബ്‌സ്ക്രിപ്ഷൻ"
+   "group_name": "TaskEra പ്രോ സബ്‌സ്ക്രിപ്ഷൻ",
+   "basic_monthly_name": "TaskEra Basic പ്രതിമാസം",
+   "basic_monthly_desc": "പരസ്യങ്ങളില്ല, പ്രതിമാസ ബിൽ",
+   "basic_annual_name": "TaskEra Basic വാർഷികം",
+   "basic_annual_desc": "പരസ്യങ്ങളില്ല, വാർഷിക ബിൽ"
   },
   "mr-IN": {
    "monthly_name": "TaskEra प्रो मासिक",
    "monthly_desc": "सर्व प्रो वैशिष्ट्ये, मासिक बिलिंग",
    "annual_name": "TaskEra प्रो वार्षिक",
    "annual_desc": "सर्व प्रो वैशिष्ट्ये, वार्षिक बिलिंग",
-   "group_name": "TaskEra प्रो सदस्यता"
+   "group_name": "TaskEra प्रो सदस्यता",
+   "basic_monthly_name": "TaskEra Basic मासिक",
+   "basic_monthly_desc": "जाहिराती नाहीत, मासिक बिलिंग",
+   "basic_annual_name": "TaskEra Basic वार्षिक",
+   "basic_annual_desc": "जाहिराती नाहीत, वार्षिक बिलिंग"
   },
   "ms": {
    "monthly_name": "TaskEra Pro Bulanan",
    "monthly_desc": "Semua ciri Pro, dibilkan bulanan",
    "annual_name": "TaskEra Pro Tahunan",
    "annual_desc": "Semua ciri Pro, dibilkan tahunan",
-   "group_name": "Langganan TaskEra Pro"
+   "group_name": "Langganan TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic Bulanan",
+   "basic_monthly_desc": "Tiada iklan, dibilkan bulanan",
+   "basic_annual_name": "TaskEra Basic Tahunan",
+   "basic_annual_desc": "Tiada iklan, dibilkan tahunan"
   },
   "nl-NL": {
    "monthly_name": "TaskEra Pro maandelijks",
    "monthly_desc": "Alle Pro-functies, maandelijks betaald",
    "annual_name": "TaskEra Pro jaarlijks",
    "annual_desc": "Alle Pro-functies, jaarlijks betaald",
-   "group_name": "TaskEra Pro-abonnement"
+   "group_name": "TaskEra Pro-abonnement",
+   "basic_monthly_name": "TaskEra Basic maandelijks",
+   "basic_monthly_desc": "Geen advertenties, maandelijks betaald",
+   "basic_annual_name": "TaskEra Basic jaarlijks",
+   "basic_annual_desc": "Geen advertenties, jaarlijks betaald"
   },
   "no": {
    "monthly_name": "TaskEra Pro månedlig",
    "monthly_desc": "Alle Pro-funksjoner, faktureres månedlig",
    "annual_name": "TaskEra Pro årlig",
    "annual_desc": "Alle Pro-funksjoner, faktureres årlig",
-   "group_name": "TaskEra Pro-abonnement"
+   "group_name": "TaskEra Pro-abonnement",
+   "basic_monthly_name": "TaskEra Basic månedlig",
+   "basic_monthly_desc": "Ingen annonser, faktureres månedlig",
+   "basic_annual_name": "TaskEra Basic årlig",
+   "basic_annual_desc": "Ingen annonser, faktureres årlig"
   },
   "or-IN": {
    "monthly_name": "TaskEra ପ୍ରୋ ମାସିକ",
    "monthly_desc": "ସମସ୍ତ ପ୍ରୋ ବୈଶିଷ୍ଟ୍ୟ, ମାସିକ ବିଲ୍",
    "annual_name": "TaskEra ପ୍ରୋ ବାର୍ଷିକ",
    "annual_desc": "ସମସ୍ତ ପ୍ରୋ ବୈଶିଷ୍ଟ୍ୟ, ବାର୍ଷିକ ବିଲ୍",
-   "group_name": "TaskEra ପ୍ରୋ ସଦସ୍ୟତା"
+   "group_name": "TaskEra ପ୍ରୋ ସଦସ୍ୟତା",
+   "basic_monthly_name": "TaskEra Basic ମାସିକ",
+   "basic_monthly_desc": "ବିଜ୍ଞାପନ ନାହିଁ, ମାସିକ ବିଲ୍",
+   "basic_annual_name": "TaskEra Basic ବାର୍ଷିକ",
+   "basic_annual_desc": "ବିଜ୍ଞାପନ ନାହିଁ, ବାର୍ଷିକ ବିଲ୍"
   },
   "pa-IN": {
    "monthly_name": "TaskEra ਪ੍ਰੋ ਮਹੀਨਾਵਾਰ",
    "monthly_desc": "ਸਾਰੀਆਂ ਪ੍ਰੋ ਸਹੂਲਤਾਂ, ਮਹੀਨਾਵਾਰ ਬਿੱਲ",
    "annual_name": "TaskEra ਪ੍ਰੋ ਸਾਲਾਨਾ",
    "annual_desc": "ਸਾਰੀਆਂ ਪ੍ਰੋ ਸਹੂਲਤਾਂ, ਸਾਲਾਨਾ ਬਿੱਲ",
-   "group_name": "TaskEra ਪ੍ਰੋ ਸਬਸਕ੍ਰਿਪਸ਼ਨ"
+   "group_name": "TaskEra ਪ੍ਰੋ ਸਬਸਕ੍ਰਿਪਸ਼ਨ",
+   "basic_monthly_name": "TaskEra Basic ਮਹੀਨਾਵਾਰ",
+   "basic_monthly_desc": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਮਹੀਨਾਵਾਰ ਬਿੱਲ",
+   "basic_annual_name": "TaskEra Basic ਸਾਲਾਨਾ",
+   "basic_annual_desc": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਸਾਲਾਨਾ ਬਿੱਲ"
   },
   "pl": {
    "monthly_name": "TaskEra Pro miesięcznie",
    "monthly_desc": "Wszystkie funkcje Pro, płatność miesięczna",
    "annual_name": "TaskEra Pro rocznie",
    "annual_desc": "Wszystkie funkcje Pro, płatność roczna",
-   "group_name": "Subskrypcja TaskEra Pro"
+   "group_name": "Subskrypcja TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic miesięcznie",
+   "basic_monthly_desc": "Bez reklam, płatność miesięczna",
+   "basic_annual_name": "TaskEra Basic rocznie",
+   "basic_annual_desc": "Bez reklam, płatność roczna"
   },
   "pt-BR": {
    "monthly_name": "TaskEra Pro mensal",
    "monthly_desc": "Todos os recursos Pro, cobrança mensal",
    "annual_name": "TaskEra Pro anual",
    "annual_desc": "Todos os recursos Pro, cobrança anual",
-   "group_name": "Assinatura TaskEra Pro"
+   "group_name": "Assinatura TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensal",
+   "basic_monthly_desc": "Sem anúncios, cobrança mensal",
+   "basic_annual_name": "TaskEra Basic anual",
+   "basic_annual_desc": "Sem anúncios, cobrança anual"
   },
   "pt-PT": {
    "monthly_name": "TaskEra Pro mensal",
    "monthly_desc": "Todas as funções Pro, pagamento mensal",
    "annual_name": "TaskEra Pro anual",
    "annual_desc": "Todas as funções Pro, pagamento anual",
-   "group_name": "Subscrição TaskEra Pro"
+   "group_name": "Subscrição TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mensal",
+   "basic_monthly_desc": "Sem anúncios, pagamento mensal",
+   "basic_annual_name": "TaskEra Basic anual",
+   "basic_annual_desc": "Sem anúncios, pagamento anual"
   },
   "ro": {
    "monthly_name": "TaskEra Pro lunar",
    "monthly_desc": "Toate funcțiile Pro, facturare lunară",
    "annual_name": "TaskEra Pro anual",
    "annual_desc": "Toate funcțiile Pro, facturare anuală",
-   "group_name": "Abonament TaskEra Pro"
+   "group_name": "Abonament TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic lunar",
+   "basic_monthly_desc": "Fără reclame, facturare lunară",
+   "basic_annual_name": "TaskEra Basic anual",
+   "basic_annual_desc": "Fără reclame, facturare anuală"
   },
   "ru": {
    "monthly_name": "TaskEra Pro на месяц",
    "monthly_desc": "Все функции Pro, оплата ежемесячно",
    "annual_name": "TaskEra Pro на год",
    "annual_desc": "Все функции Pro, оплата ежегодно",
-   "group_name": "Подписка TaskEra Pro"
+   "group_name": "Подписка TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic на месяц",
+   "basic_monthly_desc": "Без рекламы, оплата ежемесячно",
+   "basic_annual_name": "TaskEra Basic на год",
+   "basic_annual_desc": "Без рекламы, оплата ежегодно"
   },
   "sk": {
    "monthly_name": "TaskEra Pro mesačne",
    "monthly_desc": "Všetky funkcie Pro, platba mesačne",
    "annual_name": "TaskEra Pro ročne",
    "annual_desc": "Všetky funkcie Pro, platba ročne",
-   "group_name": "Predplatné TaskEra Pro"
+   "group_name": "Predplatné TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mesačne",
+   "basic_monthly_desc": "Bez reklám, platba mesačne",
+   "basic_annual_name": "TaskEra Basic ročne",
+   "basic_annual_desc": "Bez reklám, platba ročne"
   },
   "sl-SI": {
    "monthly_name": "TaskEra Pro mesečno",
    "monthly_desc": "Vse funkcije Pro, mesečno plačilo",
    "annual_name": "TaskEra Pro letno",
    "annual_desc": "Vse funkcije Pro, letno plačilo",
-   "group_name": "Naročnina TaskEra Pro"
+   "group_name": "Naročnina TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic mesečno",
+   "basic_monthly_desc": "Brez oglasov, mesečno plačilo",
+   "basic_annual_name": "TaskEra Basic letno",
+   "basic_annual_desc": "Brez oglasov, letno plačilo"
   },
   "sv": {
    "monthly_name": "TaskEra Pro månadsvis",
    "monthly_desc": "Alla Pro-funktioner, faktureras månadsvis",
    "annual_name": "TaskEra Pro årsvis",
    "annual_desc": "Alla Pro-funktioner, faktureras årsvis",
-   "group_name": "TaskEra Pro-prenumeration"
+   "group_name": "TaskEra Pro-prenumeration",
+   "basic_monthly_name": "TaskEra Basic månadsvis",
+   "basic_monthly_desc": "Inga annonser, faktureras månadsvis",
+   "basic_annual_name": "TaskEra Basic årsvis",
+   "basic_annual_desc": "Inga annonser, faktureras årsvis"
   },
   "ta-IN": {
    "monthly_name": "TaskEra ப்ரோ மாதாந்திரம்",
    "monthly_desc": "அனைத்து ப்ரோ அம்சங்களும், மாதக் கட்டணம்",
    "annual_name": "TaskEra ப்ரோ ஆண்டு",
    "annual_desc": "அனைத்து ப்ரோ அம்சங்களும், ஆண்டுக் கட்டணம்",
-   "group_name": "TaskEra ப்ரோ சந்தா"
+   "group_name": "TaskEra ப்ரோ சந்தா",
+   "basic_monthly_name": "TaskEra Basic மாதாந்திரம்",
+   "basic_monthly_desc": "விளம்பரங்கள் இல்லை, மாதக் கட்டணம்",
+   "basic_annual_name": "TaskEra Basic ஆண்டு",
+   "basic_annual_desc": "விளம்பரங்கள் இல்லை, ஆண்டுக் கட்டணம்"
   },
   "te-IN": {
    "monthly_name": "TaskEra ప్రో నెలవారీ",
    "monthly_desc": "అన్ని ప్రో ఫీచర్లు, నెలవారీ బిల్లింగ్",
    "annual_name": "TaskEra ప్రో వార్షిక",
    "annual_desc": "అన్ని ప్రో ఫీచర్లు, వార్షిక బిల్లింగ్",
-   "group_name": "TaskEra ప్రో సబ్‌స్క్రిప్షన్"
+   "group_name": "TaskEra ప్రో సబ్‌స్క్రిప్షన్",
+   "basic_monthly_name": "TaskEra Basic నెలవారీ",
+   "basic_monthly_desc": "ప్రకటనలు లేవు, నెలవారీ బిల్లింగ్",
+   "basic_annual_name": "TaskEra Basic వార్షిక",
+   "basic_annual_desc": "ప్రకటనలు లేవు, వార్షిక బిల్లింగ్"
   },
   "th": {
    "monthly_name": "TaskEra Pro รายเดือน",
    "monthly_desc": "ฟีเจอร์ Pro ทั้งหมด เรียกเก็บรายเดือน",
    "annual_name": "TaskEra Pro รายปี",
    "annual_desc": "ฟีเจอร์ Pro ทั้งหมด เรียกเก็บรายปี",
-   "group_name": "การสมัครสมาชิก TaskEra Pro"
+   "group_name": "การสมัครสมาชิก TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic รายเดือน",
+   "basic_monthly_desc": "ไม่มีโฆษณา เรียกเก็บรายเดือน",
+   "basic_annual_name": "TaskEra Basic รายปี",
+   "basic_annual_desc": "ไม่มีโฆษณา เรียกเก็บรายปี"
   },
   "tr": {
    "monthly_name": "TaskEra Pro Aylık",
    "monthly_desc": "Tüm Pro özellikleri, aylık faturalandırma",
    "annual_name": "TaskEra Pro Yıllık",
    "annual_desc": "Tüm Pro özellikleri, yıllık faturalandırma",
-   "group_name": "TaskEra Pro Aboneliği"
+   "group_name": "TaskEra Pro Aboneliği",
+   "basic_monthly_name": "TaskEra Basic Aylık",
+   "basic_monthly_desc": "Reklamsız, aylık faturalandırma",
+   "basic_annual_name": "TaskEra Basic Yıllık",
+   "basic_annual_desc": "Reklamsız, yıllık faturalandırma"
   },
   "uk": {
    "monthly_name": "TaskEra Pro на місяць",
    "monthly_desc": "Усі функції Pro, оплата щомісяця",
    "annual_name": "TaskEra Pro на рік",
    "annual_desc": "Усі функції Pro, оплата щороку",
-   "group_name": "Підписка TaskEra Pro"
+   "group_name": "Підписка TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic на місяць",
+   "basic_monthly_desc": "Без реклами, оплата щомісяця",
+   "basic_annual_name": "TaskEra Basic на рік",
+   "basic_annual_desc": "Без реклами, оплата щороку"
   },
   "ur-PK": {
    "monthly_name": "TaskEra پرو ماہانہ",
    "monthly_desc": "تمام پرو فیچرز، ماہانہ بلنگ",
    "annual_name": "TaskEra پرو سالانہ",
    "annual_desc": "تمام پرو فیچرز، سالانہ بلنگ",
-   "group_name": "TaskEra پرو سبسکرپشن"
+   "group_name": "TaskEra پرو سبسکرپشن",
+   "basic_monthly_name": "TaskEra Basic ماہانہ",
+   "basic_monthly_desc": "کوئی اشتہار نہیں، ماہانہ بلنگ",
+   "basic_annual_name": "TaskEra Basic سالانہ",
+   "basic_annual_desc": "کوئی اشتہار نہیں، سالانہ بلنگ"
   },
   "vi": {
    "monthly_name": "TaskEra Pro hằng tháng",
    "monthly_desc": "Mọi tính năng Pro, thanh toán hằng tháng",
    "annual_name": "TaskEra Pro hằng năm",
    "annual_desc": "Mọi tính năng Pro, thanh toán hằng năm",
-   "group_name": "Gói đăng ký TaskEra Pro"
+   "group_name": "Gói đăng ký TaskEra Pro",
+   "basic_monthly_name": "TaskEra Basic hằng tháng",
+   "basic_monthly_desc": "Không quảng cáo, thanh toán hằng tháng",
+   "basic_annual_name": "TaskEra Basic hằng năm",
+   "basic_annual_desc": "Không quảng cáo, thanh toán hằng năm"
   },
   "zh-Hans": {
    "monthly_name": "TaskEra Pro 月度",
    "monthly_desc": "全部 Pro 功能，按月计费",
    "annual_name": "TaskEra Pro 年度",
    "annual_desc": "全部 Pro 功能，按年计费",
-   "group_name": "TaskEra Pro 订阅"
+   "group_name": "TaskEra Pro 订阅",
+   "basic_monthly_name": "TaskEra Basic 月度",
+   "basic_monthly_desc": "无广告，按月计费",
+   "basic_annual_name": "TaskEra Basic 年度",
+   "basic_annual_desc": "无广告，按年计费"
   },
   "zh-Hant": {
    "monthly_name": "TaskEra Pro 月費",
    "monthly_desc": "全部 Pro 功能，按月計費",
    "annual_name": "TaskEra Pro 年費",
    "annual_desc": "全部 Pro 功能，按年計費",
-   "group_name": "TaskEra Pro 訂閱"
+   "group_name": "TaskEra Pro 訂閱",
+   "basic_monthly_name": "TaskEra Basic 月費",
+   "basic_monthly_desc": "無廣告，按月計費",
+   "basic_annual_name": "TaskEra Basic 年費",
+   "basic_annual_desc": "無廣告，按年計費"
   }
  }
 }
