@@ -42,7 +42,13 @@ def upsert(kind, parent_rel, parent_type, parent_id, existing, locale, attrs):
     if DRY:
         return "would " + ("update" if cur else "create")
     if cur:
-        call("PATCH", f"/{kind}/{cur['id']}", {"data": {"type": kind, "id": cur["id"], "attributes": attrs}})
+        try:
+            call("PATCH", f"/{kind}/{cur['id']}", {"data": {"type": kind, "id": cur["id"], "attributes": attrs}})
+        except RuntimeError as e:
+            if "UNMODIFIABLE" not in str(e):
+                raise
+            # Apple locks approved (ACTIVE) texts; the live one stays.
+            return "locked, live: " + " / ".join(str(cur["attributes"].get(k)) for k in attrs)
         return "updated"
     call("POST", f"/{kind}", {"data": {"type": kind, "attributes": {**attrs, "locale": locale},
                                        "relationships": {parent_rel: {"data": {"type": parent_type, "id": parent_id}}}}})
