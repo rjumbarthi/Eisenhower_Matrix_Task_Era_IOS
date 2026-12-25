@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -153,6 +154,13 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
     widget.onStep(i);
   }
 
+  void _onSwipe(DragEndDetails d) {
+    var v = d.primaryVelocity ?? 0;
+    if (Directionality.of(context) == TextDirection.rtl) v = -v;
+    if (v < 0 && _i < _steps.length - 1) _go(_i + 1);
+    if (v > 0 && _i > 0) _go(_i - 1);
+  }
+
   @override
   void dispose() {
     _swipeTimer?.cancel();
@@ -168,22 +176,27 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
 
     return Material(
       type: MaterialType.transparency,
-      child: Stack(children: [
+      // Swiping moves through the tour; the app underneath never sees it.
+      child: GestureDetector(
+        onHorizontalDragEnd: widget.singleStep ? null : _onSwipe,
+        child: Stack(children: [
         // Light enough to see the screen behind; absorbs every tap on it.
         const Positioned.fill(child: AbsorbPointer(child: ColoredBox(color: Color(0x66000000)))),
         if (last)
-          Positioned(
-            left: 12,
-            top: MediaQuery.paddingOf(context).top + 42,
+          // Centred under the Focus icon: the top bar starts 4px in, the icon box is
+          // 42 wide and its row 40 tall.
+          PositionedDirectional(
+            start: 4 + 21 - 17,
+            top: math.max(12.0, MediaQuery.paddingOf(context).top) + 40,
             child: IgnorePointer(
               child: AnimatedBuilder(
                 animation: _pulse,
-                // Blinks and nudges toward the icon (up-left).
+                // Blinks and nudges up toward the icon.
                 builder: (_, child) => Opacity(
                   opacity: 0.25 + 0.75 * _pulse.value,
-                  child: Transform.translate(offset: Offset(-6 * _pulse.value, -6 * _pulse.value), child: child),
+                  child: Transform.translate(offset: Offset(0, -6 * _pulse.value), child: child),
                 ),
-                child: const Icon(Icons.north_west_rounded, size: 34, color: KaalColors.acc2),
+                child: const Icon(Icons.north_rounded, size: 34, color: KaalColors.acc2),
               ),
             ),
           ),
@@ -268,6 +281,7 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
           ),
         ),
       ]),
+      ),
     );
   }
 }

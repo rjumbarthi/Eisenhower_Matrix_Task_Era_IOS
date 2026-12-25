@@ -7,6 +7,7 @@ import '../theme/kaal_theme.dart';
 // Row1: title (Fraunces 600 23sp) + right-side action icons.
 // Row2 (optional): subtitle (Inter 400 11sp). Gap between rows = 3px, to content 4px.
 class KaalTopBar extends StatelessWidget {
+  static const _leadingWidth = 42.0; // FocusTopBtn
   final String title;
   final String? subtitle;
   final VoidCallback? subtitleOnTap;
@@ -59,7 +60,7 @@ class KaalTopBar extends StatelessWidget {
     Widget subtitleText() => GestureDetector(
           onTap: subtitleOnTap,
           behavior: subtitleOnTap == null ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
-          child: Text(subtitle!, style: subStyle),
+          child: Text(subtitle!, style: subStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
         );
 
     // contentInset: subtitle and bottomRow start at this x instead of under the title
@@ -76,44 +77,34 @@ class KaalTopBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // One line: leading icon, title and actions share a 40px row, so their centers match.
-          // The subtitle sits in the title's column, which keeps it left-aligned with the title.
+          // One line: leading icon, title and actions share a 40px row, so their centers
+          // match. The subtitle gets its own full-width line under the title.
           Align(
             alignment: Alignment.topLeft,
-            // Stacked mode: trim the empty band the tall icon leaves under the title row.
-            heightFactor: stacked ? 0.8 : 1,
+            // Trim the empty band under the title so the subtitle follows it closely.
+            heightFactor: stacked ? 0.8 : (subtitle == null ? 1 : 0.875),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (leading != null) ...[
-                  SizedBox(height: 40, child: Center(child: leading)),
+                  SizedBox(width: _leadingWidth, height: 40, child: Center(child: leading)),
                   const SizedBox(width: 4),
                 ],
                 Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (subtitle == null || stacked)
-                        SizedBox(height: 40, child: Align(alignment: Alignment.centerLeft, child: titleText))
-                      else ...[
-                        // Bottom-aligned in 32px: the title stays on the icons' center line
-                        // and the subtitle follows it closely.
-                        SizedBox(height: 32, child: Align(alignment: Alignment.bottomLeft, child: titleText)),
-                        const SizedBox(height: 3),
-                        subtitleText(),
-                      ],
-                    ],
-                  ),
+                  child: SizedBox(
+                      height: 40,
+                      child: Align(alignment: Alignment.centerLeft, child: titleText)),
                 ),
                 if (actions.isNotEmpty && !isSubScreen)
                   _ActionsRow(actions: actions),
               ],
             ),
           ),
-          if (stacked)
+          if (subtitle != null)
             Padding(
-              padding: EdgeInsets.only(left: max(0.0, inset - leftPad)),
+              padding: EdgeInsets.only(
+                  left: stacked
+                      ? max(0.0, inset - leftPad)
+                      : (leading != null ? _leadingWidth + 4 : 0)),
               child: Align(alignment: Alignment.centerLeft, child: subtitleText()),
             ),
           if (bottomRow != null)
