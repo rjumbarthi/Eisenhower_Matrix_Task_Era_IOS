@@ -13,6 +13,7 @@ import '../../widgets/add_back_button.dart';
 import '../../widgets/creation_suggestions.dart';
 import '../../widgets/reminders_section.dart';
 import '../../services/activity_log_service.dart';
+import '../../l10n/now.dart';
 
 class _Suggestion {
   final String emoji, name;
@@ -239,7 +240,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SubBar(
-          title: _isEdit ? 'Edit habit' : 'New habit',
+          title: _isEdit ? trNow("Edit habit") : trNow("New habit"),
           colors: colors,
           trailing: _isLoading
               ? const Padding(
@@ -261,7 +262,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 colors: colors,
                 child: Row(
                   children: [
-                    Expanded(child: _InputField(controller: _nameCtrl, hint: 'e.g. Morning journaling', colors: colors)),
+                    Expanded(child: _InputField(controller: _nameCtrl, hint: trNow("e.g. Morning journaling"), colors: colors)),
                     const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () => setState(() => _showIconPicker = !_showIconPicker),
@@ -287,7 +288,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 ),
               if (!_isEdit && _nameCtrl.text.trim().isNotEmpty)
                 _FormRow(
-                  label: 'Suggestions',
+                  label: trNow("Suggestions"),
                   colors: colors,
                   child: Wrap(
                     spacing: 7,
@@ -312,7 +313,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                               children: [
                                 Text(s.emoji, style: const TextStyle(fontSize: 13, height: 1)),
                                 const SizedBox(width: 5),
-                                Text(s.name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.ink, height: 1)),
+                                Text(trNow(s.name), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.ink, height: 1)),
                               ],
                             ),
                           ),
@@ -324,7 +325,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 12),
                   child: Text(
-                    'Start typing a habit name to see suggestions and options',
+                    trNow("Start typing a habit name to see suggestions and options"),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
@@ -391,7 +392,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                           _selLabels.add(i);
                         } }),
                       ),
-                    _Chip(label: '+ New', selected: false, colors: colors, onTap: () {
+                    _Chip(label: trNow("+ New"), selected: false, colors: colors, onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(context.tr('Custom labels coming soon'))));
                     }),
@@ -527,7 +528,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                               }
                             : null,
                         child: Text(
-                          _reminderOn ? _reminderTime.format(context) : 'Off',
+                          _reminderOn ? _reminderTime.format(context) : trNow("Off"),
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                             color: _reminderOn ? colors.ink : colors.ink3,
@@ -550,7 +551,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text('+ Set reminder or alarm',
+                        child: Text(trNow("+ Set reminder or alarm"),
                             style: TextStyle(
                                 fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                       ),
@@ -566,12 +567,12 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _InputField(controller: _whenCtrl, hint: '"After morning coffee"', colors: colors),
+                    _InputField(controller: _whenCtrl, hint: trNow("\"After morning coffee\""), colors: colors),
                     const SizedBox(height: 5),
-                    _InputField(controller: _whereCtrl, hint: '"At my desk / gym / kitchen"', colors: colors),
+                    _InputField(controller: _whereCtrl, hint: trNow("\"At my desk / gym / kitchen\""), colors: colors),
                     const SizedBox(height: 5),
                     Text(
-                      'Habits stick when tied to a specific time + place cue.',
+                      trNow("Habits stick when tied to a specific time + place cue."),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3.withAlpha(0xB3), height: 1.4),
                     ),
                   ],
@@ -630,7 +631,7 @@ class _SubBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
+                Text(trNow(title), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
               ],
             ),
           ),
@@ -727,7 +728,7 @@ class _Chip extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(width: 0.5, color: selected ? KaalColors.acc : colors.bdr),
         ),
-        child: Text(label,
+        child: Text(trNow(label),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
             color: selected ? Colors.white : colors.ink2, height: 1)),
       ),

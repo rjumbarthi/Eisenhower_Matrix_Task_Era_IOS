@@ -16,6 +16,7 @@ import '../theme/kaal_theme.dart';
 import '../util/input_limits.dart';
 import '../widgets/add_back_button.dart';
 import '../widgets/quick_capture_bar.dart';
+import '../l10n/now.dart';
 
 // ── Result model ──────────────────────────────────────────────────────────────
 
@@ -124,7 +125,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           results.add(_Result(
             kind: 'DB',
             title: title.isEmpty ? 'Untitled' : title,
-            sub: 'in ${dbName[row.databaseId] ?? 'database'}',
+            sub: trfNow('in {name}', {'name': dbName[row.databaseId] ?? trNow('database')}),
             route: '${KaalRoutes.databases}/${row.databaseId}',
           ));
         }
@@ -186,7 +187,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             padding: const EdgeInsets.only(top: 16),
             child: Center(
               child: Text(
-                'Search tasks, notes, habits & databases',
+                trNow("Search tasks, notes, habits & databases"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     color: colors.ink3, height: 1.6),
                 textAlign: TextAlign.center,
@@ -198,7 +199,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             padding: const EdgeInsets.only(top: 16),
             child: Center(
               child: Text(
-                'No results for "$_query"',
+                trfNow("No results for \"{_query}\"", {'_query': _query}),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     color: colors.ink3, height: 1.6),
                 textAlign: TextAlign.center,

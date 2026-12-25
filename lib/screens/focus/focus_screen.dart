@@ -26,6 +26,7 @@ import '../../widgets/task_meta_row.dart';
 import '../../widgets/tracing_border.dart';
 import '../../l10n/app_l10n.dart';
 import '../../data/repositories/focus_session_repository.dart';
+import '../../l10n/now.dart';
 
 // SVG constants — stroke="white" so colorFilter drives the final color
 const _kStarSvg = '<svg width="16" height="16" viewBox="0 0 22 22" fill="none" '
@@ -76,7 +77,7 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
     messenger.hideCurrentSnackBar();
     final controller = messenger.showSnackBar(SnackBar(
       content: Text(
-        '🧠 Brain Dump ↓  empty your head — TaskEra AI sorts it into tasks & goals',
+        trNow("🧠 Brain Dump ↓  empty your head — TaskEra AI sorts it into tasks & goals"),
         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white),
       ),
       backgroundColor: const Color(0xFF1C1C1E),
@@ -364,21 +365,21 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                 bg: const Color(0x09F25022),
                 border: const Color(0x99F25022),
                 iconBg: const Color(0x1FF25022),
-                label: 'Q1 · Urgent'
+                label: trNow("Q1 · Urgent")
               ),
             2 => (
                 color: KaalColors.q2,
                 bg: const Color(0x097FBA00),
                 border: const Color(0x997FBA00),
                 iconBg: const Color(0x1F7FBA00),
-                label: 'Q2 · Important'
+                label: trNow("Q2 · Important")
               ),
             _ => (
                 color: KaalColors.q3,
                 bg: const Color(0x0900A4EF),
                 border: const Color(0x9900A4EF),
                 iconBg: const Color(0x1F00A4EF),
-                label: 'Q3 · Delegate'
+                label: trNow("Q3 · Delegate")
               ),
           };
 

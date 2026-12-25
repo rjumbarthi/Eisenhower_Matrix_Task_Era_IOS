@@ -7,6 +7,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 // Stable accent per label name (the editor's palette), with a fallback rotation.
 const _labelColors = {
@@ -67,7 +68,7 @@ class LabelsScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Labels',
+                    Text(trNow("Labels"),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontVariations: const [FontVariation('wght', 600)],
@@ -78,7 +79,7 @@ class LabelsScreen extends ConsumerWidget {
                     Text(
                         names.isEmpty
                             ? 'No labels yet'
-                            : '${names.length} label${names.length == 1 ? '' : 's'} · tap to expand',
+                            : trNowN(names.length, "{n} label · tap to expand", "{n} labels · tap to expand"),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
@@ -124,14 +125,14 @@ class _Empty extends StatelessWidget {
           children: [
             Text('#', style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 36, color: colors.ink3)),
             const SizedBox(height: 10),
-            Text('No labels yet',
+            Text(trNow("No labels yet"),
                 style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: colors.ink2)),
             const SizedBox(height: 4),
-            Text('Add labels to a task from its editor and they\'ll be grouped here.',
+            Text(trNow("Add labels to a task from its editor and they'll be grouped here."),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
           ],
@@ -196,7 +197,7 @@ class _LabelRowState extends State<_LabelRow> {
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: colors.textOrPlain(widget.color))),
-                      Text('$count task${count == 1 ? '' : 's'}',
+                      Text(trNowN(count, "{n} task", "{n} tasks"),
                           style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                     ],

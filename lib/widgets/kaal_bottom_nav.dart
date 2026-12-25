@@ -7,6 +7,7 @@ import '../settings/kaal_settings.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_motion.dart';
 import '../theme/kaal_theme.dart';
+import '../l10n/now.dart';
 
 enum KaalTab { focus, tasks, habits, calendar, inbox, notes, search, settings, profile }
 
@@ -105,7 +106,7 @@ class KaalBottomNav extends ConsumerWidget {
   void _showLockedMessage(BuildContext context, KaalTab tab) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(
-          '${_tabName(tab)} is locked. Enable it in Settings → Tabs, or it unlocks automatically in a few days.'),
+          trfNow("{_tabNametab} is locked. Enable it in Settings → Tabs, or it unlocks automatically in a few days.", {'_tabNametab': _tabName(tab)})),
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 3),
     ));

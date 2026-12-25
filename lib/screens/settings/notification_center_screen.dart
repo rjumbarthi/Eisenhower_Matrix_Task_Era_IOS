@@ -14,6 +14,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_top_bar.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 // ── Model ─────────────────────────────────────────────────────────────────────
 
@@ -41,7 +42,7 @@ class _Notif {
 
 String _relTime(DateTime t) {
   final d = DateTime.now().difference(t);
-  if (d.inMinutes < 1) return 'Just now';
+  if (d.inMinutes < 1) return trNow("Just now");
   if (d.inMinutes < 60) return '${d.inMinutes}m ago';
   if (d.inHours < 24) return '${d.inHours}h ago';
   if (d.inDays == 1) return '1 day ago';
@@ -101,7 +102,7 @@ class _NotificationCenterScreenState
         key: 'overdue',
         emoji: '⚡',
         iconBg: const Color(0x1FF25022),
-        title: '${overdue.length} task${overdue.length == 1 ? '' : 's'} overdue',
+        title: trNowN(overdue.length, "{n} task overdue", "{n} tasks overdue"),
         sub: '$titles$extra',
         time: now,
         deepRoute: KaalRoutes.tasks,
@@ -117,8 +118,8 @@ class _NotificationCenterScreenState
         key: 'conflicts',
         emoji: '📅',
         iconBg: const Color(0x1FF25022),
-        title: '${conflicts.length} scheduling conflict${conflicts.length == 1 ? '' : 's'}',
-        sub: '${c.a.title} clashes with ${c.b.title}',
+        title: trNowN(conflicts.length, "{n} scheduling conflict", "{n} scheduling conflicts"),
+        sub: trfNow("{title} clashes with {titlex}", {'title': c.a.title, 'titlex': c.b.title}),
         time: now,
         deepRoute: KaalRoutes.calConflicts,
         alert: true,
@@ -137,7 +138,7 @@ class _NotificationCenterScreenState
           emoji: r.isAlarm ? '⏰' : '🔔',
           iconBg: r.isAlarm ? const Color(0x1AFF453A) : KaalColors.accBg,
           title: r.label.isEmpty ? (r.isAlarm ? 'Alarm' : 'Reminder') : r.label,
-          sub: 'Today · $h:${w.minute.toString().padLeft(2, '0')} $ampm',
+          sub: '${trNow('Today')} · $h:${w.minute.toString().padLeft(2, '0')} $ampm',
           time: w,
           deepRoute: KaalRoutes.cal,
         ));

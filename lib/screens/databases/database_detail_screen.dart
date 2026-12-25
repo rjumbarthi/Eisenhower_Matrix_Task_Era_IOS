@@ -12,6 +12,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../l10n/app_l10n.dart';
 import 'db_editors.dart';
+import '../../l10n/now.dart';
 
 class DatabaseDetailScreen extends ConsumerStatefulWidget {
   final int databaseId;
@@ -46,7 +47,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
     await _dao.upsertProperty(DbPropertiesCompanion(
       id: Value(genDbId('p')),
       databaseId: Value(_id),
-      name: Value('Property ${props.length + 1}'),
+      name: Value(trfNow("Property {length1}", {'length1': props.length + 1})),
       type: Value(DbPropType.text.id),
       sortOrder: Value(props.length),
     ));
@@ -147,7 +148,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                 child: Row(children: [
                   Icon(t.icon, size: 18, color: colors.ink2),
                   SizedBox(width: 14),
-                  Text(t.label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink)),
+                  Text(trNow(t.label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink)),
                   const Spacer(),
                   if (t == propTypeOf(prop)) Icon(Icons.check_rounded, size: 18, color: KaalColors.acc),
                 ]),
@@ -175,7 +176,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         child: Row(children: [
           Icon(icon, size: 19, color: color),
           SizedBox(width: 14),
-          Expanded(child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: KaalTheme.of(context).colors.textOrPlain(color)))),
+          Expanded(child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: KaalTheme.of(context).colors.textOrPlain(color)))),
         ]),
       ),
     );
@@ -266,7 +267,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 14, color: active ? KaalColors.acc2 : colors.ink3),
             SizedBox(width: 5),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w600, color: active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3)),
+            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w600, color: active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3)),
           ]),
         ),
       );
@@ -414,7 +415,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
     // Columns: each option + an "Empty" bucket.
     final columns = <({String? value, String label, Color color})>[
       for (final o in cfg.options) (value: o.name, label: o.name, color: o.color),
-      (value: null, label: 'No ${group.name}', color: const Color(0xFF8E8E93)),
+      (value: null, label: trfNow("No {name}", {'name': group.name}), color: const Color(0xFF8E8E93)),
     ];
 
     return SingleChildScrollView(
@@ -451,7 +452,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             child: Row(children: [
               Container(width: 8, height: 8, decoration: BoxDecoration(color: col.color, shape: BoxShape.circle)),
               SizedBox(width: 7),
-              Text(col.label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
+              Text(trNow(col.label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
               SizedBox(width: 6),
               Text('${colRows.length}', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
             ]),
@@ -591,7 +592,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(color: const Color(0x120A84FF), borderRadius: BorderRadius.circular(9), border: Border.all(width: 0.5, color: const Color(0x330A84FF))),
-              child: Text('+ Add property', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
+              child: Text(trNow("+ Add property"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
             ),
           ),
         ]),
@@ -606,7 +607,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(color: const Color(0x120A84FF), borderRadius: BorderRadius.circular(9), border: Border.all(width: 0.5, color: const Color(0x330A84FF))),
-              child: Text('+ New row', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
+              child: Text(trNow("+ New row"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
             ),
           ),
         ]),

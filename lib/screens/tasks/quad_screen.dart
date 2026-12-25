@@ -17,6 +17,7 @@ import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../../l10n/app_l10n.dart';
 import '../focus/focus_session_modal.dart';
+import '../../l10n/now.dart';
 
 // Floating "✓ task done" toast with Undo. Force-closes after ~2s so it never
 // lingers if a rebuild/disposal interferes with the SnackBar's own timer.
@@ -100,7 +101,7 @@ class QuadScreen extends ConsumerWidget {
                 decoration: BoxDecoration(
                     color: KaalColors.accBg,
                     borderRadius: BorderRadius.circular(6)),
-                child: Text('✦ TaskEra AI',
+                child: Text(trNow("✦ TaskEra AI"),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 9,
@@ -121,7 +122,7 @@ class QuadScreen extends ConsumerWidget {
 
           // Tasks section header
           Text(
-            '${tasks.length} TASKS',
+            trfNow("{length} TASKS", {'length': tasks.length}),
             style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 11,
@@ -206,7 +207,7 @@ class _FeaturedCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'SUGGESTED FOCUS',
+            trNow("SUGGESTED FOCUS"),
             style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 9,
@@ -320,20 +321,20 @@ Future<void> _showQuadTaskMenu(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _QMenuItem(icon: Icons.edit_outlined, label: 'Edit', color: colors.ink,
+          _QMenuItem(icon: Icons.edit_outlined, label: trNow("Edit"), color: colors.ink,
               onTap: () { Navigator.pop(sheetCtx); ctx.push('/tasks/taskdetail/${task.id}'); }),
           _QMenuItem(
               icon: task.isDone ? Icons.radio_button_unchecked : Icons.check_circle_outline,
-              label: task.isDone ? 'Mark undone' : 'Mark done',
+              label: task.isDone ? trNow("Mark undone") : trNow("Mark done"),
               color: colors.textOrPlain(const Color(0xFF30D158)),
               onTap: () { Navigator.pop(sheetCtx); db.tasksDao.toggleDone(task.id, !task.isDone); }),
-          _QMenuItem(icon: Icons.copy_outlined, label: 'Duplicate', color: colors.ink,
+          _QMenuItem(icon: Icons.copy_outlined, label: trNow("Duplicate"), color: colors.ink,
               onTap: () { Navigator.pop(sheetCtx); db.tasksDao.duplicateTask(task.id); }),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
             child: Row(
               children: [
-                Text('Move to ', style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
+                Text(trNow("Move to "), style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
                 for (final q in [1, 2, 3, 4])
                   if (q != task.quadrant)
                     GestureDetector(
@@ -353,7 +354,7 @@ Future<void> _showQuadTaskMenu(
             ),
           ),
           const SizedBox(height: 4),
-          _QMenuItem(icon: Icons.delete_outline, label: 'Delete', color: colors.textOrPlain(KaalColors.warn),
+          _QMenuItem(icon: Icons.delete_outline, label: trNow("Delete"), color: colors.textOrPlain(KaalColors.warn),
               onTap: () { Navigator.pop(sheetCtx); db.tasksDao.deleteTask(task.id); }),
         ],
       ),

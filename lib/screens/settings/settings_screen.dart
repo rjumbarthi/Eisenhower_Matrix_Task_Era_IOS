@@ -36,6 +36,7 @@ import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
+import '../../l10n/now.dart';
 
 // ── SVG icon strings ──────────────────────────────────────────────────────────
 
@@ -222,7 +223,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _comingSoon(BuildContext context, String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$feature — coming soon',
+        content: Text(trfNow("{feature} — coming soon", {'feature': feature}),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         duration: const Duration(seconds: 2),
@@ -258,7 +259,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await file.writeAsString(payload);
 
       messenger.showSnackBar(SnackBar(
-        content: Text('Exported to ${file.path}',
+        content: Text(trfNow("Exported to {path}", {'path': file.path}),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         duration: const Duration(seconds: 2),
@@ -266,7 +267,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ));
     } catch (e) {
       messenger.showSnackBar(SnackBar(
-        content: Text('Export failed: $e',
+        content: Text(trfNow("Export failed: {e}", {'e': e}),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: Colors.white)),
         backgroundColor: const Color(0xFFFF453A),
         duration: const Duration(seconds: 2),
@@ -526,14 +527,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ref.watch(isAdFreeProvider) ? '✓ No ads' : '• Includes ads'])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4)),
+                    child: Text(trNow(s), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4)),
                   ),
                 SizedBox(height: 6),
                 Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
                 SizedBox(height: 8),
                 Row(
                   children: [
-                    Text('✦ TaskEra Pro',
+                    Text(trNow("✦ TaskEra Pro"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                     const Spacer(),
@@ -548,7 +549,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   '✦ Gmail deep sync'])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                    child: Text(trNow(s), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                         color: colors.ink2, height: 1.4)),
                   ),
                 SizedBox(height: 10),
@@ -593,7 +594,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         border: Border.all(width: 0.5, color: colors.bdr0),
                         borderRadius: BorderRadius.circular(11)),
                     alignment: Alignment.center,
-                    child: Text('🎁 Invite → both get 1 month free',
+                    child: Text(trNow("🎁 Invite → both get 1 month free"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                   ),
@@ -611,11 +612,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   List<Widget> _proActiveChildren(BuildContext context, KaalColors colors) {
     Widget feature(String s) => Padding(
           padding: const EdgeInsets.only(bottom: 3),
-          child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.4)),
+          child: Text(trNow(s), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.4)),
         );
     return [
       Row(children: [
-        Text('✦ TaskEra Pro — active',
+        Text(trNow("✦ TaskEra Pro — active"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                 color: colors.textOrPlain(KaalColors.acc2), height: 1.3)),
         const Spacer(),
@@ -722,10 +723,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text('Add $name'),
+          title: Text(trfNow("Add {name}", {'name': name})),
           content: Text(
-            'On iPhone, hold an empty Home Screen area, tap +, choose TaskEra, '
-            'select $selectedSize, then tap Add Widget. iOS requires you to place it from the widget picker.',
+            trfNow("On iPhone, hold an empty Home Screen area, tap +, choose TaskEra, select {selectedSize}, then tap Add Widget. iOS requires you to place it from the widget picker.", {'selectedSize': selectedSize}),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('OK')),
@@ -740,13 +740,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(requested
-            ? 'Add request sent. Confirm in the launcher, then resize it to $selectedSize.'
-            : 'Your launcher could not start the add request.'),
+            ? trfNow("Add request sent. Confirm in the launcher, then resize it to {selectedSize}.", {'selectedSize': selectedSize})
+            : trNow("Your launcher could not start the add request.")),
         behavior: SnackBarBehavior.floating,
       ));
     } else if (platform == TargetPlatform.android) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('This widget is not available on Android yet.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(trNow("This widget is not available on Android yet.")),
         behavior: SnackBarBehavior.floating,
       ));
     }
@@ -817,8 +817,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
               child: Text(
                 Theme.of(context).platform == TargetPlatform.iOS
-                    ? 'The size control sets your preference. iOS still requires adding each widget from its Home Screen picker.'
-                    : 'Do This Task Now can request an Android launcher add; other widget designs are iPhone-only.',
+                    ? trNow("The size control sets your preference. iOS still requires adding each widget from its Home Screen picker.")
+                    : trNow("Do This Task Now can request an Android launcher add; other widget designs are iPhone-only."),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 11, color: colors.ink3, height: 1.4),
               ),
@@ -834,7 +834,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             if (s.sw('widgetGlass')) ...[
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               DimSliderRow(
-                label: 'Widget opacity',
+                label: trNow("Widget opacity"),
                 lowGlyph: '○', highGlyph: '◼',
                 value: s.widgetOpacity, colors: colors, onChanged: n.setWidgetOpacity,
               ),
@@ -843,8 +843,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
               child: Text(
                 context.tr(s.sw('widgetGlass')
-                    ? "Glass follows your phone's wallpaper colors and light or dark mode."
-                    : "Solid uses the app's theme."),
+                    ? trNow("Glass follows your phone's wallpaper colors and light or dark mode.")
+                    : trNow("Solid uses the app's theme.")),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3),
               ),
             ),
@@ -883,21 +883,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (KaalTheme.of(context).mode == KaalThemeMode.glass) ...[
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
                 WallpaperPicker(selected: s.wallpaperIndex, onTap: n.setWallpaper, colors: colors),
-                DimSliderRow(label: 'Wallpaper dim', value: s.wallpaperDim, colors: colors, onChanged: n.setWallpaperDim),
+                DimSliderRow(label: trNow("Wallpaper dim"), value: s.wallpaperDim, colors: colors, onChanged: n.setWallpaperDim),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-                DimSliderRow(label: 'Glass opacity', lowGlyph: '○', highGlyph: '◼',
+                DimSliderRow(label: trNow("Glass opacity"), lowGlyph: '○', highGlyph: '◼',
                     value: s.glassOpacity, colors: colors, onChanged: n.setGlassOpacity),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-                VtRow(label: 'Glass effect', options: const ['Clear', 'Frosted'],
+                VtRow(label: trNow("Glass effect"), options: const ['Clear', 'Frosted'],
                     selected: s.sw('glassBlur') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('glassBlur', i == 1)),
               ],
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              VtRow(label: 'Text contrast', options: const ['Standard', 'High'],
+              VtRow(label: trNow("Text contrast"), options: const ['Standard', 'High'],
                   selected: s.sw('contrastText') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('contrastText', i == 1)),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               AccentSwatches(selected: s.accent, onTap: n.setAccent, colors: colors),
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-              VtRow(label: 'Text style', options: const ['Colored text', 'Plain text'],
+              VtRow(label: trNow("Text style"), options: const ['Colored text', 'Plain text'],
                   selected: s.sw('plainText') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('plainText', i == 1)),
             ]),
             _SetSec(AppL10n.of(context).typography, colors),
@@ -1026,7 +1026,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _SwRow(settingKey: 'navIcons', label: context.tr('Show tab icons'), colors: colors),
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           VtRow(
-            label: 'Handedness (checkbox side)',
+            label: trNow("Handedness (checkbox side)"),
             options: const ['Right', 'Left'],
             selected: s.sw('leftHanded') ? 1 : 0,
             colors: colors,
@@ -1036,7 +1036,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
               child: Text(
-                'Enable at least icons or titles — tabs are invisible when both are off.',
+                trNow("Enable at least icons or titles — tabs are invisible when both are off."),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11.5,
@@ -1122,7 +1122,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               colors: colors, onTap: () => context.go(KaalRoutes.calSync)),
           if (appleNotesSupported) ...[
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: 'Apple Notes', right: ref.watch(appleNotesProvider) ? 'On' : '',
+            _NavRow(label: trNow("Apple Notes"), right: ref.watch(appleNotesProvider) ? 'On' : '',
                 rightColor: colors.successFg, colors: colors, onTap: () => showAppleNotesSheet(context)),
           ],
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
@@ -1287,7 +1287,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   if (mounted && !ok) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(
-                          'Could not connect — credentials not configured or connection cancelled',
+                          trNow("Could not connect — credentials not configured or connection cancelled"),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                               color: Colors.white)),
                       backgroundColor: Color(0xFF1C1C1E),
@@ -1417,7 +1417,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _IntSection(label: context.tr('Calendar & Email'), services: _intCalEmail, colors: colors,
               onTaps: calEmailTaps, liveStatuses: calEmailStatuses),
           SizedBox(height: 10),
-          _IntSection(label: 'AI Assistants', services: _intAi, colors: colors,
+          _IntSection(label: trNow("AI Assistants"), services: _intAi, colors: colors,
               onTaps: aiTaps, liveStatuses: aiStatuses),
           SizedBox(height: 10),
           _IntHowCard(colors: colors),
@@ -1664,7 +1664,7 @@ class _AboutPara extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-        child: Text(text,
+        child: Text(trNow(text),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
                 letterSpacing: strong ? 0.3 : 0,
@@ -1704,11 +1704,11 @@ class _WidgetSettingRow extends ConsumerWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label,
+            Text(trNow(label),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 13, color: colors.ink, height: 1)),
             const SizedBox(height: 3),
-            Text(sizeCaption,
+            Text(trNow(sizeCaption),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 10.5, color: colors.ink3, height: 1.25)),
           ]),
@@ -1913,11 +1913,11 @@ class _IntStatusPill extends ConsumerWidget {
                     strokeWidth: 2, color: colors.successFg))
             : Icon(Icons.check_rounded, color: colors.successFg, size: 18),
         SizedBox(width: 8),
-        Text('$count integration${count == 1 ? '' : 's'} active',
+        Text(trNowN(count, "{n} integration active", "{n} integrations active"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
         const Spacer(),
-        Text(count == 0 ? 'None connected' : 'Syncing',
+        Text(count == 0 ? trNow("None connected") : trNow("Syncing"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1)),
       ]),
     );
@@ -2044,7 +2044,7 @@ class _IntStatusBadge extends StatelessWidget {
           color: const Color(0x1F9FCD44),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(status == _IntStatus.connected ? 'Connected' : 'Active',
+        child: Text(status == _IntStatus.connected ? trNow("Connected") : trNow("Active"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                 fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
       );
@@ -2067,14 +2067,14 @@ class _IntStatusBadge extends StatelessWidget {
 
 class _IntHowCard extends StatelessWidget {
   final KaalColors colors;
-  const _IntHowCard({required this.colors});
+  _IntHowCard({required this.colors});
 
   @override
   Widget build(BuildContext context) {
-    const steps = [
-      'Connect your work tool — TaskEra reads tasks/issues assigned to you',
+    final steps = [
+      trNow("Connect your work tool — TaskEra reads tasks/issues assigned to you"),
       'AI scores each item and suggests Q1/Q2/Q3/Q4 based on deadline + importance',
-      'You confirm — task lands in the right quadrant with full context from source',
+      trNow("You confirm — task lands in the right quadrant with full context from source"),
     ];
 
     return Container(
@@ -2085,7 +2085,7 @@ class _IntHowCard extends StatelessWidget {
         border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('✦ How integrations work',
+        Text(trNow("✦ How integrations work"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                 fontWeight: FontWeight.w700, letterSpacing: 0.4,
                 color: colors.textOrPlain(KaalColors.acc2), height: 1)),
@@ -2103,7 +2103,7 @@ class _IntHowCard extends StatelessWidget {
             ),
             SizedBox(width: 8),
             Expanded(
-              child: Text(steps[i],
+              child: Text(trNow(steps[i]),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                       color: colors.ink2, height: 1.5)),
             ),
@@ -2158,7 +2158,7 @@ Widget _proBadge(BuildContext context) => Container(
         gradient: const LinearGradient(colors: [Color(0xFF5856D6), KaalColors.acc]),
         borderRadius: BorderRadius.circular(5),
       ),
-      child: Text('✦ PRO',
+      child: Text(trNow("✦ PRO"),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
               color: Colors.white, height: 1)),
     );

@@ -11,6 +11,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_top_bar.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 class ReferralScreen extends ConsumerWidget {
   const ReferralScreen({super.key});
@@ -138,7 +139,7 @@ class _ReferralLinkCardState extends State<_ReferralLinkCard> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                  widget.code != null ? 'taskera.app/join/${widget.code}' : 'Sign in to get your link',
+                  widget.code != null ? 'taskera.app/join/${widget.code}' : trNow("Sign in to get your link"),
                   style: TextStyle(fontFamily: 'ui-monospace, monospace',
                       fontSize: 12, color: widget.code != null ? c.textOrPlain(KaalColors.acc2) : c.ink3, height: 1)),
             ),
@@ -152,7 +153,7 @@ class _ReferralLinkCardState extends State<_ReferralLinkCard> {
                 color: KaalColors.acc,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(_copied ? 'Copied!' : 'Copy',
+              child: Text(_copied ? trNow("Copied!") : trNow("Copy"),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                       fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
             ),
@@ -171,8 +172,8 @@ class _ShareButtons extends StatelessWidget {
   const _ShareButtons({required this.colors, this.code});
 
   String get _invite => code != null
-      ? 'Join me on TaskEra — https://taskera.app/join/$code'
-      : 'Join me on TaskEra — https://taskera.app';
+      ? '${trNow("Join me on TaskEra")} — https://taskera.app/join/$code'
+      : '${trNow("Join me on TaskEra")} — https://taskera.app';
 
   // Open the target app with the invite prefilled; fall back to copying the
   // link if the app/scheme isn't available (e.g. WhatsApp not installed).
@@ -199,7 +200,7 @@ class _ShareButtons extends StatelessWidget {
     final text = Uri.encodeComponent(_invite);
     return Column(children: [
       _ShareBtn(
-        label: '📱 Share via WhatsApp',
+        label: trNow("📱 Share via WhatsApp"),
         bg: const Color(0xFF25D366),
         textColor: Colors.white,
         onTap: () => _share(context, Uri.parse('https://wa.me/?text=$text')),
@@ -249,7 +250,7 @@ class _StatsCard extends StatelessWidget {
         border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('YOUR REFERRALS',
+        Text(trNow("YOUR REFERRALS"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 fontWeight: FontWeight.w700, letterSpacing: 0.5,
                 color: colors.ink3, height: 1)),

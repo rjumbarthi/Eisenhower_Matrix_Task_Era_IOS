@@ -14,12 +14,13 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../widgets/wallpaper_background.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import '../../l10n/now.dart';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 String _fmtDate(DateTime dt) {
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
+  return DateFormat.yMMMd().format(dt);
 }
 
 bool _datePassed(DateTime? d) =>
@@ -78,7 +79,7 @@ Future<void> _showListSheet(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(existing == null ? 'New Checklist' : 'Edit Checklist',
+                Text(existing == null ? trNow("New Checklist") : trNow("Edit Checklist"),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 SizedBox(height: 10),
 
@@ -147,7 +148,7 @@ Future<void> _showListSheet(
                 if (existing == null && titleCtrl.text.trim().isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text('Add a title to show checklist options',
+                    child: Text(trNow("Add a title to show checklist options"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                   ),
 
@@ -155,7 +156,7 @@ Future<void> _showListSheet(
                 if (existing != null || titleCtrl.text.trim().isNotEmpty)
                 Row(
                   children: [
-                    SizedBox(width: 96, child: Text('DUE DATE',
+                    SizedBox(width: 96, child: Text(trNow("DUE DATE"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3))),
                     GestureDetector(
                       onTap: () async {
@@ -180,7 +181,7 @@ Future<void> _showListSheet(
                             Icon(Icons.calendar_today_outlined, size: 12, color: selectedDate != null ? KaalColors.acc2 : colors.ink3),
                             SizedBox(width: 5),
                             Text(
-                              selectedDate != null ? _fmtDate(selectedDate!) : 'Add date',
+                              selectedDate != null ? _fmtDate(selectedDate!) : trNow("Add date"),
                               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: selectedDate != null ? KaalColors.acc2 : colors.ink3),
                             ),
                           ],
@@ -202,7 +203,7 @@ Future<void> _showListSheet(
                 if (existing != null || titleCtrl.text.trim().isNotEmpty)
                 Row(
                   children: [
-                  SizedBox(width: 96, child: Text('REPEAT',
+                  SizedBox(width: 96, child: Text(trNow("REPEAT"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3))),
                   Expanded(child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -277,7 +278,7 @@ Future<void> _showListSheet(
                           : colors.glassChip,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(existing == null ? 'Create Checklist' : 'Save Changes',
+                    child: Text(existing == null ? trNow("Create Checklist") : trNow("Save Changes"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700,
                             color: existing != null || titleCtrl.text.trim().isNotEmpty ? Colors.white : colors.ink3)),
                   ),
@@ -363,7 +364,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                       children: [
                         Text(context.tr('Checklist'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
-                        Text('${lists.length} lists',
+                        Text(trfNow("{length} lists", {'length': lists.length}),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                       ],
                     ),
@@ -469,7 +470,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
     await ref.read(appDatabaseProvider).listsDao.addItem(
       CustomListItemsCompanion(listId: Value(widget.list.id), content: Value(t)),
     );
-    ref.logActivity('Checklist item "$t" added', type: 'checklist');
+    ref.logActivity(trfNow("Checklist item \"{t}\" added", {'t': t}), type: 'checklist');
     _addCtrl.clear();
   }
 
@@ -499,7 +500,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Duplicate "${widget.list.title}"',
+                Text(trfNow("Duplicate \"{title}\"", {'title': widget.list.title}),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 SizedBox(height: 4),
                 Text(context.tr('All items will be reset. Pick a date for the new list.'),
@@ -527,7 +528,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                         Icon(Icons.calendar_today_outlined, size: 14, color: newDate != null ? KaalColors.acc2 : colors.ink3),
                         SizedBox(width: 8),
                         Text(
-                          newDate != null ? _fmtDate(newDate!) : 'Pick a date',
+                          newDate != null ? _fmtDate(newDate!) : trNow("Pick a date"),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: newDate != null ? KaalColors.acc2 : colors.ink3),
                         ),
                       ],
@@ -628,7 +629,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                         color: _datePassed(list.dueDate) ? KaalColors.warn : colors.ink3),
                     SizedBox(width: 4),
                     Text(
-                      list.dueDate != null ? _fmtDate(list.dueDate!) : 'No date',
+                      list.dueDate != null ? _fmtDate(list.dueDate!) : trNow("No date"),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, height: 1,
                         color: _datePassed(list.dueDate) ? KaalColors.warn : colors.ink3,
@@ -674,13 +675,13 @@ class _ListCardState extends ConsumerState<_ListCard> {
                             final nowDone = !item.isDone;
                             await ref.read(appDatabaseProvider).listsDao.toggleItem(item.id, nowDone);
                             ref.logActivity(
-                                nowDone ? 'Checklist item "${item.content}" marked done'
-                                        : 'Checklist item "${item.content}" marked undone',
+                                nowDone ? trfNow("Checklist item \"{content}\" marked done", {'content': item.content})
+                                        : trfNow("Checklist item \"{content}\" marked undone", {'content': item.content}),
                                 type: 'checklist');
                           },
                           onDelete: () async {
                             await ref.read(appDatabaseProvider).listsDao.deleteItem(item.id);
-                            ref.logActivity('Checklist item "${item.content}" deleted', type: 'checklist');
+                            ref.logActivity(trfNow("Checklist item \"{content}\" deleted", {'content': item.content}), type: 'checklist');
                           },
                         )).toList(),
                   ),
@@ -747,7 +748,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(width: 0.5, color: colors.bdr),
                         ),
-                        child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
+                        child: Text(trNow(s), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
                       ),
                     )).toList(),
                   ),

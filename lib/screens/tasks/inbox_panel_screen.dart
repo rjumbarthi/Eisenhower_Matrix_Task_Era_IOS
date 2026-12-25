@@ -10,6 +10,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
@@ -123,13 +124,13 @@ class _InboxPanelScreenState extends ConsumerState<InboxPanelScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '✦ AI suggests quadrant — tap to confirm',
+                  trNow("✦ AI suggests quadrant — tap to confirm"),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc2)),
                 ),
               ),
               GestureDetector(
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('AI auto-sort coming soon'))),
+                    SnackBar(content: Text(trNow("AI auto-sort coming soon")))),
                 child: Text(AppL10n.of(context).sortAll, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
               ),
             ],
@@ -173,12 +174,12 @@ class _EmptyInbox extends StatelessWidget {
           const Text('📥', style: TextStyle(fontSize: 32)),
           const SizedBox(height: 8),
           Text(
-            'Inbox is clear',
+            trNow("Inbox is clear"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink2),
           ),
           const SizedBox(height: 4),
           Text(
-            'Capture a thought above to get started',
+            trNow("Capture a thought above to get started"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
           ),
         ],

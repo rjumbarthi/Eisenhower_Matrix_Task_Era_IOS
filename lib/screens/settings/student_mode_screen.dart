@@ -12,6 +12,7 @@ import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_top_bar.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 class StudentModeScreen extends ConsumerWidget {
   const StudentModeScreen({super.key});
@@ -29,7 +30,7 @@ class StudentModeScreen extends ConsumerWidget {
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           KaalTopBar(
             title: context.tr('Student Mode'),
-            subtitle: 'UPSC · JEE · MBA · Board exams',
+            subtitle: trNow("UPSC · JEE · MBA · Board exams"),
             leading: AddBackButton(onTap: () => Navigator.of(context).pop()),
             actions: [
               Container(width: 8, height: 8,
@@ -41,13 +42,13 @@ class StudentModeScreen extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(12, 8, 12, safeBot + 24),
           children: [
-            _SectionLabel('Exam countdowns', colors),
+            _SectionLabel(trNow("Exam countdowns"), colors),
             const SizedBox(height: 6),
             _ExamCountdowns(colors: colors),
             const SizedBox(height: 9),
             _StudyPlanCard(colors: colors),
             const SizedBox(height: 9),
-            _SectionLabel('Subject task groups', colors),
+            _SectionLabel(trNow("Subject task groups"), colors),
             const SizedBox(height: 6),
             _SubjectGroups(colors: colors),
             const SizedBox(height: 9),
@@ -180,7 +181,7 @@ class _StudyPlanCard extends StatelessWidget {
         border: Border.all(width: 0.5, color: colors.bdr2),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text("Today's study plan",
+        Text(trNow("Today's study plan"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
         const SizedBox(height: 9),
@@ -233,7 +234,7 @@ class _SubjectGroups extends ConsumerWidget {
           painter: _DashedBorderPainter(color: colors.bdr2),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 9),
-            child: Text('+ Add subject',
+            child: Text(trNow("+ Add subject"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
           ),
@@ -255,8 +256,8 @@ class _SubjectRowLive extends ConsumerWidget {
     final total = items.length;
     final left = items.where((i) => !i.isDone).length;
     final sub = total == 0
-        ? 'No items yet'
-        : '$total item${total == 1 ? '' : 's'}${left > 0 ? ' · $left left' : ' · all done'}';
+        ? trNow('No items yet')
+        : '${trNowN(total, "{n} item", "{n} items")}${left > 0 ? ' · ${trfNow('{n} left', {'n': left})}' : ' · ${trNow('all done')}'}';
     return _SubjectRow(
       emoji: list.emoji,
       label: list.title,

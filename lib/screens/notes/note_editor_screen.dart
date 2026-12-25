@@ -22,6 +22,7 @@ import '../../routing/routes.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/creation_suggestions.dart';
 import '../../widgets/goal_link_pickers.dart';
+import '../../l10n/now.dart';
 
 class NoteEditorScreen extends ConsumerStatefulWidget {
   final String? noteId;
@@ -92,7 +93,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     if (!(await ref.read(aiUnlockedProvider.future))) {
       messenger.showSnackBar(SnackBar(
         content: Text(
-            'AI is a TaskEra Pro feature — upgrade, or add your own key in Settings',
+            trNow("AI is a TaskEra Pro feature — upgrade, or add your own key in Settings"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         behavior: SnackBarBehavior.floating,
@@ -106,7 +107,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       ));
       return;
     }
-    messenger.showSnackBar(SnackBar(content: Text('✦ Scanning note…')));
+    messenger.showSnackBar(SnackBar(content: Text(trNow("✦ Scanning note…"))));
     try {
       final summary = await ref.read(aiServiceProvider).summarizeNote(body);
       if (!mounted) return;
@@ -152,7 +153,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
           title: Value(title),
           body: Value(_doc.encode()),
           isPinned: Value(_pinned),
-          timeLabel: const Value('Just now'),
+          timeLabel: Value(trNow("Just now")),
         ),
       );
       await dao.setTaskLinks(_parsedId!, _linkedTaskIds);
@@ -163,7 +164,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
           title: Value(title),
           body: Value(_doc.encode()),
           isPinned: Value(_pinned),
-          timeLabel: const Value('Just now'),
+          timeLabel: Value(trNow("Just now")),
         ),
       );
       await dao.setTaskLinks(newId, _linkedTaskIds);
@@ -173,7 +174,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   }
 
 
-  int        _goalIdx   = 9999; // defaults to "None" (the last chip)
+  int        _goalIdx   = 9999; // defaults to trNow("None") (the last chip)
   bool       _pinned    = false;
   final Set<int> _selLabels  = {0}; // #idea
 
@@ -199,7 +200,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     // for now — note→goal linking persistence is a separate feature).
     final goalChips = <String>[
       ...(ref.watch(goalsProvider).value ?? const <Goal>[]).map((g) => g.title),
-      'None',
+      trNow("None"),
     ];
     final goalSel = (_goalIdx >= 0 && _goalIdx < goalChips.length)
         ? _goalIdx
@@ -217,7 +218,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  _isEdit ? 'Edit note' : 'New note',
+                  _isEdit ? trNow("Edit note") : trNow("New note"),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1),
                 ),
               ),
@@ -248,7 +249,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         inputFormatters: maxLen(kMaxTitle),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink, height: 1.3),
                         decoration: InputDecoration(
-                          hintText: '"Product Roadmap thoughts"',
+                          hintText: trNow("\"Product Roadmap thoughts\""),
                           hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3),
                           filled: false,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(width: 0.5, color: colors.bdr)),
@@ -350,7 +351,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            "Type '/' for blocks · '#', '-', '[]' shortcuts",
+                            trNow("Type '/' for blocks · '#', '-', '[]' shortcuts"),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
                           ),
                         ),
@@ -363,7 +364,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                               borderRadius: BorderRadius.circular(5),
                               border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
                             ),
-                            child: Text('✦ AI scan', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.textOrPlain(KaalColors.acc2))),
+                            child: Text(trNow("✦ AI scan"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.textOrPlain(KaalColors.acc2))),
                           ),
                         ),
                       ],
@@ -426,7 +427,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                           border: Border.all(width: 0.5, color: colors.bdr),
                         ),
                         child: Text(
-                          linkedTasks.isEmpty ? '+ Link tasks' : '+ Edit linked tasks',
+                          linkedTasks.isEmpty ? trNow("+ Link tasks") : trNow("+ Edit linked tasks"),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                               fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1),
                         ),

@@ -8,6 +8,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -105,7 +106,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // PRESETS
-                Text('PRESETS',
+                Text(trNow("PRESETS"),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
@@ -148,7 +149,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                 SizedBox(height: 16),
 
                 // BUILD A FILTER
-                Text('BUILD A FILTER',
+                Text(trNow("BUILD A FILTER"),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
@@ -165,8 +166,8 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                 SizedBox(height: 8),
 
                 GestureDetector(
-                  onTap: () => _snack('Custom conditions coming soon'),
-                  child: Text('+ Add condition',
+                  onTap: () => _snack(trNow("Custom conditions coming soon")),
+                  child: Text(trNow("+ Add condition"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc))),
                 ),
                 SizedBox(height: 12),
@@ -217,7 +218,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                 SizedBox(height: 16),
 
                 GestureDetector(
-                  onTap: () => _snack('Saved filters coming soon'),
+                  onTap: () => _snack(trNow("Saved filters coming soon")),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
@@ -226,7 +227,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                       border: Border.all(width: 0.5, color: colors.bdr),
                     ),
                     alignment: Alignment.center,
-                    child: Text('+ Save as Filter',
+                    child: Text(trNow("+ Save as Filter"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(KaalColors.acc))),
                   ),
                 ),
@@ -272,13 +273,13 @@ class _PresetRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(preset.name,
+                  Text(trNow(preset.name),
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                           color: colors.textOrPlain(preset.quadColor))),
-                  Text(preset.sub,
+                  Text(trNow(preset.sub),
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                 ],
@@ -302,7 +303,7 @@ class _PresetRow extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
               decoration: BoxDecoration(
                   color: KaalColors.acc, borderRadius: BorderRadius.circular(6)),
-              child: Text(active ? 'Hide' : 'View',
+              child: Text(active ? trNow("Hide") : trNow("View"),
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 11,
@@ -400,7 +401,7 @@ class _ConditionRow extends StatelessWidget {
           SizedBox(width: 8),
           _Pill(label: field, colors: colors),
           SizedBox(width: 6),
-          Text(op, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+          Text(trNow(op), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
           SizedBox(width: 6),
           _Pill(label: value, colors: colors, active: true),
         ],
@@ -425,7 +426,7 @@ class _Pill extends StatelessWidget {
         border: Border.all(
             width: 0.5, color: active ? const Color(0x660A84FF) : colors.bdr),
       ),
-      child: Text(label,
+      child: Text(trNow(label),
           style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,

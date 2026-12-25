@@ -16,6 +16,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../util/platform_layout.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 // Screen: p-signin — Sign In (01-02)
 
@@ -207,7 +208,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
         msg.contains('provider_disabled') ||
         msg.contains('unsupported provider') ||
         msg.contains('validation_failed')) {
-      return 'Google sign-in isn\'t set up yet. Use email, or tap "Skip — use local storage".';
+      return trNow("Google sign-in isn't set up yet. Use email, or tap \"Skip — use local storage\".");
     }
     if (msg.contains('redirect') &&
         (msg.contains('mismatch') || msg.contains('not allowed') || msg.contains('invalid'))) {
@@ -263,11 +264,9 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         width: 72,
                         height: 72,
                         margin: const EdgeInsets.only(bottom: 10),
-                        decoration: const BoxDecoration(shape: BoxShape.circle),
-                        clipBehavior: Clip.antiAlias,
                         child: Image.asset(
-                          'assets/logo/taskera_icon_glass.png',
-                          fit: BoxFit.cover,
+                          'assets/logo/taskera_icon_full.png',
+                          fit: BoxFit.contain,
                         ),
                       ),
                       Text(
@@ -473,7 +472,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                               ? SizedBox(width: 16, height: 16,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                               : Text(
-                                  'Sign in with email OTP',
+                                  trNow("Sign in with email OTP"),
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                                       fontWeight: FontWeight.w600, color: Colors.white),
                                 ),
@@ -499,7 +498,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                     ? SizedBox(width: 16, height: 16,
                                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                     : Text(
-                                        'Sign in',
+                                        trNow("Sign in"),
                                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                                             fontWeight: FontWeight.w600, color: Colors.white),
                                       ),
@@ -526,7 +525,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    'Sign in with email OTP',
+                                    trNow("Sign in with email OTP"),
                                     style: TextStyle(
                                       fontFamily: KaalTheme.of(context).fontFamily,
                                       fontSize: 14,
@@ -553,7 +552,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         padding:
                             const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'or continue with',
+                          trNow("or continue with"),
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 11,
@@ -648,7 +647,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                '${AppL10n.of(context).skipLocal} · Pro',
+                                trfNow("{skipLocal} · Pro", {'skipLocal': AppL10n.of(context).skipLocal}),
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 13,

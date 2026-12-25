@@ -97,10 +97,23 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                 child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                child: Container(
+                filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  // Liquid glass: clear body, light caught on one corner and the
+                  // slide's color pooling in the other. No flat grey fill.
                   decoration: BoxDecoration(
-                    color: Color.alphaBlend(_slides[_i].color.withAlpha(0x08), colors.surf),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      stops: const [0, 0.35, 0.7, 1],
+                      colors: [
+                        Colors.white.withAlpha(0x26),
+                        Colors.white.withAlpha(0x05),
+                        _slides[_i].color.withAlpha(0x08),
+                        _slides[_i].color.withAlpha(0x2E),
+                      ],
+                    ),
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(color: _slides[_i].color.withAlpha(0x55), width: 1),
                   ),
@@ -206,7 +219,6 @@ class _SlideView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
-              color: Color.alphaBlend(s.color.withAlpha(0x0D), colors.surf),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(width: 1, color: s.color.withAlpha(0x66)),
             ),

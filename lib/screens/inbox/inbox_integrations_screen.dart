@@ -8,6 +8,7 @@ import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 class InboxIntegrationsScreen extends ConsumerWidget {
   const InboxIntegrationsScreen({super.key});
@@ -27,7 +28,7 @@ class InboxIntegrationsScreen extends ConsumerWidget {
               AddBackButton(onTap: () => context.pop()),
               const SizedBox(width: 8),
               Text(
-                'Integrations',
+                trNow("Integrations"),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).type.numberFontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19,
                   letterSpacing: -0.5, color: colors.ink,
@@ -48,7 +49,7 @@ class InboxIntegrationsScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(12, 0, 12, safeBot + 80),
               children: [
-              _SectionLabel('Email', colors),
+              _SectionLabel(trNow("Email"), colors),
         const SizedBox(height: 6),
         _IntegrationRow(
           emoji: '📧',
@@ -74,13 +75,13 @@ class InboxIntegrationsScreen extends ConsumerWidget {
           emoji: '📮',
           iconBg: const Color(0x1A7FBA00),
           title: context.tr('Apple Mail'),
-          sub: 'iOS / macOS mail parsing',
+          sub: trNow("iOS / macOS mail parsing"),
           connected: false,
           accentColor: KaalColors.q2,
           colors: colors,
         ),
         const SizedBox(height: 12),
-        _SectionLabel('Messaging', colors),
+        _SectionLabel(trNow("Messaging"), colors),
         const SizedBox(height: 6),
         _IntegrationRow(
           emoji: '💬',
@@ -112,7 +113,7 @@ class InboxIntegrationsScreen extends ConsumerWidget {
           colors: colors,
         ),
         const SizedBox(height: 12),
-        _SectionLabel('How it works', colors),
+        _SectionLabel(trNow("How it works"), colors),
         const SizedBox(height: 8),
         _HowItWorksCard(colors: colors),
               ],

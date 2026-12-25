@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/habit_math.dart';
+import '../l10n/now.dart';
 
 /// A bar per day of a habit. Starts with 7 and narrows to 23 a row, then fills
 /// up to three rows; after that the oldest days drop off.
@@ -18,7 +19,7 @@ class HabitBars extends StatelessWidget {
     final gap = slots > 12 ? 1.5 : 2.0;
     final done = bars.where((b) => b == 1).length;
     return Semantics(
-      label: '$done of ${bars.length} days done',
+      label: trfNow("{done} of {length} days done", {'done': done, 'length': bars.length}),
       child: Column(children: [
         for (var r = 0; r < rows; r++) ...[
           if (r > 0) const SizedBox(height: 2),

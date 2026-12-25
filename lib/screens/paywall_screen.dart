@@ -22,6 +22,7 @@ import '../config/app_config.dart';
 import '../data/providers/ai_access_provider.dart';
 import '../services/purchase_service.dart';
 import '../util/platform_layout.dart';
+import '../l10n/now.dart';
 
 class PaywallScreen extends ConsumerStatefulWidget {
   // `from == 'onboard'` marks the post-onboarding upsell. Combined with the
@@ -86,13 +87,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final svc = ref.read(purchaseServiceProvider);
     if (!await svc.isStoreAvailable) {
       if (mounted) {
-        _toast(context, isDesktop ? 'Subscribe from the mobile app' : 'Store unavailable — try again shortly');
+        _toast(context, isDesktop ? trNow("Subscribe from the mobile app") : trNow("Store unavailable — try again shortly"));
       }
       return;
     }
     final product = _selectedProduct;
     if (product == null) {
-      if (mounted) _toast(context, 'This plan isn’t available right now — pull to retry below');
+      if (mounted) _toast(context, trNow("This plan isn’t available right now — pull to retry below"));
       await _loadProducts();
       return;
     }
@@ -104,12 +105,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   // it would violate Guideline 3.1.1.
   Future<void> _payWithUpi() async {
     if (AppConfig.razorpayUpiLink.isEmpty) {
-      _toast(context, 'UPI checkout not set up yet');
+      _toast(context, trNow("UPI checkout not set up yet"));
       return;
     }
     final ok = await launchUrl(Uri.parse(AppConfig.razorpayUpiLink),
         mode: LaunchMode.externalApplication);
-    if (!ok && mounted) _toast(context, 'Could not open UPI checkout');
+    if (!ok && mounted) _toast(context, trNow("Could not open UPI checkout"));
   }
 
   Future<void> _restore() async {
@@ -156,13 +157,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     ref.listen(purchaseUiStateProvider, (_, state) {
       switch (state.status) {
         case PurchaseUiStatus.error:
-          _toast(context, state.message ?? 'Purchase failed. Please try again.');
+          _toast(context, state.message ?? trNow("Purchase failed. Please try again."));
         case PurchaseUiStatus.cancelled:
           break; // user-initiated cancel — no need to nag
         case PurchaseUiStatus.alreadyOwned:
-          _toast(context, 'You already own this — try Restore Purchases below.');
+          _toast(context, trNow("You already own this — try Restore Purchases below."));
         case PurchaseUiStatus.restored:
-          _toast(context, 'Purchase restored.');
+          _toast(context, trNow("Purchase restored."));
         default:
           break;
       }
@@ -218,12 +219,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 ],
                 SizedBox(height: 10),
                 Text(
-                  'Auto-renewing subscription. Payment is charged to your '
-                  '${defaultTargetPlatform == TargetPlatform.iOS ? "Apple ID" : "Google Play"} '
-                  'account at confirmation of purchase. It renews automatically unless '
-                  'auto-renew is turned off at least 24 hours before the end of the '
-                  'current period. Manage or cancel anytime in your '
-                  '${defaultTargetPlatform == TargetPlatform.iOS ? "App Store" : "Play Store"} account settings.',
+                  trfNow('Auto-renewing subscription. Payment is charged to your {account} account at confirmation of purchase. It renews automatically unless auto-renew is turned off at least 24 hours before the end of the current period. Manage or cancel anytime in your {store} account settings.', {
+                    'account': defaultTargetPlatform == TargetPlatform.iOS ? 'Apple ID' : 'Google Play',
+                    'store': defaultTargetPlatform == TargetPlatform.iOS ? 'App Store' : 'Play Store',
+                  }),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                       color: colors.ink3, height: 1.5),
@@ -235,9 +234,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Center(child: Text(
                         mandatory
-                            ? 'Create a free account instead'
+                            ? trNow("Create a free account instead")
                             : (postOnboard
-                                ? 'Continue with free plan'
+                                ? trNow("Continue with free plan")
                                 : AppL10n.of(context).maybeLater),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1))),
@@ -375,7 +374,7 @@ class _FeaturesList extends StatelessWidget {
           iconSvgPath: Icons.grid_view_rounded,
           iconColor: KaalColors.acc2,
           title: context.tr('Home screen widget'),
-          sub: 'Q1 tasks at a glance, streak counter',
+          sub: trNow("Q1 tasks at a glance, streak counter"),
           trailLabel: '✓',
           trailColor: KaalColors.q2,
         ),
@@ -566,9 +565,9 @@ class _PriceHero extends StatelessWidget {
 
     if (loadState != _LoadState.ok || product == null) {
       final message = switch (loadState) {
-        _LoadState.notFound => 'This plan isn’t available in your store region right now.',
-        _LoadState.storeUnavailable => 'The App Store / Play Store isn’t reachable right now.',
-        _LoadState.unsupported => 'Subscribe from the TaskEra mobile app to see pricing.',
+        _LoadState.notFound => trNow("This plan isn’t available in your store region right now."),
+        _LoadState.storeUnavailable => trNow("The App Store / Play Store isn’t reachable right now."),
+        _LoadState.unsupported => trNow("Subscribe from the TaskEra mobile app to see pricing."),
         _LoadState.error => errorMessage ?? 'Couldn’t load pricing.',
         _ => 'Couldn’t load pricing.',
       };
@@ -590,7 +589,7 @@ class _PriceHero extends StatelessWidget {
     final intro = _introOfferFor(product!);
     final billed = _billedPrice(product!);
     final periodLabel = annual ? 'year' : 'month';
-    final billedLabel = annual ? 'Billed annually' : 'Billed monthly';
+    final billedLabel = annual ? trNow("Billed annually") : trNow("Billed monthly");
 
     return _Card(colors: colors, child: Column(children: [
       Text(annual ? 'ANNUAL' : 'MONTHLY',
@@ -612,7 +611,7 @@ class _PriceHero extends StatelessWidget {
         SizedBox(height: 6),
         // Subordinate to the billed amount above — smaller, muted, computed
         // only from the real store price (never a hardcoded conversion).
-        Text('Equivalent to ${billed.currencySymbol}${(billed.raw / 12).toStringAsFixed(2)}/month',
+        Text(trfNow("Equivalent to {currencySymb}{toStringAsFi}/month", {'currencySymb': billed.currencySymbol, 'toStringAsFi': (billed.raw / 12).toStringAsFixed(2)}),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3)),
       ],
       if (intro != null) ...[
@@ -624,7 +623,7 @@ class _PriceHero extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-              '${intro.priceLabel} for ${intro.periodLabel}, then ${billed.label}/$periodLabel',
+              trfNow("{priceLabel} for {periodLabel}, then {label}/{periodLabelx}", {'priceLabel': intro.priceLabel, 'periodLabel': intro.periodLabel, 'label': billed.label, 'periodLabelx': periodLabel}),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.3)),
         ),
       ],
@@ -692,7 +691,7 @@ String _unitLabel(SKSubscriptionPeriodUnit unit, int count) {
     SKSubscriptionPeriodUnit.month => 'month',
     SKSubscriptionPeriodUnit.year => 'year',
   };
-  return '$count $noun${count == 1 ? '' : 's'}';
+  return trNowN(count, '{n} $noun', '{n} ${noun}s');
 }
 
 /// Parses a subset of ISO-8601 durations as used by Play Billing pricing
@@ -709,7 +708,7 @@ String? _isoPeriodLabel(String iso) {
     _ => null,
   };
   if (noun == null) return null;
-  return '$count $noun${count == 1 ? '' : 's'}';
+  return trNowN(count, '{n} $noun', '{n} ${noun}s');
 }
 
 /// The actual recurring billed price for a product, as a formatted label plus
@@ -864,7 +863,7 @@ class _ReferralNudge extends StatelessWidget {
         border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: Column(children: [
-        Text("Know someone who'd love TaskEra?",
+        Text(trNow("Know someone who'd love TaskEra?"),
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: colors.ink3, height: 1.4)),
@@ -877,7 +876,7 @@ class _ReferralNudge extends StatelessWidget {
               color: colors.surf2,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text('🎁 Invite → both get 1 month free',
+            child: Text(trNow("🎁 Invite → both get 1 month free"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),

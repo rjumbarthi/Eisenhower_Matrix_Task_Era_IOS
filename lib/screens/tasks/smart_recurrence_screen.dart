@@ -11,6 +11,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/ai_insight_card.dart';
+import '../../l10n/now.dart';
 
 // ── Badges ────────────────────────────────────────────────────────────────────
 
@@ -221,7 +222,7 @@ class _SmartRecurrenceScreenState extends ConsumerState<SmartRecurrenceScreen> {
           else ...[
             // FREQUENCY SUGGESTIONS
             if (suggestions.isNotEmpty) ...[
-              Text('FREQUENCY SUGGESTIONS',
+              Text(trNow("FREQUENCY SUGGESTIONS"),
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 11,
@@ -244,7 +245,7 @@ class _SmartRecurrenceScreenState extends ConsumerState<SmartRecurrenceScreen> {
             // ALL RECURRING
             Row(
               children: [
-                Text('ALL RECURRING',
+                Text(trNow("ALL RECURRING"),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
@@ -252,7 +253,7 @@ class _SmartRecurrenceScreenState extends ConsumerState<SmartRecurrenceScreen> {
                         letterSpacing: 0.5,
                         color: colors.ink3)),
                 const SizedBox(width: 6),
-                Text('· ${stats.length} HABIT${stats.length == 1 ? '' : 'S'}',
+                Text(trNowN(stats.length, "· {n} HABIT", "· {n} HABITS"),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
               ],
             ),
@@ -314,16 +315,16 @@ class _SuggestionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text('Current: ${stat.freqShort} · Completion: ${stat.pct}%',
+          Text(trfNow("Current: {freqShort} · Completion: {pct}%", {'freqShort': stat.freqShort, 'pct': stat.pct}),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
-          Text('Suggestion: $actionLabel',
+          Text(trfNow("Suggestion: {actionLabel}", {'actionLabel': actionLabel}),
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: colors.textOrPlain(KaalColors.acc2))),
           const SizedBox(height: 6),
-          Text(body,
+          Text(trNow(body),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.5)),
           const SizedBox(height: 10),
           Row(
@@ -338,7 +339,7 @@ class _SuggestionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(width: 0.5, color: const Color(0x660A84FF))),
                     alignment: Alignment.center,
-                    child: Text(actionLabel,
+                    child: Text(trNow(actionLabel),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 11,
@@ -403,7 +404,7 @@ class _RecurRow extends StatelessWidget {
                         color: KaalTheme.of(context).colors.textOrPlain(stat.badge.color))),
                 Row(
                   children: [
-                    Text(stat.freqShort,
+                    Text(trNow(stat.freqShort),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                     const SizedBox(width: 5),
                     Text('· ${stat.pct}%',
@@ -436,7 +437,7 @@ class _BadgePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
       decoration: BoxDecoration(color: badge.bg, borderRadius: BorderRadius.circular(5)),
-      child: Text(badge.label,
+      child: Text(trNow(badge.label),
           style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(badge.color))),
     );

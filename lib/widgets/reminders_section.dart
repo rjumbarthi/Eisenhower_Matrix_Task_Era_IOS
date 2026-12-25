@@ -6,18 +6,20 @@ import '../data/providers/reminders_provider.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import 'kaal_sheet.dart';
+import '../l10n/now.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 String fmtReminderWhen(DateTime d) {
   final now = DateTime.now();
   final day = DateTime(d.year, d.month, d.day);
   final today = DateTime(now.year, now.month, now.day);
   final diff = day.difference(today).inDays;
-  const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final wd = weekdaysShort;
+  final mo = monthsShort;
   final dayLabel = diff == 0
-      ? 'Today'
+      ? trNow('Today')
       : diff == 1
-          ? 'Tomorrow'
+          ? trNow('Tomorrow')
           : (diff > 1 && diff < 7)
               ? wd[d.weekday - 1]
               : '${wd[d.weekday - 1]}, ${mo[d.month - 1]} ${d.day}';
@@ -89,7 +91,7 @@ class RemindersSection extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Reminders & Alarms',
+                      Text(trNow("Reminders & Alarms"),
                           style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: 13,
@@ -97,7 +99,7 @@ class RemindersSection extends ConsumerWidget {
                               color: colors.ink,
                               height: 1.2)),
                       const SizedBox(height: 2),
-                      Text(reminders.isEmpty ? 'None set' : '${reminders.length} set',
+                      Text(reminders.isEmpty ? trNow("None set") : trfNow("{length} set", {'length': reminders.length}),
                           style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                     ],
@@ -112,7 +114,7 @@ class RemindersSection extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(width: 0.5, color: colors.bdr),
                     ),
-                    child: Text('+ Add',
+                    child: Text(trNow("+ Add"),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 12,
@@ -305,7 +307,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                         decoration: BoxDecoration(
                             color: colors.bdr2, borderRadius: BorderRadius.circular(2)))),
                 const SizedBox(height: 16),
-                Text('New reminder',
+                Text(trNow("New reminder"),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontVariations: const [FontVariation('wght', 600)],
@@ -317,13 +319,13 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                 // Type toggle
                 Row(children: [
                   _TypeBtn(
-                      label: '🔔 Reminder',
+                      label: trNow("🔔 Reminder"),
                       selected: !_isAlarm,
                       colors: colors,
                       onTap: () => setState(() => _isAlarm = false)),
                   const SizedBox(width: 8),
                   _TypeBtn(
-                      label: '⏰ Alarm',
+                      label: trNow("⏰ Alarm"),
                       selected: _isAlarm,
                       colors: colors,
                       onTap: () => setState(() => _isAlarm = true)),
@@ -340,7 +342,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                     controller: _ctrl,
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink),
                     decoration: InputDecoration(
-                      hintText: _isAlarm ? 'Alarm label (e.g. Wake up)' : 'Reminder (e.g. Call the bank)',
+                      hintText: _isAlarm ? trNow("Alarm label (e.g. Wake up)") : trNow("Reminder (e.g. Call the bank)"),
                       hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3),
                       contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                       border: InputBorder.none,
@@ -397,7 +399,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                        valid ? 'Set ${_isAlarm ? 'alarm' : 'reminder'}' : 'Pick a future time',
+                        valid ? trNow(_isAlarm ? 'Set alarm' : 'Set reminder') : trNow("Pick a future time"),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 14,
@@ -415,8 +417,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
   }
 
   String _dateLabel(DateTime d) {
-    const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${mo[d.month - 1]} ${d.day}, ${d.year}';
+    return DateFormat.yMMMd().format(d);
   }
 
   String _timeLabel(DateTime d) {
@@ -448,7 +449,7 @@ class _TypeBtn extends StatelessWidget {
                 width: 0.5, color: selected ? const Color(0x4D0A84FF) : colors.bdr),
           ),
           alignment: Alignment.center,
-          child: Text(label,
+          child: Text(trNow(label),
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 12,
@@ -483,7 +484,7 @@ class _PickField extends StatelessWidget {
           Icon(icon, size: 15, color: colors.ink3),
           const SizedBox(width: 8),
           Expanded(
-              child: Text(label,
+              child: Text(trNow(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),

@@ -10,6 +10,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../util/input_limits.dart';
+import '../../l10n/now.dart';
 
 // ── Persistence helpers ──────────────────────────────────────────────────────
 
@@ -115,7 +116,7 @@ Future<String?> _editTextValue(
         keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, color: colors.ink),
         decoration: InputDecoration(
-          hintText: 'Enter ${prop.name.toLowerCase()}…',
+          hintText: trfNow("Enter {toLowerCase}…", {'toLowerCase': prop.name.toLowerCase()}),
           hintStyle: TextStyle(color: colors.ink3),
           enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: colors.bdr)),
           focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: KaalColors.acc)),

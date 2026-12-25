@@ -24,7 +24,7 @@ void main() {
   });
 
   for (final width in [320.0, 390.0, 430.0]) {
-    testWidgets('header fits $width and the month lines up with the subtitle', (tester) async {
+    testWidgets('header fits $width and the subtitle lines up with the title', (tester) async {
       tester.view.physicalSize = Size(width, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -38,10 +38,8 @@ void main() {
             actions: [for (var i = 0; i < 3; i++) const SizedBox(width: 38, height: 38)])),
       ));
       expect(tester.takeException(), isNull);
-      expect(tester.getTopLeft(find.text('September')).dx,
-          closeTo(tester.getTopLeft(find.text('0 events')).dx,
-              // The test font is one em per glyph, so narrow widths scale the group down.
-              width >= 430 ? 0.5 : 10));
+      expect(tester.getTopLeft(find.text('0 events')).dx,
+          tester.getTopLeft(find.text('Calendar')).dx);
       // Month/Week toggle stays pinned right: its right edge clears the screen edge.
       expect(tester.getTopRight(find.text('Week')).dx, lessThan(width));
       await tester.tap(find.byIcon(Icons.chevron_right_rounded));

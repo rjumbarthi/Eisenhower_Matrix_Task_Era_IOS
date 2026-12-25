@@ -11,6 +11,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/ai_insight_card.dart';
+import '../../l10n/now.dart';
 
 class WeeklyReviewScreen extends ConsumerStatefulWidget {
   const WeeklyReviewScreen({super.key});
@@ -24,7 +25,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
   final _drainCtrl = TextEditingController();
   final _priorityCtrl = TextEditingController();
 
-  static const _months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  static List<String> get _months => monthsShort;
 
   DateTime get _monday {
     final now = DateTime.now();
@@ -87,7 +88,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
     final monday     = _monday;
     final sunday     = monday.add(const Duration(days: 6));
     final nextMonday = monday.add(const Duration(days: 7));
-    final dateRange  = 'Week $_weekNum · ${_months[monday.month - 1]} ${monday.day}–'
+    final dateRange  = '${trNow('Week')} $_weekNum · ${_months[monday.month - 1]} ${monday.day}–'
         '${monday.month == sunday.month ? '${sunday.day}' : '${_months[sunday.month - 1]} ${sunday.day}'}';
 
     final done    = ref.watch(doneTasksProvider).valueOrNull ?? const [];
@@ -183,7 +184,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '🏆 BIGGEST WIN',
+                        trNow("🏆 BIGGEST WIN"),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 9,
@@ -212,7 +213,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'WEEK SUMMARY',
+                        trNow("WEEK SUMMARY"),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 9,
@@ -255,7 +256,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '⚡ WHAT DRAINED ENERGY?',
+                        trNow("⚡ WHAT DRAINED ENERGY?"),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 9,
@@ -284,7 +285,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '🎯 NEXT WEEK\'S #1 PRIORITY',
+                        trNow("🎯 NEXT WEEK'S #1 PRIORITY"),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 9,

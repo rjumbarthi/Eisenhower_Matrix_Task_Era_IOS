@@ -14,6 +14,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/creation_suggestions.dart';
+import '../../l10n/now.dart';
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
@@ -272,7 +273,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // TITLE with AI parser
-                _SectionLabel(label: 'TITLE', colors: colors),
+                _SectionLabel(label: trNow("TITLE"), colors: colors),
                 SizedBox(height: 4),
                 Container(
                   decoration: BoxDecoration(
@@ -294,7 +295,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                               },
                               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink),
                               decoration: InputDecoration(
-                                hintText: "e.g. 'Call dentist Friday 3pm Q2 remind'",
+                                hintText: trNow("e.g. 'Call dentist Friday 3pm Q2 remind'"),
                                 hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
                                 isDense: true,
                                 contentPadding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
@@ -318,7 +319,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                             Container(
                               padding: const EdgeInsets.fromLTRB(5, 1.5, 5, 1.5),
                               decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(3)),
-                              child: Text('AI PARSER', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
+                              child: Text(trNow("AI PARSER"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                             ),
                             SizedBox(width: 6),
                             Expanded(
@@ -352,7 +353,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
 
                 if (canSave) ...[
                 // QUADRANT
-                _OptionRow(label: 'QUADRANT', colors: colors, child: Wrap(
+                _OptionRow(label: trNow("QUADRANT"), colors: colors, child: Wrap(
                   spacing: 4, runSpacing: 4,
                   children: _quads.map((q) => GestureDetector(
                     onTap: () => setState(() => _quad = q.$1),
@@ -362,7 +363,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 SizedBox(height: 10),
 
                 // PRIORITY
-                _OptionRow(label: 'PRIORITY', colors: colors, child: Wrap(
+                _OptionRow(label: trNow("PRIORITY"), colors: colors, child: Wrap(
                   spacing: 4, runSpacing: 4,
                   children: _priorities.map((p) => GestureDetector(
                     onTap: () => setState(() => _priority = p.$1),
@@ -372,7 +373,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 SizedBox(height: 10),
 
                 // LABELS
-                _OptionRow(label: 'LABELS', colors: colors, child: Wrap(
+                _OptionRow(label: trNow("LABELS"), colors: colors, child: Wrap(
                   spacing: 4, runSpacing: 4,
                   children: [
                     ..._allLabels.map((l) {
@@ -382,13 +383,13 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                         child: _HfChip(label: '#$l', on: on),
                       );
                     }),
-                    const _HfChip(label: '+ New', on: false, overrideColor: KaalColors.acc2),
+                    _HfChip(label: trNow("+ New"), on: false, overrideColor: KaalColors.acc2),
                   ],
                 )),
                 SizedBox(height: 10),
 
                 // DUE
-                _OptionRow(label: 'DUE', colors: colors, child: GestureDetector(
+                _OptionRow(label: trNow("DUE"), colors: colors, child: GestureDetector(
                   onTap: _pickDue,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -422,7 +423,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 SizedBox(height: 10),
 
                 // REMINDER
-                _OptionRow(label: 'REMINDER', colors: colors, child: GestureDetector(
+                _OptionRow(label: trNow("REMINDER"), colors: colors, child: GestureDetector(
                   onTap: _pickReminder,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -456,7 +457,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 SizedBox(height: 10),
 
                 // REPEAT
-                _OptionRow(label: 'REPEAT', colors: colors, child: Wrap(
+                _OptionRow(label: trNow("REPEAT"), colors: colors, child: Wrap(
                   spacing: 4, runSpacing: 4,
                   children: _repeats.map((r) => GestureDetector(
                     onTap: () => setState(() => _repeat = _repeat == r.$1 ? null : r.$1),
@@ -466,7 +467,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 SizedBox(height: 10),
 
                 // SUBTASKS
-                _OptionRow(label: 'SUBTASKS', colors: colors, child: Column(
+                _OptionRow(label: trNow("SUBTASKS"), colors: colors, child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                 for (final sub in _subtasks) ...[
@@ -528,7 +529,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                     onTap: () => setState(() => _addingSubtask = true),
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Text('＋ Add subtask', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc))),
+                      child: Text(trNow("＋ Add subtask"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc))),
                     ),
                   ),
                   ],
@@ -596,7 +597,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3, height: 1));
+    return Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3, height: 1));
   }
 }
 
@@ -659,7 +660,7 @@ class _HfChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(width: 0.5, color: on ? const Color(0x660A84FF) : colors.bdr),
       ),
-      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
+      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
     );
   }
 }

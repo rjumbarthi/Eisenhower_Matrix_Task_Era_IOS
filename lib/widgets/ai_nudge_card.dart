@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_shape.dart';
 import '../theme/kaal_theme.dart';
+import '../l10n/now.dart';
 
 class AiNudgeCard extends StatelessWidget {
   final String message;
@@ -34,7 +35,7 @@ class AiNudgeCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                '✨ TASKERA AI',
+                trNow("✨ TASKERA AI"),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 9,

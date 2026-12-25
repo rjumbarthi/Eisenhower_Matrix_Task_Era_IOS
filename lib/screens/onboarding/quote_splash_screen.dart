@@ -110,11 +110,9 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
                 width: 72,
                 height: 72,
                 margin: const EdgeInsets.only(bottom: 12),
-                decoration: const BoxDecoration(shape: BoxShape.circle),
-                clipBehavior: Clip.antiAlias,
                 child: Image.asset(
-                  'assets/logo/taskera_icon_glass.png',
-                  fit: BoxFit.cover,
+                  'assets/logo/taskera_icon_full.png',
+                  fit: BoxFit.contain,
                 ),
               ),
 

@@ -15,6 +15,7 @@ import '../../l10n/app_l10n.dart';
 import '../../widgets/dual_pane.dart';
 import '../../data/providers/dual_pane_provider.dart';
 import 'goal_detail_screen.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -77,7 +78,7 @@ class GoalsScreen extends ConsumerWidget {
     // (extracted from each goal's linked label / subtitle text).
     String goalsSubtitle;
     if (goals.isEmpty) {
-      goalsSubtitle = 'No goals yet';
+      goalsSubtitle = trNow("No goals yet");
     } else {
       final qTally = <int, int>{};
       final re = RegExp(r'Q([1-4])');
@@ -88,12 +89,12 @@ class GoalsScreen extends ConsumerWidget {
           qTally[q] = (qTally[q] ?? 0) + 1;
         }
       }
-      final base = '${goals.length} active';
+      final base = trfNow('{n} active', {'n': goals.length});
       if (qTally.isNotEmpty) {
         final domQ = qTally.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
-        goalsSubtitle = '$base · mapped to Q$domQ';
+        goalsSubtitle = '$base · ${trfNow('mapped to Q{q}', {'q': domQ})}';
       } else {
-        goalsSubtitle = '$base goal${goals.length == 1 ? '' : 's'}';
+        goalsSubtitle = trNowN(goals.length, "{n} active goal", "{n} active goals");
       }
     }
 
@@ -119,7 +120,7 @@ class GoalsScreen extends ConsumerWidget {
                         border: Border.all(width: 0.5, color: const Color(0x337FBA00)),
                       ),
                       child: Text(
-                        '"Goals without Q2 tasks are just wishes. Map every goal to at least one scheduled action."',
+                        trNow("\"Goals without Q2 tasks are just wishes. Map every goal to at least one scheduled action.\""),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 13,
@@ -383,7 +384,7 @@ class _GoalCard extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      '+$hidden more',
+                      trfNow("+{hidden} more", {'hidden': hidden}),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,

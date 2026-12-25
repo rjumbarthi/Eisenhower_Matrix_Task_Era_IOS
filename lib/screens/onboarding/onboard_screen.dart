@@ -15,6 +15,7 @@ import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 // Single-screen onboarding — every persona option (who, focus style,
 // peak hours) stacked on one scrollable page with a Skip. Age/Terms
@@ -66,6 +67,8 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     final colors = KaalTheme.of(context).colors;
     final safeTop = MediaQuery.of(context).padding.top;
     final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
+    // The blur and dim are for the wallpaper; on solid themes they only grey it out.
+    final glass = KaalTheme.of(context).mode == KaalThemeMode.glass;
 
     return Stack(
       children: [
@@ -79,9 +82,10 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
               Expanded(
                 child: ClipRect(
                   child: BackdropFilter(
+                    enabled: glass, // same tree either way, so the scroll position stays
                     filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                     child: Container(
-                      color: const Color(0x33000000),
+                      color: glass ? const Color(0x33000000) : Colors.transparent,
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
                         child: _content(colors),
@@ -143,12 +147,12 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
         SizedBox(height: 22),
 
         // ── Handedness ────────────────────────────────────────────────────
-        _SectionHeader('Which hand do you use?', colors, sub: 'Checkboxes sit on that side. Change it anytime in Settings.'),
+        _SectionHeader(trNow("Which hand do you use?"), colors, sub: trNow("Checkboxes sit on that side. Change it anytime in Settings.")),
         SizedBox(height: 10),
-        _ObOpt(emoji: '🫱', title: 'Right-handed', subtitle: null,
+        _ObOpt(emoji: '🫱', title: trNow("Right-handed"), subtitle: null,
             selected: !s.sw('leftHanded'), onTap: () => n.toggle('leftHanded', false), colors: colors),
         SizedBox(height: 6),
-        _ObOpt(emoji: '🫲', title: 'Left-handed', subtitle: null,
+        _ObOpt(emoji: '🫲', title: trNow("Left-handed"), subtitle: null,
             selected: s.sw('leftHanded'), onTap: () => n.toggle('leftHanded', true), colors: colors),
         SizedBox(height: 22),
 

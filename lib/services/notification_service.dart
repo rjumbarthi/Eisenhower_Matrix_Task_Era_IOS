@@ -14,6 +14,8 @@ import '../data/reminder.dart';
 import '../routing/routes.dart';
 import '../util/platform_layout.dart';
 import 'analytics_service.dart';
+import '../l10n/app_strings.dart';
+import '../l10n/now.dart';
 
 // ── Android channel IDs ───────────────────────────────────────────────────────
 const _chTasks    = 'kaal_tasks';
@@ -67,12 +69,12 @@ const _catTaskDue    = 'taskdue_category';
 // Title/details shared by the instance scheduler and the background snooze
 // handler (which runs in a separate isolate and can't call instance methods).
 String _reminderTitle(String label, bool isAlarm) =>
-    isAlarm ? '⏰ ${label.isEmpty ? "Alarm" : label}' : '🔔 ${label.isEmpty ? "Reminder" : label}';
+    isAlarm ? '⏰ ${label.isEmpty ? trNow("Alarm") : label}' : '🔔 ${label.isEmpty ? trNow("Reminder") : label}';
 
 AndroidNotificationDetails _reminderAndroidDetails(bool isAlarm) =>
     AndroidNotificationDetails(
       isAlarm ? _chAlarms : _chReminders,
-      isAlarm ? 'Alarms' : 'Reminders',
+      isAlarm ? trNow('Alarms') : trNow('Reminders'),
       icon: 'ic_stat_focus',
       importance: isAlarm ? Importance.max : Importance.high,
       priority:   isAlarm ? Priority.max   : Priority.high,
@@ -83,9 +85,9 @@ AndroidNotificationDetails _reminderAndroidDetails(bool isAlarm) =>
           : AndroidNotificationCategory.reminder,
       audioAttributesUsage:
           isAlarm ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
-      actions: const [
-        AndroidNotificationAction(kReminderSnooze, 'Snooze 10m', showsUserInterface: false),
-        AndroidNotificationAction(kReminderDismiss, 'Dismiss',
+      actions: [
+        AndroidNotificationAction(kReminderSnooze, trNow('Snooze 10m'), showsUserInterface: false),
+        AndroidNotificationAction(kReminderDismiss, trNow('Dismiss'),
             showsUserInterface: false, cancelNotification: true),
       ],
     );
@@ -137,6 +139,7 @@ const _kTaskQueueKey = 'kaal.taskdue.pending';
 ///    works even when the app is fully killed (never needs to open the app).
 @pragma('vm:entry-point')
 Future<void> notificationBackgroundResponse(NotificationResponse r) async {
+  nowStrings = AppStrings((await SharedPreferences.getInstance()).getInt('kaal.lang') ?? 0);
   final payload = r.payload;
   final action  = r.actionId;
   if (payload == null) return;
@@ -222,7 +225,7 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
         ));
         await plugin.show(
           kDtnNotifId,
-          nowRunning ? '⏱ Focusing  ·  Q$quadrant' : '⏸ Paused  ·  Q$quadrant',
+          nowRunning ? '⏱ ${trNow('Focusing')}  ·  Q$quadrant' : '⏸ ${trNow('Paused')}  ·  Q$quadrant',
           title,
           NotificationService._dtnDetails(
               running: nowRunning, paused: !nowRunning, lockScreen: true),
@@ -291,7 +294,7 @@ Future<void> notificationBackgroundResponse(NotificationResponse r) async {
       await plugin.zonedSchedule(
         _snoozeNotifIdOf(id),
         _reminderTitle(label, isAlarm),
-        isAlarm ? 'Alarm (snoozed)' : 'Reminder (snoozed)',
+        isAlarm ? trNow('Alarm (snoozed)') : trNow('Reminder (snoozed)'),
         when,
         NotificationDetails(
           android: _reminderAndroidDetails(isAlarm),
@@ -504,28 +507,28 @@ class NotificationService {
       // notification content/actions as-is.
       notificationCategories: [
         DarwinNotificationCategory(_catDtnIdle, actions: [
-          DarwinNotificationAction.plain(kDtnStart, '▶ Start'),
-          DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
+          DarwinNotificationAction.plain(kDtnStart, trNow('▶ Start')),
+          DarwinNotificationAction.plain(kDtnDone, trNow('✓ Done')),
         ]),
         DarwinNotificationCategory(_catDtnRunning, actions: [
-          DarwinNotificationAction.plain(kDtnPause, '⏸ Pause'),
-          DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
+          DarwinNotificationAction.plain(kDtnPause, trNow('⏸ Pause')),
+          DarwinNotificationAction.plain(kDtnDone, trNow('✓ Done')),
         ]),
         DarwinNotificationCategory(_catDtnPaused, actions: [
-          DarwinNotificationAction.plain(kDtnStart, '▶ Resume'),
-          DarwinNotificationAction.plain(kDtnDone, '✓ Done'),
+          DarwinNotificationAction.plain(kDtnStart, trNow('▶ Resume')),
+          DarwinNotificationAction.plain(kDtnDone, trNow('✓ Done')),
         ]),
         DarwinNotificationCategory(_catReminder, actions: [
-          DarwinNotificationAction.plain(kReminderSnooze, 'Snooze 10m'),
-          DarwinNotificationAction.plain(kReminderDismiss, 'Dismiss',
+          DarwinNotificationAction.plain(kReminderSnooze, trNow('Snooze 10m')),
+          DarwinNotificationAction.plain(kReminderDismiss, trNow('Dismiss'),
               options: {DarwinNotificationActionOption.destructive}),
         ]),
         DarwinNotificationCategory(_catHabit, actions: [
-          DarwinNotificationAction.plain(kHabitCheckIn, '✓ Check in'),
-          DarwinNotificationAction.plain(kHabitSkip, '⏭ Skip'),
+          DarwinNotificationAction.plain(kHabitCheckIn, trNow('✓ Check in')),
+          DarwinNotificationAction.plain(kHabitSkip, trNow('⏭ Skip')),
         ]),
         DarwinNotificationCategory(_catTaskDue, actions: [
-          DarwinNotificationAction.plain(kTaskDone, '✓ Mark done'),
+          DarwinNotificationAction.plain(kTaskDone, trNow('✓ Mark done')),
         ]),
       ],
     );
@@ -562,26 +565,26 @@ class NotificationService {
     _ready = true;
   }
 
-  static const _androidChannels = [
-    AndroidNotificationChannel(_chTasks,    'Tasks',
-        description: 'Task due dates and overdue alerts', importance: Importance.high),
-    AndroidNotificationChannel(_chHabits,   'Habits',
-        description: 'Daily habit reminders and streak alerts', importance: Importance.defaultImportance),
-    AndroidNotificationChannel(_chGoals,    'Goals',
-        description: 'Goal check-ins and deadline reminders', importance: Importance.defaultImportance),
-    AndroidNotificationChannel(_chCalendar, 'Calendar',
-        description: 'Event reminders', importance: Importance.high),
-    AndroidNotificationChannel(_chInbox,    'Inbox',
-        description: 'AI-classified inbox digest', importance: Importance.defaultImportance),
-    AndroidNotificationChannel(_chFocus,    'Focus',
-        description: 'Pomodoro and focus session alerts', importance: Importance.high),
-    AndroidNotificationChannel(_chDtn,      'Do The Next',
-        description: 'Ongoing card for your current top task',
+  static List<AndroidNotificationChannel> get _androidChannels => [
+    AndroidNotificationChannel(_chTasks,    trNow('Tasks'),
+        description: trNow('Task due dates and overdue alerts'), importance: Importance.high),
+    AndroidNotificationChannel(_chHabits,   trNow('Habits'),
+        description: trNow('Daily habit reminders and streak alerts'), importance: Importance.defaultImportance),
+    AndroidNotificationChannel(_chGoals,    trNow('Goals'),
+        description: trNow('Goal check-ins and deadline reminders'), importance: Importance.defaultImportance),
+    AndroidNotificationChannel(_chCalendar, trNow('Calendar'),
+        description: trNow('Event reminders'), importance: Importance.high),
+    AndroidNotificationChannel(_chInbox,    trNow('Inbox'),
+        description: trNow('AI-classified inbox digest'), importance: Importance.defaultImportance),
+    AndroidNotificationChannel(_chFocus,    trNow('Focus'),
+        description: trNow('Pomodoro and focus session alerts'), importance: Importance.high),
+    AndroidNotificationChannel(_chDtn,      trNow('Do The Next'),
+        description: trNow('Ongoing card for your current top task'),
         importance: Importance.low, playSound: false, enableVibration: false),
-    AndroidNotificationChannel(_chReminders, 'Reminders',
-        description: 'One-time reminders you set', importance: Importance.high),
-    AndroidNotificationChannel(_chAlarms,    'Alarms',
-        description: 'Full-screen alarms with an alarm sound',
+    AndroidNotificationChannel(_chReminders, trNow('Reminders'),
+        description: trNow('One-time reminders you set'), importance: Importance.high),
+    AndroidNotificationChannel(_chAlarms,    trNow('Alarms'),
+        description: trNow('Full-screen alarms with an alarm sound'),
         importance: Importance.max, playSound: true,
         audioAttributesUsage: AudioAttributesUsage.alarm),
   ];
@@ -625,7 +628,7 @@ class NotificationService {
     await _plugin.zonedSchedule(
       _snoozeNotifIdOf(id),
       _reminderTitle(label, isAlarm),
-      isAlarm ? 'Alarm (snoozed)' : 'Reminder (snoozed)',
+      isAlarm ? trNow('Alarm (snoozed)') : trNow('Reminder (snoozed)'),
       when,
       NotificationDetails(
         android: _reminderAndroidDetails(isAlarm),
@@ -666,7 +669,7 @@ class NotificationService {
   }) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
-          _chDtn, 'Do The Next',
+          _chDtn, trNow('Do The Next'),
           icon: 'ic_stat_focus',
           importance: Importance.low,
           priority: Priority.low,
@@ -683,9 +686,9 @@ class NotificationService {
           // the app open — same expectation as a media player's controls.
           actions: <AndroidNotificationAction>[
             running
-                ? const AndroidNotificationAction(kDtnPause, '⏸ Pause', showsUserInterface: false)
-                : AndroidNotificationAction(kDtnStart, paused ? '▶ Resume' : '▶ Start', showsUserInterface: false),
-            const AndroidNotificationAction(kDtnDone, '✓ Done', showsUserInterface: false),
+                ? AndroidNotificationAction(kDtnPause, trNow('⏸ Pause'), showsUserInterface: false)
+                : AndroidNotificationAction(kDtnStart, paused ? trNow('▶ Resume') : trNow('▶ Start'), showsUserInterface: false),
+            AndroidNotificationAction(kDtnDone, trNow('✓ Done'), showsUserInterface: false),
           ],
         ),
         iOS: DarwinNotificationDetails(
@@ -709,8 +712,8 @@ class NotificationService {
     await _plugin.show(
       kDtnNotifId,
       running
-          ? '⏱ Focusing  ·  Q$quadrant'
-          : paused ? '⏸ Paused  ·  Q$quadrant' : '▶ Do The Next  ·  Q$quadrant',
+          ? '⏱ ${trNow('Focusing')}  ·  Q$quadrant'
+          : paused ? '⏸ ${trNow('Paused')}  ·  Q$quadrant' : '▶ ${trNow('Do The Next')}  ·  Q$quadrant',
       title,
       _dtnDetails(running: running, paused: paused, lockScreen: lockScreen),
       payload:
@@ -785,8 +788,8 @@ class NotificationService {
     if (!_ready || dueCount == 0) return;
     await _zonedRepeat(
       1000,
-      'Tasks due today',
-      '$dueCount ${dueCount == 1 ? 'task needs' : 'tasks need'} your attention',
+      trNow('Tasks due today'),
+      trfNow(dueCount == 1 ? '{n} task needs your attention' : '{n} tasks need your attention', {'n': dueCount}),
       _nextDaily(8, 0),
       DateTimeComponents.time,
       _chTasks, high: true,
@@ -803,15 +806,15 @@ class NotificationService {
     if (!remind.isAfter(DateTime.now())) return;
     await _plugin.zonedSchedule(
       taskDueNotifId(task.id),
-      task.title, 'Due in 1 hour',
+      task.title, trNow('Due in 1 hour'),
       tz.TZDateTime.from(remind, tz.local),
       NotificationDetails(
         android: AndroidNotificationDetails(
-          _chTasks, 'Tasks',
+          _chTasks, trNow('Tasks'),
           icon: 'ic_stat_focus',
           importance: Importance.high, priority: Priority.high,
           actions: withAction
-              ? const [AndroidNotificationAction(kTaskDone, '✓ Mark done', showsUserInterface: false)]
+              ? [AndroidNotificationAction(kTaskDone, trNow('✓ Mark done'), showsUserInterface: false)]
               : const [],
         ),
         iOS: DarwinNotificationDetails(
@@ -830,8 +833,8 @@ class NotificationService {
     if (!_ready || overdueCount == 0) return;
     await _zonedRepeat(
       1050,
-      '⚡ $overdueCount overdue ${overdueCount == 1 ? 'task' : 'tasks'}',
-      'Tackle these first before new work piles up',
+      trfNow(overdueCount == 1 ? '⚡ {n} overdue task' : '⚡ {n} overdue tasks', {'n': overdueCount}),
+      trNow('Tackle these first before new work piles up'),
       _nextDaily(9, 0),
       DateTimeComponents.time,
       _chTasks, high: true,
@@ -855,17 +858,17 @@ class NotificationService {
       await _plugin.zonedSchedule(
         habitCheckInNotifId(h.id),
         '🔥 ${h.name}',
-        'Check in to keep your streak alive',
+        trNow('Check in to keep your streak alive'),
         _nextDaily(8, 0),
         NotificationDetails(
           android: AndroidNotificationDetails(
-            _chHabits, 'Habits',
+            _chHabits, trNow('Habits'),
             icon: 'ic_stat_focus',
             importance: Importance.defaultImportance,
             actions: withActions
-                ? const [
-                    AndroidNotificationAction(kHabitCheckIn, '✓ Check in', showsUserInterface: false),
-                    AndroidNotificationAction(kHabitSkip, '⏭ Skip', showsUserInterface: false),
+                ? [
+                    AndroidNotificationAction(kHabitCheckIn, trNow('✓ Check in'), showsUserInterface: false),
+                    AndroidNotificationAction(kHabitSkip, trNow('⏭ Skip'), showsUserInterface: false),
                   ]
                 : const [],
           ),
@@ -887,8 +890,8 @@ class NotificationService {
     if (!_ready || unloggedCount == 0) return;
     await _zonedRepeat(
       2001,
-      '⚠️ Streak at risk',
-      '$unloggedCount ${unloggedCount == 1 ? 'habit' : 'habits'} still unlogged — 3 hours left',
+      trNow('⚠️ Streak at risk'),
+      trfNow(unloggedCount == 1 ? '{n} habit still unlogged — 3 hours left' : '{n} habits still unlogged — 3 hours left', {'n': unloggedCount}),
       _nextDaily(21, 0),
       DateTimeComponents.time,
       _chHabits, high: true,
@@ -903,8 +906,8 @@ class NotificationService {
     if (!_ready) return;
     await _zonedRepeat(
       3000,
-      '🎯 Weekly goal check-in',
-      'Review your progress and set priorities for next week',
+      trNow('🎯 Weekly goal check-in'),
+      trNow('Review your progress and set priorities for next week'),
       _nextWeekday(DateTime.friday, 18, 0),
       DateTimeComponents.dayOfWeekAndTime,
       _chGoals,
@@ -919,7 +922,7 @@ class NotificationService {
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
       goalWarn7dNotifId(goal.id),
-      '${goal.emoji} Goal deadline in 7 days', goal.title,
+      '${goal.emoji} ${trNow('Goal deadline in 7 days')}', goal.title,
       tz.TZDateTime.from(t, tz.local),
       _chGoals,
       payload: '${KaalRoutes.goals}/${goal.id}',
@@ -933,7 +936,7 @@ class NotificationService {
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
       goalWarn1dNotifId(goal.id),
-      '${goal.emoji} Goal deadline tomorrow!', goal.title,
+      '${goal.emoji} ${trNow('Goal deadline tomorrow!')}', goal.title,
       tz.TZDateTime.from(t, tz.local),
       _chGoals, high: true,
       payload: '${KaalRoutes.goals}/${goal.id}',
@@ -949,7 +952,7 @@ class NotificationService {
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
       eventPreNotifId(event.id),
-      '📅 ${event.title}', 'Starting in 15 minutes',
+      '📅 ${event.title}', trNow('Starting in 15 minutes'),
       tz.TZDateTime.from(t, tz.local),
       _chCalendar, high: true,
       payload: KaalRoutes.cal,
@@ -964,7 +967,7 @@ class NotificationService {
     if (!t.isAfter(DateTime.now())) return;
     await _zonedOnce(
       eventStartNotifId(event.id),
-      '📅 ${event.title}', 'Starting now',
+      '📅 ${event.title}', trNow('Starting now'),
       tz.TZDateTime.from(t, tz.local),
       _chCalendar, high: true,
       payload: KaalRoutes.cal,
@@ -978,8 +981,8 @@ class NotificationService {
     if (!_ready || actionCount == 0) return;
     await _zonedRepeat(
       5000,
-      '✦ $actionCount inbox ${actionCount == 1 ? 'action' : 'actions'} to review',
-      'TaskEra AI found items that need your decision',
+      trfNow(actionCount == 1 ? '✦ {n} inbox action to review' : '✦ {n} inbox actions to review', {'n': actionCount}),
+      trNow('TaskEra AI found items that need your decision'),
       _nextDaily(8, 30),
       DateTimeComponents.time,
       _chInbox,
@@ -994,10 +997,10 @@ class NotificationService {
     if (!_ready) return;
     await _plugin.show(
       6000,
-      isBreak ? '▶ Break over — back to focus' : '🍅 Pomodoro complete!',
+      isBreak ? trNow('▶ Break over — back to focus') : trNow('🍅 Pomodoro complete!'),
       isBreak
-          ? 'Your break is done. Start the next session.'
-          : 'Take a 5-minute break, then keep going.',
+          ? trNow('Your break is done. Start the next session.')
+          : trNow('Take a 5-minute break, then keep going.'),
       _details(_chFocus, high: true),
       payload: KaalRoutes.pomodoro,
     );
@@ -1008,8 +1011,8 @@ class NotificationService {
     if (!_ready) return;
     await _zonedRepeat(
       3001,
-      '📋 Weekly review time',
-      'Reflect on this week and plan the next',
+      trNow('📋 Weekly review time'),
+      trNow('Reflect on this week and plan the next'),
       _nextWeekday(DateTime.sunday, 20, 0),
       DateTimeComponents.dayOfWeekAndTime,
       _chFocus,

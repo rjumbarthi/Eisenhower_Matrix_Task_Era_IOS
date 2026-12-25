@@ -11,6 +11,7 @@ import '../util/input_limits.dart';
 import '../theme/kaal_colors.dart';
 import '../l10n/app_l10n.dart';
 import '../theme/kaal_theme.dart';
+import '../l10n/now.dart';
 
 /// Notion-style "capture anything" bar. Type a thought, choose Note or Task,
 /// and it's filed instantly — the "Capture" half of Capture / Find / Execute.
@@ -56,7 +57,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
       final id = await db.notesDao.insertNote(NotesCompanion(
         title: Value(title),
         body: Value(BlockDocument(blocks).encode()),
-        timeLabel: const Value('Just now'),
+        timeLabel: Value(trNow("Just now")),
       ));
       kind = 'Note';
       route = '${KaalRoutes.notesEditor}/$id';
@@ -66,7 +67,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
     if (!mounted) return;
     FocusScope.of(context).unfocus();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Captured as $kind ✓'),
+      content: Text(trfNow("Captured as {kind} ✓", {'kind': kind})),
       duration: const Duration(seconds: 3),
       behavior: SnackBarBehavior.floating,
       action: SnackBarAction(

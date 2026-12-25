@@ -41,6 +41,9 @@ import 'services/google_service.dart';
 import 'services/notification_service.dart';
 import 'services/dtn_controller.dart';
 import 'services/crash_reporting.dart';
+import 'l10n/now.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart' show Intl;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -167,6 +170,10 @@ void main() async {
   setCrashUser(analyticsUid);
 
   // ── Notifications ────────────────────────────────────────────────────────
+  // Date names for every app language (notifications format outside widgets).
+  await initializeDateFormatting();
+  nowStrings = AppStrings(prefs.getInt('kaal.lang') ?? 0);
+  Intl.defaultLocale = _kLocales[nowStrings.langIdx.clamp(0, _kLocales.length - 1)].languageCode;
   await NotificationService.instance.init();
   await NotificationService.instance.requestPermission();
   // ── Ads (AdMob) ──────────────────────────────────────────────────────────
@@ -396,6 +403,14 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     ref.watch(adBreaksProvider); // interstitials at natural breaks only
     // Keeps Android's copy of the blocker rules current.
     if (defaultTargetPlatform == TargetPlatform.android) ref.watch(blockerProvider);
+    // Scheduled notifications carry their text, so rebuild them in the new language.
+    ref.listen(kaalSettingsProvider.select((s) => s.lang), (_, lang) {
+      nowStrings = AppStrings(lang);
+      Intl.defaultLocale = _kLocales[lang.clamp(0, _kLocales.length - 1)].languageCode;
+      final prefs = ref.read(sharedPreferencesProvider);
+      unawaited(_rescheduleNotifications(ref.read(appDatabaseProvider), prefs));
+      unawaited(_rescheduleReminders(prefs));
+    });
     ref.listen(serverProProvider, (_, next) {
       next.whenData((_) => refreshProEntitlement(ref));
     });
@@ -469,10 +484,13 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
       brightness: s.appBrightness,
     );
 
+    nowStrings = AppStrings(s.lang);
+    Intl.defaultLocale = _kLocales[s.lang.clamp(0, _kLocales.length - 1)].languageCode;
+
     return KaalTheme(
       data: themeData,
       child: MaterialApp.router(
-        title: 'TaskEra - Focus & Task Planner',
+        title: trNow("TaskEra - Focus & Task Planner"),
         debugShowCheckedModeBanner: false,
         locale: _kLocales[s.lang.clamp(0, _kLocales.length - 1)],
         supportedLocales: _kLocales,
@@ -500,7 +518,16 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
         ),
         builder: (context, child) => AppL10n(
           strings: AppStrings(s.lang),
-          child: Directionality(
+          // Dark status-bar icons on the light theme, or they vanish into it.
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: (themeMode == KaalThemeMode.light
+                    ? SystemUiOverlayStyle.dark
+                    : SystemUiOverlayStyle.light)
+                .copyWith(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+            ),
+            child: Directionality(
             textDirection: s.lang == 10 ? TextDirection.rtl : TextDirection.ltr,
             child: MediaQuery(
               data: MediaQuery.of(context).copyWith(
@@ -508,6 +535,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
               ),
               child: DtnController(router: router, child: child!),
             ),
+          ),
           ),
         ),
       ),

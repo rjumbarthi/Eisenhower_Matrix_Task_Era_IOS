@@ -9,6 +9,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -23,7 +24,7 @@ class _EstRow {
   const _EstRow(this.title, this.est, this.actual);
 }
 
-const _weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+List<String> get _weekDays => weekdaysShort;
 
 Color _quadColor(int q) => switch (q) {
       1 => KaalColors.q1,
@@ -108,7 +109,7 @@ class TimeTrackContent extends ConsumerWidget {
       final est = t.timeAllocatedMin ?? 0;
       final actMin = (t.totalFocusSeconds / 60).round();
       if (est > 0 && actMin > 0) {
-        estRows.add(_EstRow(t.title, 'Est ${_fmtMin(est)}', 'Act ${_fmtMin(actMin)}'));
+        estRows.add(_EstRow(t.title, trfNow("Est {_fmtMinest}", {'_fmtMinest': _fmtMin(est)}), trfNow("Act {_fmtMinactMi}", {'_fmtMinactMi': _fmtMin(actMin)})));
         ratioSum += actMin / est;
         ratioN++;
       }
@@ -118,11 +119,11 @@ class TimeTrackContent extends ConsumerWidget {
     if (ratioN > 0) {
       final avg = ratioSum / ratioN;
       if (avg >= 1.15) {
-        estInsight = 'You underestimate tasks by ~${((avg - 1) * 100).round()}% on average';
+        estInsight = trfNow("You underestimate tasks by ~{round}% on average", {'round': ((avg - 1) * 100).round()});
       } else if (avg <= 0.85) {
-        estInsight = 'You overestimate tasks by ~${((1 - avg) * 100).round()}% on average';
+        estInsight = trfNow("You overestimate tasks by ~{round}% on average", {'round': ((1 - avg) * 100).round()});
       } else {
-        estInsight = 'Your time estimates are close to actual';
+        estInsight = trNow("Your time estimates are close to actual");
       }
     }
 
@@ -147,7 +148,7 @@ class TimeTrackContent extends ConsumerWidget {
                 Text(tracker.running ? 'ACTIVE NOW' : 'PAUSED', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: colors.textOrPlain(KaalColors.acc2))),
                 SizedBox(height: 6),
                 Text(tracker.taskTitle ?? '—', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
-                Text('Started $startLabel', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+                Text(trfNow("Started {startLabel}", {'startLabel': startLabel}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                 SizedBox(height: 14),
                 Center(
                   child: Text(
@@ -211,10 +212,10 @@ class TimeTrackContent extends ConsumerWidget {
           SizedBox(height: 16),
 
           // TODAY'S LOG
-          Text("TODAY'S LOG", style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+          Text(trNow("TODAY'S LOG"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
           SizedBox(height: 6),
           if (todayLog.isEmpty)
-            _Placeholder('No sessions logged today yet.', colors)
+            _Placeholder(trNow("No sessions logged today yet."), colors)
           else
             for (final entry in todayLog) ...[
               _LogRow(entry: entry, colors: colors),
@@ -223,7 +224,7 @@ class TimeTrackContent extends ConsumerWidget {
           SizedBox(height: 16),
 
           // THIS WEEK chart
-          Text('THIS WEEK', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+          Text(trNow("THIS WEEK"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
           SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -264,10 +265,10 @@ class TimeTrackContent extends ConsumerWidget {
           SizedBox(height: 16),
 
           // EST. VS ACTUAL
-          Text('EST. VS ACTUAL', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+          Text(trNow("EST. VS ACTUAL"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
           SizedBox(height: 6),
           if (estShown.isEmpty)
-            _Placeholder('Track time on tasks that have a duration estimate to compare here.', colors)
+            _Placeholder(trNow("Track time on tasks that have a duration estimate to compare here."), colors)
           else
             Container(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -330,7 +331,7 @@ class TimeTrackScreen extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(context.tr('Time tracking'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
-                    Text('Today: ${_fmtDuration(tracker.elapsedSeconds)} tracked', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
+                    Text(trfNow("Today: {elapsedSecon} tracked", {'elapsedSecon': _fmtDuration(tracker.elapsedSeconds)}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),
@@ -534,7 +535,7 @@ class _IdleTimerCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('NO ACTIVE TIMER',
+          Text(trNow("NO ACTIVE TIMER"),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                   letterSpacing: 0.4, color: colors.ink3)),
           SizedBox(height: 6),

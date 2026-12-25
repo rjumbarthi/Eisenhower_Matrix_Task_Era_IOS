@@ -11,6 +11,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 const _supportEmail = 'taskera_support@port443.llc';
 
@@ -160,7 +161,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
           ),
         );
         if (mounted) setState(() => _sending = false);
-        _snack('Report copied — email it to $_supportEmail');
+        _snack(trfNow("Report copied — email it to {_supportEmai}", {'_supportEmai': _supportEmail}));
         return;
       }
     }
@@ -196,7 +197,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                       const SizedBox(width: 2),
                       Expanded(
                         child: Text(
-                          'Report · Request',
+                          trNow("Report · Request"),
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).type.numberFontFamily,
                             fontVariations: const [FontVariation('wght', 600)],
@@ -221,7 +222,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                           children: [
                             Expanded(
                               child: _typeBtn(
-                                '🐞  Bug',
+                                trNow("🐞  Bug"),
                                 _isBug,
                                 () => setState(() => _isBug = true),
                                 colors,
@@ -230,7 +231,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: _typeBtn(
-                                '✨  Feature',
+                                trNow("✨  Feature"),
                                 !_isBug,
                                 () => setState(() => _isBug = false),
                                 colors,
@@ -296,8 +297,8 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                             ),
                             decoration: InputDecoration(
                               hintText: _isBug
-                                  ? 'Steps to reproduce, what you expected vs. what you saw…'
-                                  : 'What would help you, and why?',
+                                  ? trNow("Steps to reproduce, what you expected vs. what you saw…")
+                                  : trNow("What would help you, and why?"),
                               hintStyle: TextStyle(
                                 fontFamily: KaalTheme.of(context).fontFamily,
                                 fontSize: 13,
@@ -311,7 +312,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                         ),
                         const SizedBox(height: 7),
                         Text(
-                          'Sent to the TaskEra team with “$_where” · your email · app ${ref.watch(appVersionProvider).valueOrNull ?? ''}',
+                          trfNow('Sent to the TaskEra team with “{where}” · your email · app {version}', {'where': _where, 'version': ref.watch(appVersionProvider).valueOrNull ?? ''}),
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 10,
@@ -341,8 +342,8 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                                   )
                                 : Text(
                                     _isBug
-                                        ? 'Send bug report'
-                                        : 'Send feature request',
+                                        ? trNow("Send bug report")
+                                        : trNow("Send feature request"),
                                     style: TextStyle(
                                       fontFamily: KaalTheme.of(context).fontFamily,
                                       fontSize: 14,

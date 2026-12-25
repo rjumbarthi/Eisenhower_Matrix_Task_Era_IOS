@@ -63,10 +63,9 @@ class KaalTopBar extends StatelessWidget {
           child: Text(subtitle!, style: subStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
         );
 
-    // contentInset: subtitle and bottomRow start at this x instead of under the title
-    // (the calendar lines them up with its weekday header).
+    // contentInset: bottomRow starts at this x (the calendar lines it up with its
+    // weekday header). The subtitle always sits under the title.
     final inset = contentInset;
-    final stacked = inset != null && subtitle != null;
 
     final titleText = Text(title, style: titleStyle, maxLines: 1);
 
@@ -82,7 +81,7 @@ class KaalTopBar extends StatelessWidget {
           Align(
             alignment: Alignment.topLeft,
             // Trim the empty band under the title so the subtitle follows it closely.
-            heightFactor: stacked ? 0.8 : (subtitle == null ? 1 : 0.875),
+            heightFactor: subtitle == null ? 1 : 0.875,
             child: Row(
               children: [
                 if (leading != null) ...[
@@ -102,9 +101,7 @@ class KaalTopBar extends StatelessWidget {
           if (subtitle != null)
             Padding(
               padding: EdgeInsets.only(
-                  left: stacked
-                      ? max(0.0, inset - leftPad)
-                      : (leading != null ? _leadingWidth + 4 : 0)),
+                  top: 2, left: leading != null ? _leadingWidth + 4 : 0),
               child: Align(alignment: Alignment.centerLeft, child: subtitleText()),
             ),
           if (bottomRow != null)

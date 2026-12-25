@@ -40,14 +40,12 @@ Widget buildKaalAvatarFace({
     );
   }
 
-  // PNG logo — fill the full circle so the circular artwork covers it completely.
+  // TaskEra icon, shown whole (rounded square, not clipped to a circle).
   if (logoIdx == 0) {
     return Container(
       width: size, height: size,
-      decoration: const BoxDecoration(shape: BoxShape.circle),
-      clipBehavior: Clip.antiAlias,
-      child: Image.asset('assets/logo/taskera_icon_glass.png',
-          width: size, height: size, fit: BoxFit.cover),
+      child: Image.asset('assets/logo/taskera_icon_full.png',
+          width: size, height: size, fit: BoxFit.contain),
     );
   }
 

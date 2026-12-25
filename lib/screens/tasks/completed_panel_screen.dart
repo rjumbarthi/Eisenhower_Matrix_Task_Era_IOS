@@ -11,6 +11,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 // Quadrant → (group label, accent color). Order controls section order.
 const _quadOrder = [1, 2, 3, 4, 0];
@@ -29,11 +30,11 @@ String _whenLabel(DateTime? d) {
   final today = DateTime(now.year, now.month, now.day);
   final dd = DateTime(d.year, d.month, d.day);
   final diff = today.difference(dd).inDays;
-  if (diff <= 0) return 'Done today';
-  if (diff == 1) return 'Done yesterday';
-  if (diff < 7) return 'Done ${diff}d ago';
-  if (diff < 14) return 'Done last week';
-  return 'Done ${(diff / 7).floor()}w ago';
+  if (diff <= 0) return trNow("Done today");
+  if (diff == 1) return trNow("Done yesterday");
+  if (diff < 7) return trfNow("Done {diff}d ago", {'diff': diff});
+  if (diff < 14) return trNow("Done last week");
+  return trfNow("Done {floor}w ago", {'floor': (diff / 7).floor()});
 }
 
 // ── Screen ────────────────────────────────────────────────────────────────────
@@ -127,7 +128,7 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        '${done.length} TASK${done.length == 1 ? '' : 'S'} COMPLETED',
+                        trNowN(done.length, "{n} TASK COMPLETED", "{n} TASKS COMPLETED"),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 11,
@@ -176,7 +177,7 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
                     }
                   },
                   child: Text(
-                    _confirmClear ? 'Tap again to confirm' : 'Clear all',
+                    _confirmClear ? trNow("Tap again to confirm") : trNow("Clear all"),
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 13,
@@ -247,7 +248,7 @@ class _GroupLabel extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
         const SizedBox(width: 6),
-        Text(label,
+        Text(trNow(label),
             style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 9,

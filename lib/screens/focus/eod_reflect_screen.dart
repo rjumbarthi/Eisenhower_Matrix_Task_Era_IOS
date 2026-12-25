@@ -10,6 +10,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 class EodReflectScreen extends ConsumerStatefulWidget {
   const EodReflectScreen({super.key});
@@ -79,7 +80,7 @@ class _EodReflectScreenState extends ConsumerState<EodReflectScreen> {
               AddBackButton(onTap: () => context.go(KaalRoutes.focus)),
               SizedBox(width: 8),
               Text(
-                'EOD Reflect',
+                trNow("EOD Reflect"),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 15,
@@ -201,7 +202,7 @@ class _ReflectCard extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            '"Did you do meaningful work today?"',
+            trNow("\"Did you do meaningful work today?\""),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: KaalTheme.of(context).type.numberFontFamily,
@@ -234,7 +235,7 @@ class _ReflectCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'BEST MOMENT TODAY',
+                  trNow("BEST MOMENT TODAY"),
                   style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 9,
@@ -249,7 +250,7 @@ class _ReflectCard extends StatelessWidget {
                   controller: controller,
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1.4),
                   decoration: InputDecoration(
-                    hintText: 'e.g. "Shipped the new onboarding flow"',
+                    hintText: trNow("e.g. \"Shipped the new onboarding flow\""),
                     hintStyle: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
@@ -325,7 +326,7 @@ class _ReflectCard extends StatelessWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1),
               ),
               Text(
-                '$streak day${streak == 1 ? '' : 's'} 🔥',
+                trNowN(streak, "{n} day 🔥", "{n} days 🔥"),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13,

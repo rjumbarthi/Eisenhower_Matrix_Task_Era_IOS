@@ -5,7 +5,7 @@ publish_to: 'none'
 # Play Store release. Format: semantic+versionCode.
 # Bump the +N (versionCode) on EVERY upload — Play rejects a build whose
 # versionCode it has already seen. versionName (1.0.0) can stay across builds.
-version: 1.0.9+129
+version: 1.0.9+130
 
 environment:
   sdk: ^3.12.0
@@ -15,6 +15,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  intl: any # pinned by flutter_localizations
   flutter_riverpod: ^2.5.0
   go_router: ^14.0.0
   flutter_svg: ^2.0.10
@@ -68,8 +69,8 @@ flutter_launcher_icons:
   background_color_ios: "#FFFFFF"
   image_path: "assets/logo/taskera_icon_glass.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/logo/taskera_icon_glass.png"
-  adaptive_icon_foreground_inset: 10
+  adaptive_icon_foreground: "assets/logo/taskera_icon_adaptive.png"
+  adaptive_icon_foreground_inset: 0
   min_sdk_android: 28
   web:
     generate: false

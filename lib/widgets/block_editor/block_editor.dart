@@ -6,6 +6,7 @@ import '../../theme/kaal_colors.dart';
 import '../../util/input_limits.dart';
 import 'block_types.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/now.dart';
 
 /// A Notion-style block editor.
 ///
@@ -18,7 +19,7 @@ class BlockEditor extends StatefulWidget {
   final KaalColors colors;
   final String hintText;
 
-  const BlockEditor({
+  BlockEditor({
     super.key,
     required this.document,
     required this.onChanged,
@@ -348,7 +349,7 @@ class _BlockEditorState extends State<BlockEditor> {
                 child: items.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.all(14),
-                        child: Text('No matches',
+                        child: Text(trNow("No matches"),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                       )
                     : ListView(
@@ -667,7 +668,7 @@ class _BlockEditorState extends State<BlockEditor> {
             Container(width: 36, height: 4, decoration: BoxDecoration(
                 color: colors.bdr, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 8),
-            _sheetRow(ctx, colors, Icons.swap_horiz_rounded, 'Turn into…', 'turn'),
+            _sheetRow(ctx, colors, Icons.swap_horiz_rounded, trNow("Turn into…"), 'turn'),
             _sheetRow(ctx, colors, Icons.copy_rounded, 'Duplicate', 'dup'),
             _sheetRow(ctx, colors, Icons.delete_outline_rounded, 'Delete', 'del',
                 danger: true),
@@ -703,7 +704,7 @@ class _BlockEditorState extends State<BlockEditor> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 10),
-            Text('Turn into',
+            Text(trNow("Turn into"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink3)),
             const SizedBox(height: 6),
             Flexible(
@@ -734,7 +735,7 @@ class _BlockEditorState extends State<BlockEditor> {
           children: [
             Icon(icon, size: 19, color: color),
             const SizedBox(width: 14),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: KaalTheme.of(context).colors.textOrPlain(color))),
+            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: KaalTheme.of(context).colors.textOrPlain(color))),
           ],
         ),
       ),
@@ -788,9 +789,9 @@ class _SlashItem extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(desc.label,
+                Text(trNow(desc.label),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
-                Text(desc.hint,
+                Text(trNow(desc.hint),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3)),
               ],
             ),

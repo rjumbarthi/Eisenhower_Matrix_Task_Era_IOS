@@ -10,6 +10,7 @@ import '../theme/kaal_theme.dart';
 import 'block_rule.dart';
 import 'blocker_provider.dart';
 import 'blocker_widgets.dart';
+import '../l10n/now.dart';
 
 String minutesLabel(int m) =>
     '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
@@ -48,7 +49,7 @@ class _RuleEditorState extends ConsumerState<_RuleEditor> {
     final now = DateTime.now().microsecondsSinceEpoch;
     return BlockRule(
       id: seed.id.isEmpty ? '$now' : seed.id,
-      name: _name.text.trim().isEmpty ? 'Rule' : _name.text.trim(),
+      name: _name.text.trim().isEmpty ? trNow("Rule") : _name.text.trim(),
       apps: _apps,
       enabled: seed.enabled,
       strict: _strict,
@@ -92,8 +93,8 @@ class _RuleEditorState extends ConsumerState<_RuleEditor> {
       BlockerSwitchRow(context.tr('Schedule'), value: _schedule, onChanged: (v) => setState(() => _schedule = v)),
       if (_schedule) ...[
         Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final (i, d) in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed)
-            BlockerChip(context.tr(d),
+          for (final (i, d) in weekdaysShort.indexed)
+            BlockerChip(d,
                 selected: _days.contains(i + 1),
                 onTap: () => setState(() => _days.contains(i + 1) ? _days.remove(i + 1) : _days.add(i + 1))),
         ]),

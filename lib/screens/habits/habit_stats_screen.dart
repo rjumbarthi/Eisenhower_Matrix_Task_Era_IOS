@@ -8,6 +8,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 class HabitStatsScreen extends ConsumerStatefulWidget {
   const HabitStatsScreen({super.key});
@@ -22,8 +23,8 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
   late DateTime _periodEnd;
 
   static const _tabs = ['Week', 'Month', 'Year'];
-  static const _dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  static const _months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  static List<String> get _dayLabels => weekdaysNarrow;
+  static List<String> get _months => monthsShort;
 
   @override
   void initState() {
@@ -248,7 +249,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
                       children: [
                         Text(_periodLabel().split('–').first.trim(),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
-                        Text('Now',
+                        Text(trNow("Now"),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                       ],
                     ),
@@ -259,17 +260,17 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
               // Stats grid
               Row(
                 children: [
-                  _StatTile(label: 'Longest Streak', value: longestStreak > 0 ? '$longestStreak days 🔥' : '—', valueColor: colors.ink, colors: colors),
+                  _StatTile(label: trNow("Longest Streak"), value: longestStreak > 0 ? '$longestStreak days 🔥' : '—', valueColor: colors.ink, colors: colors),
                   const SizedBox(width: 6),
-                  _StatTile(label: 'Habits Tracked', value: '${habits.length}', valueColor: colors.ink, colors: colors),
+                  _StatTile(label: trNow("Habits Tracked"), value: '${habits.length}', valueColor: colors.ink, colors: colors),
                 ],
               ),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  _StatTile(label: 'Perfect Days', value: '$perfectDays', valueColor: KaalColors.acc2, colors: colors),
+                  _StatTile(label: trNow("Perfect Days"), value: '$perfectDays', valueColor: KaalColors.acc2, colors: colors),
                   const SizedBox(width: 6),
-                  _StatTile(label: 'Total Completions', value: '$totalCompletions', valueColor: colors.ink, colors: colors),
+                  _StatTile(label: trNow("Total Completions"), value: '$totalCompletions', valueColor: colors.ink, colors: colors),
                 ],
               ),
               const SizedBox(height: 8),

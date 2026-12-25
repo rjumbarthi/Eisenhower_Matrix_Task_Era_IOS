@@ -19,6 +19,7 @@ import '../../widgets/kaal_pressable.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../widgets/kaal_sub_header.dart';
 import '../../widgets/tinted_card.dart';
+import '../../l10n/now.dart';
 
 /// Phase 8: spend coins on partner goods. Reached from the RP figure on Profile.
 class RewardsScreen extends ConsumerStatefulWidget {
@@ -416,7 +417,7 @@ class _OfferCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             locked
-                ? KaalPill(label: '🔒 PRO', color: t.colors.ink3)
+                ? KaalPill(label: trNow("🔒 PRO"), color: t.colors.ink3)
                 : offer.isAffiliate
                     ? KaalPill(
                         label: context.tr('Partner deal'),
@@ -885,18 +886,18 @@ class _OrderRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.type.body.copyWith(color: t.colors.ink)),
-            Text('Order number: $orderNumber',
+            Text(trfNow("Order number: {orderNumber}", {'orderNumber': orderNumber}),
                 style: t.type.label.copyWith(color: t.colors.ink3)),
             Text(
-              '${order.city}, ${order.country} · ${order.coinsCost} coins',
+              trfNow("{city}, {country} · {coinsCost} coins", {'city': order.city, 'country': order.country, 'coinsCost': order.coinsCost}),
               style: t.type.label.copyWith(color: t.colors.ink3),
             ),
             const SizedBox(height: 2),
             if (order.trackingNumber != null)
-              Text('Tracking: ${order.trackingNumber!}',
+              Text(trfNow("Tracking: {trackingNumb}", {'trackingNumb': order.trackingNumber!}),
                   style: t.type.label.copyWith(color: t.colors.accent))
             else
-              Text('Tracking info will be added once order is shipped.',
+              Text(trNow("Tracking info will be added once order is shipped."),
                   style: t.type.label.copyWith(color: t.colors.ink3)),
           ]),
         ),
@@ -1021,17 +1022,17 @@ class _EditOrderSheetState extends State<_EditOrderSheet> {
         padding: EdgeInsets.fromLTRB(16, 20, 16, mq.viewInsets.bottom + 24),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Edit Order', style: t.type.topBarTitle.copyWith(color: t.colors.ink)),
+            Text(trNow("Edit Order"), style: t.type.topBarTitle.copyWith(color: t.colors.ink)),
             const SizedBox(height: 4),
             Text(widget.order.offerTitle,
                 style: t.type.label.copyWith(color: t.colors.ink3)),
             const SizedBox(height: 16),
-            Text('Tracking Number',
+            Text(trNow("Tracking Number"),
                 style: t.type.label.copyWith(color: t.colors.accent, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             field('Tracking #', _tracking, type: TextInputType.text),
             const Divider(height: 20),
-            Text('Shipping Details', style: t.type.label.copyWith(color: t.colors.ink3, fontWeight: FontWeight.w600)),
+            Text(trNow("Shipping Details"), style: t.type.label.copyWith(color: t.colors.ink3, fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
             field('Full name', _name),
             field('Email', _email, type: TextInputType.emailAddress),
@@ -1928,7 +1929,7 @@ class _Leaderboard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(child: Text(_users[i].$1,
                   style: t.type.body.copyWith(color: t.colors.ink))),
-              Text('${_users[i].$2} coins',
+              Text(trfNow("{2} coins", {'2': _users[i].$2}),
                   style: t.type.label.copyWith(
                       color: t.colors.ink3,
                       fontVariations: const [FontVariation('wght', 600)])),

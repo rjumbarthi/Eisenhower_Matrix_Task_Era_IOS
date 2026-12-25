@@ -16,6 +16,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../util/platform_layout.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 // Screen: p-signup — Create Account
 
@@ -237,11 +238,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         width: 72,
                         height: 72,
                         margin: const EdgeInsets.only(bottom: 10),
-                        decoration: const BoxDecoration(shape: BoxShape.circle),
-                        clipBehavior: Clip.antiAlias,
                         child: Image.asset(
-                          'assets/logo/taskera_icon_glass.png',
-                          fit: BoxFit.cover,
+                          'assets/logo/taskera_icon_full.png',
+                          fit: BoxFit.contain,
                         ),
                       ),
                       Text(
@@ -555,7 +554,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          'or continue with',
+                          trNow("or continue with"),
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 11,

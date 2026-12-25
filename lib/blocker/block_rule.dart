@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../l10n/now.dart';
 
 const kMaxRules = 10; // Apple caps concurrent schedules.
 const _everyDay = {1, 2, 3, 4, 5, 6, 7};
@@ -35,15 +36,15 @@ class BlockRule {
 
   /// Why this rule can't be saved, or null.
   String? get error {
-    if (apps.isEmpty) return 'Choose at least one app';
-    if (!hasSchedule && dailyMinutes == null && reelLimit == null) return 'Add a limit';
+    if (apps.isEmpty) return trNow("Choose at least one app");
+    if (!hasSchedule && dailyMinutes == null && reelLimit == null) return trNow("Add a limit");
     if (hasSchedule) {
-      if (days.isEmpty) return 'Choose at least one day';
+      if (days.isEmpty) return trNow("Choose at least one day");
       // An end earlier than the start runs past midnight.
       if ((endMin! - startMin!) % 1440 < 15) return 'A schedule needs at least 15 minutes';
     }
     final r = reelLimit;
-    if (r != null && r != 0 && (r < 100 || r > 1000)) return 'Reel limit is 100 to 1000, or block all';
+    if (r != null && r != 0 && (r < 100 || r > 1000)) return trNow("Reel limit is 100 to 1000, or block all");
     return null;
   }
 
@@ -95,7 +96,7 @@ String encodeRules(List<BlockRule> rules) => jsonEncode([for (final r in rules) 
 
 /// Null means the stored text can't be read: block nothing and tell the user.
 List<BlockRule>? decodeRules(String? raw) {
-  if (raw == null) return const [];
+  if (raw == null) return [];
   try {
     return [for (final j in jsonDecode(raw) as List) BlockRule.fromJson(j as Map<String, dynamic>)];
   } catch (_) {
@@ -131,8 +132,8 @@ bool postModeAllowed(List<BlockRule> rules, String pkg, Set<String> blockingIds,
     !focusOn && !rules.any((r) => r.strict && blockingIds.contains(r.id) && r.apps.contains(pkg));
 
 /// Templates that prefill the rule editor; the user still picks the apps.
-const sleepPresets = [
+final sleepPresets = [
   BlockRule(id: '', name: 'Wind-down', apps: [], startMin: 21 * 60 + 30, endMin: 22 * 60 + 30),
-  BlockRule(id: '', name: 'Overnight', apps: [], startMin: 22 * 60 + 30, endMin: 6 * 60 + 30),
-  BlockRule(id: '', name: 'Morning', apps: [], startMin: 6 * 60 + 30, endMin: 7 * 60 + 30),
+  BlockRule(id: '', name: trNow("Overnight"), apps: [], startMin: 22 * 60 + 30, endMin: 6 * 60 + 30),
+  BlockRule(id: '', name: trNow("Morning"), apps: [], startMin: 6 * 60 + 30, endMin: 7 * 60 + 30),
 ];

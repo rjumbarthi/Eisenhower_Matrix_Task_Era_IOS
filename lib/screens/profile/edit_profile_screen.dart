@@ -18,6 +18,7 @@ import '../../settings/kaal_settings.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/wallpaper_background.dart';
+import '../../l10n/now.dart';
 
 // ── Picker tab ────────────────────────────────────────────────────────────────
 
@@ -32,7 +33,7 @@ class _SvgLogo    extends _Logo { final String path; const _SvgLogo(this.path); 
 class _EmojiLogo  extends _Logo { final String emoji; const _EmojiLogo(this.emoji); }
 
 const _kLogos = <_Logo>[
-  _AssetLogo('assets/logo/taskera_icon_glass.png'),
+  _AssetLogo('assets/logo/taskera_icon_full.png'),
   _SvgLogo('assets/icons/focus_nav.svg'),
   _EmojiLogo('🎯'),
   _EmojiLogo('🔥'),
@@ -200,9 +201,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         final ok = await kaalConfirmDelete(
                           context,
                           message:
-                              'This permanently deletes your account and all your '
-                              'tasks, habits, goals and notes across every device. '
-                              'This cannot be undone.',
+                              trNow("This permanently deletes your account and all your tasks, habits, goals and notes across every device. This cannot be undone."),
                         );
                         if (!ok) return;
                         try {
@@ -215,9 +214,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         } catch (_) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                    'Could not delete your account. Please try again or contact support.'),
+                                    trNow("Could not delete your account. Please try again or contact support.")),
                               ),
                             );
                           }
@@ -228,7 +227,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         alignment: Alignment.center,
                         child: Text(
-                          'Delete account',
+                          trNow("Delete account"),
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 13,
@@ -243,7 +242,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                     Center(
                       child: Text(
-                        'Permanently erases your account and data.',
+                        trNow("Permanently erases your account and data."),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 11,

@@ -16,6 +16,7 @@ import '../../widgets/kaal_sheet.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -142,12 +143,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     if (s.contains('401') || s.contains('unauthorized') || s.contains('invalid_grant') ||
         s.contains('invalid credentials') || s.contains('token has been expired') ||
         s.contains('token expired')) {
-      return 'Gmail access expired. Tap Connect Gmail to reconnect and refresh access.';
+      return trNow("Gmail access expired. Tap Connect Gmail to reconnect and refresh access.");
     }
     if (s.contains('403') || s.contains('access_denied') || s.contains('permission_denied') ||
         s.contains('insufficientpermissions') || s.contains('insufficient permission') ||
         s.contains('insufficient authentication scopes')) {
-      return 'Gmail permission not granted. Reconnect and allow read-only Gmail access.';
+      return trNow("Gmail permission not granted. Reconnect and allow read-only Gmail access.");
     }
     return "Couldn't load Gmail. Pull down to retry.";
   }
@@ -175,17 +176,17 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   // into with a different method (email, OTP) or not at all, explain what's
   // needed instead of silently doing nothing.
   Future<void> _connectGmail() async {
-    if (!ref.read(gmailEnabledProvider)) { _snack('Gmail sync — coming soon in the next update.'); return; }
+    if (!ref.read(gmailEnabledProvider)) { _snack(trNow("Gmail sync — coming soon in the next update.")); return; }
     final gs = ref.read(googleServiceProvider);
 
     if (await gs.isGmailConnected) { await _loadEmails(); return; }
 
     if (!gs.isSignedIn) {
-      _snack('Gmail sync needs a Google account. Sign in with Google (Profile → Sign in) to connect your inbox.');
+      _snack(trNow("Gmail sync needs a Google account. Sign in with Google (Profile → Sign in) to connect your inbox."));
       return;
     }
     if (!gs.isGoogleAccount) {
-      _snack("You're signed in without Google, so Gmail can't be connected. Sign out, then sign in with Google to sync your inbox.");
+      _snack(trNow("You're signed in without Google, so Gmail can't be connected. Sign out, then sign in with Google to sync your inbox."));
       return;
     }
 
@@ -198,7 +199,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     if (ok) {
       await _loadEmails();
     } else {
-      _snack("Couldn't connect Gmail. Try again and grant Gmail (read-only) access when Google asks.");
+      _snack(trNow("Couldn't connect Gmail. Try again and grant Gmail (read-only) access when Google asks."));
     }
   }
 
@@ -218,7 +219,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final m = RegExp(r'^([^<]+)<').firstMatch(from);
     if (m != null) return m.group(1)!.trim();
     final at = from.indexOf('@');
-    return at > 0 ? from.substring(0, at).trim() : (from.isEmpty ? 'Unknown' : from);
+    return at > 0 ? from.substring(0, at).trim() : (from.isEmpty ? trNow("Unknown") : from);
   }
 
   static String _relativeTime(DateTime? dt) {
@@ -286,7 +287,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           if (!mounted) return;
           messenger.showSnackBar(
             SnackBar(
-              content: Text('Added to Q$quadrant',
+              content: Text(trfNow("Added to Q{quadrant}", {'quadrant': quadrant}),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
               backgroundColor: const Color(0xFF1C1C1E),
               duration: const Duration(seconds: 2),
@@ -365,7 +366,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           gmailEnabled: gmailEnabled,
           gmailConnected: _gmailConnected,
           onGmail: _connectGmail,
-          onSoon: (name) => _snack('$name is coming soon.'),
+          onSoon: (name) => _snack(trfNow("{name} is coming soon.", {'name': name})),
         ),
         SizedBox(height: 6),
         _AddManuallyButton(colors: colors, onTap: () => _showAddItemSheet(context)),
@@ -396,7 +397,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  'Only new incoming emails are processed into tasks & habits — your existing inbox history isn\'t scanned.',
+                  trNow("Only new incoming emails are processed into tasks & habits — your existing inbox history isn't scanned."),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.4),
                 ),
               ),
@@ -409,10 +410,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
                 letterSpacing: 0.5, color: colors.ink3, height: 1)),
           right: _lastSync != null
-              ? Text('↻ Updated ${_syncAgo(_lastSync!)}',
+              ? Text(trfNow("↻ Updated {_syncAgo_las}", {'_syncAgo_las': _syncAgo(_lastSync!)}),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1))
               : (_loading
-                  ? Text('↻ Syncing…',
+                  ? Text(trNow("↻ Syncing…"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.textOrPlain(KaalColors.acc2), height: 1))
                   : null),
         ),
@@ -428,7 +429,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             child: Center(
               child: Text(
                 _error ?? (!gmailEnabled
-                    ? 'Gmail sync is coming soon. Add tasks manually above for now.'
+                    ? trNow("Gmail sync is coming soon. Add tasks manually above for now.")
                     : (_gmailConnected ? AppL10n.of(context).inboxEmptyHint : AppL10n.of(context).connectGmailSeeEmails)),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, height: 1.4,
@@ -550,7 +551,7 @@ class _SourceChip extends StatelessWidget {
           children: [
             Text(emoji, style: TextStyle(fontSize: 12)),
             SizedBox(width: 5),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                 color: active ? colors.ink : colors.ink2, height: 1)),
             if (connected) ...[
@@ -767,7 +768,7 @@ class _ConnectGmailPrompt extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 9),
               decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
               alignment: Alignment.center,
-              child: Text('${AppL10n.of(context).connect} Gmail',
+              child: Text(trfNow("{connect} Gmail", {'connect': AppL10n.of(context).connect}),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
             ),
           ),
@@ -824,7 +825,7 @@ class _StatCell extends StatelessWidget {
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700,
                   color: valueColor ?? colors.ink3, height: 1)),
             SizedBox(height: 2),
-            Text(label, textAlign: TextAlign.center,
+            Text(trNow(label), textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1)),
           ],
         ),
@@ -1075,7 +1076,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
     if (!mounted) return;
     setState(() => _added.add(index));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Added to $where',
+      content: Text(trfNow("Added to {where}", {'where': where}),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
       backgroundColor: const Color(0xFF1C1C1E),
       behavior: SnackBarBehavior.floating,
@@ -1142,7 +1143,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                 Container(
                   padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
                   decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(4)),
-                  child: Text('SUGGESTED', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                  child: Text(trNow("SUGGESTED"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                       fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                 ),
                 SizedBox(width: 6),
@@ -1217,10 +1218,10 @@ class _SuggestionCard extends StatelessWidget {
   const _SuggestionCard({required this.s, required this.added, required this.colors, required this.onAdd});
 
   ({String label, String emoji, Color color}) get _meta => switch (s.type) {
-        _SugType.task   => (label: 'Task',   emoji: '✓',  color: KaalColors.acc2),
-        _SugType.habit  => (label: 'Habit',  emoji: '🔁', color: const Color(0xFFBF5AF2)),
-        _SugType.invite => (label: 'Invite', emoji: '📅', color: const Color(0xFFBF5AF2)),
-        _SugType.note   => (label: 'Note',   emoji: '📝', color: KaalColors.q4),
+        _SugType.task   => (label: trNow("Task"),   emoji: '✓',  color: KaalColors.acc2),
+        _SugType.habit  => (label: trNow("Habit"),  emoji: '🔁', color: const Color(0xFFBF5AF2)),
+        _SugType.invite => (label: trNow("Invite"), emoji: '📅', color: const Color(0xFFBF5AF2)),
+        _SugType.note   => (label: trNow("Note"),   emoji: '📝', color: KaalColors.q4),
       };
 
   @override
@@ -1251,7 +1252,7 @@ class _SuggestionCard extends StatelessWidget {
                 Text(s.title, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.ink, height: 1.25)),
                 SizedBox(height: 1),
-                Text(s.detail, maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text(trNow(s.detail), maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1.2)),
               ],
             ),
@@ -1329,7 +1330,7 @@ class _ActionCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(width: 0.5, color: const Color(0x407FBA00)),
               ),
-              child: Text('✓ Added', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+              child: Text(trNow("✓ Added"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
             )
           else
@@ -1342,7 +1343,7 @@ class _ActionCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(5),
                   border: Border.all(width: 0.5, color: item.btnBorder),
                 ),
-                child: Text(item.quadLabel, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+                child: Text(trNow(item.quadLabel), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.textOrPlain(item.btnText), height: 1)),
               ),
             ),

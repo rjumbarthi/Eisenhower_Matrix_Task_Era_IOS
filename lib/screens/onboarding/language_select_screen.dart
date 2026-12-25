@@ -94,9 +94,7 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
                           child: Container(
                             width: 56,
                             height: 56,
-                            decoration: const BoxDecoration(shape: BoxShape.circle),
-                            clipBehavior: Clip.antiAlias,
-                            child: Image.asset('assets/logo/taskera_icon_glass.png', fit: BoxFit.cover),
+                            child: Image.asset('assets/logo/taskera_icon_full.png', fit: BoxFit.contain),
                           ),
                         ),
                         const SizedBox(height: 16),

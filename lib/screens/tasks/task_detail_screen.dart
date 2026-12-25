@@ -12,6 +12,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../focus/focus_session_modal.dart';
+import '../../l10n/now.dart';
 
 String _dueLabelFor(DateTime d) {
   final now   = DateTime.now();
@@ -154,7 +155,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         backgroundColor: const Color(0xFF1C1C1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
-          'Time Allocated',
+          trNow("Time Allocated"),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
         ),
         content: TextField(
@@ -210,7 +211,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
 
     return taskAsync.when(
       loading: () => Center(child: CircularProgressIndicator()),
-      error:   (e, _) => Center(child: Text('Error: $e', style: TextStyle(color: Colors.white))),
+      error:   (e, _) => Center(child: Text(trfNow("Error: {e}", {'e': e}), style: TextStyle(color: Colors.white))),
       data: (task) {
         if (task == null) {
           return Center(child: Text(context.tr('Task not found'), style: TextStyle(color: colors.ink3)));
@@ -299,8 +300,8 @@ class _Body extends StatelessWidget {
 
     final d        = task.dueDate;
     final hasTime  = d != null && (d.hour != 0 || d.minute != 0);
-    final dateStr  = d != null ? _dueLabelFor(d) : 'Set date';
-    final timeStr  = (d != null && (d.hour != 0 || d.minute != 0)) ? _fmtClock(d) : 'Set time';
+    final dateStr  = d != null ? _dueLabelFor(d) : trNow("Set date");
+    final timeStr  = (d != null && (d.hour != 0 || d.minute != 0)) ? _fmtClock(d) : trNow("Set time");
     final allotStr = timeAllocMin != null ? _fmtAlloc(timeAllocMin!) : 'Set';
 
     return SingleChildScrollView(
@@ -380,7 +381,7 @@ class _Body extends StatelessWidget {
                               _Badge(label: '${prio ?? 'P4'} · ${_prioLabel(prio)}', bg: _prioBg(prio), fg: _prioColor(prio)),
                               _Badge(label: qName, bg: qBg, fg: qCol),
                               if (attentionScore > 0)
-                                _Badge(label: 'Score ${attentionScore.toStringAsFixed(1)}', bg: KaalColors.accBg, fg: KaalColors.acc2),
+                                _Badge(label: trfNow("Score {toStringAsFi}", {'toStringAsFi': attentionScore.toStringAsFixed(1)}), bg: KaalColors.accBg, fg: KaalColors.acc2),
                             ],
                           ),
                         ],
@@ -468,10 +469,10 @@ class _Body extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text('Subtasks · $doneCount/${subs.length}',
+                    Text(trfNow("Subtasks · {doneCount}/{length}", {'doneCount': doneCount, 'length': subs.length}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink)),
                     const Spacer(),
-                    Text('$doneCount / ${subs.length} done',
+                    Text(trfNow("{doneCount} / {length} done", {'doneCount': doneCount, 'length': subs.length}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                     SizedBox(width: 6),
                     GestureDetector(
@@ -553,7 +554,7 @@ class _Body extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    task.isDone ? 'Completed' : 'Mark task as Done',
+                    task.isDone ? trNow("Completed") : trNow("Mark task as Done"),
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
@@ -597,7 +598,7 @@ class _Badge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(5)),
-      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: fg, height: 1)),
+      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: fg, height: 1)),
     );
   }
 }
@@ -623,9 +624,9 @@ class _StatCell extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1.2)),
+          Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1.2)),
           SizedBox(height: 1),
-          Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w500, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1.2)),
+          Text(trNow(value), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w500, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1.2)),
         ],
       ),
     );

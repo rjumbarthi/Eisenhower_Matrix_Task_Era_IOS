@@ -9,6 +9,7 @@ import '../l10n/app_l10n.dart';
 import '../routing/routes.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
+import '../l10n/now.dart';
 
 /// First-run guided tour: walks the real screens one step at a time. Each step
 /// moves the app to its screen while a dimmed layer blocks taps, so nothing is
@@ -302,7 +303,7 @@ class _Btn extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(width: 0.8, color: filled ? KaalColors.acc : const Color(0x4DFFFFFF)),
           ),
-          child: Text(label,
+          child: Text(trNow(label),
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),

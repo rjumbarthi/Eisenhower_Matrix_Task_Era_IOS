@@ -8,6 +8,7 @@ import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 Color _qColor(int quad) => switch (quad) {
       1 => KaalColors.q1,
@@ -91,7 +92,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Upcoming',
+                      trNow("Upcoming"),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).type.numberFontFamily,
                         fontVariations: [FontVariation('wght', 600)],
@@ -102,7 +103,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                       ),
                     ),
                     Text(
-                      'Next 7 days · $totalCount scheduled${undatedCount > 0 ? ' · $undatedCount undated' : ''}',
+                      '${trfNow('Next 7 days · {n} scheduled', {'n': totalCount})}${undatedCount > 0 ? ' · ${trfNow('{n} undated', {'n': undatedCount})}' : ''}',
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
@@ -189,7 +190,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
           child: selectedTasks.isEmpty
               ? Center(
                   child: Text(
-                    'No tasks for this day',
+                    trNow("No tasks for this day"),
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
@@ -224,7 +225,7 @@ class _UpTaskRow extends ConsumerWidget {
     final qc = _qColor(task.quadrant);
     final isOverdue = task.isOverdue;
     final timeLabel =
-        task.dueLabel ?? (isOverdue ? 'Overdue' : 'No time set');
+        task.dueLabel ?? (isOverdue ? trNow("Overdue") : trNow("No time set"));
 
     return GestureDetector(
       onTap: onTap,

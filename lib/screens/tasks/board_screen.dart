@@ -9,6 +9,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
@@ -151,7 +152,7 @@ class _BoardColumn extends StatelessWidget {
                 border: Border.all(width: 0.5, color: colors.bdr),
               ),
               alignment: Alignment.center,
-              child: Text('+ Add', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+              child: Text(trNow("+ Add"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
             ),
           ),
         ],
@@ -176,7 +177,7 @@ class _BoardTaskCard extends StatelessWidget {
       parts.add(task.dueLabel!);
     }
     if (task.priority != null) parts.add(task.priority!);
-    return parts.isEmpty ? 'No date' : parts.join(' · ');
+    return parts.isEmpty ? trNow("No date") : parts.join(' · ');
   }
 
   @override

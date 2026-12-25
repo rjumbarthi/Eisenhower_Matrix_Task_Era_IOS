@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/providers/app_version_provider.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
+import '../l10n/now.dart';
 
 /// The support account. Signing in with it turns this panel into the team
 /// inbox (server enforces this too — see supabase/functions/support-message).
@@ -203,7 +204,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
     if (_isAdmin && _openThread == null) {
       // ── Team inbox ────────────────────────────────────────────────────────
       children.add(Row(children: [
-        Expanded(child: Text('Team inbox · ${_threads.length} conversation${_threads.length == 1 ? '' : 's'}',
+        Expanded(child: Text(trNowN(_threads.length, "Team inbox · {n} conversation", "Team inbox · {n} conversations"),
             style: st(12, colors.ink3))),
         GestureDetector(onTap: _refresh,
             child: Icon(Icons.refresh_rounded, size: 18, color: colors.ink3)),
@@ -211,7 +212,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
       children.add(const SizedBox(height: 6));
       if (_threads.isEmpty && !_loading) {
         children.add(Padding(padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text('No messages yet.', style: st(13, colors.ink3))));
+            child: Text(trNow("No messages yet."), style: st(13, colors.ink3))));
       }
       for (final t in _threads) {
         children.add(GestureDetector(
@@ -246,18 +247,17 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
     } else {
       // ── Conversation ──────────────────────────────────────────────────────
       if (_isAdmin) {
-        final who = _threads.where((t) => t.key == _openThread).map((t) => t.who).firstOrNull ?? 'Conversation';
+        final who = _threads.where((t) => t.key == _openThread).map((t) => t.who).firstOrNull ?? trNow("Conversation");
         children.add(GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => _openConversation(null),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text('‹ Inbox  ·  $who', style: st(12, KaalColors.acc2, w: FontWeight.w600)),
+            child: Text(trfNow("‹ Inbox  ·  {who}", {'who': who}), style: st(12, KaalColors.acc2, w: FontWeight.w600)),
           ),
         ));
       } else {
-        children.add(Text('👋 Hi! Ask the TaskEra team anything — bugs, ideas, help. '
-            'Our replies show up right here.', style: st(12, colors.ink3, h: 1.5)));
+        children.add(Text(trNow("👋 Hi! Ask the TaskEra team anything — bugs, ideas, help. Our replies show up right here."), style: st(12, colors.ink3, h: 1.5)));
         children.add(const SizedBox(height: 10));
       }
 
@@ -304,7 +304,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
             textCapitalization: TextCapitalization.sentences,
             style: st(13, colors.ink),
             decoration: InputDecoration(
-              hintText: _isAdmin ? 'Reply as TaskEra team…' : 'Message the team…',
+              hintText: _isAdmin ? trNow("Reply as TaskEra team…") : trNow("Message the team…"),
               hintStyle: st(13, colors.ink3),
               isDense: true,
               filled: true,

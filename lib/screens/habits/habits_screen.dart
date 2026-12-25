@@ -23,6 +23,7 @@ import '../../widgets/kaal_sheet.dart';
 import '../../widgets/reminders_section.dart';
 import '../../data/providers/dual_pane_provider.dart';
 import 'habit_detail_screen.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -197,7 +198,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
               onClose: () => ref.read(habitPaneProvider.notifier).state = PaneSelection.none,
             )
           : null,
-      emptyRight: (_) => DualPaneEmpty(label: 'Select a habit', color: colors.ink3),
+      emptyRight: (_) => DualPaneEmpty(label: trNow("Select a habit"), color: colors.ink3),
     );
   }
 }
@@ -208,7 +209,7 @@ class _WeekStrip extends ConsumerWidget {
   final KaalColors colors;
   const _WeekStrip({required this.colors});
 
-  static const _labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  static List<String> get _labels => weekdaysNarrow;
 
   static const _checkSvg =
       '<svg width="8" height="8" viewBox="0 0 22 22" fill="none" '
@@ -334,7 +335,7 @@ class _DaySheet extends ConsumerWidget {
   final DateTime day;
   const _DaySheet({required this.day});
 
-  static const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  static List<String> get _days => weekdaysLong;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -506,7 +507,7 @@ class _StreakBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    streak == 0 ? 'Start a streak today' : '$streak-day streak!',
+                    streak == 0 ? trNow("Start a streak today") : trfNow("{streak}-day streak!", {'streak': streak}),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFFB900)), height: 1),
                   ),
                   const SizedBox(height: 2),

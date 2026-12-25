@@ -15,6 +15,7 @@ import '../../widgets/add_back_button.dart';
 import '../../widgets/creation_suggestions.dart';
 import '../../widgets/goal_link_pickers.dart';
 import '../../l10n/app_l10n.dart';
+import '../../l10n/now.dart';
 
 class EditGoalScreen extends ConsumerStatefulWidget {
   final String goalId;
@@ -214,7 +215,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
       // the screen just sat there with no indication the save failed.
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save: $e')));
+          SnackBar(content: Text(trfNow("Could not save: {e}", {'e': e}))));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -250,7 +251,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
               SizedBox(width: 2),
               Expanded(
                 child: Text(
-                  _isNew ? 'Add goal' : 'Edit goal',
+                  _isNew ? trNow("Add goal") : trNow("Edit goal"),
                   style: TextStyle(
                     fontFamily: KaalTheme.of(context).type.numberFontFamily,
                     fontVariations: [FontVariation('wght', 600)],
@@ -290,7 +291,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
               children: [
                 // Goal name
                 _FormRow(
-                  label: 'GOAL NAME',
+                  label: trNow("GOAL NAME"),
                   required: true,
                   colors: colors,
                   child: Row(
@@ -298,7 +299,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                       Expanded(
                         child: _Input(
                           controller: _nameCtrl,
-                          hint: 'e.g. Hit \$100k MRR',
+                          hint: trNow("e.g. Hit \$100k MRR"),
                           colors: colors,
                         ),
                       ),
@@ -331,7 +332,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 if (!_isNew || _nameCtrl.text.trim().isNotEmpty) ...[
                 // Category
                 _FormRow(
-                  label: 'CATEGORY',
+                  label: trNow("CATEGORY"),
                   colors: colors,
                   child: Wrap(
                     spacing: 5,
@@ -351,12 +352,12 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Why this matters
                 _FormRow(
-                  label: 'WHY THIS MATTERS',
+                  label: trNow("WHY THIS MATTERS"),
                   labelSuffix: ' · keeps you anchored',
                   colors: colors,
                   child: _Input(
                     controller: _whyCtrl,
-                    hint: 'e.g. "Financial freedom by 35 → time with family"',
+                    hint: trNow("e.g. \"Financial freedom by 35 → time with family\""),
                     maxLines: 3,
                     colors: colors,
                   ),
@@ -365,7 +366,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Notes — freeform, surfaced in the Notes tab
                 _FormRow(
-                  label: 'NOTES',
+                  label: trNow("NOTES"),
                   colors: colors,
                   child: _Input(
                     controller: _notesCtrl,
@@ -378,7 +379,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Measurable outcome
                 _FormRow(
-                  label: 'MEASURABLE OUTCOME',
+                  label: trNow("MEASURABLE OUTCOME"),
                   required: true,
                   colors: colors,
                   child: Column(
@@ -392,19 +393,19 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                           ),
                           SizedBox(width: 5),
                           Expanded(
-                            child: _Input(hint: 'unit (k MRR / kg / books)', colors: colors),
+                            child: _Input(hint: trNow("unit (k MRR / kg / books)"), colors: colors),
                           ),
                         ],
                       ),
                       SizedBox(height: 5),
                       Row(
                         children: [
-                          Expanded(child: _Input(hint: 'start: 12', centered: true, small: true, colors: colors)),
+                          Expanded(child: _Input(hint: trNow("start: 12"), centered: true, small: true, colors: colors)),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                             child: Text('→', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                           ),
-                          Expanded(child: _Input(hint: 'now: 28', centered: true, small: true, colors: colors)),
+                          Expanded(child: _Input(hint: trNow("now: 28"), centered: true, small: true, colors: colors)),
                         ],
                       ),
                     ],
@@ -414,7 +415,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Deadline
                 _FormRow(
-                  label: 'DEADLINE',
+                  label: trNow("DEADLINE"),
                   required: true,
                   colors: colors,
                   child: Column(
@@ -459,10 +460,10 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         spacing: 4,
                         runSpacing: 4,
                         children: [
-                          _DeadlineChip(label: '30 days',   days: 30,   deadline: _deadline, onSet: (d) => setState(() => _deadline = d)),
+                          _DeadlineChip(label: trNow("30 days"),   days: 30,   deadline: _deadline, onSet: (d) => setState(() => _deadline = d)),
                           _DeadlineChip(label: 'Q (90d)',   days: 90,   deadline: _deadline, onSet: (d) => setState(() => _deadline = d)),
-                          _DeadlineChip(label: '6 months',  days: 180,  deadline: _deadline, onSet: (d) => setState(() => _deadline = d)),
-                          _DeadlineChip(label: '1 year',    days: 365,  deadline: _deadline, onSet: (d) => setState(() => _deadline = d)),
+                          _DeadlineChip(label: trNow("6 months"),  days: 180,  deadline: _deadline, onSet: (d) => setState(() => _deadline = d)),
+                          _DeadlineChip(label: trNow("1 year"),    days: 365,  deadline: _deadline, onSet: (d) => setState(() => _deadline = d)),
                         ],
                       ),
                     ],
@@ -472,7 +473,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Linked quadrant
                 _FormRow(
-                  label: 'LINKED QUADRANT',
+                  label: trNow("LINKED QUADRANT"),
                   colors: colors,
                   child: Wrap(
                     spacing: 5,
@@ -492,7 +493,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Milestones
                 _FormRow(
-                  label: 'MILESTONES',
+                  label: trNow("MILESTONES"),
                   labelSuffix: ' · break into ≤ 5',
                   colors: colors,
                   child: Column(
@@ -510,7 +511,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                               ),
                             ),
                             SizedBox(width: 8),
-                            Expanded(child: Text(e.value,
+                            Expanded(child: Text(trNow(e.value),
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink))),
                             GestureDetector(
                               onTap: () => setState(() => _milestones.removeAt(e.key)),
@@ -561,7 +562,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Supporting tasks
                 _FormRow(
-                  label: 'SUPPORTING TASKS',
+                  label: trNow("SUPPORTING TASKS"),
                   labelSuffix: ' · concrete next steps',
                   colors: colors,
                   child: Column(
@@ -581,7 +582,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                               border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
                             ),
                             child: Text(
-                              '＋ Add',
+                              trNow("＋ Add"),
                               style: TextStyle(
                                 fontFamily: KaalTheme.of(context).fontFamily,
                                 fontSize: 12,
@@ -594,7 +595,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                       ),
                       SizedBox(height: 6),
                       Text(
-                        '＋ Create full task →',
+                        trNow("＋ Create full task →"),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 12,
@@ -608,7 +609,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
 
                 // Supporting habits — link recurring routines to this goal
                 _FormRow(
-                  label: 'SUPPORTING HABITS',
+                  label: trNow("SUPPORTING HABITS"),
                   labelSuffix: ' · recurring routines',
                   colors: colors,
                   child: Column(
@@ -769,7 +770,7 @@ class _FormRow extends StatelessWidget {
                   color: colors.ink3,
                 ),
                 children: [
-                  TextSpan(text: label),
+                  TextSpan(text: trNow(label)),
                   if (required)
                     TextSpan(text: ' *', style: TextStyle(color: colors.textOrPlain(KaalColors.warn))),
                   if (labelSuffix != null)

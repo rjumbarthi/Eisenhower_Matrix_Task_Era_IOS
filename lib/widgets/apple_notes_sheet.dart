@@ -8,6 +8,7 @@ import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import 'kaal_sheet.dart';
 import 'kaal_toggle.dart';
+import '../l10n/now.dart';
 
 void showAppleNotesSheet(BuildContext context) => showModalBottomSheet<void>(
       context: context,
@@ -32,7 +33,7 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
     if (_busy) return;
     setState(() {
       _busy = true;
-      _status = 'Reading your notes. A large library can take a few minutes.';
+      _status = trNow("Reading your notes. A large library can take a few minutes.");
     });
     var status = '';
     try {
@@ -41,16 +42,16 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
       await notes.setOn(true);
       if (r != null) status = '${r.$1} notes found, ${r.$2} added.';
     } on PlatformException catch (e) {
-      status = e.code == 'cancelled' ? '' : e.message ?? 'Import failed.';
+      status = e.code == 'cancelled' ? '' : e.message ?? trNow("Import failed.");
     } catch (e) {
-      status = 'Import failed. $e';
+      status = trfNow("Import failed. {e}", {'e': e});
     }
     if (mounted) setState(() { _busy = false; _status = status; });
   }
 
   Future<void> _paste() async {
     final ok = await ref.read(appleNotesProvider.notifier).pasteNote();
-    if (mounted) setState(() => _status = ok ? 'Added to your notes.' : 'Nothing copied yet. Copy a note first.');
+    if (mounted) setState(() => _status = ok ? trNow("Added to your notes.") : trNow("Nothing copied yet. Copy a note first."));
   }
 
   static const _shortcutSteps = [
@@ -87,7 +88,7 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(width: 0.5, color: fill ? KaalColors.acc : colors.bdr),
               ),
-              child: Text(label,
+              child: Text(trNow(label),
                   style: style(13, fill ? Colors.white : colors.ink, FontWeight.w600)),
             ),
           ),
@@ -109,34 +110,34 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
             child: SingleChildScrollView(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 Row(children: [
-                  Expanded(child: Text('Apple Notes', style: style(15, colors.ink, FontWeight.w700))),
+                  Expanded(child: Text(trNow("Apple Notes"), style: style(15, colors.ink, FontWeight.w700))),
                   KaalToggle(value: on, onChanged: ref.read(appleNotesProvider.notifier).setOn),
                 ]),
                 const SizedBox(height: 4),
                 Text(
-                    'Copies your Apple notes into TaskEra quietly. Your Apple notes are never changed, and notes you edit or delete in TaskEra stay that way.',
+                    trNow("Copies your Apple notes into TaskEra quietly. Your Apple notes are never changed, and notes you edit or delete in TaskEra stay that way."),
                     style: style(12, colors.ink3)),
                 if (appleNotesDirect) ...[
                   const SizedBox(height: 14),
                   Row(children: [
-                    button(_busy ? 'Importing…' : on ? 'Import again now' : 'Import all notes', _importAll, fill: true),
+                    button(_busy ? trNow("Importing…") : on ? trNow("Import again now") : trNow("Import all notes"), _importAll, fill: true),
                   ]),
                   const SizedBox(height: 8),
                   Text(
                       _status.isNotEmpty
                           ? _status
-                          : 'The first time, click Allow in the folder window, then OK when macOS asks about Notes. After that, notes update while the Notes app is open. Locked notes, pictures and attachments are not copied.',
+                          : trNow("The first time, click Allow in the folder window, then OK when macOS asks about Notes. After that, notes update while the Notes app is open. Locked notes, pictures and attachments are not copied."),
                       style: style(12, colors.ink2)),
                 ] else ...[
                   const SizedBox(height: 14),
                   ValueListenableBuilder<int>(
                     valueListenable: ref.read(appleNotesProvider.notifier).received,
                     builder: (_, n, _) => Text(
-                        n == 0 ? 'No notes received yet' : '$n notes received',
+                        n == 0 ? trNow("No notes received yet") : trfNow("{n} notes received", {'n': n}),
                         style: style(13, colors.ink, FontWeight.w600)),
                   ),
                   const SizedBox(height: 10),
-                  Row(children: [button('Paste the note I copied', _paste, fill: true)]),
+                  Row(children: [button(trNow("Paste the note I copied"), _paste, fill: true)]),
                   const SizedBox(height: 4),
                   Text(
                       _status.isNotEmpty
@@ -144,10 +145,10 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
                           : 'Easiest: in Notes open a note, tap Share, and choose TaskEra. It arrives next time you open TaskEra. No Share option? Choose Copy instead, then tap this button.',
                       style: style(12, colors.ink2)),
                   const SizedBox(height: 12),
-                  Text('All notes at once',
+                  Text(trNow("All notes at once"),
                       style: style(13, colors.ink, FontWeight.w600)),
                   const SizedBox(height: 2),
-                  Text('iOS lets apps receive many notes only through the Shortcuts app. Set this up once; it takes about a minute:',
+                  Text(trNow("iOS lets apps receive many notes only through the Shortcuts app. Set this up once; it takes about a minute:"),
                       style: style(12, colors.ink2)),
                   const SizedBox(height: 6),
                   for (var i = 0; i < _shortcutSteps.length; i++)
@@ -157,9 +158,9 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
                     ),
                   const SizedBox(height: 8),
                   Row(children: [
-                    button('Open Shortcuts', () => open('shortcuts://')),
+                    button(trNow("Open Shortcuts"), () => open('shortcuts://')),
                     const SizedBox(width: 8),
-                    button('Run my shortcut',
+                    button(trNow("Run my shortcut"),
                         () => open('shortcuts://run-shortcut?name=${Uri.encodeComponent(appleNotesShortcut)}'),
                         fill: true),
                   ]),

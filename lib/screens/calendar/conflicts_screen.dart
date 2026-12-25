@@ -10,6 +10,7 @@ import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 class ConflictsScreen extends ConsumerStatefulWidget {
   const ConflictsScreen({super.key});
@@ -27,9 +28,9 @@ class _ConflictsScreenState extends ConsumerState<ConflictsScreen> {
     final dd = DateTime(d.year, d.month, d.day);
     final diff = dd.difference(today).inDays;
     if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
-    if (diff == -1) return 'Yesterday';
-    const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    if (diff == 1) return trNow('Tomorrow');
+    if (diff == -1) return trNow('Yesterday');
+    final wd = weekdaysShort;
     return diff > 0 && diff < 7 ? wd[d.weekday - 1] : '${wd[d.weekday - 1]} ${d.day}/${d.month}';
   }
 
@@ -84,8 +85,8 @@ class _ConflictsScreenState extends ConsumerState<ConflictsScreen> {
                             height: 1.1)),
                     Text(
                       conflicts.isEmpty
-                          ? 'No scheduling conflicts'
-                          : '${conflicts.length} scheduling conflict${conflicts.length == 1 ? '' : 's'} detected',
+                          ? trNow("No scheduling conflicts")
+                          : trNowN(conflicts.length, "{n} scheduling conflict detected", "{n} scheduling conflicts detected"),
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 11,
@@ -192,7 +193,7 @@ class _ConflictCard extends StatelessWidget {
               overlap
                   ? '⚡ Overlaps by ${conflict.minutes} min'
                   : conflict.minutes == 0
-                      ? 'No buffer between them'
+                      ? trNow("No buffer between them")
                       : 'Only ${conflict.minutes} min between them',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -206,7 +207,7 @@ class _ConflictCard extends StatelessWidget {
           const SizedBox(height: 9),
           if (m != null) ...[
             Text(
-              'Next empty spot for "${m.item.title}"',
+              trfNow("Next empty spot for \"{title}\"", {'title': m.item.title}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -220,7 +221,7 @@ class _ConflictCard extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: _ActionBtn(
-                    label: 'Move to ${_ConflictsScreenState._dayLabel(m.start)} ${fmtTime(m.start)}',
+                    label: trfNow("Move to {start} {startx}", {'start': _ConflictsScreenState._dayLabel(m.start), 'startx': fmtTime(m.start)}),
                     filled: true,
                     accent: overlap ? KaalColors.acc : accent,
                     onTap: () => onMove(m.item, m.start),
@@ -230,7 +231,7 @@ class _ConflictCard extends StatelessWidget {
               ],
               Expanded(
                 child: _ActionBtn(
-                  label: m == null ? 'Dismiss' : 'Ignore',
+                  label: m == null ? trNow("Dismiss") : trNow("Ignore"),
                   filled: false,
                   accent: accent,
                   onTap: onDismiss,
@@ -340,7 +341,7 @@ class _AllClearCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            footer ? 'Rest of your schedule looks clear' : '✓ No conflicts',
+            footer ? trNow("Rest of your schedule looks clear") : trNow("✓ No conflicts"),
             style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: footer ? 12 : 14,
@@ -350,10 +351,10 @@ class _AllClearCard extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             scheduledCount == 0
-                ? 'Schedule tasks with a time and duration to spot clashes here.'
+                ? trNow("Schedule tasks with a time and duration to spot clashes here.")
                 : footer
-                    ? 'Your other $scheduledCount scheduled item${scheduledCount == 1 ? '' : 's'} don\'t clash.'
-                    : 'Your $scheduledCount scheduled item${scheduledCount == 1 ? '' : 's'} don\'t clash.',
+                    ? trNowN(scheduledCount, "Your other {n} scheduled item doesn't clash.", "Your other {n} scheduled items don't clash.")
+                    : trNowN(scheduledCount, "Your {n} scheduled item doesn't clash.", "Your {n} scheduled items don't clash."),
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4),

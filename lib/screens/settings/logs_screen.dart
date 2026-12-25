@@ -9,6 +9,7 @@ import '../../widgets/add_back_button.dart';
 import '../../widgets/wallpaper_background.dart';
 import '../../l10n/app_l10n.dart';
 import '../../settings/kaal_settings.dart';
+import '../../l10n/now.dart';
 
 class LogsScreen extends ConsumerWidget {
   final bool standalone;
@@ -25,7 +26,7 @@ class LogsScreen extends ConsumerWidget {
     Widget logList = logsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator(color: KaalColors.acc)),
       error: (_, _) => Center(
-        child: Text('Could not load logs', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
+        child: Text(trNow("Could not load logs"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
       ),
       data: (logs) => logs.isEmpty
           ? _EmptyState(colors: colors)
@@ -188,16 +189,15 @@ class _LogRow extends StatelessWidget {
   }
 
   static String _fmtDate(DateTime dt) {
-    const months = ['Jan','Feb','Mar','Apr','May','Jun',
-                    'Jul','Aug','Sep','Oct','Nov','Dec'];
+    final months = monthsShort;
     final now = DateTime.now();
     if (dt.year == now.year && dt.month == now.month && dt.day == now.day) {
-      return 'Today';
+      return trNow('Today');
     }
     final yesterday = now.subtract(const Duration(days: 1));
     if (dt.year == yesterday.year && dt.month == yesterday.month &&
         dt.day == yesterday.day) {
-      return 'Yesterday';
+      return trNow('Yesterday');
     }
     return '${months[dt.month - 1]} ${dt.day}';
   }
@@ -219,7 +219,7 @@ class _EmptyState extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w600, color: colors.ink)),
         const SizedBox(height: 4),
-        Text('Actions like completing tasks, adding items,\nor deleting goals will appear here.',
+        Text(trNow("Actions like completing tasks, adding items,\nor deleting goals will appear here."),
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: colors.ink3, height: 1.5)),

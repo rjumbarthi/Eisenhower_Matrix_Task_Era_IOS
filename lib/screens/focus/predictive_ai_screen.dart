@@ -8,6 +8,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 /// "Peak insights" — derived entirely from the user's real task-completion
 /// history (`doneTasksProvider`). No mock data: peak focus windows, best day,
@@ -15,9 +16,7 @@ import '../../widgets/add_back_button.dart';
 class PredictiveAiScreen extends ConsumerWidget {
   const PredictiveAiScreen({super.key});
 
-  static const _weekdays = [
-    '', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
-  ];
+  static List<String> get _weekdays => ['', ...weekdaysLong];
 
   static String _windowLabel(int h) {
     final h2 = (h + 2) % 24;
@@ -103,7 +102,7 @@ class PredictiveAiScreen extends ConsumerWidget {
             ),
             SizedBox(height: 10),
             Text(
-              'INSIGHTS',
+              trNow("INSIGHTS"),
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 9,
@@ -165,9 +164,9 @@ class PredictiveAiScreen extends ConsumerWidget {
       final best = weekdayCounts.entries.reduce((a, b) => a.value >= b.value ? a : b);
       recs.add(_RecommendCard(
         colors: colors,
-        title: context.trf('{d} is your best day', {'d': context.tr(_weekdays[best.key])}),
+        title: context.trf('{d} is your best day', {'d': _weekdays[best.key]}),
         titleColor: KaalColors.acc2,
-        body: context.trf('{a} of {b} completions happen on {d}. Front-load important tasks then.', {'a': best.value, 'b': completions, 'd': context.tr(_weekdays[best.key])}),
+        body: context.trf('{a} of {b} completions happen on {d}. Front-load important tasks then.', {'a': best.value, 'b': completions, 'd': _weekdays[best.key]}),
         borderColor: const Color(0x260A84FF),
       ));
     }
@@ -272,7 +271,7 @@ class _EmptyState extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '✦ Not enough data yet',
+            trNow("✦ Not enough data yet"),
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 13,

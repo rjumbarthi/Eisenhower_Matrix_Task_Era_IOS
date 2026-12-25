@@ -14,6 +14,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/creation_suggestions.dart';
+import '../../l10n/now.dart';
 
 class AddSlotScreen extends ConsumerStatefulWidget {
   final String? eventId;
@@ -191,7 +192,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 controller: _titleCtrl,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Deep work session',
+                  hintText: trNow("e.g. Deep work session"),
                   hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
                   filled: false,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(width: 0.5, color: colors.bdr)),
@@ -269,7 +270,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 maxLines: 4,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Prepare 3 talking points',
+                  hintText: trNow("e.g. Prepare 3 talking points"),
                   hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
                   filled: false,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(width: 0.5, color: colors.bdr)),

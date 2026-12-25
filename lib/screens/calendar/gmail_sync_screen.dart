@@ -8,6 +8,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/google_access_sheet.dart';
+import '../../l10n/now.dart';
 
 class GmailSyncScreen extends ConsumerStatefulWidget {
   const GmailSyncScreen({super.key});
@@ -33,8 +34,8 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
 
   Future<void> _connect() async {
     if (!ref.read(gmailEnabledProvider)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Gmail sync — coming soon in the next update.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(trNow("Gmail sync — coming soon in the next update.")),
         behavior: SnackBarBehavior.floating,
         duration: Duration(seconds: 2),
       ));
@@ -46,8 +47,8 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
       final ok = await ref.read(integrationsProvider.notifier).connectGmail();
       if (mounted) setState(() { _connected = ok; _connecting = false; });
       if (mounted && !ok) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not connect — no token received.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(trNow("Could not connect — no token received.")),
           duration: Duration(seconds: 2),
         ));
       }
@@ -55,7 +56,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
       if (mounted) {
         setState(() => _connecting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gmail connect failed: $e'), backgroundColor: const Color(0xFFFF453A), duration: const Duration(seconds: 2)),
+          SnackBar(content: Text(trfNow("Gmail connect failed: {e}", {'e': e})), backgroundColor: Color(0xFFFF453A), duration: Duration(seconds: 2)),
         );
       }
     }
@@ -66,11 +67,11 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
     if (mounted) setState(() => _connected = false);
   }
 
-  static const _settingLabels = [
-    'Scan Inbox only',
-    'Skip Promotions & Spam',
+  static final _settingLabels = [
+    trNow("Scan Inbox only"),
+    trNow("Skip Promotions & Spam"),
     'Auto-parse dates & deadlines',
-    'Require approval before creating tasks',
+    trNow("Require approval before creating tasks"),
   ];
 
   @override
@@ -93,7 +94,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(AppL10n.of(context).gmailSync, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
-                    Text('Full email-to-task pipeline', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
+                    Text(trNow("Full email-to-task pipeline"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),
@@ -122,7 +123,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(_connected ? 'Gmail' : 'Connect Gmail',
+                              Text(_connected ? 'Gmail' : trNow("Connect Gmail"),
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
                               Text(_connected
                                       ? '● Connected · Syncs every 15 min · 5 min in-app'
@@ -165,7 +166,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                           child: _connecting
                               ? const SizedBox(width: 14, height: 14,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : Text(gmailEnabled ? '${AppL10n.of(context).connect} Gmail' : 'Coming soon',
+                              : Text(gmailEnabled ? trfNow("{connect} Gmail", {'connect': AppL10n.of(context).connect}) : trNow("Coming soon"),
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                         ),
                       ),
@@ -187,7 +188,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(width: 0.5, color: const Color(0x407FBA00)),
                   ),
-                  child: Text('Extracted tasks will appear here after your next sync.',
+                  child: Text(trNow("Extracted tasks will appear here after your next sync."),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
                 ),
                 const SizedBox(height: 14),
@@ -248,7 +249,7 @@ class _StatCell extends StatelessWidget {
         children: [
           Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
           const SizedBox(height: 2),
-          Text(label, textAlign: TextAlign.center, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted)),
+          Text(trNow(label), textAlign: TextAlign.center, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted)),
         ],
       ),
     );

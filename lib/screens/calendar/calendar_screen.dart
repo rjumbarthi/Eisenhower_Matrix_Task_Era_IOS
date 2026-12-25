@@ -20,6 +20,8 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../services/activity_log_service.dart';
 import '../../l10n/app_l10n.dart';
+import '../../l10n/now.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -235,7 +237,7 @@ class _WeekdayRow extends StatelessWidget {
   final KaalColors colors;
   const _WeekdayRow({required this.colors});
 
-  static const _labels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  static List<String> get _labels => calendarWeekdayHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -471,14 +473,14 @@ class _WeekInsightBanner extends ConsumerStatefulWidget {
 class _WeekInsightBannerState extends ConsumerState<_WeekInsightBanner> {
   bool _dismissed = false;
 
-  static const _wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static List<String> get _wd => weekdaysShort;
 
   String _dayLabel(DateTime d) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final diff = DateTime(d.year, d.month, d.day).difference(today).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
+    if (diff == 0) return trNow('Today');
+    if (diff == 1) return trNow('Tomorrow');
     return _wd[d.weekday - 1];
   }
 
@@ -504,13 +506,13 @@ class _WeekInsightBannerState extends ConsumerState<_WeekInsightBanner> {
       spans = [
         TextSpan(
             text:
-                '${conflicts.length} scheduling conflict${conflicts.length == 1 ? '' : 's'} this week — '),
+                trNowN(conflicts.length, "{n} scheduling conflict this week — ", "{n} scheduling conflicts this week — ")),
         TextSpan(text: c.a.title, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
-        TextSpan(text: ' clashes with '),
+        TextSpan(text: trNow(" clashes with ")),
         TextSpan(text: c.b.title, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
         TextSpan(text: '. '),
         TextSpan(
-            text: c.overlap ? 'Move one to resolve.' : 'Add a buffer between them.',
+            text: trNow(c.overlap ? 'Move one to resolve.' : 'Add a buffer between them.'),
             style: TextStyle(color: colors.ink3)),
       ];
     } else {
@@ -540,13 +542,13 @@ class _WeekInsightBannerState extends ConsumerState<_WeekInsightBanner> {
       }
       if (bestDay != null && bestLoad >= 3) {
         final parts = <String>[
-          if (bestTasks > 0) '$bestTasks task${bestTasks == 1 ? '' : 's'}',
-          if (bestEvents > 0) '$bestEvents event${bestEvents == 1 ? '' : 's'}',
+          if (bestTasks > 0) trNowN(bestTasks, "{n} task", "{n} tasks"),
+          if (bestEvents > 0) trNowN(bestEvents, "{n} event", "{n} events"),
         ];
         spans = [
-          TextSpan(text: '${_dayLabel(bestDay)} looks busy — '),
+          TextSpan(text: trfNow("{_dayLabelbes} looks busy — ", {'_dayLabelbes': _dayLabel(bestDay)})),
           TextSpan(text: parts.join(' + '), style: TextStyle(color: colors.ink2)),
-          TextSpan(text: '. Consider shifting a Q2 task to a lighter day.'),
+          TextSpan(text: trNow(". Consider shifting a Q2 task to a lighter day.")),
         ];
       }
     }
@@ -575,7 +577,7 @@ class _WeekInsightBannerState extends ConsumerState<_WeekInsightBanner> {
                   ),
                 ),
                 SizedBox(width: 5),
-                Text('This week', style: TextStyle(
+                Text(trNow("This week"), style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
                   color: colors.textOrPlain(KaalColors.acc2), letterSpacing: 0.3, height: 1,
                 )),
@@ -653,12 +655,7 @@ class _DayCard extends ConsumerWidget {
     required this.conflictCount,
   });
 
-  static const _weekdays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  static const _months   = ['','January','February','March','April','May','June',
-                             'July','August','September','October','November','December'];
-
-  String get _formattedDate =>
-      '${_weekdays[selectedDate.weekday - 1]}, ${_months[selectedDate.month]} ${selectedDate.day}';
+  String get _formattedDate => DateFormat.MMMMEEEEd().format(selectedDate);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -690,7 +687,7 @@ class _DayCard extends ConsumerWidget {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
                         SizedBox(height: 1),
                         Text(
-                          totalEvents == 0 ? 'No events' : '$totalEvents event${totalEvents == 1 ? '' : 's'}',
+                          totalEvents == 0 ? trNow('No events') : trNowN(totalEvents, "{n} event", "{n} events"),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1)),
                       ],
                     ),
@@ -705,7 +702,7 @@ class _DayCard extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(5),
                           border: Border.all(width: 0.5, color: const Color(0x40FF453A)),
                         ),
-                        child: Text('⚠ $conflictCount conflict${conflictCount == 1 ? '' : 's'}',
+                        child: Text(trNowN(conflictCount, "⚠ {n} conflict", "⚠ {n} conflicts"),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF8080)), height: 1)),
                       ),
                     ),
@@ -723,7 +720,7 @@ class _DayCard extends ConsumerWidget {
                   child: Row(children: [
                     Icon(invitesExpanded ? Icons.expand_less : Icons.expand_more, size: 16, color: colors.ink3),
                     const SizedBox(width: 6),
-                    Text('Invites (${inviteEvents.length})',
+                    Text(trfNow("Invites ({length})", {'length': inviteEvents.length}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
                   ]),
@@ -854,7 +851,7 @@ class _EventBlock extends ConsumerWidget {
               // Apple Calendar events are read-only here.
               if (event.id < 0) ...[
                 SizedBox(height: 12),
-                Text('From Apple Calendar. Open the Calendar app to change it.',
+                Text(trNow("From Apple Calendar. Open the Calendar app to change it."),
                     style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
               ] else ...[
               SizedBox(height: 16),
@@ -879,7 +876,7 @@ class _EventBlock extends ConsumerWidget {
                 onTap: () {
                   Navigator.of(sheetCtx).pop();
                   ref.read(appDatabaseProvider).calendarDao.deleteEvent(event.id);
-                  ref.logActivity('Calendar event "${event.title}" deleted', type: 'calendar');
+                  ref.logActivity(trfNow("Calendar event \"{title}\" deleted", {'title': event.title}), type: 'calendar');
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -922,7 +919,7 @@ class _EventBlock extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.fromLTRB(4, 1, 4, 1),
                       decoration: BoxDecoration(color: const Color(0x1AFF453A), borderRadius: BorderRadius.circular(3)),
-                      child: Text('Q1 · Overdue', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF8080)), height: 1)),
+                      child: Text(trNow("Q1 · Overdue"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF8080)), height: 1)),
                     ),
                   ] else if (event.subtitle.isNotEmpty) ...[
                     SizedBox(height: 2),
@@ -931,7 +928,7 @@ class _EventBlock extends ConsumerWidget {
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1),
                             children: [
                               TextSpan(text: '${event.subtitle} · '),
-                              TextSpan(text: 'Invite', style: TextStyle(color: colors.textOrPlain(KaalColors.q4))),
+                              TextSpan(text: trNow("Invite"), style: TextStyle(color: colors.textOrPlain(KaalColors.q4))),
                             ],
                           ))
                         : Text(event.subtitle,
@@ -947,13 +944,13 @@ class _EventBlock extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 _InviteBtn(
-                  label: 'Accept',
+                  label: trNow("Accept"),
                   bg: const Color(0x267FBA00), border: const Color(0x4D7FBA00), textColor: colors.successFg,
                   onTap: () async {
                     // Read before the await: accepting removes this widget.
                     final dao = ref.read(appDatabaseProvider).calendarDao;
                     final svc = ref.read(notificationServiceProvider);
-                    ref.logActivity('Calendar invite "${event.title}" accepted', type: 'calendar');
+                    ref.logActivity(trfNow("Calendar invite \"{title}\" accepted", {'title': event.title}), type: 'calendar');
                     await dao.acceptInvite(event.id);
                     // Schedule pre (15-min) + at-start notifications for the event.
                     final ev = await dao.getEvent(event.id);
@@ -964,12 +961,12 @@ class _EventBlock extends ConsumerWidget {
                   },
                 ),
                 _InviteBtn(
-                  label: 'Decline',
+                  label: trNow("Decline"),
                   bg: Colors.transparent, border: colors.bdr, textColor: colors.ink3,
                   onTap: () async {
                     final id = event.id;
                     await ref.read(appDatabaseProvider).calendarDao.deleteEvent(id);
-                    ref.logActivity('Calendar invite "${event.title}" declined', type: 'calendar');
+                    ref.logActivity(trfNow("Calendar invite \"{title}\" declined", {'title': event.title}), type: 'calendar');
                   },
                 ),
               ],

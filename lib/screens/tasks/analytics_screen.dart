@@ -9,6 +9,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
@@ -74,17 +75,17 @@ class AnalyticsScreen extends ConsumerWidget {
           // Stat cells
           Row(
             children: [
-              _StatCell(value: '$completedCount', label: 'Completed',    colors: colors),
+              _StatCell(value: '$completedCount', label: trNow("Completed"),    colors: colors),
               SizedBox(width: 8),
-              _StatCell(value: '$onTimePct%',     label: 'On-time rate', colors: colors),
+              _StatCell(value: '$onTimePct%',     label: trNow("On-time rate"), colors: colors),
               SizedBox(width: 8),
-              _StatCell(value: _fmtTime(timeLogged), label: 'Time logged', colors: colors),
+              _StatCell(value: _fmtTime(timeLogged), label: trNow("Time logged"), colors: colors),
             ],
           ),
           SizedBox(height: 16),
 
           // Daily completions chart
-          _SectionLabel(label: 'DAILY COMPLETIONS', colors: colors),
+          _SectionLabel(label: trNow("DAILY COMPLETIONS"), colors: colors),
           SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -119,7 +120,7 @@ class AnalyticsScreen extends ConsumerWidget {
           SizedBox(height: 16),
 
           // By quadrant
-          _SectionLabel(label: 'BY QUADRANT', colors: colors),
+          _SectionLabel(label: trNow("BY QUADRANT"), colors: colors),
           SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -143,7 +144,7 @@ class AnalyticsScreen extends ConsumerWidget {
           SizedBox(height: 16),
 
           // On-time vs Overdue
-          _SectionLabel(label: 'ON-TIME VS OVERDUE', colors: colors),
+          _SectionLabel(label: trNow("ON-TIME VS OVERDUE"), colors: colors),
           SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
@@ -170,9 +171,9 @@ class AnalyticsScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _LegendRow(color: const Color(0xFF9FCD44), label: 'On-time', value: '$onTimePct%', colors: colors),
+                      _LegendRow(color: const Color(0xFF9FCD44), label: trNow("On-time"), value: '$onTimePct%', colors: colors),
                       SizedBox(height: 8),
-                      _LegendRow(color: const Color(0xFFFF6B6B), label: 'Overdue', value: '${100 - onTimePct}%', colors: colors),
+                      _LegendRow(color: const Color(0xFFFF6B6B), label: trNow("Overdue"), value: '${100 - onTimePct}%', colors: colors),
                     ],
                   ),
                 ),
@@ -192,7 +193,7 @@ class AnalyticsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('KAAL AI · INSIGHT', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: colors.textOrPlain(KaalColors.acc2))),
+                Text(trNow("KAAL AI · INSIGHT"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: colors.textOrPlain(KaalColors.acc2))),
                 SizedBox(height: 5),
                 Text(
                   insight,
@@ -222,7 +223,7 @@ String _fmtTime(int seconds) {
 // prompt until there's enough history.
 String _buildInsight(List<dynamic> done, int completedCount, List<int> qCounts) {
   if (completedCount < 3) {
-    return 'Complete a few more tasks to unlock personalised insights.';
+    return trNow("Complete a few more tasks to unlock personalised insights.");
   }
   const weekdayNames = [
     'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays',
@@ -317,7 +318,7 @@ class _QuadBar extends StatelessWidget {
           ),
         ),
         SizedBox(width: 8),
-        Text('$count done', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
+        Text(trfNow("{count} done", {'count': count}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
       ],
     );
   }

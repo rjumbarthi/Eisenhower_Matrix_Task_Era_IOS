@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -94,6 +95,7 @@ import '../widgets/top_ico_button.dart';
 import 'current_tab.dart';
 import 'page_transitions.dart';
 import 'routes.dart';
+import '../l10n/now.dart';
 
 // Top-bar SVG icon strings — stroke="white" recolored via colorFilter
 const _kSearchSvg = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" '
@@ -531,10 +533,7 @@ class _RouterShell extends ConsumerWidget {
 
   static String _focusDateLabel() {
     final now = DateTime.now();
-    const days   = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-    const months = ['January','February','March','April','May','June',
-                    'July','August','September','October','November','December'];
-    return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+    return DateFormat.MMMMEEEEd().format(now);
   }
 
   String? _subtitle({
@@ -778,8 +777,8 @@ class _RouterShell extends ConsumerWidget {
     _lastBackAt = now;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(const SnackBar(
-        content: Text('Press back again to exit'),
+      ..showSnackBar(SnackBar(
+        content: Text(trNow("Press back again to exit")),
         duration: Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ));
@@ -823,7 +822,7 @@ class _SyncPill extends ConsumerWidget {
     final color  = signedIn ? KaalColors.success : const Color(0xFF8E8E93);
     final bgColor = signedIn ? const Color(0x1F7FBA00) : const Color(0x1A8E8E93);
     final bdColor = signedIn ? const Color(0x407FBA00) : const Color(0x338E8E93);
-    final label   = signedIn ? 'Synced' : 'Local';
+    final label   = signedIn ? trNow("Synced") : trNow("Local");
 
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),

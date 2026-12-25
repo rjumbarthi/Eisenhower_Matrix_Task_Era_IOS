@@ -6,11 +6,9 @@ import '../l10n/app_l10n.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import 'kaal_top_bar.dart';
+import '../l10n/now.dart';
 
-const _monthNames = [
-  '', 'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
+List<String> get _monthNames => ['', ...monthsLong];
 
 /// Calendar's shared title bar with its date and view controls below the title.
 class CalendarTopBar extends ConsumerWidget {
@@ -36,7 +34,7 @@ class CalendarTopBar extends ConsumerWidget {
       // Where the "Su" weekday label starts in the grid below: 12px grid padding, 7 equal
       // cells, label centered in its cell (mirrors calendar_screen.dart _WeekdayRow).
       final su = TextPainter(
-        text: TextSpan(text: 'Su', style: TextStyle(fontFamily: t.fontFamily, fontSize: 9, height: 1)),
+        text: TextSpan(text: calendarWeekdayHeader.first, style: TextStyle(fontFamily: t.fontFamily, fontSize: 9, height: 1)),
         textDirection: TextDirection.ltr,
       )..layout();
       final cell = (box.maxWidth - 24) / 7;
@@ -131,11 +129,11 @@ class _CalendarControls extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 arrow(Icons.chevron_left_rounded,
-                    view.month ? 'Previous month' : 'Previous week', -1),
+                    view.month ? trNow("Previous month") : trNow("Previous week"), -1),
                 toToday(Text(_monthNames[view.day.month],
                     style: style(14, FontWeight.w700, colors.ink))),
                 arrow(Icons.chevron_right_rounded,
-                    view.month ? 'Next month' : 'Next week', 1),
+                    view.month ? trNow("Next month") : trNow("Next week"), 1),
                 toToday(Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
                   child: Text('${view.day.year}',
@@ -159,7 +157,7 @@ class _CalendarControls extends ConsumerWidget {
                 border: Border.all(width: 0.5, color: colors.bdr),
               ),
               child: Row(children: [
-                viewBtn('Month', true),
+                viewBtn(trNow("Month"), true),
                 viewBtn('Week', false),
               ]),
             ),

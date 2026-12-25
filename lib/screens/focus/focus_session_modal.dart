@@ -11,6 +11,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/kaal_sheet.dart';
+import '../../l10n/now.dart';
 
 // Immutable quadrant colors + suggested default focus durations (minutes).
 const _kQuadColor = {1: KaalColors.q1, 2: KaalColors.q2, 3: KaalColors.q3, 4: KaalColors.q4};
@@ -190,7 +191,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
                             fontWeight: FontWeight.w600, color: colors.ink, height: 1.25),
                       ),
                       SizedBox(height: 2),
-                      Text('Q$quad · Now focusing',
+                      Text(trfNow("Q{quad} · Now focusing", {'quad': quad}),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                               fontWeight: FontWeight.w600, color: colors.textOrPlain(qColor), height: 1.2)),
                     ],
@@ -237,7 +238,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
 
           // ── Controls ───────────────────────────────────────────────────────
           if (_done)
-            _PrimaryBtn(label: 'DONE ✓', color: colors.successFg, onTap: () => Navigator.of(context).pop())
+            _PrimaryBtn(label: trNow("DONE ✓"), color: colors.successFg, onTap: () => Navigator.of(context).pop())
           else
             Row(
               children: [

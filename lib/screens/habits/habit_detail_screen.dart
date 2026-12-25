@@ -12,6 +12,7 @@ import '../../util/kaal_dialogs.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 class HabitDetailScreen extends ConsumerStatefulWidget {
   final String habitId;
@@ -45,10 +46,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
   bool _addingStep = false;
   final _stepCtrl = TextEditingController();
 
-  static const _monthNames = [
-    'January','February','March','April','May','June',
-    'July','August','September','October','November','December',
-  ];
+  static List<String> get _monthNames => monthsLong;
   @override
   void initState() {
     super.initState();
@@ -85,7 +83,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     await ref.read(appDatabaseProvider).habitsDao.skipToday(id);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Skipped "$name" today — streak protected.'),
+        content: Text(trfNow("Skipped \"{name}\" today — streak protected.", {'name': name})),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ));
@@ -270,7 +268,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         : '—';
     final activeSince = createdAt != null
         ? () {
-            const ms = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            final ms = monthsShort;
             return "${ms[createdAt.month - 1]} '${createdAt.year.toString().substring(2)}";
           }()
         : '—';
@@ -364,7 +362,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                               .toggleSubHabitDone(s.id, !s.isDone),
                           onDelete: () async {
                             final ok = await kaalConfirmDelete(context,
-                                message: 'Delete step "${s.title}"?');
+                                message: trfNow("Delete step \"{title}\"?", {'title': s.title}));
                             if (ok) {
                               await ref
                                   .read(appDatabaseProvider)
@@ -498,14 +496,14 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('30-day trend', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                    Text(trNow("30-day trend"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
                     const SizedBox(height: 8),
                     SizedBox(height: 52, child: CustomPaint(painter: _TrendPainter(points: trendPts))),
                     const SizedBox(height: 4),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('30 days ago', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
+                        Text(trNow("30 days ago"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                         Text(AppL10n.of(context).today, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                       ],
                     ),
@@ -528,7 +526,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                                habit?.scheduledTime != null ? _fmtReminder(habit!.scheduledTime!) : 'Not set',
+                                habit?.scheduledTime != null ? _fmtReminder(habit!.scheduledTime!) : trNow("Not set"),
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w500, color: colors.ink)),
                             Text(
                                 habit?.frequencyLabel.isNotEmpty == true ? habit!.frequencyLabel : AppL10n.of(context).everyWeekday,
@@ -585,7 +583,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                   ),
                   alignment: Alignment.center,
-                  child: Text('${AppL10n.of(context).delete} Habit', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFF453A)), height: 1)),
+                  child: Text(trfNow("{delete} Habit", {'delete': AppL10n.of(context).delete}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFF453A)), height: 1)),
                 ),
               ),
             ],

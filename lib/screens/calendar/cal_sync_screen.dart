@@ -10,6 +10,7 @@ import '../../widgets/add_back_button.dart';
 import '../../widgets/google_access_sheet.dart';
 import '../../widgets/kaal_toggle.dart';
 import '../../l10n/app_l10n.dart';
+import '../../l10n/now.dart';
 
 class CalSyncScreen extends ConsumerStatefulWidget {
   const CalSyncScreen({super.key});
@@ -37,8 +38,8 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
 
   Future<void> _connect() async {
     if (!ref.read(calendarEnabledProvider)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Google Calendar sync — coming soon.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(trNow("Google Calendar sync — coming soon.")),
         behavior: SnackBarBehavior.floating,
         duration: Duration(seconds: 2),
       ));
@@ -51,16 +52,16 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
       if (!mounted) return;
       setState(() { _connected = ok; _connecting = false; });
       if (!ok) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not connect — no token received. Check Google Cloud Console.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(trNow("Could not connect — no token received. Check Google Cloud Console.")),
           duration: Duration(seconds: 2),
         ));
       }
     } catch (e) {
       if (!mounted) return;
       setState(() => _connecting = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Connection failed. Please try again.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(trNow("Connection failed. Please try again.")),
         duration: Duration(seconds: 2),
       ));
     }
@@ -243,14 +244,14 @@ class _AppleCalendarCard extends ConsumerWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Apple Calendar', style: TextStyle(fontFamily: t.fontFamily, fontSize: 13,
+            Text(trNow("Apple Calendar"), style: TextStyle(fontFamily: t.fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w600, color: t.colors.ink)),
             const SizedBox(height: 2),
             Text(
               s.error ??
                   (s.enabled
                       ? 'On · ${s.events.length} Apple events shown'
-                      : 'Shows your Apple events here, and adds TaskEra events to a separate TaskEra calendar. Your own events are never changed.'),
+                      : trNow("Shows your Apple events here, and adds TaskEra events to a separate TaskEra calendar. Your own events are never changed.")),
               style: TextStyle(fontFamily: t.fontFamily, fontSize: 11,
                   color: s.error == null ? t.colors.ink3 : t.colors.textOrPlain(KaalColors.warn)),
             ),
@@ -263,8 +264,8 @@ class _AppleCalendarCard extends ConsumerWidget {
             if (!on) return notifier.disconnect();
             final ok = await notifier.connect();
             if (ok || !context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Allow full calendar access for TaskEra in Settings > Privacy & Security > Calendars.'),
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(trNow("Allow full calendar access for TaskEra in Settings > Privacy & Security > Calendars.")),
               behavior: SnackBarBehavior.floating,
             ));
           },

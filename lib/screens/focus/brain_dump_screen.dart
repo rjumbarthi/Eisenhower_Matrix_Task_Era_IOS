@@ -15,6 +15,7 @@ import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 class BrainDumpScreen extends ConsumerStatefulWidget {
   const BrainDumpScreen({super.key});
@@ -104,7 +105,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
   void _showAiUpgrade() {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(
-          'AI is a TaskEra Pro feature — upgrade, or add your own key in Settings',
+          trNow("AI is a TaskEra Pro feature — upgrade, or add your own key in Settings"),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
       backgroundColor: const Color(0xFF1C1C1E),
       behavior: SnackBarBehavior.floating,
@@ -180,7 +181,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                     border: Border.all(width: 0.5, color: const Color(0x33BF5AF2)),
                   ),
                   child: Text(
-                    '✦ Type anything on your mind. TaskEra AI will sort each item into the right quadrant — and suggest tasks, checklists & goals if it detects a plan.',
+                    trNow("✦ Type anything on your mind. TaskEra AI will sort each item into the right quadrant — and suggest tasks, checklists & goals if it detects a plan."),
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
@@ -242,7 +243,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
                         : Text(
-                            '✦ Process with AI',
+                            trNow("✦ Process with AI"),
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: 14,
@@ -369,7 +370,7 @@ class _SuggestionsPanel extends StatelessWidget {
         // Tasks
         if (tasks.isNotEmpty) ...[
           SizedBox(height: 10),
-          _SugLabel(label: 'SUGGESTED TASKS', colors: colors),
+          _SugLabel(label: trNow("SUGGESTED TASKS"), colors: colors),
           SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(
@@ -398,7 +399,7 @@ class _SuggestionsPanel extends StatelessWidget {
         // Checklist
         if (checklist.isNotEmpty) ...[
           SizedBox(height: 10),
-          _SugLabel(label: 'SUGGESTED CHECKLIST', colors: colors),
+          _SugLabel(label: trNow("SUGGESTED CHECKLIST"), colors: colors),
           SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
@@ -448,8 +449,8 @@ class _SuggestionsPanel extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       listCreated
-                          ? '✓ Checklist created'
-                          : '＋ Create checklist with all ${checklist.length} items',
+                          ? trNow("✓ Checklist created")
+                          : trfNow("＋ Create checklist with all {length} items", {'length': checklist.length}),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 13,
@@ -468,7 +469,7 @@ class _SuggestionsPanel extends StatelessWidget {
         // Goals
         if (goals.isNotEmpty) ...[
           SizedBox(height: 10),
-          _SugLabel(label: 'SUGGESTED GOALS', colors: colors),
+          _SugLabel(label: trNow("SUGGESTED GOALS"), colors: colors),
           SizedBox(height: 6),
           Container(
             decoration: BoxDecoration(
@@ -835,7 +836,7 @@ class _SubHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
-                        '3/5 free',
+                        trNow("3/5 free"),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 11,

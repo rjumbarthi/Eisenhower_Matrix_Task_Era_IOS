@@ -12,6 +12,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/quad_names.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/reminders_section.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -143,8 +144,8 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
     super.dispose();
   }
 
-  static const _months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  static const _days   = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  static List<String> get _months => monthsShort;
+  static List<String> get _days => weekdaysShort;
 
   static String _formatTime(TimeOfDay t) {
     final h = t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod;
@@ -158,10 +159,10 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
     final today  = DateTime(now.year, now.month, now.day);
     final target = DateTime(d.year, d.month, d.day);
     final diff   = target.difference(today).inDays;
-    if (diff == 0)  return 'Today';
-    if (diff == 1)  return 'Tomorrow';
-    if (diff == -1) return 'Yesterday · Overdue';
-    if (diff < 0)   return '${_months[d.month - 1]} ${d.day} · Overdue';
+    if (diff == 0)  return trNow('Today');
+    if (diff == 1)  return trNow('Tomorrow');
+    if (diff == -1) return '${trNow('Yesterday')} · ${trNow('Overdue')}';
+    if (diff < 0)   return '${_months[d.month - 1]} ${d.day} · ${trNow('Overdue')}';
     if (diff <= 6)  return _days[(d.weekday - 1) % 7];
     return '${_months[d.month - 1]} ${d.day}, ${d.year}';
   }
@@ -455,7 +456,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
           textCapitalization: TextCapitalization.none,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Colors.white),
           decoration: InputDecoration(
-            hintText: 'e.g. travel',
+            hintText: trNow("e.g. travel"),
             hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Color(0xFF8E8E93)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
@@ -631,7 +632,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // TITLE + AI PARSER
                 _FormRow(
-                  label: 'TITLE',
+                  label: trNow("TITLE"),
                   colors: colors,
                   child: Container(
                     decoration: BoxDecoration(
@@ -653,7 +654,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                                 },
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink),
                                 decoration: InputDecoration(
-                                  hintText: "e.g. 'Call dentist Friday 3pm Q2'",
+                                  hintText: trNow("e.g. 'Call dentist Friday 3pm Q2'"),
                                   hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3),
                                   isDense: true,
                                   contentPadding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
@@ -675,12 +676,12 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                               Container(
                                 padding: const EdgeInsets.fromLTRB(5, 1.5, 5, 1.5),
                                 decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(3)),
-                                child: Text('AI PARSER', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
+                                child: Text(trNow("AI PARSER"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                               ),
                               SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  _parseResult.isEmpty ? 'Type to detect quad, priority, date…' : '✦ $_parseResult',
+                                  _parseResult.isEmpty ? trNow("Type to detect quad, priority, date…") : '✦ $_parseResult',
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                                     color: _parseResult.isEmpty ? colors.ink3 : KaalColors.acc2,
@@ -700,7 +701,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                 if (!_isNew || _titleCtrl.text.trim().isNotEmpty) ...[
                 // QUADRANT
                 _FormRow(
-                  label: 'QUADRANT',
+                  label: trNow("QUADRANT"),
                   colors: colors,
                   child: Wrap(
                     spacing: 4, runSpacing: 4,
@@ -714,7 +715,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // PRIORITY
                 _FormRow(
-                  label: 'PRIORITY',
+                  label: trNow("PRIORITY"),
                   colors: colors,
                   child: Wrap(
                     spacing: 4, runSpacing: 4,
@@ -728,7 +729,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // LABELS
                 _FormRow(
-                  label: 'LABELS',
+                  label: trNow("LABELS"),
                   colors: colors,
                   child: Wrap(
                     spacing: 4, runSpacing: 4,
@@ -742,7 +743,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                       }),
                       GestureDetector(
                         onTap: _addCustomLabel,
-                        child: _HfChip(label: '+ New', on: false, overrideColor: KaalColors.acc2),
+                        child: _HfChip(label: trNow("+ New"), on: false, overrideColor: KaalColors.acc2),
                       ),
                     ],
                   ),
@@ -751,7 +752,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // DUE
                 _FormRow(
-                  label: 'DUE',
+                  label: trNow("DUE"),
                   colors: colors,
                   child: GestureDetector(
                     onTap: _pickDate,
@@ -767,7 +768,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                               child: Text(
-                                dueText.isEmpty ? 'Tap to pick date' : dueText,
+                                dueText.isEmpty ? trNow("Tap to pick date") : dueText,
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                                   color: dueText.isEmpty ? colors.ink3 : colors.ink,
@@ -796,7 +797,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // REMINDER
                 _FormRow(
-                  label: 'REMINDER',
+                  label: trNow("REMINDER"),
                   colors: colors,
                   child: GestureDetector(
                     onTap: _pickTime,
@@ -812,7 +813,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                               child: Text(
-                                _selectedTime != null ? _reminderCtrl.text : '+ Add reminder',
+                                _selectedTime != null ? _reminderCtrl.text : trNow("+ Add reminder"),
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                                     color: _selectedTime != null ? colors.ink : colors.ink3),
                               ),
@@ -836,7 +837,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // REMIND ME — schedules a real reminder/alarm that fires
                 _FormRow(
-                  label: 'REMIND ME',
+                  label: trNow("REMIND ME"),
                   colors: colors,
                   child: GestureDetector(
                     onTap: () => showAddReminderSheet(context, ref,
@@ -852,7 +853,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                              child: Text('+ Set reminder or alarm',
+                              child: Text(trNow("+ Set reminder or alarm"),
                                   style: TextStyle(
                                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                             ),
@@ -870,7 +871,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // TIME ALLOCATED
                 _FormRow(
-                  label: 'TIME ALLOCATED',
+                  label: trNow("TIME ALLOCATED"),
                   colors: colors,
                   child: GestureDetector(
                     onTap: _pickTimeAlloc,
@@ -888,7 +889,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                               child: Text(
                                 _timeAllocCtrl.text.isNotEmpty
                                     ? _formatTimeAlloc(int.parse(_timeAllocCtrl.text))
-                                    : 'Tap to set duration',
+                                    : trNow("Tap to set duration"),
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                                   color: _timeAllocCtrl.text.isNotEmpty ? colors.ink : colors.ink3,
@@ -917,7 +918,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // SUBTASKS
                 _FormRow(
-                  label: 'SUBTASKS',
+                  label: trNow("SUBTASKS"),
                   colors: colors,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -968,7 +969,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
                 // NOTES
                 _FormRow(
-                  label: 'NOTES',
+                  label: trNow("NOTES"),
                   colors: colors,
                   child: _notesField(_notesCtrl, 'Add notes…', colors),
                 ),

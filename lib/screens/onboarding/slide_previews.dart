@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/now.dart';
 
 /// Static mini-mockups for the intro slides, index-matched to `_slides` in
 /// intro_slides_screen.dart. Pure widgets, no data or providers.
@@ -25,7 +26,6 @@ Widget slidePreview(BuildContext context, int index, Color color) {
     width: double.infinity,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: Color.alphaBlend(color.withAlpha(0x10), t.colors.surf),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(width: 1.2, color: color.withAlpha(0x70)),
     ),
@@ -52,7 +52,7 @@ class _P {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(width: 0.5, color: col.withAlpha(0x66)),
         ),
-        child: Text(label, style: ts(11, col: col, w: 600)),
+        child: Text(trNow(label), style: ts(11, col: col, w: 600)),
       );
 
   Widget circle(bool done, Color col) => Container(
@@ -151,7 +151,7 @@ class _P {
               Icon(icon, size: 22, color: color.withAlpha(0xCC)),
               const SizedBox(height: 4),
               Text(brand, style: ts(9, col: c.ink, w: 700), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(sub,   style: ts(8,  col: c.ink3),       textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(trNow(sub),   style: ts(8,  col: c.ink3),       textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
           ),
         );

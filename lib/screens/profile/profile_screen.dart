@@ -22,6 +22,7 @@ import '../../routing/routes.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
+import '../../l10n/now.dart';
 
 // ── Date helpers ──────────────────────────────────────────────────────────────
 
@@ -106,7 +107,7 @@ class _HeroCard extends ConsumerWidget {
     final name    = ref.watch(displayNameProvider);
     final user    = ref.watch(currentUserProvider);
     final isPro   = ref.watch(isProProvider);
-    final display = name ?? 'User';
+    final display = name ?? trNow("User");
     final l = AppL10n.of(context);
     final memberSince = () {
       final created = user?.createdAt;
@@ -140,7 +141,7 @@ class _HeroCard extends ConsumerWidget {
             gradient: const LinearGradient(colors: [Color(0xFF5856D6), KaalColors.acc]),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text('✦ PRO',
+          child: Text(trNow("✦ PRO"),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
         )
@@ -353,7 +354,7 @@ class _AchieveBadge extends StatelessWidget {
           child: Text(earned ? emoji : '🔒', style: TextStyle(fontSize: 18)),
         ),
         SizedBox(height: 4),
-        Text(label,
+        Text(trNow(label),
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: colors.ink3, height: 1.3)),
@@ -382,7 +383,7 @@ class _StatCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16,
               fontWeight: FontWeight.w700, color: colors.textOrPlain(accent), height: 1.2)),
-          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+          Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
               color: colors.ink3, height: 1.3)),
         ]),
       ),
@@ -526,7 +527,7 @@ class _FocusCard extends ConsumerWidget {
                   border: Border.all(width: 0.5, color: const Color(0x33BF5AF2)),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('DTN RATE', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+                  Text(trNow("DTN RATE"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                       fontWeight: FontWeight.w700, color: colors.ink3, letterSpacing: 0.4, height: 1)),
                   SizedBox(height: 4),
                   Text(dtnRateStr, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16,
@@ -660,13 +661,13 @@ class _QuadDonut extends StatelessWidget {
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
-            Text(quad, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+            Text(trNow(quad), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                 fontWeight: FontWeight.w700, color: colors.textOrPlain(color), height: 1)),
           ],
         ),
       ),
       SizedBox(height: 4),
-      Text(sub, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+      Text(trNow(sub), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
           color: colors.ink3, height: 1.3), textAlign: TextAlign.center),
     ]);
   }
@@ -801,7 +802,7 @@ class _HabitsThisWeek extends ConsumerWidget {
                   Text('${habits[i].emoji} ${habits[i].name}',
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontWeight: FontWeight.w500, fontSize: 12,
                           color: colors.ink, height: 1.2)),
-                  Text(habits[i].frequencyLabel,
+                  Text(trNow(habits[i].frequencyLabel),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                           color: colors.ink3, height: 1.3)),
                 ]),
@@ -906,7 +907,7 @@ class _StatCell extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
             fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1.2)),
-        Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
+        Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
             color: colors.ink3, height: 1.3)),
       ]),
     );
@@ -1018,7 +1019,7 @@ class _PersonaCard extends ConsumerWidget {
           border: Border.all(width: 0.5, color: colors.bdr),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('YOUR STYLE',
+          Text(trNow("YOUR STYLE"),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                   letterSpacing: 0.5, color: colors.ink3, height: 1)),
           SizedBox(height: 10),
@@ -1095,14 +1096,14 @@ class _StreakBanner extends ConsumerWidget {
         SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$current day${current == 1 ? '' : 's'} streak',
+            Text(trNowN(current, "{n} day streak", "{n} days streak"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16,
                     fontWeight: FontWeight.w700, color: colors.ink, height: 1.1)),
             SizedBox(height: 2),
             Text(
                 current > 0
                     ? 'Best $best d · $activeMonth active this month'
-                    : 'Complete a task today to start a streak',
+                    : trNow("Complete a task today to start a streak"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3)),
           ]),
         ),
@@ -1143,7 +1144,7 @@ class _LifetimeStatsCard extends ConsumerWidget {
         border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('AT A GLANCE',
+        Text(trNow("AT A GLANCE"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                 letterSpacing: 0.5, color: colors.ink3, height: 1)),
         SizedBox(height: 12),
@@ -1222,7 +1223,7 @@ class _QuadrantBalanceCard extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
-            child: Text('QUADRANT BALANCE',
+            child: Text(trNow("QUADRANT BALANCE"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                     letterSpacing: 0.5, color: colors.ink3, height: 1)),
           ),
@@ -1231,7 +1232,7 @@ class _QuadrantBalanceCard extends ConsumerWidget {
         ]),
         SizedBox(height: 12),
         if (total == 0)
-          Text('No completed tasks yet',
+          Text(trNow("No completed tasks yet"),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3))
         else ...[
           ClipRRect(
@@ -1315,14 +1316,14 @@ class _AccountCard extends ConsumerWidget {
         border: Border.all(width: 0.5, color: colors.bdr),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('ACCOUNT',
+        Text(trNow("ACCOUNT"),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                 letterSpacing: 0.5, color: colors.ink3, height: 1)),
         SizedBox(height: 8),
-        _AccountRow(label: 'Email', value: email, colors: colors),
-        _AccountRow(label: 'Sign-in', value: signIn, colors: colors),
-        _AccountRow(label: 'Member since', value: memberSince, colors: colors),
-        _AccountRow(label: 'Plan', value: isPro ? 'Pro' : 'Free', colors: colors),
+        _AccountRow(label: trNow("Email"), value: email, colors: colors),
+        _AccountRow(label: trNow("Sign-in"), value: signIn, colors: colors),
+        _AccountRow(label: trNow("Member since"), value: memberSince, colors: colors),
+        _AccountRow(label: trNow("Plan"), value: isPro ? 'Pro' : 'Free', colors: colors),
       ]),
     );
   }
@@ -1340,12 +1341,12 @@ class _AccountRow extends StatelessWidget {
       child: Row(children: [
         SizedBox(
           width: 96,
-          child: Text(label,
+          child: Text(trNow(label),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.2)),
         ),
         SizedBox(width: 8),
         Expanded(
-          child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right,
+          child: Text(trNow(value), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
                   color: colors.ink, height: 1.2)),
         ),

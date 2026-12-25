@@ -6,6 +6,7 @@ import '../../l10n/app_l10n.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 class AchievementsScreen extends ConsumerWidget {
   const AchievementsScreen({super.key});
@@ -118,7 +119,7 @@ class AchievementsScreen extends ConsumerWidget {
               // Unlocked section
               if (unlocked.isNotEmpty) ...[
                 Text(
-                  'UNLOCKED (${unlocked.length})',
+                  trfNow("UNLOCKED ({length})", {'length': unlocked.length}),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3),
                 ),
                 const SizedBox(height: 8),
@@ -134,7 +135,7 @@ class AchievementsScreen extends ConsumerWidget {
               // Locked section
               if (locked.isNotEmpty) ...[
                 Text(
-                  'LOCKED (${locked.length})',
+                  trfNow("LOCKED ({length})", {'length': locked.length}),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3),
                 ),
                 const SizedBox(height: 8),
@@ -174,10 +175,10 @@ class _UnlockedCard extends StatelessWidget {
         children: [
           Text(emoji, style: TextStyle(fontSize: 28, height: 1)),
           const SizedBox(height: 5),
-          Text(title, textAlign: TextAlign.center,
+          Text(trNow(title), textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.ink, height: 1.2)),
           const SizedBox(height: 3),
-          Text(desc, textAlign: TextAlign.center,
+          Text(trNow(desc), textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.labelMuted, height: 1.4)),
         ],
       ),
@@ -215,10 +216,10 @@ class _LockedCard extends StatelessWidget {
               child: Text(emoji, style: TextStyle(fontSize: 28, height: 1)),
             ),
             const SizedBox(height: 5),
-            Text(title, textAlign: TextAlign.center,
+            Text(trNow(title), textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.ink, height: 1.2)),
             const SizedBox(height: 3),
-            Text(desc, textAlign: TextAlign.center,
+            Text(trNow(desc), textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1.4)),
             const SizedBox(height: 6),
             if (pct > 0) ...[
@@ -233,7 +234,7 @@ class _LockedCard extends StatelessWidget {
               const SizedBox(height: 3),
               Text('${(pct * 100).toInt()}%', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
             ] else
-              Text('🔒 Locked', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
+              Text(trNow("🔒 Locked"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
           ],
         ),
       ),

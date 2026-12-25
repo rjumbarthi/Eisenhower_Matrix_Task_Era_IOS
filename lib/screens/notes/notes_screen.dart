@@ -22,6 +22,7 @@ import '../../widgets/dual_pane.dart';
 import '../../data/providers/dual_pane_provider.dart';
 import '../../l10n/app_l10n.dart';
 import 'note_editor_screen.dart';
+import '../../l10n/now.dart';
 
 // Source chips for notes that live on a task / habit / goal rather than the
 // notes table. Tapping such a card opens the source item, not the note editor.
@@ -370,11 +371,11 @@ class _NoteCard extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.fromLTRB(5, 1.5, 5, 1.5),
                     decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(4)),
-                    child: Text(note.aiLabel!, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
+                    child: Text(trNow(note.aiLabel!), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                   ),
                 ],
                 const SizedBox(width: 6),
-                Text(note.time, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
+                Text(trNow(note.time), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
               ],
             ),
             const SizedBox(height: 5),
@@ -439,7 +440,7 @@ class _NoteMenuSheet extends StatelessWidget {
           _MenuItem(icon: Icons.edit_rounded, label: context.tr('Edit note'), colors: colors, onTap: onEdit),
           _MenuItem(
             icon: note.isPinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
-            label: note.isPinned ? 'Unpin' : 'Pin to top',
+            label: note.isPinned ? trNow("Unpin") : trNow("Pin to top"),
             colors: colors,
             onTap: () async {
               await dao.updateNote(note.id, NotesCompanion(isPinned: Value(!note.isPinned)));
@@ -487,7 +488,7 @@ class _MenuItem extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: color),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: KaalTheme.of(context).colors.textOrPlain(color), height: 1)),
+            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: KaalTheme.of(context).colors.textOrPlain(color), height: 1)),
           ],
         ),
       ),
@@ -504,7 +505,7 @@ class _TagChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(5, 2, 5, 2),
       decoration: BoxDecoration(color: tag.bg, borderRadius: BorderRadius.circular(4)),
-      child: Text(tag.label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: tag.fg, height: 1)),
+      child: Text(trNow(tag.label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: tag.fg, height: 1)),
     );
   }
 }

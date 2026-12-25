@@ -25,6 +25,7 @@ import '../../widgets/guided_tour.dart';
 import '../../settings/prefs_provider.dart';
 import '../../data/providers/dual_pane_provider.dart';
 import 'task_detail_screen.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -98,7 +99,7 @@ _DoneTask _rowToDone(Task r, Map<int, String> names, AppStrings l10n) {
           ? l10n.doneToday
           : diff == 1
               ? l10n.doneYesterday
-              : 'Done ${diff}d ago';
+              : trfNow("Done {diff}d ago", {'diff': diff});
   return _DoneTask(r.id, r.title, label, names[r.quadrant] ?? '', cols[r.quadrant] ?? KaalColors.q2);
 }
 
@@ -482,7 +483,7 @@ class _FilterChips extends StatelessWidget {
                 ),
               ),
               _ViewChip(
-                label: isListView ? '⊞ 2×2' : '≡ List',
+                label: isListView ? '⊞ 2×2' : trNow("≡ List"),
                 colors: colors,
                 onTap: () => onToggle(!isListView),
               ),
@@ -576,7 +577,7 @@ class _Chip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[icon!, SizedBox(width: 3)],
-          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(tc), height: 1)),
+          Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(tc), height: 1)),
         ],
       ),
       ),
@@ -658,7 +659,7 @@ class _QuadSection extends StatelessWidget {
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink, height: 1),
                     ),
                     Text(
-                      ' active',
+                      trNow(" active"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1),
                     ),
                     SizedBox(width: 4),
@@ -723,7 +724,7 @@ class _HeaderBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(5, 2, 5, 2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: colors.textOrPlain(col), height: 1)),
+      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: colors.textOrPlain(col), height: 1)),
     );
   }
 }
@@ -792,7 +793,7 @@ Future<void> _showTaskMenu(BuildContext ctx, WidgetRef ref, _Task task, Color qu
                           borderRadius: BorderRadius.circular(5),
                           border: Border.all(width: 0.5, color: clr.withAlpha(0x66)),
                         ),
-                        child: Text(lbl, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: colors.textOrPlain(clr), height: 1)),
+                        child: Text(trNow(lbl), style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: colors.textOrPlain(clr), height: 1)),
                       ),
                     ),
                 ],
@@ -834,7 +835,7 @@ class _ContextItem extends StatelessWidget {
           children: [
             Icon(icon, size: 16, color: color),
             SizedBox(width: 12),
-            Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(color), height: 1)),
+            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(color), height: 1)),
           ],
         ),
       ),
@@ -1020,7 +1021,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                                   children: [
                                     SvgPicture.string(_pomoClock, width: 7, height: 7),
                                     SizedBox(width: 3),
-                                    Text('${task.pomoMin} min', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(const Color(0xFFFF8080)), height: 1.2)),
+                                    Text(trfNow("{pomoMin} min", {'pomoMin': task.pomoMin}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(const Color(0xFFFF8080)), height: 1.2)),
                                   ],
                                 ),
                               ),
@@ -1275,7 +1276,7 @@ class _CompletedSection extends ConsumerWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(t.title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, decoration: TextDecoration.lineThrough, decorationColor: colors.ink3, height: 1.3)),
-                                      Text(t.doneText, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
+                                      Text(trNow(t.doneText), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                                     ],
                                   ),
                                 ),
@@ -1328,7 +1329,7 @@ class _CompletedSection extends ConsumerWidget {
                             border: Border(top: BorderSide(width: 0.5, color: colors.bdr)),
                           ),
                           child: Text(
-                            'View all completed →',
+                            trNow("View all completed →"),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc2), height: 1),
                           ),
                         ),
@@ -1382,11 +1383,11 @@ class _PruneCardState extends State<_PruneCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${visible.length} tasks haven\'t moved in 7+ days',
+                      trfNow("{length} tasks haven't moved in 7+ days", {'length': visible.length}),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: widget.colors.ink, height: 1.3),
                     ),
                     Text(
-                      'Keep, move, or cut — your list, your call.',
+                      trNow("Keep, move, or cut — your list, your call."),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: widget.colors.ink3, height: 1.4),
                     ),
                   ],
@@ -1430,11 +1431,11 @@ class _PruneItemRow extends StatelessWidget {
           SizedBox(width: 6),
           GestureDetector(
             onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${item.moveLabel} — coming soon'))),
+                SnackBar(content: Text(trfNow("{moveLabel} — coming soon", {'moveLabel': item.moveLabel})))),
             child: Container(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
               decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(6)),
-              child: Text(item.moveLabel, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
+              child: Text(trNow(item.moveLabel), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
             ),
           ),
           SizedBox(width: 5),
@@ -1806,42 +1807,42 @@ void _showFabChooser(BuildContext ctx) {
               Container(height: 0.5, color: colors.bdr),
               _ContextItem(
                 icon: Icons.check_box_outline_blank_rounded,
-                label: 'Task',
+                label: trNow("Task"),
                 color: colors.ink,
                 onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.tasksQuickAdd); },
                 colors: colors,
               ),
               _ContextItem(
                 icon: Icons.flag_outlined,
-                label: 'Goal',
+                label: trNow("Goal"),
                 color: colors.ink,
                 onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('/focus/editgoal'); },
                 colors: colors,
               ),
               _ContextItem(
                 icon: Icons.repeat_rounded,
-                label: 'Habit',
+                label: trNow("Habit"),
                 color: colors.ink,
                 onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.habitsAddHabit); },
                 colors: colors,
               ),
               _ContextItem(
                 icon: Icons.sticky_note_2_outlined,
-                label: 'Note',
+                label: trNow("Note"),
                 color: colors.ink,
                 onTap: () { Navigator.of(sheetCtx).pop(); ctx.push(KaalRoutes.notesEditor); },
                 colors: colors,
               ),
               _ContextItem(
                 icon: Icons.checklist_rounded,
-                label: 'Checklist',
+                label: trNow("Checklist"),
                 color: colors.ink,
                 onTap: () { Navigator.of(sheetCtx).pop(); ctx.push('${KaalRoutes.tasksLists}?create=true'); },
                 colors: colors,
               ),
               _ContextItem(
                 icon: Icons.person_add_outlined,
-                label: 'Invite',
+                label: trNow("Invite"),
                 color: colors.ink,
                 onTap: () { Navigator.of(sheetCtx).pop(); },
                 colors: colors,

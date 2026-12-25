@@ -7,6 +7,7 @@ import '../../data/providers/announcements_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
+import '../../l10n/now.dart';
 
 /// Settings → Messages: broadcast announcements from the developer
 /// ("Fixed the bug you reported ✓", "New feature shipped"). Opening the screen
@@ -53,7 +54,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
               AddBackButton(onTap: () => context.pop()),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Message from Founder',
+                child: Text(trNow("Message from Founder"),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
               ),
               GestureDetector(
@@ -66,10 +67,10 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
         Expanded(
           child: async.when(
             loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            error: (_, _) => _empty(colors, 'Couldn\'t load messages', 'Check your connection and pull to refresh.'),
+            error: (_, _) => _empty(colors, trNow("Couldn't load messages"), trNow("Check your connection and pull to refresh.")),
             data: (list) {
               if (list.isEmpty) {
-                return _empty(colors, 'No messages yet', 'Updates, fixes and new features will show up here.');
+                return _empty(colors, trNow("No messages yet"), trNow("Updates, fixes and new features will show up here."));
               }
               return RefreshIndicator(
                 onRefresh: () async => ref.invalidate(announcementsProvider),

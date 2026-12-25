@@ -5,6 +5,7 @@ import '../routing/routes.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import 'kaal_sheet.dart';
+import '../l10n/now.dart';
 
 /// Which Google permission the user is about to grant.
 enum GoogleAccess { gmail, calendar }
@@ -81,10 +82,10 @@ class _GoogleAccessSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(info.title,
+              Text(trNow(info.title),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 21, color: colors.ink)),
               SizedBox(height: 4),
-              Text('TaskEra is asking Google for one read-only permission.',
+              Text(trNow("TaskEra is asking Google for one read-only permission."),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
               SizedBox(height: 14),
               // Permission Google will display
@@ -98,25 +99,24 @@ class _GoogleAccessSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('PERMISSION',
+                    Text(trNow("PERMISSION"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: colors.ink3)),
                     SizedBox(height: 4),
-                    Text('Google will show: "${info.googleWording}"',
+                    Text(trfNow("Google will show: \"{googleWordin}\"", {'googleWordin': info.googleWording}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                     SizedBox(height: 2),
-                    Text('Scope: ${info.scope} (read-only)',
+                    Text(trfNow("Scope: {scope} (read-only)", {'scope': info.scope}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                   ],
                 ),
               ),
               SizedBox(height: 14),
-              _Block(label: 'WHAT TASKERA DOES WITH IT', items: info.does, icon: Icons.check_rounded, color: colors.successFg, colors: colors),
+              _Block(label: trNow("WHAT TASKERA DOES WITH IT"), items: info.does, icon: Icons.check_rounded, color: colors.successFg, colors: colors),
               SizedBox(height: 12),
-              _Block(label: 'WHAT TASKERA NEVER DOES', items: info.never, icon: Icons.close_rounded, color: const Color(0xFFFF6B6B), colors: colors),
+              _Block(label: trNow("WHAT TASKERA NEVER DOES"), items: info.never, icon: Icons.close_rounded, color: const Color(0xFFFF6B6B), colors: colors),
               SizedBox(height: 12),
               Text(
-                'TaskEra\'s use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. '
-                'You can disconnect at any time in Settings → Integrations.',
+                trNow("TaskEra's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. You can disconnect at any time in Settings → Integrations."),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4),
               ),
               SizedBox(height: 4),
@@ -128,7 +128,7 @@ class _GoogleAccessSheet extends StatelessWidget {
                 },
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Text('Read the Privacy Policy',
+                  child: Text(trNow("Read the Privacy Policy"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc))),
                 ),
               ),
@@ -146,7 +146,7 @@ class _GoogleAccessSheet extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(width: 0.5, color: colors.bdr0),
                         ),
-                        child: Text('Cancel', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2)),
+                        child: Text(trNow("Cancel"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2)),
                       ),
                     ),
                   ),
@@ -159,7 +159,7 @@ class _GoogleAccessSheet extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(10)),
-                        child: Text('Continue to Google',
+                        child: Text(trNow("Continue to Google"),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                       ),
                     ),
@@ -187,7 +187,7 @@ class _Block extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
+        Text(trNow(label),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: colors.ink3)),
         SizedBox(height: 6),
         for (final t in items)
@@ -198,7 +198,7 @@ class _Block extends StatelessWidget {
               children: [
                 Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 14, color: color)),
                 SizedBox(width: 8),
-                Expanded(child: Text(t, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink2, height: 1.35))),
+                Expanded(child: Text(trNow(t), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink2, height: 1.35))),
               ],
             ),
           ),

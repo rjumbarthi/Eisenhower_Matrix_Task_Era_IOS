@@ -10,6 +10,7 @@ import '../util/platform_layout.dart';
 import '../theme/kaal_colors.dart';
 import '../l10n/app_l10n.dart';
 import '../theme/kaal_theme.dart';
+import '../l10n/now.dart';
 
 /// On-demand "Kaal AI" insight card. Tapping **Generate** calls the built-in AI
 /// (the `ai-proxy` edge function → Claude/OpenAI) with [input] and renders the
@@ -31,7 +32,7 @@ class AiInsightCard extends ConsumerStatefulWidget {
   /// real subscription). Off by default so existing call sites are unaffected.
   final bool showProBadge;
 
-  const AiInsightCard({
+  AiInsightCard({
     super.key,
     required this.input,
     this.hint = 'Get a TaskEra AI insight on this',
@@ -119,7 +120,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
                     gradient: const LinearGradient(colors: [Color(0xFF5856D6), KaalColors.acc]),
                     borderRadius: BorderRadius.circular(5),
                   ),
-                  child: Text('✦ PRO',
+                  child: Text(trNow("✦ PRO"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700,
                           color: Colors.white, height: 1)),
                 ),
@@ -128,7 +129,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
               if (unlocked && _generated && !_loading)
                 GestureDetector(
                   onTap: _generate,
-                  child: Text('↻ Refresh',
+                  child: Text(trNow("↻ Refresh"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
                 ),
             ]),
@@ -183,7 +184,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
           behavior: HitTestBehavior.opaque,
           child: Row(children: [
             Expanded(
-              child: Text('▶  Watch a short ad for one AI insight',
+              child: Text(trNow("▶  Watch a short ad for one AI insight"),
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
                       color: colors.ink2, height: 1.3)),
@@ -209,7 +210,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
       return GestureDetector(
         onTap: _generate,
         behavior: HitTestBehavior.opaque,
-        child: Text('$_error · tap to retry',
+        child: Text(trfNow("{_error} · tap to retry", {'_error': _error ?? ''}),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.textOrPlain(const Color(0xFFFF6B6B)), height: 1.4)),
       );
     }
@@ -219,7 +220,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         behavior: HitTestBehavior.opaque,
         child: Row(children: [
           Expanded(
-            child: Text(widget.hint,
+            child: Text(trNow(widget.hint),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
           ),
           SizedBox(width: 8),

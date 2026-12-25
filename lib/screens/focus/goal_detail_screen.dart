@@ -14,6 +14,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/goal_link_pickers.dart';
 import '../../l10n/app_l10n.dart';
+import '../../l10n/now.dart';
 
 class GoalDetailScreen extends ConsumerWidget {
   final String goalId;
@@ -32,7 +33,7 @@ class GoalDetailScreen extends ConsumerWidget {
 
     return goalAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error:   (e, _) => Center(child: Text('Error: $e', style: TextStyle(color: Colors.white))),
+      error:   (e, _) => Center(child: Text(trfNow("Error: {e}", {'e': e}), style: TextStyle(color: Colors.white))),
       data: (goal) {
         if (goal == null) {
           return Center(child: Text(context.tr('Goal not found'), style: TextStyle(color: colors.ink3)));
@@ -298,8 +299,8 @@ class _WhyMattersCardState extends ConsumerState<_WhyMattersCard> {
           autofocus: true,
           maxLines: 4,
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: 'Why does this goal matter to you?',
+          decoration: InputDecoration(
+            hintText: trNow("Why does this goal matter to you?"),
             hintStyle: TextStyle(color: Color(0xB3FFFFFF)),
             enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0x4DFFFFFF))),
             focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: KaalColors.acc)),
@@ -331,10 +332,10 @@ class _WhyMattersCardState extends ConsumerState<_WhyMattersCard> {
     return GestureDetector(
       onTap: _edit,
       child: _SectionCard(
-        label: 'WHY THIS MATTERS',
+        label: trNow("WHY THIS MATTERS"),
         colors: widget.colors,
         child: Text(
-          widget.goal.subtitle.isNotEmpty ? widget.goal.subtitle : 'Tap to add why this goal matters to you.',
+          widget.goal.subtitle.isNotEmpty ? widget.goal.subtitle : trNow("Tap to add why this goal matters to you."),
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: widget.colors.ink2, height: 1.5),
         ),
       ),
@@ -422,7 +423,7 @@ class _MilestonesCardState extends ConsumerState<_MilestonesCard> {
   Widget build(BuildContext context) {
     final milestones = widget.goal.milestones.split('\n').where((s) => s.isNotEmpty).toList();
     return _SectionCard(
-      label: 'MILESTONES',
+      label: trNow("MILESTONES"),
       colors: widget.colors,
       // Rightmost, matching "+ Link task" / "+ Link habit" placement.
       trailing: milestones.length < 5

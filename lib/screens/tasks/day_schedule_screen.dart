@@ -8,6 +8,7 @@ import '../../theme/kaal_theme.dart';
 import '../../widgets/add_back_button.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/ai_insight_card.dart';
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -63,7 +64,7 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(context.tr('Auto-schedule'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
-                    Text('AI finds best slots for your tasks', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
+                    Text(trNow("AI finds best slots for your tasks"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
                   ],
                 ),
               ),
@@ -97,9 +98,9 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
                 // NEEDS SCHEDULING
                 Row(
                   children: [
-                    Text('NEEDS SCHEDULING', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+                    Text(trNow("NEEDS SCHEDULING"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
                     SizedBox(width: 6),
-                    Text('· ${_suggestions.length} TASKS', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
+                    Text(trfNow("· {length} TASKS", {'length': _suggestions.length}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                   ],
                 ),
                 SizedBox(height: 8),
@@ -108,7 +109,7 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      'No tasks need scheduling right now.',
+                      trNow("No tasks need scheduling right now."),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
                     ),
                   )
@@ -125,13 +126,13 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
 
                 // ALREADY SCHEDULED
                 SizedBox(height: 8),
-                Text('ALREADY SCHEDULED · TODAY', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+                Text(trNow("ALREADY SCHEDULED · TODAY"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
                 SizedBox(height: 6),
                 if (_scheduled.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Text(
-                      'Nothing scheduled for today yet.',
+                      trNow("Nothing scheduled for today yet."),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
                     ),
                   )
@@ -177,7 +178,7 @@ class _SuggestionCard extends StatelessWidget {
           // AI slot suggestion
           Row(
             children: [
-              Text('✦ AI · ', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc2))),
+              Text(trNow("✦ AI · "), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc2))),
               Expanded(
                 child: Text(suggestion.slot, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
@@ -212,7 +213,7 @@ class _SuggestionCard extends StatelessWidget {
                         if (confirmed) Icon(Icons.check, size: 12, color: colors.successFg),
                         if (confirmed) SizedBox(width: 4),
                         Text(
-                          confirmed ? 'Confirmed' : '✓ Confirm',
+                          confirmed ? trNow("Confirmed") : trNow("✓ Confirm"),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: confirmed ? colors.successFg : KaalColors.acc2),
                         ),
                       ],

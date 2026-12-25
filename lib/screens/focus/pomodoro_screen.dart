@@ -15,6 +15,7 @@ import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_sheet.dart';
 import '../../l10n/app_l10n.dart';
 import '../tasks/time_track_screen.dart' show TimeTrackContent;
+import '../../l10n/now.dart';
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -33,9 +34,9 @@ class _QTask {
   });
 }
 
-const _kEmptyTask = _QTask(
+final _kEmptyTask = _QTask(
   id: -1,
-  title: 'No tasks — add one to get started',
+  title: trNow("No tasks — add one to get started"),
   meta:  '',
   mins:  25,
   color: KaalColors.acc2,
@@ -252,7 +253,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 ),
                 // Time log embedded at the bottom of the timer screen.
                 SizedBox(height: 22),
-                Text('TIME LOG',
+                Text(trNow("TIME LOG"),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
                         letterSpacing: 0.5, color: colors.ink3, height: 1)),
                 SizedBox(height: 10),
@@ -654,7 +655,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
           ),
           SizedBox(height: 18),
           Text(
-            'CUSTOM DURATION',
+            trNow("CUSTOM DURATION"),
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,
@@ -692,7 +693,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                 ),
               ),
               Text(
-                ' min',
+                trNow(" min"),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 14,
@@ -705,7 +706,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
           ),
           SizedBox(height: 6),
           Text(
-            '1 – 180 min',
+            trNow("1 – 180 min"),
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
               fontSize: 11,
@@ -833,7 +834,7 @@ class _QueueSection extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              '${items.length} tasks',
+              trfNow("{length} tasks", {'length': items.length}),
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 11,
