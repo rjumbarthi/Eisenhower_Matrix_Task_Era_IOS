@@ -1,0 +1,23 @@
+name: App Store screenshots
+
+# Lists Asset Library screenshots by review state. Deletes the unapproved
+# ones only when "delete" is ticked.
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: "Delete every screenshot that is not approved (cannot be undone)"
+        type: boolean
+        default: false
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography
+      - env:
+          ASC_KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: python3 tools/asc_screenshots.py ${{ inputs.delete && '--delete' || '' }}
