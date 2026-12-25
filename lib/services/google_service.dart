@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'auth_service.dart';
 import 'secure_store.dart';
 import 'package:googleapis/calendar/v3.dart' as gcal;
 import 'package:googleapis/gmail/v1.dart' as gml;
@@ -226,27 +227,24 @@ class GoogleService {
   // ── Supabase Google OAuth ──────────────────────────────────────────────────
 
   Future<({String token, String? refresh})?> _oauthViaSupabase({required String scope}) async {
-    await _supabase.auth.signInWithOAuth(
-      OAuthProvider.google,
-      scopes: scope,
-      redirectTo: 'io.supabase.kaalapp://login-callback',
-      authScreenLaunchMode: LaunchMode.externalApplication,
-      // Force Google to always render the full consent screen listing every
-      // requested scope, even for an account that authorized Kaal before.
-      // Without prompt=consent, a returning account skips the scope screen —
-      // which is why OAuth verification couldn't see the scopes in the demo.
-      // access_type=offline also ensures a refresh token is issued.
-      queryParams: const {
-        'access_type': 'offline',
-        'prompt': 'consent',
-      },
-    );
-
     // Only signedIn carries a providerToken — tokenRefreshed does not.
-    final event = await _supabase.auth.onAuthStateChange
-        .where((e) => e.event == AuthChangeEvent.signedIn)
-        .first
-        .timeout(const Duration(minutes: 3));
+    final event = await nextSignIn(_supabase.auth.onAuthStateChange, () async {
+      await _supabase.auth.signInWithOAuth(
+        OAuthProvider.google,
+        scopes: scope,
+        redirectTo: 'io.supabase.kaalapp://login-callback',
+        authScreenLaunchMode: LaunchMode.externalApplication,
+        // Force Google to always render the full consent screen listing every
+        // requested scope, even for an account that authorized Kaal before.
+        // Without prompt=consent, a returning account skips the scope screen —
+        // which is why OAuth verification couldn't see the scopes in the demo.
+        // access_type=offline also ensures a refresh token is issued.
+        queryParams: const {
+          'access_type': 'offline',
+          'prompt': 'consent',
+        },
+      );
+    });
 
     final providerToken = event.session?.providerToken;
     if (providerToken == null) return null;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -9,6 +10,35 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_config.dart';
+
+/// Runs [launch] and waits for the sign-in it causes. gotrue replays every
+/// earlier auth event and error to a new listener, so that backlog is skipped.
+Future<AuthState> nextSignIn(
+  Stream<AuthState> changes,
+  Future<void> Function() launch, {
+  Duration timeout = const Duration(minutes: 3),
+}) async {
+  final done = Completer<AuthState>();
+  done.future.ignore(); // an error may land while [launch] is still running
+  var armed = false;
+  final sub = changes.listen((s) {
+    if (armed && !done.isCompleted && s.event == AuthChangeEvent.signedIn) {
+      done.complete(s);
+    }
+  }, onError: (Object e, StackTrace st) {
+    if (armed && !done.isCompleted) done.completeError(e, st);
+  });
+  try {
+    await Future<void>.delayed(Duration.zero); // lets the replay drain
+    armed = true;
+    await launch();
+    return await done.future.timeout(timeout,
+        onTimeout: () => throw const AuthException(
+            'Sign-in timed out — please try again.'));
+  } finally {
+    await sub.cancel();
+  }
+}
 
 class AuthService {
   AuthService(this._client);
@@ -67,28 +97,10 @@ class AuthService {
         type: OtpType.email,
       );
 
-  /// [signInWithOAuth]'s Future resolves as soon as the browser/webview is
-  /// launched, not when the user actually finishes (or abandons) the flow —
-  /// the real outcome arrives later via the deep-link callback: a
-  /// [AuthChangeEvent.signedIn] event on success, or a stream error on
-  /// failure (supabase_flutter's deep-link handler calls `notifyException`
-  /// for a failed `getSessionFromUrl`, e.g. cancelled/misconfigured/bad
-  /// state). This waits for that real outcome so callers can safely navigate
-  /// only once sign-in has actually completed. Mirrors the pattern already
-  /// used in GoogleService._oauthViaSupabase.
-  Future<void> _oauthSignInAndWait(
-    Future<void> Function() launch, {
-    Duration timeout = const Duration(minutes: 3),
-  }) async {
-    // Subscribe before launching so a fast callback can't be missed.
-    final signedIn = authStateChanges
-        .where((s) => s.event == AuthChangeEvent.signedIn)
-        .first
-        .timeout(timeout, onTimeout: () => throw const AuthException(
-            'Sign-in timed out — please try again.'));
-    await launch();
-    await signedIn;
-  }
+  /// [signInWithOAuth]'s Future resolves when the browser opens, not when the
+  /// user finishes; the outcome arrives later through the deep-link callback.
+  Future<void> _oauthSignInAndWait(Future<void> Function() launch) =>
+      nextSignIn(authStateChanges, launch);
 
   // ── Google ──────────────────────────────────────────────────────────────
   // Native sign-in sheet on iOS AND Android (matches Sign in with Apple's UX,

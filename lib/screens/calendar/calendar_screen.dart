@@ -950,19 +950,19 @@ class _EventBlock extends ConsumerWidget {
                   label: 'Accept',
                   bg: const Color(0x267FBA00), border: const Color(0x4D7FBA00), textColor: colors.successFg,
                   onTap: () async {
+                    // Read before the await: accepting removes this widget.
                     final dao = ref.read(appDatabaseProvider).calendarDao;
-                    await dao.acceptInvite(event.id);
+                    final svc = ref.read(notificationServiceProvider);
                     ref.logActivity('Calendar invite "${event.title}" accepted', type: 'calendar');
+                    await dao.acceptInvite(event.id);
                     // Schedule pre (15-min) + at-start notifications for the event.
                     final ev = await dao.getEvent(event.id);
                     if (ev != null) {
-                      final svc = ref.read(notificationServiceProvider);
                       await svc.scheduleCalendarReminder(ev);
                       await svc.scheduleEventStart(ev);
                     }
                   },
                 ),
-                SizedBox(height: 4),
                 _InviteBtn(
                   label: 'Decline',
                   bg: Colors.transparent, border: colors.bdr, textColor: colors.ink3,
@@ -992,15 +992,19 @@ class _InviteBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque, // the padding is tappable too
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 3, 0, 3),
+        child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(4),
           border: Border.all(width: 0.5, color: border),
         ),
-        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
+        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
+        ),
       ),
     );
   }
