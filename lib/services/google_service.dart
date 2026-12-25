@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'auth_service.dart';
+import '../config/app_config.dart';
 import 'secure_store.dart';
 import 'package:googleapis/calendar/v3.dart' as gcal;
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/gmail/v1.dart' as gml;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -38,9 +41,9 @@ class GoogleService {
   static const _scopeCalendar    = 'https://www.googleapis.com/auth/calendar.events.readonly';
   static const _scopeGmail       = 'https://www.googleapis.com/auth/gmail.readonly';
   static const _keyCalToken      = 'google_cal_token';
-  static const _keyCalRefresh    = 'google_cal_refresh';
+  static const _keyCalEmail      = 'google_cal_email';
   static const _keyGmailToken    = 'google_gmail_token';
-  static const _keyGmailRefresh  = 'google_gmail_refresh';
+  static const _keyGmailEmail    = 'google_gmail_email';
 
   Future<bool> get isAnyConnected async =>
       await _storage.read(key: _keyCalToken) != null ||
@@ -68,57 +71,78 @@ class GoogleService {
 
   // ── Connect ────────────────────────────────────────────────────────────────
 
-  Future<bool> connectCalendar() async {
-    final result = await _oauthViaSupabase(scope: _scopeCalendar);
-    if (result == null) return false;
-    await _storage.write(key: _keyCalToken, value: result.token);
-    if (result.refresh != null) await _storage.write(key: _keyCalRefresh, value: result.refresh!);
-    return true;
-  }
+  // Connecting only asks Google for a read token. It must never go through
+  // Supabase sign-in: that switches the TaskEra account to the picked Google one.
+  Future<bool> connectCalendar() =>
+      _connect(_scopeCalendar, _keyCalToken, _keyCalEmail);
 
-  Future<bool> connectGmail() async {
-    final result = await _oauthViaSupabase(scope: _scopeGmail);
-    if (result == null) return false;
-    await _storage.write(key: _keyGmailToken, value: result.token);
-    if (result.refresh != null) await _storage.write(key: _keyGmailRefresh, value: result.refresh!);
+  Future<bool> connectGmail() =>
+      _connect(_scopeGmail, _keyGmailToken, _keyGmailEmail);
+
+  static bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+
+  GoogleSignIn _google(String scope) => GoogleSignIn(
+      clientId: _isIOS ? AppConfig.googleClientIdIos : null, scopes: [scope]);
+
+  Future<bool> _connect(String scope, String tokenKey, String emailKey) async {
+    // ponytail: Android and iPhone only; desktop/web need their own OAuth flow.
+    if (kIsWeb || !(_isIOS || defaultTargetPlatform == TargetPlatform.android)) {
+      return false;
+    }
+    final google = _google(scope);
+    await google.signOut(); // so the account picker is shown
+    final account = await google.signIn();
+    if (account == null || !await google.requestScopes([scope])) return false;
+    final token = (await account.authentication).accessToken;
+    if (token == null) return false;
+    await _storage.write(key: tokenKey, value: token);
+    await _storage.write(key: emailKey, value: account.email);
     return true;
   }
 
   Future<void> disconnect() async {
     await _storage.delete(key: _keyCalToken);
-    await _storage.delete(key: _keyCalRefresh);
+    await _storage.delete(key: _keyCalEmail);
     await _storage.delete(key: _keyGmailToken);
-    await _storage.delete(key: _keyGmailRefresh);
+    await _storage.delete(key: _keyGmailEmail);
   }
 
   Future<void> disconnectCalendar() async {
     await _storage.delete(key: _keyCalToken);
-    await _storage.delete(key: _keyCalRefresh);
+    await _storage.delete(key: _keyCalEmail);
   }
 
   Future<void> disconnectGmail() async {
     await _storage.delete(key: _keyGmailToken);
-    await _storage.delete(key: _keyGmailRefresh);
+    await _storage.delete(key: _keyGmailEmail);
   }
 
-  // Returns a fresh access token, using the stored refresh token if the Supabase
-  // session has rotated since connect time.
-  Future<String?> _validToken(String tokenKey, String refreshKey) async {
+  /// Access tokens last an hour, so ask Google for a new one when it still has
+  /// the same account; otherwise the stored one is all there is.
+  // ponytail: Calendar and Gmail on two different Google accounts means only the
+  // last connected one refreshes; reconnect the other when it expires.
+  Future<String?> _validToken(String scope, String tokenKey, String emailKey) async {
     final stored = await _storage.read(key: tokenKey);
-    if (stored != null) return stored;
-    // No stored token — try pulling from current Supabase session.
-    final session = _supabase.auth.currentSession;
-    if (session?.providerToken != null) {
-      await _storage.write(key: tokenKey, value: session!.providerToken!);
-      return session.providerToken;
+    if (stored == null) return null;
+    try {
+      final account = await _google(scope).signInSilently();
+      if (account == null || account.email != await _storage.read(key: emailKey)) {
+        return stored;
+      }
+      await account.clearAuthCache();
+      final token = (await account.authentication).accessToken;
+      if (token == null) return stored;
+      await _storage.write(key: tokenKey, value: token);
+      return token;
+    } catch (_) {
+      return stored;
     }
-    return null;
   }
 
   // ── Calendar ───────────────────────────────────────────────────────────────
 
   Future<List<gcal.Event>> fetchCalendarEvents({int days = 7}) async {
-    final token = await _validToken(_keyCalToken, _keyCalRefresh);
+    final token = await _validToken(_scopeCalendar, _keyCalToken, _keyCalEmail);
     if (token == null) return [];
     final client = _GoogleAuthClient({'Authorization': 'Bearer $token'});
     try {
@@ -143,7 +167,7 @@ class GoogleService {
   // ── Gmail ──────────────────────────────────────────────────────────────────
 
   Future<List<gml.Message>> fetchUnreadMessages({int maxResults = 20}) async {
-    final token = await _validToken(_keyGmailToken, _keyGmailRefresh);
+    final token = await _validToken(_scopeGmail, _keyGmailToken, _keyGmailEmail);
     if (token == null) return [];
     final client = _GoogleAuthClient({'Authorization': 'Bearer $token'});
     try {
@@ -171,7 +195,7 @@ class GoogleService {
 
   /// Fetches the full message (with body parts) for [id].
   Future<gml.Message?> fetchMessageFull(String id) async {
-    final token = await _validToken(_keyGmailToken, _keyGmailRefresh);
+    final token = await _validToken(_scopeGmail, _keyGmailToken, _keyGmailEmail);
     if (token == null) return null;
     final client = _GoogleAuthClient({'Authorization': 'Bearer $token'});
     try {
@@ -222,33 +246,6 @@ class GoogleService {
     final body = walk(msg.payload);
     if (body != null && body.isNotEmpty) return body;
     return (msg.snippet ?? '').trim();
-  }
-
-  // ── Supabase Google OAuth ──────────────────────────────────────────────────
-
-  Future<({String token, String? refresh})?> _oauthViaSupabase({required String scope}) async {
-    // Only signedIn carries a providerToken — tokenRefreshed does not.
-    final event = await nextSignIn(_supabase.auth.onAuthStateChange, () async {
-      await _supabase.auth.signInWithOAuth(
-        OAuthProvider.google,
-        scopes: scope,
-        redirectTo: 'io.supabase.kaalapp://login-callback',
-        authScreenLaunchMode: LaunchMode.externalApplication,
-        // Force Google to always render the full consent screen listing every
-        // requested scope, even for an account that authorized Kaal before.
-        // Without prompt=consent, a returning account skips the scope screen —
-        // which is why OAuth verification couldn't see the scopes in the demo.
-        // access_type=offline also ensures a refresh token is issued.
-        queryParams: const {
-          'access_type': 'offline',
-          'prompt': 'consent',
-        },
-      );
-    });
-
-    final providerToken = event.session?.providerToken;
-    if (providerToken == null) return null;
-    return (token: providerToken, refresh: event.session?.providerRefreshToken);
   }
 }
 

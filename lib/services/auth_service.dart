@@ -130,6 +130,7 @@ class AuthService {
       serverClientId: _isAndroid ? AppConfig.googleClientIdWeb : null,
       scopes: const ['email'],
     );
+    await googleSignIn.signOut(); // Calendar/Gmail may have left another account
     final account = await googleSignIn.signIn();
     if (account == null) throw const AuthException('Sign-in cancelled.');
     final auth = await account.authentication;
