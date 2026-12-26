@@ -81,6 +81,7 @@ import '../screens/settings/notification_center_screen.dart';
 import '../screens/settings/messages_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/settings/student_mode_screen.dart';
+import '../screens/settings/connect_ai_screen.dart';
 import '../blocker/blocker_screen.dart';
 import '../screens/settings/logs_screen.dart';
 import '../screens/settings/widget_preview_screen.dart';
@@ -388,6 +389,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
               routes: [
                 GoRoute(path: 'activitylogs', pageBuilder: (c, s) => slideRightPage(child: LogsScreen(standalone: false),            state: s)),
                 GoRoute(path: 'blocker',      pageBuilder: (c, s) => slideRightPage(child: const BlockerScreen(), state: s)),
+                GoRoute(path: 'connectai',    pageBuilder: (c, s) => slideRightPage(child: const ConnectAiScreen(), state: s)),
                 GoRoute(path: 'studentmode',  pageBuilder: (c, s) => slideRightPage(child: const StudentModeScreen(),                state: s)),
                 GoRoute(path: 'notifcenter',  pageBuilder: (c, s) => slideRightPage(child: const NotificationCenterScreen(),         state: s)),
                 GoRoute(path: 'widget',       pageBuilder: (c, s) => slideRightPage(child: const WidgetPreviewScreen(),              state: s)),

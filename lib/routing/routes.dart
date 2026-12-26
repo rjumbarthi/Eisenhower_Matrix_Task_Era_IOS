@@ -69,6 +69,7 @@ abstract final class KaalRoutes {
   static const notifCenter  = '/settings/notifcenter';
   static const widget       = '/settings/widget';
   static const messages     = '/settings/messages';
+  static const connectAi    = '/settings/connectai';
 
   // Profile tab + sub-screens
   static const profile      = '/profile';

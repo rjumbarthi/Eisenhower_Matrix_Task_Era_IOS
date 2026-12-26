@@ -656,6 +656,17 @@ class _DataInfoContent extends StatelessWidget {
       ),
 
       _Section(
+        title: 'Connected AI apps (optional)',
+        body: 'If you connect an AI app (for example Claude or ChatGPT), it can read, add and '
+            'edit your tasks, habits, goals, notes and calendar events. It can also read habit '
+            'history and focus sessions, and receives your quadrant names and time zone. What it '
+            'reads is sent to that provider and handled under its privacy policy. It cannot '
+            'delete data. Nothing is shared until you agree and tap Allow, and you can '
+            'disconnect at any time.',
+        colors: colors,
+      ),
+
+      _Section(
         title: 'Ads (free plan only)',
         body: 'The free plan shows ads delivered by Google AdMob. Ads may use a device '
             'advertising identifier to limit repetition and, where you allow it, to show more '

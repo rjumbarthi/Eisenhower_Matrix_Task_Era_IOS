@@ -964,6 +964,8 @@ git commit -m "feat: Connect AI settings screen"
 - Create: `lib/services/ai_context.dart`, `test/ai_context_test.dart`
 - Modify: `lib/services/sync_service.dart` (`_loop`)
 
+Upload only when the context changed: an upload wakes realtime, which syncs again (the code in `lib/services/ai_context.dart` is authoritative).
+
 **Interfaces:**
 - Consumes: pref `connect_ai_agreed` (Task 6), `kaal.quadNames` (`kaal_settings.dart`).
 - Produces: `Map<String, dynamic>? aiContextItem(SharedPreferences prefs, int offsetMinutes, int nowMs)`; a `sync_items` row with uid and kind `ai_context`. The app's pull ignores this kind.

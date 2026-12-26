@@ -1456,6 +1456,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _NavRow(label: AppL10n.of(context).studentMode, right: '›', rightColor: colors.ink3,
               colors: colors, onTap: () => context.push(KaalRoutes.studentMode)),
+          Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+          _NavRow(label: trNow("Connect AI"), right: '›', rightColor: colors.ink3,
+              colors: colors, onTap: () => context.push(KaalRoutes.connectAi)),
         ]),
       ),
     );

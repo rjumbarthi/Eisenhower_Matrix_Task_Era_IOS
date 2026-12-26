@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database.dart';
 import '../data/providers/database_provider.dart';
 import '../data/sync_store.dart';
+import 'ai_context.dart';
 
 /// Keeps this device in step with the user's others through Supabase
 /// `sync_items` (migration 008). Local-first: [SyncStore] tracks edits made
@@ -46,6 +48,14 @@ class SyncService {
         lastError = null;
         await _pull(owner);
         await _push(owner);
+        final now = DateTime.now();
+        final prefs = await SharedPreferences.getInstance();
+        final ai = aiContextItem(
+            prefs, owner, now.timeZoneOffset.inMinutes, now.millisecondsSinceEpoch);
+        if (ai != null && _uid == owner) {
+          await _client.rpc('sync_push', params: {'items': [ai]});
+          await markAiContextSent(prefs, owner, ai);
+        }
         await _pull(owner);
       } catch (e) {
         lastError = e; // offline or server error — edits stay queued locally
