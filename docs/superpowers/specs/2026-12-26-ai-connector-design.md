@@ -25,7 +25,10 @@ calendar events. No delete tool.
   names, parents referenced by uid, booleans 0/1, dates in epoch seconds. A new item must
   carry every required column, or the app skips it.
 - New uid: 32 hex characters. Natural-key tables (`habit_logs`): `habit_logs:<habit uid>|<log_date>`.
-- Plan limits the app enforces on creation are enforced by the server too.
+- No plan limits apply to creating these items.
+- `search` is the `query` argument of `list`.
+- A pre-request hook (migration 040) enforces the security rules below; other edge functions
+  refuse connected-app tokens.
 
 ## Security
 Migration adds restrictive RLS for OAuth tokens (`client_id` claim present):
