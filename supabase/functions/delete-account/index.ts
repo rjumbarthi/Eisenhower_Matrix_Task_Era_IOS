@@ -11,6 +11,7 @@
 //
 // Uses the platform-provided SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY secrets —
 // no extra configuration needed.
+import { isOAuthToken } from "../_shared/oauth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -26,6 +27,9 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (isOAuthToken(req.headers.get("Authorization"))) {
+    return new Response("not allowed for connected apps", { status: 403 });
+  }
 
   try {
     const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "").trim();

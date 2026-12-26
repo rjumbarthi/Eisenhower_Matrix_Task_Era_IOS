@@ -31,6 +31,7 @@
 // ONE PURCHASE, ONE ACCOUNT: each entitlement records the store transaction id
 // (Apple originalTransactionId / Play purchase token). See resolveTxnOwnership.
 
+import { isOAuthToken } from "../_shared/oauth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const admin = createClient(
@@ -273,6 +274,9 @@ async function resolveTxnOwnership(txnId: string, userId: string): Promise<boole
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (isOAuthToken(req.headers.get("Authorization"))) {
+    return new Response("not allowed for connected apps", { status: 403 });
+  }
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   try {

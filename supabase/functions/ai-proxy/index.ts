@@ -6,6 +6,7 @@
 // Secrets: supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 //          supabase secrets set OPENAI_API_KEY=sk-...
 
+import { isOAuthToken } from "../_shared/oauth.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { grantsPro } from "../_shared/pro.ts";
@@ -106,6 +107,9 @@ Deno.serve(async (req) => {
   // CORS preflight
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+  if (isOAuthToken(req.headers.get("Authorization"))) {
+    return new Response("not allowed for connected apps", { status: 403 });
   }
 
   try {

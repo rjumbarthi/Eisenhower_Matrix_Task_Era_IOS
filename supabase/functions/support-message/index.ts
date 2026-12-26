@@ -19,6 +19,7 @@
 // Deploy: verify_jwt = false (guests have no session; JWT is checked here).
 // Secrets: RESEND_API_KEY, SUPPORT_TO / SUPPORT_ADMIN_EMAIL
 //          (default taskera_support@port443.llc), SUPPORT_FROM (Resend sender).
+import { isOAuthToken } from "../_shared/oauth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -42,6 +43,9 @@ const esc = (s: string) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (isOAuthToken(req.headers.get("Authorization"))) {
+    return new Response("not allowed for connected apps", { status: 403 });
+  }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
