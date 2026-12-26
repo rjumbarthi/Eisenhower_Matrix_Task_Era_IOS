@@ -228,7 +228,7 @@ git commit -m "feat: edge functions refuse connected-app tokens [skip ci]"
 
 **Interfaces:**
 - Produces:
-  - `type Kind = "tasks"|"habits"|"goals"|"notes"|"calendar_events"`, `KINDS: Kind[]`
+  - `type Kind = "tasks"|"subtasks"|"habits"|"goals"|"notes"|"calendar_events"`, `KINDS: Kind[]`
   - `type Fields = Record<string, unknown>`
   - `type Item = { uid: string; kind: string; data: Fields; updated_at: number; deleted: boolean }`
   - `createItem(kind: Kind, fields: Fields, now?: number): Item`
@@ -246,7 +246,8 @@ const NOW = 1_800_000_000_000;
 Deno.test("new task carries required columns", () => {
   const t = createItem("tasks", { title: "Buy milk", due_date: "2026-01-02T00:00:00Z" }, NOW);
   assertEquals(t.uid.length, 32);
-  assertEquals(t.data, { title: "Buy milk", quadrant: 0, due_date: 1767312000, created_at: 1800000000 });
+  assertEquals(t.data, { title: "Buy milk", quadrant: 0, due_date: 1767312000, created_at: 1800000000,
+    labels: "AI", added_by_ai: 1 });
 });
 
 Deno.test("new goal and habit get every NOT NULL column", () => {
@@ -256,6 +257,15 @@ Deno.test("new goal and habit get every NOT NULL column", () => {
   const h = createItem("habits", { name: "Read" }, NOW).data;
   for (const c of ["emoji","name","frequency_label","streak_label","streak_color_value",
     "accent_color_value"]) assertEquals(c in h, true, c);
+});
+
+Deno.test("subtasks need a parent; AI items are marked", () => {
+  assertThrows(() => createItem("subtasks", { title: "a" }, NOW));
+  assertEquals(createItem("subtasks", { title: "a", task_id: "t1" }, NOW).data.task_id, "t1");
+  assertThrows(() => updateItem("subtasks", "s", { task_id: "t2" }, NOW));
+  assertEquals(completeItem("subtasks", "s", {}, NOW).data, { is_done: 1 });
+  assertEquals(createItem("tasks", { title: "a", labels: "work" }, NOW).data.labels, "work,AI");
+  assertEquals(createItem("notes", { title: "a" }, NOW).data.ai_label, "✦ Added by AI");
 });
 
 Deno.test("unknown fields, missing title and bad values are refused", () => {
@@ -286,8 +296,8 @@ Deno.test("completing", () => {
 
 ```ts
 /** Builds sync_items payloads that the app can apply (lib/data/sync_store.dart). */
-export type Kind = "tasks" | "habits" | "goals" | "notes" | "calendar_events";
-export const KINDS: Kind[] = ["tasks", "habits", "goals", "notes", "calendar_events"];
+export type Kind = "tasks" | "subtasks" | "habits" | "goals" | "notes" | "calendar_events";
+export const KINDS: Kind[] = ["tasks", "subtasks", "habits", "goals", "notes", "calendar_events"];
 export type Fields = Record<string, unknown>;
 export type Item = { uid: string; kind: string; data: Fields; updated_at: number; deleted: boolean };
 
@@ -305,6 +315,7 @@ const date: Check = (v) => {
 /** Editable fields per kind. */
 const FIELDS: Record<Kind, Record<string, Check>> = {
   tasks: { title: text, quadrant: int(0, 4), due_date: date, notes: text, labels: text },
+  subtasks: { title: text, task_id: text }, // task_id: parent uid, set on create only
   habits: { name: text, emoji: text, frequency_label: text, duration_minutes: int(1, 1440),
     scheduled_time: int(0, 1439), quadrant: int(1, 4), notes: text },
   goals: { title: text, emoji: text, subtitle: text, deadline: date, progress_pct: fraction, notes: text },
@@ -316,6 +327,7 @@ const BLUE = 0xFF0A84FF;
 /** Columns without a database default, so a new row must carry them. */
 const DEFAULTS: Record<Kind, Fields> = {
   tasks: { quadrant: 0 },
+  subtasks: {},
   habits: { emoji: "✅", frequency_label: "Daily", streak_label: "🔥 0d",
     streak_color_value: 0xFFFF9F0A, accent_color_value: BLUE },
   goals: { emoji: "🎯", emoji_bg: "0x1F0A84FF", subtitle: "", accent_color_value: BLUE,
@@ -343,14 +355,22 @@ export function createItem(kind: Kind, fields: Fields, now = Date.now()): Item {
   const data = { ...DEFAULTS[kind], ...clean(kind, fields) };
   if (!data[titleField(kind)]) fail(`${titleField(kind)} is required`);
   const secs = Math.floor(now / 1000);
-  data.created_at = secs;
-  if (kind === "notes") data.updated_at = secs;
+  data.added_by_ai = 1;
+  if (kind === "subtasks") {
+    if (!data.task_id) fail("task_id is required");
+  } else data.created_at = secs;
+  if (kind === "tasks") data.labels = data.labels ? `${data.labels},AI` : "AI";
+  if (kind === "notes") {
+    data.updated_at = secs;
+    data.ai_label = "✦ Added by AI";
+  }
   return item(crypto.randomUUID().replaceAll("-", ""), kind, data, now);
 }
 
 export function updateItem(kind: Kind, uid: string, fields: Fields, now = Date.now()): Item {
   const data = clean(kind, fields);
   if (Object.keys(data).length === 0) fail("nothing to change");
+  if (kind === "subtasks" && "task_id" in data) fail("a subtask cannot move");
   if (kind === "notes") data.updated_at = Math.floor(now / 1000);
   return item(uid, kind, data, now);
 }
@@ -359,6 +379,7 @@ export function completeItem(
   kind: Kind, uid: string, opts: { date?: string; utcOffsetMinutes?: number }, now = Date.now(),
 ): Item {
   if (kind === "tasks") return item(uid, kind, { is_done: 1, done_at: Math.floor(now / 1000) }, now);
+  if (kind === "subtasks") return item(uid, kind, { is_done: 1 }, now);
   if (kind === "goals") return item(uid, kind, { progress_pct: 1 }, now);
   if (kind === "habits") {
     const m = /^\d{4}-\d{2}-\d{2}$/.test(opts.date ?? "") ? Date.parse(opts.date!) : NaN;
@@ -372,7 +393,7 @@ export function completeItem(
 }
 ```
 
-- [ ] **Step 4:** Run the tests — Expected: 5 passed.
+- [ ] **Step 4:** Run the tests — Expected: 6 passed.
 
 - [ ] **Step 5: Commit**
 
@@ -393,14 +414,14 @@ git commit -m "feat: build synced items for connected apps [skip ci]"
 - Produces:
   - `type Store = { rows(kind: string): Promise<Row[]>; row(uid: string): Promise<Row|null>; push(items: Item[]): Promise<void> }`
   - `type Row = { uid: string; kind: string; data: Fields }`
-  - `list(store, kind, query?, limit?)`, `get(store, uid)`, `create(store, kind, fields)`, `update(store, kind, uid, fields)`, `complete(store, kind, uid, opts)`
+  - `ReadKind = Kind|"habit_logs"|"focus_sessions"`, `context(store)`, `list(store, kind: ReadKind, query?, limit?)`, `get(store, uid)`, `create(store, kind, fields)`, `update(store, kind, uid, fields)`, `complete(store, kind, uid, opts)`
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 import { assertEquals, assertRejects } from "jsr:@std/assert@1";
 import type { Item } from "./items.ts";
-import { complete, create, list, type Row, type Store, update } from "./tools.ts";
+import { complete, context, create, list, type Row, type Store, update } from "./tools.ts";
 
 function fake(rows: Row[]) {
   const pushed: Item[] = [];
@@ -429,6 +450,19 @@ Deno.test("create pushes one item", async () => {
   assertEquals(made.uid, f.pushed[0].uid);
 });
 
+Deno.test("a subtask needs an existing task", async () => {
+  const f = fake(rows);
+  await assertRejects(() => create(f.store, "subtasks", { title: "x", task_id: "nope" }));
+  await create(f.store, "subtasks", { title: "x", task_id: "1" });
+  assertEquals(f.pushed.length, 1);
+});
+
+Deno.test("context is empty until the app publishes it", async () => {
+  assertEquals(await context(fake([]).store), {});
+  const c = { uid: "ai_context", kind: "ai_context", data: { utc_offset_minutes: 330 } };
+  assertEquals(await context(fake([c]).store), { utc_offset_minutes: 330 });
+});
+
 Deno.test("update and complete refuse a missing item or wrong kind", async () => {
   const f = fake(rows);
   await assertRejects(() => update(f.store, "tasks", "nope", { title: "x" }));
@@ -451,8 +485,15 @@ export type Store = {
   push(items: Item[]): Promise<void>;
 };
 
+export type ReadKind = Kind | "habit_logs" | "focus_sessions";
+
+/** Quadrant names and time zone, published by the app (kind `ai_context`). */
+export async function context(store: Store): Promise<Fields> {
+  return (await store.row("ai_context"))?.data ?? {};
+}
+
 // ponytail: filters the newest 1000 rows in memory; move to SQL search if users outgrow that.
-export async function list(store: Store, kind: Kind, query?: string, limit = 50): Promise<Row[]> {
+export async function list(store: Store, kind: ReadKind, query?: string, limit = 50): Promise<Row[]> {
   const q = query?.toLowerCase();
   const rows = await store.rows(kind);
   const hit = (r: Row) =>
@@ -473,6 +514,7 @@ async function existing(store: Store, kind: Kind, uid: string) {
 
 export async function create(store: Store, kind: Kind, fields: Fields) {
   const item = createItem(kind, fields);
+  if (kind === "subtasks") await existing(store, "tasks", String(item.data.task_id));
   await store.push([item]);
   return { uid: item.uid, kind, data: item.data };
 }
@@ -487,12 +529,13 @@ export async function complete(
   store: Store, kind: Kind, uid: string, opts: { date?: string; utcOffsetMinutes?: number },
 ) {
   await existing(store, kind, uid);
-  await store.push([completeItem(kind, uid, opts)]);
+  const offset = opts.utcOffsetMinutes ?? (await context(store)).utc_offset_minutes as number | undefined;
+  await store.push([completeItem(kind, uid, { ...opts, utcOffsetMinutes: offset })]);
   return { completed: uid };
 }
 ```
 
-- [ ] **Step 4:** Run the tests — Expected: 3 passed.
+- [ ] **Step 4:** Run the tests — Expected: 5 passed.
 
 - [ ] **Step 5: Write `index.ts`**
 
@@ -503,11 +546,12 @@ import { pipeline } from "npm:@supabase/middleware@1";
 import { withOAuthProtectedResource, withSupabase } from "npm:@supabase/server@1";
 import { z } from "npm:zod@^4.3.6";
 import { KINDS } from "./items.ts";
-import { complete, create, get, list, type Row, type Store, update } from "./tools.ts";
+import { complete, context, create, get, list, type ReadKind, type Row, type Store, update } from "./tools.ts";
 
 const kind = z.enum(KINDS as [typeof KINDS[number], ...typeof KINDS]);
+const readKind = z.enum([...KINDS, "habit_logs", "focus_sessions"] as [string, ...string[]]);
 const fields = z.record(z.string(), z.unknown()).describe(
-  "tasks: title, quadrant 0-4 (0 inbox, 1 urgent+important, 2 important, 3 urgent, 4 neither), " +
+  "subtasks: title, task_id (parent task uid). tasks: title, quadrant 0-4 (0 inbox, 1 urgent+important, 2 important, 3 urgent, 4 neither), " +
     "due_date, notes, labels (comma separated). habits: name, emoji, frequency_label, " +
     "duration_minutes, scheduled_time (minutes after midnight), quadrant 1-4, notes. " +
     "goals: title, emoji, subtitle, deadline, progress_pct 0-1, notes. notes: title, body. " +
@@ -536,11 +580,18 @@ function server(store: Store) {
   const read = { readOnlyHint: true };
   const write = { readOnlyHint: false, destructiveHint: false };
 
-  s.registerTool("list", {
-    description: "List or search the user's TaskEra items of one kind, newest change first.",
-    inputSchema: z.object({ kind, query: z.string().optional(), limit: z.number().int().min(1).max(200).optional() }),
+  s.registerTool("context", {
+    description: "The user's quadrant names (1-4) and UTC offset in minutes. Read this first.",
+    inputSchema: z.object({}),
     annotations: read,
-  }, async (a) => text(await list(store, a.kind, a.query, a.limit)));
+  }, async () => text(await context(store)));
+
+  s.registerTool("list", {
+    description: "List or search the user's TaskEra items of one kind, newest change first. " +
+      "habit_logs (habit history) and focus_sessions are read-only.",
+    inputSchema: z.object({ kind: readKind, query: z.string().optional(), limit: z.number().int().min(1).max(200).optional() }),
+    annotations: read,
+  }, async (a) => text(await list(store, a.kind as ReadKind, a.query, a.limit)));
 
   s.registerTool("get", {
     description: "Get one TaskEra item by uid.",
@@ -561,7 +612,7 @@ function server(store: Store) {
   }, async (a) => text(await update(store, a.kind, a.uid, a.fields)));
 
   s.registerTool("complete", {
-    description: "Mark a task or goal done, or check in a habit for one day.",
+    description: "Mark a task, subtask or goal done, or check in a habit for one day.",
     inputSchema: z.object({
       kind, uid: z.string(),
       date: z.string().optional().describe("habits: the user's local day, YYYY-MM-DD"),
@@ -907,6 +958,82 @@ git commit -m "feat: Connect AI settings screen"
 
 ---
 
+### Task 6b: App publishes quadrant names and time zone
+
+**Files:**
+- Create: `lib/services/ai_context.dart`, `test/ai_context_test.dart`
+- Modify: `lib/services/sync_service.dart` (`_loop`)
+
+**Interfaces:**
+- Consumes: pref `connect_ai_agreed` (Task 6), `kaal.quadNames` (`kaal_settings.dart`).
+- Produces: `Map<String, dynamic>? aiContextItem(SharedPreferences prefs, int offsetMinutes, int nowMs)`; a `sync_items` row with uid and kind `ai_context`. The app's pull ignores this kind.
+
+- [ ] **Step 1: Write the failing test**
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kaal_app/services/ai_context.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  test('published only after consent', () async {
+    SharedPreferences.setMockInitialValues({
+      'kaal.quadNames': ['Now', 'Plan', 'Pass', 'Drop'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    expect(aiContextItem(prefs, 330, 5), isNull);
+    await prefs.setBool('connect_ai_agreed', true);
+    expect(aiContextItem(prefs, 330, 5)!['data'], {
+      'quadrant_names': ['Now', 'Plan', 'Pass', 'Drop'],
+      'utc_offset_minutes': 330,
+    });
+  });
+}
+```
+
+- [ ] **Step 2:** `flutter test test/ai_context_test.dart` — Expected: FAIL, file not found.
+
+- [ ] **Step 3: Implement**
+
+```dart
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// What a connected AI app needs to know about this user; null without consent.
+/// Empty quadrant names mean the app's defaults.
+Map<String, dynamic>? aiContextItem(SharedPreferences prefs, int offsetMinutes, int nowMs) {
+  if (prefs.getBool('connect_ai_agreed') != true) return null;
+  return {
+    'uid': 'ai_context',
+    'kind': 'ai_context',
+    'data': {
+      'quadrant_names': prefs.getStringList('kaal.quadNames') ?? const ['', '', '', ''],
+      'utc_offset_minutes': offsetMinutes,
+    },
+    'updated_at': nowMs,
+    'deleted': false,
+  };
+}
+```
+
+In `sync_service.dart`, import it and `package:shared_preferences/shared_preferences.dart`, and add after `await _push(owner);`:
+
+```dart
+        final now = DateTime.now();
+        final ai = aiContextItem(await SharedPreferences.getInstance(),
+            now.timeZoneOffset.inMinutes, now.millisecondsSinceEpoch);
+        if (ai != null && _uid == owner) {
+          await _client.rpc('sync_push', params: {'items': [ai]});
+        }
+```
+
+In `connect_ai_screen.dart`, after `setBool(_key, true)`, call `ref.read(syncServiceProvider).syncAll();` in the button's handler only if `Supabase.instance.client.auth.currentUser != null`.
+
+- [ ] **Step 4:** `flutter test` — Expected: all pass.
+
+- [ ] **Step 5: Commit** (`feat: share quadrant names and time zone with connected apps`)
+
+---
+
 ### Task 7: Privacy policy
 
 **Files:**
@@ -915,7 +1042,7 @@ git commit -m "feat: Connect AI settings screen"
 - [ ] **Step 1: Add this section to both**
 
 Title: `Connected AI apps (optional)`
-Body: `If you connect an AI app (for example Claude or ChatGPT), it can read, add and edit your tasks, habits, goals, notes and calendar events. What it reads is sent to that provider and handled under its privacy policy. It cannot delete data. Nothing is shared until you agree and tap Allow, and you can disconnect at any time.`
+Body: `If you connect an AI app (for example Claude or ChatGPT), it can read, add and edit your tasks, habits, goals, notes and calendar events. What it reads is sent to that provider and handled under its privacy policy. It can also read habit history and focus sessions, and receives your quadrant names and time zone. It cannot delete data. Nothing is shared until you agree and tap Allow, and you can disconnect at any time.`
 
 - [ ] **Step 2: Commit both repos** (`docs: privacy covers connected AI apps`); push the site only with the user's OK.
 

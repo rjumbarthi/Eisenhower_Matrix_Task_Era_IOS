@@ -30,6 +30,10 @@ calendar events. No delete tool.
 - A pre-request hook (migration 040) enforces the security rules below; other edge functions
   refuse connected-app tokens.
 
+Also: subtasks (create, update, complete); read-only habit history and focus sessions; a `context`
+tool with quadrant names and time zone, published by the app after consent; items created by AI are
+marked (`AI` label on tasks, `✦ Added by AI` on notes, `added_by_ai` in data for all).
+
 ## Security
 Migration adds restrictive RLS for OAuth tokens (`client_id` claim present):
 - no access to any table except `sync_items`, and no write RPC except `sync_push`;
