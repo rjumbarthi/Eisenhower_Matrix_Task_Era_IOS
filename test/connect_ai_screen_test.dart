@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaal_app/l10n/app_l10n.dart';
@@ -11,6 +12,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   testWidgets('server address is hidden until the user agrees', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+      if (c.method == 'Clipboard.setData') copied = (c.arguments as Map)['text'] as String;
+      return null;
+    });
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
@@ -28,5 +34,11 @@ void main() {
     await tester.pump();
     expect(find.textContaining('/functions/v1/mcp'), findsOneWidget);
     expect(prefs.getBool('connect_ai_agreed'), true);
+    await tester.scrollUntilVisible(find.text('Copy prompt'), 100,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Copy prompt'));
+    await tester.pump();
+    expect(copied, contains('TaskEra connector'));
+    expect(find.text('Copied'), findsOneWidget);
   });
 }

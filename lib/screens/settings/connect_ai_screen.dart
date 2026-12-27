@@ -25,6 +25,7 @@ class ConnectAiScreen extends ConsumerStatefulWidget {
 class _ConnectAiScreenState extends ConsumerState<ConnectAiScreen> {
   static const _key = 'connect_ai_agreed';
   static const _url = '${AppConfig.supabaseUrl}/functions/v1/mcp';
+  String? _copied; // which Copy button was last pressed
   static const _manage = 'https://apps.port443.llc/kaal/connect/';
 
   @override
@@ -50,6 +51,13 @@ class _ConnectAiScreenState extends ConsumerState<ConnectAiScreen> {
             child: Text(label, style: body.copyWith(color: colors.ink, fontWeight: FontWeight.w600)),
           ),
         );
+
+    Widget copyButton(String label, String value) =>
+        button(_copied == value ? trNow('Copied') : label, () {
+          Clipboard.setData(ClipboardData(text: value));
+          setState(() => _copied = value);
+        });
+    final prompt = trNow('Use my TaskEra connector. Read my quadrant names and time zone, then my open tasks and habits. Tell me what to focus on today and suggest a quadrant for each inbox task. Ask me before you change anything.');
 
     return Stack(children: [
       Positioned.fill(
@@ -82,8 +90,12 @@ class _ConnectAiScreenState extends ConsumerState<ConnectAiScreen> {
                     style: body),
                 const SizedBox(height: 8),
                 SelectableText(_url, style: body.copyWith(color: colors.ink)),
-                button(trNow('Copy address'),
-                    () => Clipboard.setData(const ClipboardData(text: _url))),
+                copyButton(trNow('Copy address'), _url),
+                const SizedBox(height: 20),
+                Text(trNow('Once connected, try this prompt:'), style: body),
+                const SizedBox(height: 8),
+                SelectableText(prompt, style: body.copyWith(color: colors.ink)),
+                copyButton(trNow('Copy prompt'), prompt),
                 button(trNow('Manage connected apps'),
                     () => launchUrl(Uri.parse(_manage), mode: LaunchMode.externalApplication)),
               ],
