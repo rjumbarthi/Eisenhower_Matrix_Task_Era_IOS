@@ -14,8 +14,14 @@ declare
   claims jsonb := nullif(current_setting('request.jwt.claims', true), '')::jsonb;
   path text := current_setting('request.path', true);
   method text := current_setting('request.method', true);
+  headers jsonb := nullif(current_setting('request.headers', true), '')::jsonb;
+  -- The taskera schema is exposed too and could hold same-named tables.
+  profile text := coalesce(headers->>'accept-profile', headers->>'content-profile', 'public');
 begin
   if claims->>'client_id' is null then return; end if;
+  if profile <> 'public' then
+    raise insufficient_privilege using message = 'not allowed for connected apps';
+  end if;
   if path = '/sync_items' and method in ('GET', 'HEAD') then return; end if;
   if path = '/rpc/sync_push' and method = 'POST' then return; end if;
   raise insufficient_privilege using message = 'not allowed for connected apps';
@@ -39,6 +45,7 @@ declare t record;
 begin
   for t in select schemaname, tablename from pg_tables
            where (schemaname = 'public' and tablename <> 'sync_items')
+              or schemaname = 'taskera'
               or (schemaname = 'storage' and tablename = 'objects') loop
     execute format(
       'create policy no_oauth_clients on %I.%I as restrictive for all to authenticated '

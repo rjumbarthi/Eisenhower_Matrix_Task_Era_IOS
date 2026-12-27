@@ -20,6 +20,15 @@ begin
       if c.ok then raise exception 'FAIL refused % %', c.method, c.path; end if;
     end;
   end loop;
+  perform set_config('request.jwt.claims', app, true), set_config('request.path', '/sync_items', true),
+          set_config('request.method', 'GET', true),
+          set_config('request.headers', '{"accept-profile":"taskera"}', true);
+  begin
+    perform public.oauth_guard();
+    raise exception 'FAIL other schema allowed';
+  exception when insufficient_privilege then null;
+  end;
+  perform set_config('request.headers', '{}', true);
   -- normal app session is untouched
   perform set_config('request.jwt.claims', me, true), set_config('request.path', '/profiles', true);
   perform public.oauth_guard();
