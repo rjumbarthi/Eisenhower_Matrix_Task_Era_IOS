@@ -40,5 +40,7 @@ void main() {
     await tester.pump();
     expect(copied, contains('TaskEra connector'));
     expect(find.text('Copied'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Use your own API key'), 100,
+        scrollable: find.byType(Scrollable).first);
   });
 }

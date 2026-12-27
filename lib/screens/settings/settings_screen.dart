@@ -1270,6 +1270,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  final _aiKeysAnchor = GlobalKey();
+
+  // Connect AI pops 'keys' when the user wants the API key rows instead.
+  Future<void> _openConnectAi() async {
+    final result = await context.push<String>(KaalRoutes.connectAi);
+    if (result != 'keys' || !mounted) return;
+    if (_open != 6) _toggle(6);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final anchor = _aiKeysAnchor.currentContext;
+      if (anchor != null) {
+        Scrollable.ensureVisible(anchor, duration: const Duration(milliseconds: 250));
+      }
+    });
+  }
+
   Widget _sgrpIntegrations(KaalColors colors) {
     final integrations = ref.watch(integrationsProvider);
     final notifier     = ref.read(integrationsProvider.notifier);
@@ -1417,8 +1432,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _IntSection(label: context.tr('Calendar & Email'), services: _intCalEmail, colors: colors,
               onTaps: calEmailTaps, liveStatuses: calEmailStatuses),
           SizedBox(height: 10),
-          _IntSection(label: trNow("AI Assistants"), services: _intAi, colors: colors,
-              onTaps: aiTaps, liveStatuses: aiStatuses),
+          KeyedSubtree(
+            key: _aiKeysAnchor,
+            child: _IntSection(label: trNow("AI Assistants"), services: _intAi, colors: colors,
+                onTaps: aiTaps, liveStatuses: aiStatuses),
+          ),
+          SizedBox(height: 6),
+          _SetCard(colors: colors, children: [
+            _NavRow(label: trNow("Connect AI"), right: '›', rightColor: colors.ink3,
+                colors: colors, onTap: _openConnectAi),
+          ]),
           SizedBox(height: 10),
           _IntHowCard(colors: colors),
         ]),
@@ -1458,7 +1481,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               colors: colors, onTap: () => context.push(KaalRoutes.studentMode)),
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _NavRow(label: trNow("Connect AI"), right: '›', rightColor: colors.ink3,
-              colors: colors, onTap: () => context.push(KaalRoutes.connectAi)),
+              colors: colors, onTap: _openConnectAi),
         ]),
       ),
     );

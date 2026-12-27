@@ -99,6 +99,7 @@ class _ConnectAiScreenState extends ConsumerState<ConnectAiScreen> {
                 button(trNow('Manage connected apps'),
                     () => launchUrl(Uri.parse(_manage), mode: LaunchMode.externalApplication)),
               ],
+              button(trNow('Use your own API key'), () => Navigator.of(context).pop('keys')),
             ]),
           ),
         ]),
