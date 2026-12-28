@@ -1119,6 +1119,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ? 'Soon'
                   : (integrations.googleCalendarConnected ? AppL10n.of(context).connected : ''),
               rightColor: calendarEnabled ? colors.successFg : KaalColors.acc2,
+              sub: integrations.googleCalendarConnected ? integrations.calendarEmail : null,
               colors: colors, onTap: () => context.go(KaalRoutes.calSync)),
           if (appleNotesSupported) ...[
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
@@ -1135,6 +1136,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               }),
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _NavRow(label: AppL10n.of(context).gmailSync, right: gmailEnabled ? '' : 'Soon', rightColor: KaalColors.acc2,
+              sub: integrations.gmailConnected ? integrations.gmailEmail : null,
               colors: colors, onTap: () => context.go(KaalRoutes.calGmail)),
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _SwRow(settingKey: 'suggestTasks', label: AppL10n.of(context).suggestTasksInbox, colors: colors),
@@ -1827,8 +1829,9 @@ class _NavRow extends StatelessWidget {
   final Color rightColor;
   final KaalColors colors;
   final VoidCallback onTap;
+  final String? sub; // second line, e.g. the connected account
   const _NavRow({required this.label, required this.right, required this.rightColor,
-    required this.colors, required this.onTap});
+    required this.colors, required this.onTap, this.sub});
 
   @override
   Widget build(BuildContext context) {
@@ -1838,8 +1841,15 @@ class _NavRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
         child: Row(children: [
-          Expanded(child: Text(context.tr(label),
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.tr(label),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1)),
+            if (sub != null) Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
+            ),
+          ])),
           Text(context.tr(right),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: KaalTheme.of(context).colors.textOrPlain(rightColor), height: 1)),
           if (right != '›') ...[

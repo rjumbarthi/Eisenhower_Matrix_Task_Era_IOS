@@ -26,6 +26,8 @@ class IntegrationsState {
     this.openAiConnected         = false,
     this.anthropicConnected      = false,
     this.loading                 = false,
+    this.calendarEmail,
+    this.gmailEmail,
   });
 
   final bool googleCalendarConnected;
@@ -41,6 +43,9 @@ class IntegrationsState {
   final bool openAiConnected;
   final bool anthropicConnected;
   final bool loading;
+  // Only meaningful while the matching "connected" flag is true.
+  final String? calendarEmail;
+  final String? gmailEmail;
 
   IntegrationsState copyWith({
     bool? googleCalendarConnected,
@@ -56,6 +61,8 @@ class IntegrationsState {
     bool? openAiConnected,
     bool? anthropicConnected,
     bool? loading,
+    String? calendarEmail,
+    String? gmailEmail,
   }) =>
       IntegrationsState(
         googleCalendarConnected:
@@ -72,6 +79,8 @@ class IntegrationsState {
         openAiConnected:    openAiConnected    ?? this.openAiConnected,
         anthropicConnected: anthropicConnected ?? this.anthropicConnected,
         loading:            loading            ?? this.loading,
+        calendarEmail:      calendarEmail      ?? this.calendarEmail,
+        gmailEmail:         gmailEmail         ?? this.gmailEmail,
       );
 }
 
@@ -122,6 +131,8 @@ class IntegrationsNotifier extends Notifier<IntegrationsState> {
       githubConnected:         results[9],
       openAiConnected:         results[10],
       anthropicConnected:      results[11],
+      calendarEmail:           await gs.calendarEmail,
+      gmailEmail:              await gs.gmailEmail,
     );
   }
 
@@ -130,8 +141,9 @@ class IntegrationsNotifier extends Notifier<IntegrationsState> {
   Future<bool> connectGoogleCalendar() async {
     state = state.copyWith(loading: true);
     try {
-      final ok = await ref.read(googleServiceProvider).connectCalendar();
-      state = state.copyWith(loading: false, googleCalendarConnected: ok);
+      final gs = ref.read(googleServiceProvider);
+      final ok = await gs.connectCalendar();
+      state = state.copyWith(loading: false, googleCalendarConnected: ok, calendarEmail: await gs.calendarEmail);
       return ok;
     } catch (_) {
       state = state.copyWith(loading: false);
@@ -149,8 +161,9 @@ class IntegrationsNotifier extends Notifier<IntegrationsState> {
   Future<bool> connectGmail() async {
     state = state.copyWith(loading: true);
     try {
-      final ok = await ref.read(googleServiceProvider).connectGmail();
-      state = state.copyWith(loading: false, gmailConnected: ok);
+      final gs = ref.read(googleServiceProvider);
+      final ok = await gs.connectGmail();
+      state = state.copyWith(loading: false, gmailConnected: ok, gmailEmail: await gs.gmailEmail);
       return ok;
     } catch (_) {
       state = state.copyWith(loading: false);

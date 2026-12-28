@@ -130,6 +130,10 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                                       : (gmailEnabled ? '○ Not connected' : '○ Coming soon'),
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                                       color: _connected ? colors.successFg : colors.ink3)),
+                              if (_connected && ref.watch(integrationsProvider).gmailEmail != null)
+                                Text(ref.watch(integrationsProvider).gmailEmail!,
+                                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2)),
                             ],
                           ),
                         ),

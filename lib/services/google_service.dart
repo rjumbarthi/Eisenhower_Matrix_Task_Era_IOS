@@ -69,6 +69,10 @@ class GoogleService {
   Future<bool> get isGmailConnected async =>
       await _storage.read(key: _keyGmailToken) != null;
 
+  /// The Google account each one was connected with.
+  Future<String?> get calendarEmail => _storage.read(key: _keyCalEmail);
+  Future<String?> get gmailEmail => _storage.read(key: _keyGmailEmail);
+
   // ── Connect ────────────────────────────────────────────────────────────────
 
   // Connecting only asks Google for a read token. It must never go through

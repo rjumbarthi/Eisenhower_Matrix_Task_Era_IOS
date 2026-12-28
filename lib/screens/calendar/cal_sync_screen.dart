@@ -138,6 +138,10 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                                 _connected ? '● Connected · Syncs every 15 min · 5 min in-app' : '○ Not connected',
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                                     color: _connected ? colors.successFg : colors.ink3)),
+                              if (_connected && ref.watch(integrationsProvider).calendarEmail != null)
+                                Text(ref.watch(integrationsProvider).calendarEmail!,
+                                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2)),
                             ],
                           ),
                         ),
