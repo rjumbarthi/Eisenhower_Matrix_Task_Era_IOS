@@ -44,6 +44,8 @@ import 'services/crash_reporting.dart';
 import 'l10n/now.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show Intl;
+import 'services/device_record.dart';
+import 'data/providers/app_version_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -356,10 +358,15 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // a session was restored on launch.
     refreshProEntitlement(ref);
     _sync(); // a restored session fires no signedIn event
+    unawaited(_recordDevice());
     ref.read(appleNotesProvider); // starts listening
   }
 
   void _trackRoute() => AnalyticsService.instance.trackRoute(widget.router);
+
+  Future<void> _recordDevice() async => recordDevice(Supabase.instance.client,
+      enabled: ref.read(kaalSettingsProvider).sw('analytics'),
+      appVersion: await ref.read(appVersionProvider.future));
 
   void _sync() {
     final sync = ref.read(syncServiceProvider)..startRealtime();
@@ -370,6 +377,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _sync();
+      unawaited(_recordDevice());
       ref.read(appleCalendarProvider.notifier).refresh();
       ref.read(appleNotesProvider.notifier).refresh();
     }
@@ -411,6 +419,10 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
       unawaited(_rescheduleNotifications(ref.read(appDatabaseProvider), prefs));
       unawaited(_rescheduleReminders(prefs));
     });
+    // Settings → Cloud sync takes effect at once.
+    ref.listen(kaalSettingsProvider.select((s) => s.sw('cloudSync')), (_, on) {
+      on ? _sync() : unawaited(ref.read(syncServiceProvider).stopRealtime());
+    });
     ref.listen(serverProProvider, (_, next) {
       next.whenData((_) => refreshProEntitlement(ref));
     });
@@ -421,6 +433,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
               .identify(Supabase.instance.client.auth.currentUser?.id ?? '');
           AnalyticsService.instance.capture('signed_in');
           setCrashUser(Supabase.instance.client.auth.currentUser?.id);
+          unawaited(_recordDevice());
           final sync = ref.read(syncServiceProvider);
           refreshProEntitlement(ref);
           // Safety net: when sign-in completes (e.g. the Google OAuth deep link

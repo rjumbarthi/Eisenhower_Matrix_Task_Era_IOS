@@ -9,13 +9,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/database.dart';
 import '../data/providers/database_provider.dart';
 import '../data/sync_store.dart';
+import '../settings/kaal_settings.dart';
 import 'ai_context.dart';
 
 /// Keeps this device in step with the user's others through Supabase
 /// `sync_items` (migration 008). Local-first: [SyncStore] tracks edits made
 /// offline; the newest edit of an item wins.
 class SyncService {
-  SyncService(this._db, this._client) : _store = SyncStore(_db);
+  SyncService(this._db, this._client, {bool Function()? enabled})
+      : _store = SyncStore(_db),
+        _enabled = enabled ?? (() => true);
+
+  /// Settings → "Cloud sync". Off: nothing is sent or fetched; edits stay
+  /// marked dirty and go up when it is switched back on.
+  final bool Function() _enabled;
 
   final AppDatabase _db;
   final SupabaseClient _client;
@@ -32,6 +39,7 @@ class SyncService {
 
   /// Pull, push, pull. Overlapping calls share one run plus one follow-up.
   Future<void> syncAll() {
+    if (!_enabled()) return Future.value();
     if (_running != null) {
       _again = true;
       return _running!;
@@ -42,6 +50,7 @@ class SyncService {
   Future<void> _loop() async {
     do {
       _again = false;
+      if (!_enabled()) return; // switched off while a follow-up was queued
       final owner = _uid;
       if (owner == null) return;
       try {
@@ -118,6 +127,7 @@ class SyncService {
 
   /// Sync shortly after local edits, and when another device pushes.
   void startRealtime() {
+    if (!_enabled()) return;
     final uid = _uid;
     if (uid == null || _channel != null) return;
     _edits = _db.tableUpdates(TableUpdateQuery.any()).listen((_) async {
@@ -145,4 +155,5 @@ class SyncService {
 }
 
 final syncServiceProvider = Provider<SyncService>(
-    (ref) => SyncService(ref.watch(appDatabaseProvider), Supabase.instance.client));
+    (ref) => SyncService(ref.watch(appDatabaseProvider), Supabase.instance.client,
+        enabled: () => ref.read(kaalSettingsProvider).sw('cloudSync')));
