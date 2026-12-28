@@ -321,7 +321,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _sgrpIntegrations(colors),
         _sgrpWidgets(colors, settings, notifier),
         _sgrpSyncData(colors),
-        _sgrpMessageTeam(colors),
+        _sgrpSupport(colors),
         _sgrpAboutLegal(colors),
         _sgrpMarketplace(colors),
         SizedBox(height: 12),
@@ -367,10 +367,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   // About & Legal — fully inlined here (no separate subscreen).
 
   Widget _sgrpAboutLegal(KaalColors colors) {
-    // Only surface the Messages row when there's actually something to show —
-    // no empty "no messages" entry.
-    final hasMsgs = (ref.watch(announcementsProvider).valueOrNull ?? const []).isNotEmpty;
-    final unreadMsgs = ref.watch(unreadAnnouncementCountProvider);
     return _Sgrp(
       isOpen: _open == 9,
       onToggle: () => _toggle(9),
@@ -413,13 +409,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ]),
           _SetSec(context.tr('Feedback & Legal'), colors),
           _SetCard(colors: colors, children: [
-            if (hasMsgs) ...[
-              _NavRow(label: context.tr('Message from Founder to you'),
-                  right: unreadMsgs > 0 ? '$unreadMsgs new' : '›',
-                  rightColor: unreadMsgs > 0 ? KaalColors.acc2 : colors.ink3,
-                  colors: colors, onTap: () => context.push(KaalRoutes.messages)),
-              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            ],
             _NavRow(label: context.tr('Guided tour'), right: '›', rightColor: KaalColors.acc2,
                 colors: colors, onTap: () => showGuidedTour(context)),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
@@ -451,9 +440,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _SwRow(settingKey: 'analytics', label: context.tr('Share usage analytics'), colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
-            _NavRow(label: context.tr('Support & Help'), right: '›', rightColor: colors.ink3,
-                colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=support')),
-            Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _NavRow(label: context.tr('Account & data deletion'), right: '›', rightColor: colors.ink3,
                 colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=deletion')),
           ]),
@@ -462,16 +448,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  // Message the team — one-way chat, expands inline (replies go to email).
-  Widget _sgrpMessageTeam(KaalColors colors) {
+  bool _chatOpen = false;
+
+  // Support & Help — founder messages, team chat (expands inline) and help page.
+  Widget _sgrpSupport(KaalColors colors) {
+    // Only surface the founder row when there's actually something to show —
+    // no empty "no messages" entry.
+    final hasMsgs = (ref.watch(announcementsProvider).valueOrNull ?? const []).isNotEmpty;
+    final unreadMsgs = ref.watch(unreadAnnouncementCountProvider);
+    Widget divider() => Divider(height: 0.5, thickness: 0.5, color: colors.bdr);
     return _Sgrp(
       isOpen: _open == 10,
       onToggle: () => _toggle(10),
       iconBg: const Color(0x1F0A84FF),
       iconSvg: _svgChat,
       iconColor: KaalColors.acc2,
-      title: context.tr('Message the team'),
-      body: const SupportChatPanel(),
+      title: context.tr('Support & Help'),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: _SetCard(colors: colors, children: [
+          if (hasMsgs) ...[
+            _NavRow(label: context.tr('Message from Founder to you'),
+                right: unreadMsgs > 0 ? '$unreadMsgs new' : '›',
+                rightColor: unreadMsgs > 0 ? KaalColors.acc2 : colors.ink3,
+                colors: colors, onTap: () => context.push(KaalRoutes.messages)),
+            divider(),
+          ],
+          _NavRow(label: context.tr('Message the team'), right: '›', rightColor: colors.ink3,
+              colors: colors, onTap: () => setState(() => _chatOpen = !_chatOpen)),
+          if (_chatOpen) const SupportChatPanel(),
+          divider(),
+          _NavRow(label: context.tr('Help & Info'), right: '›', rightColor: colors.ink3,
+              colors: colors, onTap: () => context.push('${KaalRoutes.legal}?tab=support')),
+        ]),
+      ),
     );
   }
 
