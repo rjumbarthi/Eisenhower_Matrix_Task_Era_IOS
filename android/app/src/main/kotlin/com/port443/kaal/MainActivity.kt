@@ -2,12 +2,31 @@ package com.port443.kaal
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
+import android.os.Bundle
 import com.port443.kaal.blocker.registerBlockerChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) takeShortcut(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeShortcut(intent)
+    }
+
+    // App-icon shortcuts (res/xml/shortcuts.xml) queue the same actions widgets do.
+    private fun takeShortcut(intent: Intent) {
+        val action = intent.getStringExtra("shortcut") ?: return
+        intent.removeExtra("shortcut")
+        VoiceStore.enqueue(this, action)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         registerBlockerChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)

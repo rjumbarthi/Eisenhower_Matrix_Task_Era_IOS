@@ -62,9 +62,23 @@ class DtnWidgetBridge {
     }
   }
 
-  /// Button taps made on an iOS or macOS widget since the app last looked, then clears them.
+  /// Titles of tasks added by Siri or Gemini since the app last looked, then clears them.
+  static Future<List<String>> takeVoiceTasks() async {
+    if (kIsWeb || (isDesktop && !WidgetIO.isMac)) return const [];
+    try {
+      await WidgetIO.init();
+      final raw = await WidgetIO.get('voice_inbox');
+      if (raw == null || raw.isEmpty) return const [];
+      await WidgetIO.save('voice_inbox', '');
+      return parseVoiceInbox(raw);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Widget, Siri and app-icon shortcut taps since the app last looked, then clears them.
   static Future<List<(String, int)>> takeActions() async {
-    if (!MatrixWidgetBridge.supported) return const [];
+    if (kIsWeb || (isDesktop && !WidgetIO.isMac)) return const [];
     try {
       await WidgetIO.init();
       final raw = await WidgetIO.get('dtn_actions');
@@ -75,6 +89,18 @@ class DtnWidgetBridge {
     } catch (_) {
       return const [];
     }
+  }
+}
+
+/// '["Buy milk"]' -> ['Buy milk']; anything malformed is dropped.
+List<String> parseVoiceInbox(String raw) {
+  try {
+    return [
+      for (final t in jsonDecode(raw) as List)
+        if (t is String && t.trim().isNotEmpty) t.trim(),
+    ];
+  } catch (_) {
+    return const [];
   }
 }
 

@@ -27,6 +27,7 @@
 		D7A1000000000000000000B7 /* FingerPaint-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */; };
 		D7A1000000000000000000B8 /* AppleCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000A9 /* AppleCalendar.swift */; };
 		D7A1000000000000000000BA /* AppleNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A1000000000000000000AA /* AppleNotes.swift */; };
+		F51A00000000000000000ABA /* SiriShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = F51A00000000000000000AAA /* SiriShortcuts.swift */; };
 		D7A2000000000000000000B1 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A2000000000000000000A1 /* ShareViewController.swift */; };
 		D7A2000000000000000000B2 /* ShareExt.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D7A2000000000000000000A4 /* ShareExt.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -116,6 +117,7 @@
 		D7A1000000000000000000A8 /* FingerPaint-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "FingerPaint-Regular.ttf"; path = "../../assets/fonts/FingerPaint-Regular.ttf"; sourceTree = "<group>"; };
 		D7A1000000000000000000A9 /* AppleCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleCalendar.swift; path = AppleCalendar.swift; sourceTree = "<group>"; };
 		D7A1000000000000000000AA /* AppleNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleNotes.swift; path = AppleNotes.swift; sourceTree = "<group>"; };
+		F51A00000000000000000AAA /* SiriShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SiriShortcuts.swift; path = SiriShortcuts.swift; sourceTree = "<group>"; };
 		D7A2000000000000000000A1 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		D7A2000000000000000000A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D7A2000000000000000000A3 /* ShareExt.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExt.entitlements; sourceTree = "<group>"; };
@@ -224,6 +226,7 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				D7A1000000000000000000A9 /* AppleCalendar.swift */,
 				D7A1000000000000000000AA /* AppleNotes.swift */,
+				F51A00000000000000000AAA /* SiriShortcuts.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -548,6 +551,7 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				D7A1000000000000000000B8 /* AppleCalendar.swift in Sources */,
 				D7A1000000000000000000BA /* AppleNotes.swift in Sources */,
+				F51A00000000000000000ABA /* SiriShortcuts.swift in Sources */,
 				D7A1000000000000000000B4 /* WidgetActions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

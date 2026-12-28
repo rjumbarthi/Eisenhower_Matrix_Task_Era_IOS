@@ -1,8 +1,9 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../data/database.dart' show CalendarEvent, Task;
+import '../data/database.dart' show CalendarEvent, Task, TasksCompanion;
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/database_provider.dart';
 import '../data/providers/habits_provider.dart';
@@ -85,8 +86,14 @@ class _DtnControllerState extends ConsumerState<DtnController>
   Future<void> _consumeWidgetActions() async {
     if (!mounted) return;
     final actions = await DtnWidgetBridge.takeActions();
-    if (!mounted || actions.isEmpty) return;
+    final voiceTasks = await DtnWidgetBridge.takeVoiceTasks();
+    if (!mounted || (actions.isEmpty && voiceTasks.isEmpty)) return;
     final db = ref.read(appDatabaseProvider);
+    for (final title in voiceTasks) {
+      await db.tasksDao.insertTask(
+          TasksCompanion(title: Value(title), quadrant: const Value(2)));
+      if (!mounted) return;
+    }
     for (final (action, id) in actions) {
       // "hdone20261203": habit check-in, with the day it was tapped.
       if (RegExp(r'^h(un)?done(\d{4})(\d\d)(\d\d)$').firstMatch(action) case final m?) {
@@ -119,6 +126,15 @@ class _DtnControllerState extends ConsumerState<DtnController>
         case 'undone':
           await db.tasksDao.toggleDone(id, false);
           if (!mounted) return;
+        case 'focus':
+          final top = ref.read(dtnTaskProvider);
+          if (top == null) {
+            widget.router.go('/tasks');
+          } else {
+            ref.read(pomodoroProvider.notifier)
+                .start(top.id, (top.timeAllocatedMin ?? 25) * 60);
+            widget.router.go('/tasks/taskdetail/${top.id}');
+          }
         case 'add':
           widget.router.go('/tasks/quickadd');
         case 'addq':

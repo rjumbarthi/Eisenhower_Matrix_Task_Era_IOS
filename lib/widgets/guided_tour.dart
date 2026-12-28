@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_l10n.dart';
 import '../routing/routes.dart';
+import '../services/analytics_service.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import '../l10n/now.dart';
@@ -73,13 +74,34 @@ void showGuidedTour(BuildContext context) {
   final router = GoRouter.of(context);
   // Root overlay, not a route: it stays on top while the steps switch tabs.
   final overlay = Overlay.of(context, rootOverlay: true);
+  var current = 0;
+  // Every step shown is recorded, so a tour abandoned by closing the app still
+  // shows how far it got.
+  void reached(int i) {
+    current = i;
+    AnalyticsService.instance.capture('tour_step',
+        props: {'step': i + 1, 'name': _steps[i].title, 'total': _steps.length});
+  }
+
   void end() {
+    // "Skip tour" only exists before the last step.
+    AnalyticsService.instance.capture('tour_ended',
+        props: {'step': current + 1, 'skipped': current < _steps.length - 1});
     _entry?.remove();
     _entry = null;
     router.go(KaalRoutes.tasks);
   }
-  _entry = OverlayEntry(builder: (_) => _Tour(onStep: (i) => router.go(_steps[i].route), onEnd: end));
+  _entry = OverlayEntry(
+    builder: (_) => _Tour(
+      onStep: (i) {
+        reached(i);
+        router.go(_steps[i].route);
+      },
+      onEnd: end,
+    ),
+  );
   overlay.insert(_entry!);
+  reached(0);
   router.go(_steps.first.route);
 }
 
