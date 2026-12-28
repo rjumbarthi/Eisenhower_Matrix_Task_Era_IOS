@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Play Console rejects the bundle unless both descriptions are filled in.
+     "description" is the pre-1.0 name of "instructions"; Play still asks for it. -->
 <AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
-    appfn:instructions="TaskEra is the user's personal task planner. It can add a task and list what to do next." />
+    appfn:description="TaskEra is the user's personal task planner. It can add a task and list what to do next."
+    appfn:instructions="TaskEra is the user's personal task planner. It can add a task and list what to do next."
+    appfn:displayDescription="Add tasks and see what to do next in TaskEra." />
