@@ -182,8 +182,8 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
       KaalRoutes.firstTask,
       KaalRoutes.legal, // Terms/Privacy links on sign-in/sign-up
     };
-    // First run: sign in (or skip it) before the tour and onboarding.
-    if (path == KaalRoutes.onboard &&
+    // First run: sign in (or skip it) before the slides, tour and onboarding.
+    if ((path == KaalRoutes.intro || path == KaalRoutes.onboard) &&
         !AppLaunchPrefs.skipAuth(prefs) &&
         Supabase.instance.client.auth.currentUser == null) {
       return KaalRoutes.signin;

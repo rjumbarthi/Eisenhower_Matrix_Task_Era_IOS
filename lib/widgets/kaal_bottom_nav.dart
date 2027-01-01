@@ -1,8 +1,13 @@
+import 'dart:async';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import '../l10n/app_l10n.dart';
+import '../routing/routes.dart';
+import '../settings/prefs_provider.dart';
+import 'guided_tour.dart' show kFocusVisitedKey, tourRunning;
 import '../settings/kaal_settings.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_motion.dart';
@@ -132,6 +137,9 @@ class KaalBottomNav extends ConsumerWidget {
       child: _GlassPill(
       child: Row(
         children: [
+          if (currentTab == KaalTab.tasks)
+            _FocusHint(key: const ValueKey('focusHint'), showIcon: showIcons,
+                label: showLabels ? l.focus : null),
           for (final tab in visibleTabs)
             _NavItem(
               name: _tabName(tab),
@@ -160,6 +168,115 @@ class KaalBottomNav extends ConsumerWidget {
         ],
       ),
     ));
+  }
+}
+
+/// Focus lives to the left of Tasks, out of sight. Until someone has opened it,
+/// it shows in the bar for a moment on Tasks, then slides off to the left while
+/// the other tabs take its place. Once per app launch.
+class _FocusHint extends ConsumerStatefulWidget {
+  /// A tab's flex, fine-grained so this one can shrink smoothly.
+  static const itemFlex = 1000;
+  static bool _played = false;
+
+  final bool showIcon;
+  final String? label;
+  const _FocusHint({super.key, required this.showIcon, required this.label});
+
+  @override
+  ConsumerState<_FocusHint> createState() => _FocusHintState();
+}
+
+class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProviderStateMixin {
+  // 1 is in place, 0 is gone.
+  late final _width = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1400), value: 1);
+  Timer? _timer;
+  bool _showing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final visited = ref.read(sharedPreferencesProvider).getBool(kFocusVisitedKey) ?? false;
+    if (!visited && !_FocusHint._played) _wait();
+  }
+
+  // Starts only once Tasks is really in view, not under the tour or a page.
+  void _wait() {
+    _timer = Timer(const Duration(milliseconds: 1200), () {
+      if (!mounted) return;
+      final top = GoRouter.maybeOf(context)
+          ?.routerDelegate.currentConfiguration.last.matchedLocation;
+      if (top != KaalRoutes.tasks || tourRunning) return _wait();
+      _FocusHint._played = true;
+      setState(() => _showing = true);
+      _timer = Timer(const Duration(milliseconds: 1800), () async {
+        if (!mounted) return;
+        if (!MediaQuery.disableAnimationsOf(context)) await _width.reverse();
+        if (mounted) setState(() => _showing = false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _width.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_showing) return const SizedBox.shrink();
+    return AnimatedBuilder(
+      animation: _width,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_width.value);
+        return Expanded(
+          flex: (t * _FocusHint.itemFlex).round().clamp(1, _FocusHint.itemFlex),
+          child: ClipRect(
+            child: Opacity(
+              opacity: t,
+              child: FractionalTranslation(translation: Offset(t - 1, 0), child: child),
+            ),
+          ),
+        );
+      },
+      child: Semantics(
+        button: true,
+        label: widget.label == null ? trNow('Focus') : null,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            ref.read(sharedPreferencesProvider).setBool(kFocusVisitedKey, true);
+            context.go(KaalRoutes.focus);
+          },
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (widget.showIcon)
+              SizedBox(
+                height: 26,
+                child: Center(
+                  child: SvgPicture.asset('assets/icons/focus_nav.svg', width: 24, height: 24,
+                      colorFilter: const ColorFilter.mode(KaalColors.acc, BlendMode.srcIn)),
+                ),
+              ),
+            if (widget.label != null) ...[
+              const SizedBox(height: 2),
+              Text('‹ ${widget.label!}',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: KaalTheme.of(context).fontFamily,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: KaalColors.acc,
+                    decoration: TextDecoration.none,
+                  )),
+            ],
+          ]),
+        ),
+      ),
+    );
   }
 }
 
@@ -308,6 +425,7 @@ class _NavItemState extends State<_NavItem> {
   @override
   Widget build(BuildContext context) {
     return Expanded(
+      flex: _FocusHint.itemFlex,
       child: Semantics(
         button: true,
         selected: widget.isActive,

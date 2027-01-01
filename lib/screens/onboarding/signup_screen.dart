@@ -62,7 +62,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
   // onboarding (older flow) still goes through it.
   String get _next => AppLaunchPrefs.onboardingDone(ref.read(sharedPreferencesProvider))
       ? KaalRoutes.tasks
-      : KaalRoutes.onboard;
+      : AppLaunchPrefs.firstRunRoute(ref.read(sharedPreferencesProvider));
 
   bool get _backendConfigured =>
       !AppConfig.supabaseUrl.contains('YOUR_PROJECT_REF') &&

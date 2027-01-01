@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import '../../data/database.dart';
 import '../../data/providers/database_provider.dart';
 import '../../l10n/app_l10n.dart';
 import '../../routing/routes.dart';
+import '../../services/notification_service.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/celebration.dart';
@@ -45,10 +48,17 @@ class _FirstTaskScreenState extends ConsumerState<FirstTaskScreen> {
     setState(() => _added = title);
   }
 
+  // Every way off this screen. Now they have seen what a reminder would be
+  // for, ask about notifications.
+  void _leave() {
+    context.go(KaalRoutes.tasks);
+    unawaited(NotificationService.instance.requestPermission());
+  }
+
   void _done() {
     // No animation for people who have turned motion off.
     if (MediaQuery.disableAnimationsOf(context)) {
-      context.go(KaalRoutes.tasks);
+      _leave();
     } else {
       setState(() => _celebrating = true);
     }
@@ -127,7 +137,7 @@ class _FirstTaskScreenState extends ConsumerState<FirstTaskScreen> {
                     button(context.tr('Add task'), _add),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => context.go(KaalRoutes.tasks),
+                      onTap: _leave,
                       child: Padding(
                         padding: const EdgeInsets.only(top: 14),
                         child: Text(l.skip, textAlign: TextAlign.center, style: style(13, colors.ink3)),
@@ -142,7 +152,7 @@ class _FirstTaskScreenState extends ConsumerState<FirstTaskScreen> {
         ),
         if (_celebrating)
           Positioned.fill(child: Celebration(onDone: () {
-            if (mounted) context.go(KaalRoutes.tasks);
+            if (mounted) _leave();
           })),
       ],
     );

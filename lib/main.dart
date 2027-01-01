@@ -195,7 +195,10 @@ void main() async {
   await AppStrings.load(nowStrings.langIdx);
   Intl.defaultLocale = intlLocaleAt(nowStrings.langIdx);
   await NotificationService.instance.init();
-  await NotificationService.instance.requestPermission();
+  // A new user is asked after their first task instead (FirstTaskScreen).
+  if (AppLaunchPrefs.onboardingDone(prefs)) {
+    await NotificationService.instance.requestPermission();
+  }
   // ── Ads (AdMob) ──────────────────────────────────────────────────────────
   // Free-plan only; no-ops on desktop/web. Non-blocking so startup isn't slowed.
   AdService.instance.configure(installedAt: AppLaunchPrefs.installDate(prefs));

@@ -14,7 +14,7 @@ import 'slide_card.dart';
 import 'slide_previews.dart';
 
 /// First-install feature slides, shown once.
-/// Flow: Slides → Sign in / up → guided tour → Onboarding → Tasks tab → first task.
+/// Flow: Language → Sign in / up → Slides → guided tour → Onboarding → Tasks tab → first task.
 // Six slides, some covering two features. [previews] are `slidePreview` indexes.
 class _Slide {
   final IconData icon;
@@ -75,7 +75,6 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
 
   Future<void> _finish() async {
     await AppLaunchPrefs.markIntroSeen(ref.read(sharedPreferencesProvider));
-    // The router asks a signed-out user to sign in first.
     if (mounted) context.go(KaalRoutes.onboard);
   }
 

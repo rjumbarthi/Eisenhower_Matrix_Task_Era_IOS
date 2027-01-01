@@ -82,7 +82,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
   String get _postAuthRoute =>
       AppLaunchPrefs.onboardingDone(ref.read(sharedPreferencesProvider))
           ? KaalRoutes.tasks
-          : KaalRoutes.onboard;
+          : AppLaunchPrefs.firstRunRoute(ref.read(sharedPreferencesProvider));
 
   static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   bool get _emailValid => _emailRe.hasMatch(_email.text.trim());
@@ -629,7 +629,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             // mandatory Pro upsell is shown right after it.
                             context.go(AppLaunchPrefs.onboardingDone(prefs)
                                 ? KaalRoutes.tasks
-                                : KaalRoutes.onboard);
+                                : AppLaunchPrefs.firstRunRoute(prefs));
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(

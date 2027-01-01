@@ -43,12 +43,6 @@ const _steps = [
   _Step(Icons.flag_outlined, 'Goals',
       'Bigger goals with milestones. Link tasks to see your progress.',
       KaalRoutes.goals),
-  _Step(Icons.insights_rounded, 'Analytics',
-      'Where your time goes: completion by quadrant, focus time and trends.',
-      KaalRoutes.tasksAnalytics),
-  _Step(Icons.history_rounded, 'History',
-      'Everything you have finished and changed, day by day.',
-      '/tasks/logs'),
   _Step(Icons.swipe_rounded, 'Swipe between Focus and Tasks',
       'Swipe left or right to switch between Focus and Tasks.',
       KaalRoutes.tasks),
@@ -67,6 +61,9 @@ bool maybeShowGuidedTour(BuildContext context, SharedPreferences prefs) {
 }
 
 OverlayEntry? _entry;
+
+/// True while any tour step is on screen.
+bool get tourRunning => _entry != null;
 
 bool tourSeen(SharedPreferences prefs) => prefs.getBool(_kTourSeen) ?? false;
 
