@@ -423,6 +423,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             padding: EdgeInsets.symmetric(vertical: 28),
             child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: KaalColors.acc)),
           )
+        // Until a mailbox is connected: an example, and what it turns into.
+        else if (visibleEmails.isEmpty && !_gmailConnected)
+          _DemoEmail(colors: colors)
         else if (visibleEmails.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
@@ -858,6 +861,7 @@ class _EmailItem extends StatelessWidget {
   final KaalColors colors;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final int previewLines;
 
   const _EmailItem({
     required this.email,
@@ -865,6 +869,7 @@ class _EmailItem extends StatelessWidget {
     required this.colors,
     required this.onTap,
     required this.onLongPress,
+    this.previewLines = 1,
   });
 
   @override
@@ -915,7 +920,7 @@ class _EmailItem extends StatelessWidget {
                   SizedBox(height: 2),
                   Text(email.preview, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                       color: colors.ink3, height: 1.3),
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                      maxLines: previewLines, overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),
@@ -996,6 +1001,78 @@ List<_Suggestion> _kaalSuggest(String subject, String sender, String body) {
   return out;
 }
 
+HabitsCompanion _habitFromEmail(String title) => HabitsCompanion(
+      emoji: const Value('✉️'),
+      name: Value(title),
+      frequencyLabel: const Value('Daily'),
+      streakLabel: const Value('0 days'),
+      streakColorValue: Value(const Color(0xFF8E8E93).toARGB32()),
+      accentColorValue: Value(KaalColors.acc.toARGB32()),
+    );
+
+// ── Example email, shown until a mailbox is connected ─────────────────────────
+
+class _DemoEmail extends ConsumerStatefulWidget {
+  final KaalColors colors;
+  const _DemoEmail({required this.colors});
+
+  @override
+  ConsumerState<_DemoEmail> createState() => _DemoEmailState();
+}
+
+class _DemoEmailState extends ConsumerState<_DemoEmail> {
+  final Set<_SugType> _added = {};
+
+  Future<void> _add(_Suggestion s) async {
+    setState(() => _added.add(s.type)); // first, so a double tap adds once
+    final db = ref.read(appDatabaseProvider);
+    if (s.type == _SugType.task) {
+      await db.tasksDao.insertTask(
+          TasksCompanion(title: Value(s.title), quadrant: Value(s.quadrant)));
+    } else {
+      await db.habitsDao.insertHabit(_habitFromEmail(s.title));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = widget.colors;
+    final font = KaalTheme.of(context).fontFamily;
+    final hint = TextStyle(fontFamily: font, fontSize: 11,
+        fontWeight: FontWeight.w600, color: colors.ink3);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _EmailItem(
+          email: _Email(
+            id: '',
+            sender: 'TaskEra',
+            subject: trNow("Gym this week?"),
+            preview: trNow("Let's work out 30 minutes every day. Book your first session by Friday."),
+            time: trNow("Example"),
+            unread: true,
+          ),
+          isRead: false,
+          colors: colors,
+          previewLines: 3,
+          onTap: () {},
+          onLongPress: () {},
+        ),
+        const SizedBox(height: 8),
+        Text(trNow("Turn it into a task or a habit"), style: hint),
+        const SizedBox(height: 6),
+        for (final s in [
+          _Suggestion(type: _SugType.task, title: trNow("Book the first gym session"), detail: 'Tasks', quadrant: 1),
+          _Suggestion(type: _SugType.habit, title: trNow("Work out 30 minutes"), detail: 'Build a recurring habit'),
+        ]) ...[
+          _SuggestionCard(s: s, added: _added.contains(s.type), colors: colors, onAdd: () => _add(s)),
+          const SizedBox(height: 6),
+        ],
+      ],
+    );
+  }
+}
+
 // ── Email detail sheet (full body + on-device suggestion add-cards) ───────────
 
 class _EmailDetailSheet extends ConsumerStatefulWidget {
@@ -1045,14 +1122,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
         await db.tasksDao.insertTask(TasksCompanion(title: Value(s.title), quadrant: Value(s.quadrant)));
         where = 'Tasks';
       case _SugType.habit:
-        await db.habitsDao.insertHabit(HabitsCompanion(
-          emoji: const Value('✉️'),
-          name: Value(s.title),
-          frequencyLabel: const Value('Daily'),
-          streakLabel: const Value('0 days'),
-          streakColorValue: Value(const Color(0xFF8E8E93).toARGB32()),
-          accentColorValue: Value(KaalColors.acc.toARGB32()),
-        ));
+        await db.habitsDao.insertHabit(_habitFromEmail(s.title));
         where = 'Habits';
       case _SugType.note:
         await db.notesDao.insertNote(NotesCompanion(
@@ -1267,7 +1337,7 @@ class _SuggestionCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(width: 0.5, color: m.color.withAlpha(added ? 0x33 : 0x66)),
               ),
-              child: Text(added ? '✓ Added' : '+ Add', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
+              child: Text(trNow(added ? "✓ Added" : "+ Add"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   fontWeight: FontWeight.w700, color: added ? colors.ink3 : colors.textOrPlain(m.color))),
             ),
           ),
