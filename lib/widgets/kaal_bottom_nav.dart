@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -76,7 +78,7 @@ const _svgInbox =
     '<polyline points="22,6 12,13 2,6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
     '</svg>';
 
-class KaalBottomNav extends ConsumerWidget {
+class KaalBottomNav extends ConsumerStatefulWidget {
   final KaalTab currentTab;
   final ValueChanged<KaalTab>? onTabChanged;
 
@@ -85,6 +87,14 @@ class KaalBottomNav extends ConsumerWidget {
     required this.currentTab,
     this.onTabChanged,
   });
+
+  // Share of the screen width: wide when moving between screens, narrow once
+  // the user is working on one.
+  static const expandedWidth = 0.90;
+  static const compactWidth = 0.76;
+
+  @override
+  ConsumerState<KaalBottomNav> createState() => _KaalBottomNavState();
 
   // Tabs enabled in Settings → Tabs; disabled tabs are removed from the bar.
   static List<KaalTab> unlockedTabs(KaalSettingsState s) => [
@@ -108,17 +118,51 @@ class KaalBottomNav extends ConsumerWidget {
         _                => '',
       };
 
+}
+
+class _KaalBottomNavState extends ConsumerState<KaalBottomNav> {
+  final _pill = GlobalKey();
+  bool _expanded = true;
+
+  @override
+  void initState() {
+    super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+  }
+
+  @override
+  void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    super.dispose();
+  }
+
+  // A touch on the bar expands it; a touch anywhere else is work on the screen.
+  void _onPointer(PointerEvent e) {
+    if (e is! PointerDownEvent) return;
+    final box = _pill.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final onBar = (box.localToGlobal(Offset.zero) & box.size).contains(e.position);
+    if (onBar != _expanded) setState(() => _expanded = onBar);
+  }
+
+  @override
+  void didUpdateWidget(KaalBottomNav old) {
+    super.didUpdateWidget(old);
+    if (old.currentTab != widget.currentTab) _expanded = true;
+  }
+
   void _showLockedMessage(BuildContext context, KaalTab tab) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(
-          trfNow("{_tabNametab} is locked. Enable it in Settings → Tabs, or it unlocks automatically in a few days.", {'_tabNametab': _tabName(tab)})),
+          trfNow("{_tabNametab} is locked. Enable it in Settings → Tabs, or it unlocks automatically in a few days.", {'_tabNametab': KaalBottomNav._tabName(tab)})),
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 3),
     ));
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final currentTab = widget.currentTab;
     final colors    = KaalTheme.of(context).colors;
     final settings  = ref.watch(kaalSettingsProvider);
     final showLabels = settings.sw('navLabels');
@@ -129,11 +173,23 @@ class KaalBottomNav extends ConsumerWidget {
     // Search, Settings and Profile are reached elsewhere.
     final visibleTabs = KaalTab.values
         .where((tab) => tab != KaalTab.focus &&
-            tab.index <= KaalTab.notes.index && _enabled(settings, tab))
+            tab.index <= KaalTab.notes.index && KaalBottomNav._enabled(settings, tab))
         .toList();
 
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.2, // six labels share one row
+      // The parent leaves 12px each side; the factors are of the full width.
+      child: LayoutBuilder(builder: (context, box) => Align(
+      alignment: Alignment.bottomCenter,
+      heightFactor: 1,
+      child: AnimatedContainer(
+      key: _pill,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      width: math.min(box.maxWidth, (box.maxWidth + 24) *
+          (_expanded ? KaalBottomNav.expandedWidth : KaalBottomNav.compactWidth)),
       child: _GlassPill(
       child: Row(
         children: [
@@ -141,10 +197,10 @@ class KaalBottomNav extends ConsumerWidget {
               showIcon: showIcons, label: showLabels ? l.focus : null),
           for (final tab in visibleTabs)
             _NavItem(
-              name: _tabName(tab),
+              name: KaalBottomNav._tabName(tab),
               tab: tab,
               isActive: tab == currentTab,
-              enabled: _enabled(settings, tab),
+              enabled: KaalBottomNav._enabled(settings, tab),
               showIcon: showIcons,
               label: showLabels ? switch (tab) {
                 KaalTab.focus    => l.focus,
@@ -157,8 +213,8 @@ class KaalBottomNav extends ConsumerWidget {
               } : null,
               colors: colors,
               onTap: () {
-                if (_enabled(settings, tab)) {
-                  onTabChanged?.call(tab);
+                if (KaalBottomNav._enabled(settings, tab)) {
+                  widget.onTabChanged?.call(tab);
                 } else {
                   _showLockedMessage(context, tab);
                 }
@@ -166,7 +222,7 @@ class KaalBottomNav extends ConsumerWidget {
             ),
         ],
       ),
-    ));
+    )))));
   }
 }
 

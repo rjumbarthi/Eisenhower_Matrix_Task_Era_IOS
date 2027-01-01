@@ -539,7 +539,10 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // Font 0 is "System".
     final fam = s.font == 0 ? _phoneFont : _kFontFamilies[s.font.clamp(0, _kFontFamilies.length - 1)];
     final numFam = _kNumberFontFamilies[s.numberFont.clamp(0, _kNumberFontFamilies.length - 1)];
-    final scale = _kFontSizeScales[s.fontSize.clamp(0, _kFontSizeScales.length - 1)];
+    // The design's text runs 11-13px, small beside the phone's own. With the
+    // System font it is lifted to sit closer to what the phone shows elsewhere.
+    final scale = _kFontSizeScales[s.fontSize.clamp(0, _kFontSizeScales.length - 1)] *
+        (s.font == 0 ? 1.15 : 1.0);
 
     final themeData = KaalThemeData.fromMode(
       themeMode,

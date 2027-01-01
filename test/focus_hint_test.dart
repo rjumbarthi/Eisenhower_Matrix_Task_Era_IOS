@@ -70,4 +70,43 @@ void main() {
     expect(find.text('Focus'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('bar narrows on a screen touch and widens on a bar tap or tab change', (tester) async {
+    SharedPreferences.setMockInitialValues({'kaal.focusVisited': true});
+    final prefs = await SharedPreferences.getInstance();
+    final tab = ValueNotifier(KaalTab.tasks);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: MaterialApp(
+        home: AppL10n(
+          strings: AppStrings(0),
+          child: KaalTheme(
+            data: KaalThemeData.fromMode(KaalThemeMode.dark),
+            child: Material(child: Align(alignment: Alignment.bottomCenter, child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: ValueListenableBuilder(
+                valueListenable: tab,
+                builder: (_, t, _) => KaalBottomNav(currentTab: t),
+              ),
+            ))),
+          ),
+        ),
+      ),
+    ));
+    final screen = tester.getSize(find.byType(Material).first).width;
+    double width() => tester.getSize(find.byType(AnimatedContainer)).width / screen;
+    expect(width(), closeTo(0.90, 0.001));
+    await tester.tapAt(const Offset(100, 100));
+    await tester.pumpAndSettle();
+    expect(width(), closeTo(0.76, 0.001));
+    await tester.tap(find.text('Tasks'));
+    await tester.pumpAndSettle();
+    expect(width(), closeTo(0.90, 0.001));
+    await tester.tapAt(const Offset(100, 100));
+    await tester.pumpAndSettle();
+    tab.value = KaalTab.calendar;
+    await tester.pumpAndSettle();
+    expect(width(), closeTo(0.90, 0.001));
+    expect(tester.takeException(), isNull);
+  });
 }
