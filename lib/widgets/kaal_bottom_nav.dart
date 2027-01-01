@@ -137,9 +137,8 @@ class KaalBottomNav extends ConsumerWidget {
       child: _GlassPill(
       child: Row(
         children: [
-          if (currentTab == KaalTab.tasks)
-            _FocusHint(key: const ValueKey('focusHint'), showIcon: showIcons,
-                label: showLabels ? l.focus : null),
+          _FocusHint(key: const ValueKey('focusHint'), currentTab: currentTab,
+              showIcon: showIcons, label: showLabels ? l.focus : null),
           for (final tab in visibleTabs)
             _NavItem(
               name: _tabName(tab),
@@ -171,17 +170,19 @@ class KaalBottomNav extends ConsumerWidget {
   }
 }
 
-/// Focus lives to the left of Tasks, out of sight. Until someone has opened it,
-/// it shows in the bar for a moment on Tasks, then slides off to the left while
-/// the other tabs take its place. Once per app launch.
+/// Focus lives to the left of Tasks. It is in the bar while on Focus; on leaving,
+/// it fades, shrinks and slides off to the left while the other tabs take its
+/// place. Someone who has never opened it also sees that once on Tasks.
 class _FocusHint extends ConsumerStatefulWidget {
   /// A tab's flex, fine-grained so this one can shrink smoothly.
   static const itemFlex = 1000;
   static bool _played = false;
 
+  final KaalTab currentTab;
   final bool showIcon;
   final String? label;
-  const _FocusHint({super.key, required this.showIcon, required this.label});
+  const _FocusHint(
+      {super.key, required this.currentTab, required this.showIcon, required this.label});
 
   @override
   ConsumerState<_FocusHint> createState() => _FocusHintState();
@@ -190,15 +191,34 @@ class _FocusHint extends ConsumerStatefulWidget {
 class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProviderStateMixin {
   // 1 is in place, 0 is gone.
   late final _width = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1400), value: 1);
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 1400),
+      value: _onFocus ? 1 : 0);
   Timer? _timer;
-  bool _showing = false;
+
+  bool get _onFocus => widget.currentTab == KaalTab.focus;
 
   @override
   void initState() {
     super.initState();
     final visited = ref.read(sharedPreferencesProvider).getBool(kFocusVisitedKey) ?? false;
-    if (!visited && !_FocusHint._played) _wait();
+    if (!visited && !_FocusHint._played && widget.currentTab == KaalTab.tasks) _wait();
+  }
+
+  @override
+  void didUpdateWidget(_FocusHint old) {
+    super.didUpdateWidget(old);
+    if (old.currentTab == widget.currentTab) return;
+    _timer?.cancel();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (_onFocus) {
+      still ? _width.value = 1 : _width.forward();
+    } else if (old.currentTab == KaalTab.focus) {
+      still ? _width.value = 0 : _width.reverse();
+    } else {
+      _width.value = 0;
+    }
   }
 
   // Starts only once Tasks is really in view, not under the tour or a page.
@@ -209,11 +229,10 @@ class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProvide
           ?.routerDelegate.currentConfiguration.last.matchedLocation;
       if (top != KaalRoutes.tasks || tourRunning) return _wait();
       _FocusHint._played = true;
-      setState(() => _showing = true);
-      _timer = Timer(const Duration(milliseconds: 1800), () async {
+      _width.value = 1;
+      _timer = Timer(const Duration(milliseconds: 1800), () {
         if (!mounted) return;
-        if (!MediaQuery.disableAnimationsOf(context)) await _width.reverse();
-        if (mounted) setState(() => _showing = false);
+        MediaQuery.disableAnimationsOf(context) ? _width.value = 0 : _width.reverse();
       });
     });
   }
@@ -227,17 +246,20 @@ class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
-    if (!_showing) return const SizedBox.shrink();
     return AnimatedBuilder(
       animation: _width,
       builder: (context, child) {
         final t = Curves.easeInOut.transform(_width.value);
+        if (t == 0) return const SizedBox.shrink();
         return Expanded(
           flex: (t * _FocusHint.itemFlex).round().clamp(1, _FocusHint.itemFlex),
           child: ClipRect(
             child: Opacity(
               opacity: t,
-              child: FractionalTranslation(translation: Offset(t - 1, 0), child: child),
+              child: FractionalTranslation(
+                translation: Offset(t - 1, 0),
+                child: Transform.scale(scale: 0.5 + t / 2, child: child),
+              ),
             ),
           ),
         );
@@ -262,7 +284,7 @@ class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProvide
               ),
             if (widget.label != null) ...[
               const SizedBox(height: 2),
-              Text('‹ ${widget.label!}',
+              Text(_onFocus ? widget.label! : '‹ ${widget.label!}',
                   maxLines: 1,
                   softWrap: false,
                   style: TextStyle(

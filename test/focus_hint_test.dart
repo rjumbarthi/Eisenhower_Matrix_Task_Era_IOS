@@ -36,4 +36,38 @@ void main() {
     expect(hint, findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Focus stays in the bar on Focus and slides away on Tasks', (tester) async {
+    SharedPreferences.setMockInitialValues({'kaal.focusVisited': true});
+    final prefs = await SharedPreferences.getInstance();
+    final tab = ValueNotifier(KaalTab.focus);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: MaterialApp(
+        home: AppL10n(
+          strings: AppStrings(0),
+          child: KaalTheme(
+            data: KaalThemeData.fromMode(KaalThemeMode.dark),
+            child: Material(child: Center(child: ValueListenableBuilder(
+              valueListenable: tab,
+              builder: (_, t, _) => KaalBottomNav(currentTab: t),
+            ))),
+          ),
+        ),
+      ),
+    ));
+    expect(find.text('Focus'), findsOneWidget);
+    final full = tester.getCenter(find.text('Tasks')).dx;
+    tab.value = KaalTab.tasks;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('‹ Focus'), findsOneWidget); // part way out
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Focus'), findsNothing);
+    expect(tester.getCenter(find.text('Tasks')).dx, lessThan(full));
+    tab.value = KaalTab.focus;
+    await tester.pumpAndSettle();
+    expect(find.text('Focus'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
