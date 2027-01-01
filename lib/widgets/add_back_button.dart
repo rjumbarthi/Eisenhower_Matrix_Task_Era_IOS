@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/now.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/kaal_theme.dart';
 
@@ -19,7 +20,7 @@ class AddBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final color = strokeColor ?? colors.ink2;
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('Back'), child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
@@ -34,6 +35,6 @@ class AddBackButton extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

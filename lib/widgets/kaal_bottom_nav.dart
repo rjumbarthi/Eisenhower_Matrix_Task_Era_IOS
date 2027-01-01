@@ -127,11 +127,14 @@ class KaalBottomNav extends ConsumerWidget {
             tab.index <= KaalTab.notes.index && _enabled(settings, tab))
         .toList();
 
-    return _GlassPill(
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2, // six labels share one row
+      child: _GlassPill(
       child: Row(
         children: [
           for (final tab in visibleTabs)
             _NavItem(
+              name: _tabName(tab),
               tab: tab,
               isActive: tab == currentTab,
               enabled: _enabled(settings, tab),
@@ -156,42 +159,92 @@ class KaalBottomNav extends ConsumerWidget {
             ),
         ],
       ),
-    );
+    ));
   }
 }
 
-// Floating pill nav bar with glass backdrop blur.
+// Floating pill nav bar in "liquid glass": what is behind it is blurred and made
+// more vivid, under a sheen and a rim that catches the light. The sheen and rim
+// carry the look on the solid Light and Dark backgrounds.
 class _GlassPill extends StatelessWidget {
   final Widget child;
   const _GlassPill({required this.child});
 
   static final _radius = BorderRadius.circular(28);
 
+  // Saturation 1.8.
+  static const _vivid = ColorFilter.matrix([
+    1.6299, -0.5722, -0.0578, 0, 0, //
+    -0.1701, 1.2278, -0.0578, 0, 0, //
+    -0.1701, -0.5722, 1.7422, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final isLight = KaalTheme.of(context).mode == KaalThemeMode.light;
-    final pillColor = isLight ? const Color(0xD9F2F2F7) : const Color(0x8C080812);
-    final borderCol = isLight ? const Color(0x33000000) : const Color(0x33FFFFFF);
-    final shadowCol = isLight ? const Color(0x20000000) : const Color(0x40000000);
+    final sheen = isLight
+        ? const [Color(0x99FFFFFF), Color(0x4DF2F2F7), Color(0x80FFFFFF)]
+        : const [Color(0x33FFFFFF), Color(0x08FFFFFF), Color(0x1AFFFFFF)];
+    final shadowCol = isLight ? const Color(0x24000000) : const Color(0x59000000);
 
-    return ClipRRect(
-      borderRadius: _radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-        child: Container(
-          decoration: BoxDecoration(
-            color: pillColor,
-            borderRadius: _radius,
-            border: Border.fromBorderSide(BorderSide(width: 0.5, color: borderCol)),
-            boxShadow: [BoxShadow(color: shadowCol, blurRadius: 20, spreadRadius: 2, offset: Offset.zero)],
+    return DecoratedBox(
+      // Outside the clip, or the shadow is cut away.
+      decoration: BoxDecoration(
+        borderRadius: _radius,
+        boxShadow: [
+          BoxShadow(color: shadowCol, blurRadius: 24, offset: const Offset(0, 6), blurStyle: BlurStyle.outer),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: _radius,
+        child: BackdropFilter(
+          filter: ImageFilter.compose(outer: _vivid, inner: ImageFilter.blur(sigmaX: 10, sigmaY: 10)),
+          child: CustomPaint(
+            foregroundPainter: _RimPainter(isLight),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: sheen,
+                  stops: const [0, 0.55, 1],
+                ),
+              ),
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+              child: child,
+            ),
           ),
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
-          child: child,
         ),
       ),
     );
   }
+}
+
+// Bright at the top-left and bottom-right edges, faint in between.
+class _RimPainter extends CustomPainter {
+  final bool isLight;
+  const _RimPainter(this.isLight);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(0.6);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: isLight
+            ? const [Color(0xFFFFFFFF), Color(0x26000000), Color(0x40000000)]
+            : const [Color(0xB3FFFFFF), Color(0x14FFFFFF), Color(0x66FFFFFF)],
+      ).createShader(rect);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(27.4)), paint);
+  }
+
+  @override
+  bool shouldRepaint(_RimPainter old) => old.isLight != isLight;
 }
 
 class _NavItem extends StatefulWidget {
@@ -203,7 +256,9 @@ class _NavItem extends StatefulWidget {
   final KaalColors colors;
   final VoidCallback onTap;
 
+  final String name;
   const _NavItem({
+    required this.name,
     required this.tab,
     required this.isActive,
     required this.enabled,
@@ -253,7 +308,11 @@ class _NavItemState extends State<_NavItem> {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
+      child: Semantics(
+        button: true,
+        selected: widget.isActive,
+        label: widget.label == null ? widget.name : null,
+        child: GestureDetector(
         onTap: widget.onTap,
         onTapDown: (_) => setState(() => _pressed = true),
         onTapUp: (_) => setState(() => _pressed = false),
@@ -308,6 +367,7 @@ class _NavItemState extends State<_NavItem> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

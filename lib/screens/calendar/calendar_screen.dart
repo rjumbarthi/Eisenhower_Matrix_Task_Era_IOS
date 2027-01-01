@@ -157,7 +157,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 backgroundColor: const Color(0xFF1C1C1E),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(0, 6, 0, 16),
+                  padding: EdgeInsets.fromLTRB(0, 6, 0, 16 + MediaQuery.paddingOf(context).bottom),
                   children: [
                     if (view.expanded) grid, // can be taller than the screen
                     _WeekInsightBanner(colors: colors),
@@ -179,7 +179,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         Positioned(
           right: 16,
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          child: GestureDetector(
+          child: Semantics(button: true, label: trNow('Add'), child: GestureDetector(
             onTap: () => context.push(KaalRoutes.calAddSlot),
             child: Container(
               width: 42,
@@ -191,7 +191,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
               child: Icon(Icons.add, color: Colors.white, size: 24),
             ),
-          ),
+          )),
         ),
       ],
     );

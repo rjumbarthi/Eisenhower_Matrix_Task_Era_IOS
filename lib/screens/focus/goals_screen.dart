@@ -107,7 +107,7 @@ class GoalsScreen extends ConsumerWidget {
             KaalSubHeader(title: context.tr('Goals'), subtitle: goalsSubtitle),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),
+                padding: EdgeInsets.fromLTRB(12, 4, 12, 100 + MediaQuery.paddingOf(context).bottom),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -175,7 +175,7 @@ class GoalsScreen extends ConsumerWidget {
                               Icon(Icons.add, size: 14, color: colors.ink3),
                               const SizedBox(width: 8),
                               Text(
-                                context.tr('Add a new goal (max 5)'),
+                                context.tr('Add a new goal'),
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 14,
@@ -199,7 +199,7 @@ class GoalsScreen extends ConsumerWidget {
         Positioned(
           right: 16,
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          child: GestureDetector(
+          child: Semantics(button: true, label: trNow('Add'), child: GestureDetector(
             onTap: () => context.push('/focus/editgoal'),
             child: Container(
               width: 48, height: 48,
@@ -210,7 +210,7 @@ class GoalsScreen extends ConsumerWidget {
               alignment: Alignment.center,
               child: const Icon(Icons.add, color: Colors.white, size: 22),
             ),
-          ),
+          )),
         ),
       ],
     );
@@ -330,13 +330,13 @@ class _GoalCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              GestureDetector(
+              Semantics(button: true, label: trNow('Edit'), child: GestureDetector(
                 onTap: () => context.push('/focus/editgoal/$goalId'),
                 child: Padding(
                   padding: const EdgeInsets.all(6),
                   child: Icon(Icons.edit_rounded, size: 13, color: colors.ink3),
                 ),
-              ),
+              )),
             ],
           ),
 

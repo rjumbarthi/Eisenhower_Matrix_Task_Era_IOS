@@ -574,10 +574,10 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
             style: t.type.section.copyWith(color: t.colors.ink)),
         const SizedBox(height: 10),
         // Tappable image — tap for full-screen
-        GestureDetector(
+        Semantics(button: true, label: trNow('View'), child: GestureDetector(
           onTap: () => _showFullArt(context, o),
           child: Center(child: OfferArt(o, size: 200)),
-        ),
+        )),
         const SizedBox(height: 4),
         Center(
           child: Text(
@@ -709,7 +709,7 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
   void _showFullArt(BuildContext context, Offer o) => showDialog<void>(
         context: context,
         barrierColor: const Color(0xE6000000),
-        builder: (ctx) => GestureDetector(
+        builder: (ctx) => Semantics(button: true, label: trNow('Close'), child: GestureDetector(
           onTap: () => Navigator.pop(ctx),
           child: Center(
             child: Padding(
@@ -718,7 +718,7 @@ class _PlaceOrderSheetState extends ConsumerState<_PlaceOrderSheet> {
                   size: MediaQuery.of(context).size.width - 48),
             ),
           ),
-        ),
+        )),
       );
 }
 
@@ -915,10 +915,10 @@ class _OrderRow extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          GestureDetector(
+          Semantics(button: true, label: trNow('Edit'), child: GestureDetector(
             onTap: () => _edit(context),
             child: Icon(Icons.edit_outlined, size: 16, color: t.colors.ink3),
-          ),
+          )),
         ]),
       ]),
     );

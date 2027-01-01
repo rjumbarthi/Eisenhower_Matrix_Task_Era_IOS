@@ -316,14 +316,14 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                     ]),
                   ),
                 ),
-              GestureDetector(
+              Semantics(button: true, label: trNow('Add'), child: GestureDetector(
                 onTap: _addProperty,
                 child: Container(
                   width: 44, padding: const EdgeInsets.symmetric(vertical: 9),
                   decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 0.5, color: colors.bdr))),
                   child: Icon(Icons.add_rounded, size: 16, color: colors.ink3),
                 ),
-              ),
+              )),
             ]),
             // Rows
             for (final row in rows)

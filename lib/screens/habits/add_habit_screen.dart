@@ -361,7 +361,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 child: Row(
                   children: [
                     for (int i = 0; i < _habitColors.length; i++) ...[
-                      GestureDetector(
+                      Semantics(button: true, label: trNow('Color'), child: GestureDetector(
                         onTap: () => setState(() => _colorIdx = i),
                         child: Container(
                           width: 28, height: 28,
@@ -371,7 +371,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                             border: _colorIdx == i ? Border.all(width: 2.5, color: Colors.white) : null,
                           ),
                         ),
-                      ),
+                      )),
                       if (i < _habitColors.length - 1) const SizedBox(width: 8),
                     ],
                   ],
@@ -457,7 +457,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(
                           children: [
-                            GestureDetector(
+                            Semantics(button: true, label: trNow('Done'), child: GestureDetector(
                               onTap: () => setState(() => _steps[i].isDone = !_steps[i].isDone),
                               child: Container(
                                 width: 16, height: 16,
@@ -468,7 +468,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                                 ),
                                 child: _steps[i].isDone ? const Icon(Icons.check_rounded, size: 11, color: KaalColors.acc) : null,
                               ),
-                            ),
+                            )),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(_steps[i].title, style: TextStyle(
@@ -479,10 +479,10 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                               )),
                             ),
                             const SizedBox(width: 6),
-                            GestureDetector(
+                            Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                               onTap: () => setState(() => _steps.removeAt(i)),
                               child: Icon(Icons.close_rounded, size: 16, color: colors.ink3),
-                            ),
+                            )),
                           ],
                         ),
                       ),
@@ -490,7 +490,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                       children: [
                         Expanded(child: _InputField(controller: _stepCtrl, hint: context.tr('Add a step e.g. Warm up 5 min'), colors: colors)),
                         const SizedBox(width: 8),
-                        GestureDetector(
+                        Semantics(button: true, label: trNow('Add'), child: GestureDetector(
                           onTap: _addStep,
                           child: Container(
                             width: 36, height: 36,
@@ -501,7 +501,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                             ),
                             child: const Icon(Icons.add_rounded, size: 18, color: KaalColors.acc),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ],
@@ -743,7 +743,7 @@ class _Toggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(toggled: value, child: GestureDetector(
       onTap: () => onChanged(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -761,7 +761,7 @@ class _Toggle extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

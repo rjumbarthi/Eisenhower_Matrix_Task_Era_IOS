@@ -41,6 +41,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
     _progress = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3200),
+      animationBehavior: AnimationBehavior.preserve, // reading time, not motion
     );
 
     final showSplash = ref.read(kaalSettingsProvider).sw('quoteSplash');

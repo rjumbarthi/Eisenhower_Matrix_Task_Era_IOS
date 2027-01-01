@@ -1,3 +1,4 @@
+import '../l10n/now.dart';
 import 'package:flutter/material.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_shape.dart';
@@ -93,10 +94,10 @@ class HabitRow extends StatelessWidget {
             ),
           if (onMenu != null) ...[
             const SizedBox(width: 4),
-            GestureDetector(
+            Semantics(button: true, label: trNow('More'), child: GestureDetector(
               onTap: onMenu,
               child: Icon(Icons.more_horiz, size: 20, color: colors.ink3),
-            ),
+            )),
           ],
         ],
       ),

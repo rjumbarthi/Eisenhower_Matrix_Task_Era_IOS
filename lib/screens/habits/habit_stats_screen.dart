@@ -373,14 +373,14 @@ class _RoundBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('More'), child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 22, height: 22,
         decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x14FFFFFF), border: Border.all(width: 0.5, color: colors.bdr0)),
         child: Icon(icon, size: 14, color: colors.ink3),
       ),
-    );
+    ));
   }
 }
 

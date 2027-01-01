@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../l10n/now.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/database.dart' show Task, Habit, CalendarEvent;
+import '../../data/habit_math.dart';
 import '../../data/providers/calendar_provider.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/habits_provider.dart';
@@ -250,7 +252,7 @@ int? _parseSlot(String s) {
 
 // ── Today's plan: one time-ordered list, grouped by calendar day ──────────────
 
-class _TodayList extends StatelessWidget {
+class _TodayList extends ConsumerWidget {
   final List<Task> todayTasks;
   final List<Task> tomorrowTasks;
   final List<Habit> habits;
@@ -266,34 +268,103 @@ class _TodayList extends StatelessWidget {
     required this.colors,
   });
 
-  // Merge tasks + habits + invites into a single time-sorted list of rows.
-  List<Widget> _dayRows(List<Task> tasks, List<Habit> habits, List<CalendarEvent> invites) {
-    final entries = <(int, Widget)>[];
-    for (final t in tasks) {
-      final d = t.dueDate;
-      final timed = d != null && !(d.hour == 0 && d.minute == 0);
-      entries.add((timed ? d.hour * 60 + d.minute : _kUntimed, _TaskRow(task: t, colors: colors)));
-    }
-    for (final h in habits) {
-      entries.add((h.scheduledTime ?? _kUntimed, _HabitRow(h)));
-    }
-    for (final e in invites) {
-      entries.add((_parseSlot(e.timeSlot) ?? _kUntimed, _InviteRow(e)));
-    }
-    entries.sort((a, b) => a.$1.compareTo(b.$1));
+  // Merge tasks + habits + invites into one time-sorted timeline.
+  List<Widget> _dayRows(BuildContext context, WidgetRef ref, DateTime day,
+      List<Task> tasks, List<CalendarEvent> invites) {
+    final bars = ref.watch(habitBarsProvider);
+    final entries = <_Entry>[
+      for (final t in tasks) _taskEntry(context, ref, t),
+      for (final h in habits)
+        if (habitWeekdays(h.frequencyLabel).contains(day.weekday))
+          _Entry(
+            minutes: h.scheduledTime,
+            color: Color(h.accentColorValue),
+            mark: Text(h.emoji, style: const TextStyle(fontSize: 19)),
+            title: h.name,
+            subtitle: h.frequencyLabel,
+            // The bars are history up to today, so they are left off tomorrow.
+            bars: day.day == DateTime.now().day ? bars[h.id] ?? const [] : null,
+            trailing: h.streakLabel.isEmpty
+                ? null
+                : Text(
+                    h.streakLabel,
+                    style: TextStyle(
+                      fontFamily: KaalTheme.of(context).fontFamily,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textOrPlain(const Color(0xFFFF9500)),
+                    ),
+                  ),
+          ),
+      for (final e in invites)
+        _Entry(
+          minutes: _parseSlot(e.timeSlot),
+          color: Color(e.colorValue),
+          mark: const Icon(Icons.event, size: 19, color: Colors.white),
+          title: e.title,
+          subtitle: [context.tr('Invite'), if (e.subtitle.isNotEmpty) e.subtitle].join(' · '),
+        ),
+    ]..sort((a, b) => (a.minutes ?? _kUntimed).compareTo(b.minutes ?? _kUntimed));
 
-    final rows = <Widget>[];
-    for (int i = 0; i < entries.length; i++) {
-      if (i > 0) rows.add(Divider(height: 1, thickness: 0.5, color: colors.bdr));
-      rows.add(entries[i].$2);
-    }
-    return rows;
+    return [
+      for (var i = 0; i < entries.length; i++)
+        _TimelineRow(entry: entries[i], next: i + 1 < entries.length ? entries[i + 1].color : null),
+    ];
+  }
+
+  _Entry _taskEntry(BuildContext context, WidgetRef ref, Task t) {
+    final d = t.dueDate;
+    final timed = d != null && !(d.hour == 0 && d.minute == 0);
+    final color = switch (t.quadrant) {
+      1 => KaalColors.q1,
+      2 => KaalColors.q2,
+      3 => KaalColors.q3,
+      _ => KaalColors.q4,
+    };
+    final score = t.urgencyScore;
+    return _Entry(
+      minutes: timed ? d.hour * 60 + d.minute : null,
+      color: color,
+      mark: const Icon(Icons.description_outlined, size: 19, color: Colors.white),
+      title: t.title,
+      subtitle: [
+        context.tr('TASK'),
+        'Q${t.quadrant.clamp(1, 4)}',
+        if (t.isOverdue)
+          context.tr('Overdue')
+        else if (t.dueLabel != null) // some labels carry the score already
+          ...t.dueLabel!.split(' · ').where((p) => score == null || !p.startsWith('Score')),
+        if (score != null) context.trf('Score {n}', {'n': score.toStringAsFixed(1)}),
+      ].join(' · '),
+      subtitleColor: t.isOverdue ? colors.textOrPlain(KaalColors.q1) : null,
+      onTap: () => context.push('/tasks/taskdetail/${t.id}'),
+      trailing: Semantics(
+        button: true,
+        label: AppL10n.of(context).completeTask,
+        child: Semantics(button: true, label: trNow('Done'), child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => ref.read(appDatabaseProvider).tasksDao.toggleDone(t.id, true),
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withAlpha(0x12),
+              border: Border.all(width: 1, color: color.withAlpha(0x66)),
+            ),
+            child: Icon(Icons.check, size: 16, color: color),
+          ),
+        )),
+      ),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final todayRows    = _dayRows(todayTasks, habits, todayInvites);
-    final tomorrowRows = _dayRows(tomorrowTasks, const [], tomorrowInvites);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = DateTime.now();
+    final todayRows = _dayRows(context, ref, now, todayTasks, todayInvites);
+    final tomorrowRows = _dayRows(context, ref,
+        DateTime(now.year, now.month, now.day + 1), tomorrowTasks, tomorrowInvites);
 
     if (todayRows.isEmpty && tomorrowRows.isEmpty) {
       return Center(
@@ -304,7 +375,7 @@ class _TodayList extends StatelessWidget {
       );
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + MediaQuery.paddingOf(context).bottom),
       children: [
         if (todayRows.isNotEmpty) ...[
           _DayHeader(context.tr('Today')),
@@ -344,164 +415,141 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-class _HabitRow extends ConsumerWidget {
-  final Habit habit;
-  const _HabitRow(this.habit);
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = KaalTheme.of(context).colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Time
-          SizedBox(
-            width: 54,
-            child: Text(
-              _fmtMinutes(habit.scheduledTime),
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Type indicator (emoji)
-          SizedBox(width: 22, child: Center(child: Text(habit.emoji, style: TextStyle(fontSize: 18)))),
-          const SizedBox(width: 10),
-          // Details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  habit.name,
-                  style: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: colors.ink,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  habit.frequencyLabel,
-                  style: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily,
-                    fontSize: 11,
-                    color: colors.ink3,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                HabitBars(
-                  bars: ref.watch(habitBarsProvider)[habit.id] ?? const [],
-                  color: Color(habit.accentColorValue),
-                  height: 4,
-                ),
-              ],
-            ),
-          ),
-          // Trailing: streak
-          if (habit.streakLabel.isNotEmpty) ...[
-            const SizedBox(width: 8),
-            Text(
-              habit.streakLabel,
-              style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF9500)),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+class _Entry {
+  final int? minutes;
+  final Color color;
+  final Widget mark;
+  final String title;
+  final String subtitle;
+  final Color? subtitleColor;
+  final List<int>? bars;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  const _Entry({
+    required this.minutes,
+    required this.color,
+    required this.mark,
+    required this.title,
+    required this.subtitle,
+    this.subtitleColor,
+    this.bars,
+    this.trailing,
+    this.onTap,
+  });
 }
 
-class _InviteRow extends StatelessWidget {
-  final CalendarEvent event;
-  const _InviteRow(this.event);
+/// Time, a coloured dot joined to the [next] one by a line, then the details.
+class _TimelineRow extends StatelessWidget {
+  final _Entry entry;
+  final Color? next;
+  const _TimelineRow({required this.entry, this.next});
+
+  static const _dot = 38.0;
 
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    final accent = Color(event.colorValue);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 54,
-            child: Text(
-              event.timeSlot,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Type indicator (colored bar)
-          SizedBox(
-            width: 22,
-            child: Center(
-              child: Container(
-                width: 3,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: accent,
-                  borderRadius: BorderRadius.circular(2),
+    final font = KaalTheme.of(context).fontFamily;
+    return GestureDetector(
+      onTap: entry.onTap,
+      behavior: HitTestBehavior.opaque,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 54,
+              height: _dot,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  height: _dot,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      entry.minutes == null ? '' : _fmtMinutes(entry.minutes),
+                      style: TextStyle(fontFamily: font, fontSize: 11, color: colors.ink3),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  event.title,
-                  style: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: colors.ink,
-                    height: 1.35,
+            const SizedBox(width: 8),
+            SizedBox(
+              width: _dot,
+              child: Column(
+                children: [
+                  Container(
+                    width: _dot,
+                    height: _dot,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: entry.color, shape: BoxShape.circle),
+                    child: entry.mark,
                   ),
-                ),
-                if (event.subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    event.subtitle,
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3),
-                  ),
+                  if (next != null)
+                    Expanded(
+                      child: Container(
+                        width: 5,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [entry.color, next!],
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: accent.withAlpha(0x1A),
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(width: 0.5, color: accent.withAlpha(0x66)),
-            ),
-            child: Text(
-              context.tr('Invite'),
-              style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: KaalTheme.of(context).colors.textOrPlain(accent),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: _dot),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        entry.title,
+                        style: TextStyle(
+                          fontFamily: font,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: colors.ink,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        entry.subtitle,
+                        style: TextStyle(
+                          fontFamily: font,
+                          fontSize: 11,
+                          color: entry.subtitleColor ?? colors.ink3,
+                          height: 1.3,
+                        ),
+                      ),
+                      if (entry.bars != null && entry.bars!.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        HabitBars(bars: entry.bars!, color: entry.color, height: 4),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (entry.trailing != null) ...[
+              const SizedBox(width: 8),
+              Align(
+                alignment: Alignment.topRight,
+                child: SizedBox(height: _dot, child: Center(child: entry.trailing)),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -526,7 +574,7 @@ class _TaskList extends StatelessWidget {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + MediaQuery.paddingOf(context).bottom),
       itemCount: tasks.length,
       separatorBuilder: (context, _) => Divider(
         height: 1,

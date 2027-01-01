@@ -197,14 +197,14 @@ class _InlineReminderRow extends StatelessWidget {
               ],
             ),
           ),
-          GestureDetector(
+          Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
             onTap: onDelete,
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.all(6),
               child: Icon(Icons.close_rounded, size: 18, color: colors.ink3),
             ),
-          ),
+          )),
         ],
       ),
     );

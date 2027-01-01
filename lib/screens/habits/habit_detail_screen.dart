@@ -301,14 +301,14 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                   ],
                 ),
               ),
-              GestureDetector(
+              Semantics(button: true, label: trNow('Edit'), child: GestureDetector(
                 onTap: () => context.push('/habits/addhabit/${widget.habitId}'),
                 child: Container(
                   width: 32, height: 32,
                   alignment: Alignment.center,
                   child: Icon(Icons.edit_outlined, size: 16, color: colors.ink3),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -653,14 +653,14 @@ class _NavBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('More'), child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 26, height: 26,
         decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: 0.5, color: colors.bdr)),
         child: Icon(icon, size: 16, color: colors.ink2),
       ),
-    );
+    ));
   }
 }
 
@@ -726,7 +726,7 @@ class _ToggleWidgetState extends State<_ToggleWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(toggled: _on, child: GestureDetector(
       onTap: () => setState(() => _on = !_on),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -744,7 +744,7 @@ class _ToggleWidgetState extends State<_ToggleWidget> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -892,9 +892,9 @@ class _AddStepRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          GestureDetector(onTap: onSubmit, child: Icon(Icons.check_rounded, size: 18, color: accent)),
+          Semantics(button: true, label: trNow('Save'), child: GestureDetector(onTap: onSubmit, child: Icon(Icons.check_rounded, size: 18, color: accent))),
           const SizedBox(width: 8),
-          GestureDetector(onTap: onCancel, child: Icon(Icons.close_rounded, size: 18, color: colors.ink3)),
+          Semantics(button: true, label: trNow('Cancel'), child: GestureDetector(onTap: onCancel, child: Icon(Icons.close_rounded, size: 18, color: colors.ink3))),
         ],
       ),
     );

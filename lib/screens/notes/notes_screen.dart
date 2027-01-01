@@ -149,7 +149,7 @@ class NotesScreen extends ConsumerWidget {
             await Future.delayed(const Duration(milliseconds: 400));
           },
           child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             AiInsightCard(
               input: noteRows.isEmpty
@@ -238,7 +238,7 @@ class NotesScreen extends ConsumerWidget {
         Positioned(
           right: 16,
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          child: GestureDetector(
+          child: Semantics(button: true, label: trNow('Add'), child: GestureDetector(
             onTap: () {
               if (DualPane.isActive(context)) {
                 ref.read(notePaneProvider.notifier).state = const PaneSelection.create();
@@ -256,7 +256,7 @@ class NotesScreen extends ConsumerWidget {
               ),
               child: const Icon(Icons.add, color: Colors.white, size: 24),
             ),
-          ),
+          )),
         ),
       ],
     );

@@ -325,13 +325,13 @@ class _RowEditorSheet extends ConsumerWidget {
               child: Row(children: [
                 Text(context.tr('Edit row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 const Spacer(),
-                GestureDetector(
+                Semantics(button: true, label: trNow('Delete'), child: GestureDetector(
                   onTap: () {
                     ref.read(appDatabaseProvider).databasesDao.deleteRow(rowId);
                     Navigator.pop(context);
                   },
                   child: const Icon(Icons.delete_outline_rounded, size: 20, color: Color(0xFFFF453A)),
-                ),
+                )),
               ]),
             ),
             Expanded(

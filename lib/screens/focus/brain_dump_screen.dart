@@ -578,7 +578,7 @@ class _TaskSugRowState extends State<_TaskSugRow> {
                   fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(qc), height: 1)),
         ),
         SizedBox(width: 8),
-        GestureDetector(
+        Semantics(button: true, label: trNow('Add'), child: GestureDetector(
           onTap: done || _busy ? null : () async {
             setState(() => _busy = true);
             await widget.onAdd(widget.title, widget.quadrant);
@@ -605,7 +605,7 @@ class _TaskSugRowState extends State<_TaskSugRow> {
                     color: done ? const Color(0xFF30D158) : KaalColors.acc2,
                   ),
           ),
-        ),
+        )),
       ]),
     );
   }
@@ -651,7 +651,7 @@ class _GoalSugRowState extends State<_GoalSugRow> {
                   height: 1.3)),
         ),
         SizedBox(width: 8),
-        GestureDetector(
+        Semantics(button: true, label: trNow('Add'), child: GestureDetector(
           onTap: done || _busy ? null : () async {
             setState(() => _busy = true);
             await widget.onAdd(widget.title);
@@ -678,7 +678,7 @@ class _GoalSugRowState extends State<_GoalSugRow> {
                     color: done ? const Color(0xFF30D158) : KaalColors.acc2,
                   ),
           ),
-        ),
+        )),
       ]),
     );
   }

@@ -206,8 +206,11 @@ class _P {
           padding: const EdgeInsets.only(top: 8),
           child: Row(children: [
             circle(done, color), const SizedBox(width: 10),
-            Text(tr(s), style: ts(13, col: done ? c.ink3 : c.ink)
-                .copyWith(decoration: done ? TextDecoration.lineThrough : null)),
+            // Wraps: translations run longer than the English.
+            Flexible(
+              child: Text(tr(s), style: ts(13, col: done ? c.ink3 : c.ink)
+                  .copyWith(decoration: done ? TextDecoration.lineThrough : null)),
+            ),
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

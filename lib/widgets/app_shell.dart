@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/now.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -52,10 +53,14 @@ class AppShell extends ConsumerWidget {
       return SizedBox(
         width: 42, height: 42,
         child: Center(
-          child: SvgPicture.asset(
+          // Down a little: the eye lines it up with the title's small letters, not its capital.
+          child: Transform.translate(
+            offset: const Offset(0, 2),
+            child: SvgPicture.asset(
             'assets/icons/focus_nav.svg',
             width: 24, height: 24,
             colorFilter: const ColorFilter.mode(KaalColors.acc, BlendMode.srcIn),
+          ),
           ),
         ),
       );
@@ -68,6 +73,15 @@ class AppShell extends ConsumerWidget {
     return FocusTopBtn();
   }
 
+  /// Screens that scroll on behind the glass nav bar, so it shows through. Each
+  /// adds `MediaQuery.paddingOf(context).bottom` to its scroll padding.
+  static bool _scrollsUnderNav(String path) =>
+      const {
+        '/focus', '/tasks', '/habits', '/cal', '/inbox', '/notes',
+        '/focus/goals', '/focus/focuslist',
+      }.contains(path) ||
+      path.startsWith('/tasks/quad/');
+
   Widget _contentColumn(BuildContext context, KaalColors colors) {
     // Reserve the nav's full footprint (system gesture inset + nav height) below
     // the body so no screen's content or buttons sit under the floating nav.
@@ -75,6 +89,8 @@ class AppShell extends ConsumerWidget {
     // scroll padding — that would double the gap. The wallpaper still renders
     // full-bleed behind the nav (it's a separate Positioned.fill layer).
     final navReserve = MediaQuery.viewPaddingOf(context).bottom + _kNavContentHeight;
+    final underNav = _scrollsUnderNav(
+        GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation);
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -83,10 +99,10 @@ class AppShell extends ConsumerWidget {
           child: ColoredBox(
             color: colors.bg,
             child: Padding(
-              padding: EdgeInsets.only(bottom: navReserve),
+              padding: EdgeInsets.only(bottom: underNav ? 0 : navReserve),
               child: MediaQuery.removePadding(
                 context: context,
-                removeBottom: true,
+                removeBottom: !underNav,
                 child: body,
               ),
             ),
@@ -145,7 +161,7 @@ class FocusTopBtn extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('Focus'), child: GestureDetector(
       onTap: () {
         ref.read(sharedPreferencesProvider).setBool(kFocusVisitedKey, true);
         context.go(KaalRoutes.focus);
@@ -154,13 +170,17 @@ class FocusTopBtn extends ConsumerWidget {
       child: SizedBox(
         width: 42, height: 42,
         child: Center(
-          child: SvgPicture.asset(
+          // Down a little: the eye lines it up with the title's small letters, not its capital.
+          child: Transform.translate(
+            offset: const Offset(0, 2),
+            child: SvgPicture.asset(
             'assets/icons/focus_nav.svg',
             width: 24, height: 24,
             colorFilter: ColorFilter.mode(colors.ink2, BlendMode.srcIn),
           ),
+          ),
         ),
       ),
-    );
+    ));
   }
 }

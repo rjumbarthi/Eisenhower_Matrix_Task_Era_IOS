@@ -78,7 +78,7 @@ class QuadScreen extends ConsumerWidget {
         : tasks.reduce((a, b) => (a.urgencyScore ?? 0) >= (b.urgencyScore ?? 0) ? a : b);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      padding: EdgeInsets.fromLTRB(12, 8, 12, 16 + MediaQuery.paddingOf(context).bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -424,7 +424,7 @@ class _QuadTaskRow extends ConsumerWidget {
                       color: task.isOverdue ? colors.textOrPlain(KaalColors.warn) : colors.ink3)),
             ],
             SizedBox(width: 8),
-            GestureDetector(
+            Semantics(button: true, label: trNow('Done'), child: GestureDetector(
               onTap: () {
                 final nowDone = !task.isDone;
                 ref.read(appDatabaseProvider).tasksDao.toggleDone(task.id, nowDone);
@@ -445,7 +445,7 @@ class _QuadTaskRow extends ConsumerWidget {
                       color: task.isDone ? Colors.white : qColor.withAlpha(0x80)),
                 ),
               ),
-            ),
+            )),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import '../l10n/now.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -50,7 +51,7 @@ class EditQuadNamesButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: context.tr('Edit quadrant names'),
-        child: GestureDetector(
+        child: Semantics(button: true, label: trNow('Edit'), child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => showEditQuadNames(context),
           child: Padding(
@@ -58,7 +59,7 @@ class EditQuadNamesButton extends StatelessWidget {
             child: Icon(Icons.edit_outlined, size: 13,
                 color: KaalTheme.of(context).colors.ink3),
           ),
-        ),
+        )),
       );
 }
 

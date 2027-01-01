@@ -292,7 +292,7 @@ class _UpTaskRow extends ConsumerWidget {
               ),
             ],
             const SizedBox(width: 8),
-            GestureDetector(
+            Semantics(button: true, label: trNow('Done'), child: GestureDetector(
               onTap: () => ref.read(appDatabaseProvider).tasksDao.toggleDone(task.id, !task.isDone),
               behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
@@ -309,7 +309,7 @@ class _UpTaskRow extends ConsumerWidget {
                       color: task.isDone ? Colors.white : qc.withAlpha(0x80)),
                 ),
               ),
-            ),
+            )),
           ],
         ),
       ),

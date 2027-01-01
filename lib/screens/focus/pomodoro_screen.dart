@@ -754,7 +754,7 @@ class _StepBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('Previous'), child: GestureDetector(
       onTap: enabled ? onTap : null,
       child: Container(
         width: 44, height: 44,
@@ -772,7 +772,7 @@ class _StepBtn extends StatelessWidget {
           color: enabled ? colors.ink : colors.ink3,
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -786,7 +786,7 @@ class _IconCircleBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('Next'), child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 44, height: 44,
@@ -797,7 +797,7 @@ class _IconCircleBtn extends StatelessWidget {
         alignment: Alignment.center,
         child: Icon(icon, size: 16, color: color),
       ),
-    );
+    ));
   }
 }
 

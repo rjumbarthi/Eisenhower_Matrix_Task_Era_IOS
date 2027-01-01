@@ -107,7 +107,7 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
       showBrain: s.sw('focusBrain'),
     );
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 20 + MediaQuery.paddingOf(context).bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -465,7 +465,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                       ),
                     ),
                   ),
-                  GestureDetector(
+                  Semantics(button: true, label: trNow('Today'), child: GestureDetector(
                     onTap: () => context.go('${KaalRoutes.focusList}?f=today'),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
@@ -480,7 +480,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                         colorFilter: ColorFilter.mode(th.color, BlendMode.srcIn),
                       ),
                     ),
-                  ),
+                  )),
                 ],
               ),
             ),

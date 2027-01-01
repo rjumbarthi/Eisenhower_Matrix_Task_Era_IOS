@@ -80,7 +80,7 @@ class _CalendarControls extends ConsumerWidget {
     Widget arrow(IconData icon, String label, int step) => Semantics(
           button: true,
           label: label,
-          child: GestureDetector(
+          child: Semantics(button: true, label: trNow('Next'), child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => set(view.step(step)),
             child: SizedBox(
@@ -88,17 +88,17 @@ class _CalendarControls extends ConsumerWidget {
               height: 32,
               child: Icon(icon, size: 20, color: colors.ink2),
             ),
-          ),
+          )),
         );
 
     Widget toToday(Widget child) => Semantics(
           button: true,
           hint: AppL10n.of(context).today,
-          child: GestureDetector(
+          child: Semantics(button: true, label: trNow('Today'), child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => set(view.copyWith(day: DateTime.now())),
             child: child,
-          ),
+          )),
         );
 
     Widget viewBtn(String label, bool month) => GestureDetector(

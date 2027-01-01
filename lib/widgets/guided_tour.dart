@@ -68,8 +68,23 @@ bool maybeShowGuidedTour(BuildContext context, SharedPreferences prefs) {
 
 OverlayEntry? _entry;
 
+bool tourSeen(SharedPreferences prefs) => prefs.getBool(_kTourSeen) ?? false;
+
+/// True while the first-run tour runs, so the router lets it visit the tabs
+/// before onboarding and sign-in.
+bool firstRunTourActive = false;
+
+/// The tour as part of first run: ends on [next] instead of the Tasks tab.
+void showFirstRunTour(BuildContext context, SharedPreferences prefs,
+    {required String next}) {
+  prefs.setBool(_kTourSeen, true);
+  prefs.setInt(_kFirstRunAt, DateTime.now().millisecondsSinceEpoch);
+  firstRunTourActive = true;
+  showGuidedTour(context, next: next);
+}
+
 /// Starts the tour (no-op while one is already running).
-void showGuidedTour(BuildContext context) {
+void showGuidedTour(BuildContext context, {String next = KaalRoutes.tasks}) {
   if (_entry != null) return;
   final router = GoRouter.of(context);
   // Root overlay, not a route: it stays on top while the steps switch tabs.
@@ -89,7 +104,8 @@ void showGuidedTour(BuildContext context) {
         props: {'step': current + 1, 'skipped': current < _steps.length - 1});
     _entry?.remove();
     _entry = null;
-    router.go(KaalRoutes.tasks);
+    firstRunTourActive = false;
+    router.go(next);
   }
   _entry = OverlayEntry(
     builder: (_) => _Tour(
@@ -149,7 +165,7 @@ class _Tour extends StatefulWidget {
 class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
   // Drives the flashing arrow on the last step (points at the Focus icon).
   late final AnimationController _pulse =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 650))..repeat(reverse: true);
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 650), value: 1);
   int _i = 0;
   bool _swipeRight = true;
   Timer? _swipeTimer;
@@ -160,12 +176,22 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _i = widget.initialStep;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulse.value = 1;
+    } else {
+      _pulse.repeat(reverse: true);
+    }
     _startSwipeCue();
   }
 
   void _startSwipeCue() {
     _swipeTimer?.cancel();
-    if (!_isSwipeStep) return;
+    if (!_isSwipeStep || MediaQuery.disableAnimationsOf(context)) return;
     _swipeTimer = Timer.periodic(const Duration(milliseconds: 520), (_) {
       if (mounted) setState(() => _swipeRight = !_swipeRight);
     });

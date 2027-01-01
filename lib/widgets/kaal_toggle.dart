@@ -25,7 +25,7 @@ class KaalToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final sw = kaalSwitchColors(colors, value);
-    return GestureDetector(
+    return Semantics(toggled: value, child: GestureDetector(
       onTap: () => onChanged?.call(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -45,7 +45,7 @@ class KaalToggle extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

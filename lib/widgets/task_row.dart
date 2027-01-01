@@ -1,3 +1,4 @@
+import '../l10n/now.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../theme/kaal_motion.dart';
@@ -112,7 +113,7 @@ class _TaskRowState extends State<TaskRow> with SingleTickerProviderStateMixin {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
+                Semantics(button: true, checked: widget.completed, label: trNow('Done'), child: GestureDetector(
                   onTap: () => widget.onCheckChanged?.call(!widget.completed),
                   child: Container(
                     width: 20,
@@ -127,7 +128,7 @@ class _TaskRowState extends State<TaskRow> with SingleTickerProviderStateMixin {
                         ? Icon(Icons.check, size: 12, color: colors.ink3)
                         : null,
                   ),
-                ),
+                )),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

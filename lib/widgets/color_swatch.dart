@@ -1,3 +1,4 @@
+import '../l10n/now.dart';
 import 'package:flutter/material.dart';
 
 class KaalColorSwatch extends StatelessWidget {
@@ -14,7 +15,7 @@ class KaalColorSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('Color'), child: GestureDetector(
       onTap: onTap,
       child: AnimatedScale(
         scale: selected ? 1.15 : 1.0,
@@ -32,6 +33,6 @@ class KaalColorSwatch extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

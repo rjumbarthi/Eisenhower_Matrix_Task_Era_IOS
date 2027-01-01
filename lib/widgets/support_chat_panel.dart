@@ -206,8 +206,8 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
       children.add(Row(children: [
         Expanded(child: Text(trNowN(_threads.length, "Team inbox · {n} conversation", "Team inbox · {n} conversations"),
             style: st(12, colors.ink3))),
-        GestureDetector(onTap: _refresh,
-            child: Icon(Icons.refresh_rounded, size: 18, color: colors.ink3)),
+        Semantics(button: true, label: trNow('Refresh'), child: GestureDetector(onTap: _refresh,
+            child: Icon(Icons.refresh_rounded, size: 18, color: colors.ink3))),
       ]));
       children.add(const SizedBox(height: 6));
       if (_threads.isEmpty && !_loading) {
@@ -322,7 +322,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
           ),
         ),
         const SizedBox(width: 8),
-        GestureDetector(
+        Semantics(button: true, label: trNow('Send'), child: GestureDetector(
           onTap: _sending ? null : _send,
           child: Container(
             width: 34, height: 34,
@@ -334,7 +334,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
                   : const Icon(Icons.arrow_upward_rounded, size: 18, color: Colors.white),
             ),
           ),
-        ),
+        )),
       ]));
     }
 

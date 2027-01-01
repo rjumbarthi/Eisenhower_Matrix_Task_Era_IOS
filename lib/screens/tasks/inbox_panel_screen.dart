@@ -108,10 +108,10 @@ class _InboxPanelScreenState extends ConsumerState<InboxPanelScreen> {
                     textInputAction: TextInputAction.done,
                   ),
                 ),
-                GestureDetector(
+                Semantics(button: true, label: trNow('Send'), child: GestureDetector(
                   onTap: _capture,
                   child: Icon(Icons.send_rounded, size: 16, color: colors.ink3),
-                ),
+                )),
               ],
             ),
           ),
@@ -246,10 +246,10 @@ class _CaptureRow extends StatelessWidget {
                   ],
                 ),
               ),
-              GestureDetector(
+              Semantics(button: true, label: trNow('Dismiss'), child: GestureDetector(
                 onTap: onDismiss,
                 child: Icon(Icons.close, size: 14, color: colors.ink3),
-              ),
+              )),
             ],
           ),
           const SizedBox(height: 8),

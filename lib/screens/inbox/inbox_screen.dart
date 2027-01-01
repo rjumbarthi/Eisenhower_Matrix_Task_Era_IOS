@@ -358,7 +358,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       backgroundColor: const Color(0xFF1C1C1E),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + MediaQuery.paddingOf(context).bottom),
         children: [
         SizedBox(height: 6),
         _SourcePills(

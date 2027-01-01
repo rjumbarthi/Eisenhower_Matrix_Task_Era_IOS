@@ -42,6 +42,7 @@ Future<void> _showListSheet(
   const repeats = ['Weekly', 'Monthly', 'Quarterly', 'Yearly'];
 
   const templates = [
+    ('🥦', 'Grocery Shopping'),
     ('🛒', 'Shopping'),
     ('💳', 'Pay Bills'),
     ('🛍️', 'Wish List'),
@@ -429,6 +430,26 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
   }
 }
 
+const _groceryItems = [
+  'Milk', 'Eggs', 'Bread', 'Butter', 'Coffee',
+  'Fruits', 'Vegetables', 'Rice', 'Juice', 'Cheese',
+];
+
+// Nothing from the grocery list.
+const _shoppingItems = [
+  'Clothes', 'Shoes', 'Phone charger', 'Headphones', 'Batteries',
+  'Light bulbs', 'Towels', 'Bed sheets', 'Stationery', 'Gift',
+];
+
+/// Items offered under "Add item", going by the checklist's title.
+List<String> listSuggestions(String title) {
+  final t = title.toLowerCase();
+  bool named(String name) => t.contains(trNow(name).toLowerCase());
+  if (t.contains('grocer') || named('Grocery Shopping')) return _groceryItems;
+  if (t.contains('shopping') || named('Shopping')) return _shoppingItems;
+  return const [];
+}
+
 // ── List card ─────────────────────────────────────────────────────────────────
 
 class _ListCard extends ConsumerStatefulWidget {
@@ -452,11 +473,6 @@ class _ListCard extends ConsumerStatefulWidget {
 class _ListCardState extends ConsumerState<_ListCard> {
   bool _isAdding = false;
   final _addCtrl = TextEditingController();
-
-  static const _suggestions = [
-    'Milk', 'Eggs', 'Bread', 'Butter', 'Coffee',
-    'Fruits', 'Vegetables', 'Rice', 'Juice', 'Cheese',
-  ];
 
   @override
   void dispose() {
@@ -608,14 +624,14 @@ class _ListCardState extends ConsumerState<_ListCard> {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink)),
                     ),
                     // Edit icon
-                    GestureDetector(
+                    Semantics(button: true, label: trNow('Edit'), child: GestureDetector(
                       onTap: widget.onEdit,
                       behavior: HitTestBehavior.opaque,
                       child: Padding(
                         padding: const EdgeInsets.all(4),
                         child: Icon(Icons.edit_outlined, size: 14, color: colors.ink3),
                       ),
-                    ),
+                    )),
                     SizedBox(width: 6),
                     if (items.isNotEmpty)
                       Text('$doneCount/${items.length}',
@@ -718,13 +734,13 @@ class _ListCardState extends ConsumerState<_ListCard> {
                             textInputAction: TextInputAction.done,
                           ),
                         ),
-                        GestureDetector(
+                        Semantics(button: true, label: trNow('Send'), child: GestureDetector(
                           onTap: () async => _addItem(_addCtrl.text),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Icon(Icons.send_rounded, size: 14, color: KaalColors.acc2),
                           ),
-                        ),
+                        )),
                         GestureDetector(
                           onTap: () => setState(() { _isAdding = false; _addCtrl.clear(); }),
                           child: Padding(
@@ -739,7 +755,10 @@ class _ListCardState extends ConsumerState<_ListCard> {
                   Wrap(
                     spacing: 5,
                     runSpacing: 5,
-                    children: _suggestions.map((s) => GestureDetector(
+                    children: [
+                      for (final s in listSuggestions(widget.list.title))
+                        if (!items.any((i) => i.content == trNow(s))) trNow(s),
+                    ].map((s) => GestureDetector(
                       onTap: () => _addItem(s),
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
@@ -748,7 +767,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(width: 0.5, color: colors.bdr),
                         ),
-                        child: Text(trNow(s), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
+                        child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
                       ),
                     )).toList(),
                   ),
@@ -866,13 +885,13 @@ class _ItemChip extends ConsumerWidget {
               ),
               ],
             ),
-            GestureDetector(
+            Semantics(button: true, label: trNow('Delete'), child: GestureDetector(
               onTap: onDelete,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(5, 2, 4, 2),
                 child: Icon(Icons.close, size: 11, color: colors.ink3),
               ),
-            ),
+            )),
           ],
         ),
       ),

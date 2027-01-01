@@ -777,13 +777,13 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                             ),
                           ),
                           if (_selectedDueDate != null)
-                            GestureDetector(
+                            Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                               onTap: () => setState(() => _selectedDueDate = null),
                               child: Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: Icon(Icons.close, size: 14, color: colors.ink3),
                               ),
-                            ),
+                            )),
                           Padding(
                             padding: const EdgeInsets.only(right: 10),
                             child: Icon(Icons.calendar_today_outlined, size: 14, color: colors.ink3),
@@ -820,10 +820,10 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                             ),
                           ),
                           if (_selectedTime != null)
-                            GestureDetector(
+                            Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                               onTap: () => setState(() { _selectedTime = null; _reminderCtrl.clear(); }),
                               child: Padding(padding: const EdgeInsets.only(right: 8), child: Icon(Icons.close, size: 14, color: colors.ink3)),
-                            ),
+                            )),
                           Padding(
                             padding: const EdgeInsets.only(right: 10),
                             child: Icon(Icons.notifications_none, size: 14, color: colors.ink3),
@@ -898,13 +898,13 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                             ),
                           ),
                           if (_timeAllocCtrl.text.isNotEmpty)
-                            GestureDetector(
+                            Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                               onTap: () => setState(() => _timeAllocCtrl.clear()),
                               child: Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: Icon(Icons.close, size: 14, color: colors.ink3),
                               ),
-                            ),
+                            )),
                           Padding(
                             padding: const EdgeInsets.only(right: 10),
                             child: Icon(Icons.timer_outlined, size: 14, color: colors.ink3),
@@ -1045,7 +1045,7 @@ class _SubtaskEditRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          GestureDetector(
+          Semantics(button: true, label: trNow('Done'), child: GestureDetector(
             onTap: onToggle,
             child: Container(
               width: 15, height: 15,
@@ -1056,7 +1056,7 @@ class _SubtaskEditRow extends StatelessWidget {
               ),
               child: sub.done ? Center(child: Icon(Icons.check, size: 8, color: KaalColors.q2)) : null,
             ),
-          ),
+          )),
           SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -1069,10 +1069,10 @@ class _SubtaskEditRow extends StatelessWidget {
               ),
             ),
           ),
-          GestureDetector(
+          Semantics(button: true, label: trNow('Delete'), child: GestureDetector(
             onTap: onDelete,
             child: Icon(Icons.close, size: 14, color: colors.ink3),
-          ),
+          )),
         ],
       ),
     );

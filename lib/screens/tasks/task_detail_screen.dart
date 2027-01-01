@@ -330,7 +330,7 @@ class _Body extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 8),
-              GestureDetector(
+              Semantics(button: true, label: trNow('Edit'), child: GestureDetector(
                 onTap: () => context.push('/tasks/edittask/${task.id}'),
                 child: Container(
                   width: 30, height: 30,
@@ -340,7 +340,7 @@ class _Body extends StatelessWidget {
                   ),
                   child: Icon(Icons.edit_outlined, size: 13, color: colors.ink3),
                 ),
-              ),
+              )),
             ],
           ),
           SizedBox(height: 10),
@@ -653,11 +653,11 @@ class _SubtaskRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            GestureDetector(
+            Semantics(button: true, label: trNow('Done'), child: GestureDetector(
               onTap: onToggle,
               child: Container(width: 15, height: 15,
                   decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: 1.5, color: qCol))),
-            ),
+            )),
             SizedBox(width: 8),
             Expanded(child: Text(sub.title,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink))),
@@ -669,7 +669,7 @@ class _SubtaskRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          GestureDetector(
+          Semantics(button: true, label: trNow('Done'), child: GestureDetector(
             onTap: onToggle,
             child: Container(
               width: 15, height: 15,
@@ -680,7 +680,7 @@ class _SubtaskRow extends StatelessWidget {
               ),
               child: Center(child: Icon(Icons.check, size: 8, color: qCol)),
             ),
-          ),
+          )),
           SizedBox(width: 8),
           Expanded(
             child: Text(sub.title,
@@ -726,14 +726,14 @@ class _AddSubtaskRow extends StatelessWidget {
             onSubmitted: (val) { if (val.trim().isNotEmpty) onSubmit(val.trim()); },
           ),
         ),
-        GestureDetector(
+        Semantics(button: true, label: trNow('Add'), child: GestureDetector(
           onTap: _submit,
           behavior: HitTestBehavior.opaque,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 0, 4),
             child: Icon(Icons.add_circle_rounded, size: 22, color: KaalColors.acc),
           ),
-        ),
+        )),
       ],
     );
   }

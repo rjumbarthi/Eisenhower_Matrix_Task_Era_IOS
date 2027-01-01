@@ -7,17 +7,23 @@ class TopIcoButton extends StatelessWidget {
   final Widget icon;
   final VoidCallback? onTap;
 
-  const TopIcoButton({super.key, required this.icon, this.onTap});
+  final String? label;
+
+  const TopIcoButton({super.key, required this.icon, this.onTap, this.label});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Center(child: icon),
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Center(child: icon),
+        ),
       ),
     );
   }

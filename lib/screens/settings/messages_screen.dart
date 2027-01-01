@@ -57,10 +57,10 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                 child: Text(trNow("Message from Founder"),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
               ),
-              GestureDetector(
+              Semantics(button: true, label: trNow('Refresh'), child: GestureDetector(
                 onTap: () => ref.invalidate(announcementsProvider),
                 child: Icon(Icons.refresh_rounded, size: 20, color: colors.ink3),
-              ),
+              )),
             ],
           ),
         ),

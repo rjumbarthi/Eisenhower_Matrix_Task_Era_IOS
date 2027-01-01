@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 
 // ── Sub-screen push (slide from right + fade-in) ──────────────────────────────
 // Used for all tab sub-routes (tasks/taskdetail, focus/goals, etc.)
+/// Set while a leftward swipe closes a page, so it leaves the way the finger went.
+bool exitToLeft = false;
+
 Page<void> slideRightPage({
   required Widget child,
   required GoRouterState state,
@@ -20,7 +23,8 @@ Page<void> slideRightPage({
           ),
           child: SlideTransition(
             position: Tween<Offset>(
-              begin: const Offset(1.0, 0.0),
+              begin: Offset(
+                  exitToLeft && animation.status == AnimationStatus.reverse ? -1.0 : 1.0, 0.0),
               end: Offset.zero,
             ).animate(
               CurvedAnimation(parent: animation, curve: Curves.easeOut),

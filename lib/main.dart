@@ -50,8 +50,22 @@ import 'services/login_log.dart';
 import 'services/device_status.dart';
 import 'data/providers/app_version_provider.dart';
 
+/// iOS reports Reduce Motion separately from "disable animations"; this makes
+/// every animation treat the two alike.
+class _KaalBinding extends WidgetsFlutterBinding {
+  @override
+  bool get disableAnimations => super.disableAnimations || accessibilityFeatures.reduceMotion;
+}
+
+/// The phone's own font, including one the user chose on Android.
+String get _phoneFont => switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => 'CupertinoSystemText',
+      TargetPlatform.android => 'sans-serif',
+      _ => 'Inter',
+    };
+
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  _KaalBinding();
   // First, so the error handlers installed below chain to Sentry's.
   await initCrashReporting();
 
@@ -519,7 +533,8 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
       _ => systemDark ? KaalThemeMode.glass : KaalThemeMode.light,
     };
     final ac  = _kAccents[s.accent.clamp(0, _kAccents.length - 1)];
-    final fam = _kFontFamilies[s.font.clamp(0, _kFontFamilies.length - 1)];
+    // Font 0 is "System".
+    final fam = s.font == 0 ? _phoneFont : _kFontFamilies[s.font.clamp(0, _kFontFamilies.length - 1)];
     final numFam = _kNumberFontFamilies[s.numberFont.clamp(0, _kNumberFontFamilies.length - 1)];
     final scale = _kFontSizeScales[s.fontSize.clamp(0, _kFontSizeScales.length - 1)];
 
@@ -582,8 +597,13 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
             child: Directionality(
             textDirection: isRtlLanguage(s.lang) ? TextDirection.rtl : TextDirection.ltr,
             child: MediaQuery(
+              // The app's own size on top of the phone's. Capped because rows
+              // of fixed height clip beyond this.
               data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(scale),
+                textScaler: TextScaler.linear(
+                    (scale * MediaQuery.textScalerOf(context).scale(14) / 14).clamp(0.8, 1.6)),
+                disableAnimations: MediaQuery.disableAnimationsOf(context) ||
+                    View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion,
               ),
               child: DtnController(router: router, child: child!),
             ),

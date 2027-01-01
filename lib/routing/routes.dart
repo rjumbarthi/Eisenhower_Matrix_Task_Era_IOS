@@ -57,6 +57,7 @@ abstract final class KaalRoutes {
   static const signup   = '/signup';
   static const look     = '/look';
   static const onboard  = '/onboard';
+  static const firstTask = '/first-task';
 
   // Search tab
   static const search = '/search';

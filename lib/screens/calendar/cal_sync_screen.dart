@@ -340,7 +340,7 @@ class _Toggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(toggled: value, child: GestureDetector(
       onTap: () => onChanged(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -358,6 +358,6 @@ class _Toggle extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

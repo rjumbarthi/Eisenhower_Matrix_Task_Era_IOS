@@ -450,10 +450,10 @@ class _MilestonesCardState extends ConsumerState<_MilestonesCard> {
                 const SizedBox(width: 8),
                 Expanded(child: Text(e.value,
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: widget.colors.ink, height: 1.3))),
-                GestureDetector(
+                Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                   onTap: () => _removeMilestone(e.key),
                   child: Icon(Icons.close_rounded, size: 14, color: widget.colors.ink3),
-                ),
+                )),
               ],
             ),
           )),
@@ -555,10 +555,10 @@ class _LinkedTasksCard extends ConsumerWidget {
                     Text('Q${task.quadrant}',
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
                     const SizedBox(width: 6),
-                    GestureDetector(
+                    Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                       onTap: () => ref.read(appDatabaseProvider).goalsDao.unlinkTask(goalId, task.id),
                       child: Icon(Icons.close_rounded, size: 14, color: colors.ink3),
-                    ),
+                    )),
                   ],
                 ),
               ),
@@ -641,10 +641,10 @@ class _SupportingHabitsCard extends ConsumerWidget {
                     Text(habit.frequencyLabel,
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
                     const SizedBox(width: 6),
-                    GestureDetector(
+                    Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                       onTap: () => ref.read(appDatabaseProvider).goalsDao.unlinkHabit(goalId, habit.id),
                       child: Icon(Icons.close_rounded, size: 14, color: colors.ink3),
-                    ),
+                    )),
                   ],
                 ),
               ),

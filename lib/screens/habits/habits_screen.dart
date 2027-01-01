@@ -115,7 +115,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
             Expanded(
               child: ListView(
                 // AppShell reserves the bottom-nav footprint; only a small gap here.
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + MediaQuery.paddingOf(context).bottom),
                 children: [
                   _StatsGrid(colors: colors),
                   _StreakBanner(),
@@ -173,7 +173,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
         Positioned(
           right: 16,
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          child: GestureDetector(
+          child: Semantics(button: true, label: trNow('Add'), child: GestureDetector(
             onTap: () => context.push(KaalRoutes.habitsAddHabit),
             child: Container(
               width: 42,
@@ -185,7 +185,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
               ),
               child: const Icon(Icons.add, color: Colors.white, size: 24),
             ),
-          ),
+          )),
         ),
       ],
     );
@@ -592,7 +592,7 @@ class _HabitCard extends ConsumerWidget {
           onTap: () {},
           child: Padding(
             padding: left ? const EdgeInsets.fromLTRB(20, 4, 8, 4) : const EdgeInsets.fromLTRB(8, 4, 20, 4),
-            child: GestureDetector(
+            child: Semantics(button: true, label: trNow('Done'), child: GestureDetector(
               onTap: onCheck,
               behavior: HitTestBehavior.opaque,
               child: Container(
@@ -615,7 +615,7 @@ class _HabitCard extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
+            )),
           ),
         );
     return GestureDetector(

@@ -559,11 +559,11 @@ class _LinkedTaskChip extends StatelessWidget {
                     color: colors.ink, height: 1)),
           ),
           SizedBox(width: 6),
-          GestureDetector(
+          Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
             onTap: onRemove,
             behavior: HitTestBehavior.opaque,
             child: Icon(Icons.close_rounded, size: 13, color: colors.ink3),
-          ),
+          )),
         ],
       ),
     );
@@ -578,7 +578,7 @@ class _Toggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(toggled: value, child: GestureDetector(
       onTap: () => onChanged(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -596,6 +596,6 @@ class _Toggle extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

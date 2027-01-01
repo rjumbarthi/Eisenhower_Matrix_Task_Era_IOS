@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/now.dart';
 import '../theme/kaal_theme.dart';
 
 /// Full-screen overlay shown when a task/habit is marked complete.
@@ -48,10 +49,10 @@ class CompletedPanel extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16, 12 + safeTop, 16, 8),
             child: Row(
               children: [
-                GestureDetector(
+                Semantics(button: true, label: trNow('Back'), child: GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
                   child: Icon(Icons.chevron_left, size: 28, color: colors.ink2),
-                ),
+                )),
                 const SizedBox(width: 8),
                 Text(
                   '✓ $title',

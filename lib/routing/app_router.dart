@@ -17,7 +17,7 @@ import '../l10n/app_l10n.dart';
 import '../settings/app_launch_prefs.dart';
 import '../settings/kaal_settings.dart';
 import '../settings/prefs_provider.dart';
-import '../widgets/guided_tour.dart' show kFocusVisitedKey, maybeShowFocusDiscoveryStep;
+import '../widgets/guided_tour.dart' show firstRunTourActive, kFocusVisitedKey, maybeShowFocusDiscoveryStep;
 import '../screens/focus/focus_screen.dart';
 import '../screens/calendar/calendar_screen.dart';
 import '../screens/habits/habits_screen.dart';
@@ -63,6 +63,7 @@ import '../screens/databases/database_detail_screen.dart';
 import '../screens/onboarding/language_select_screen.dart';
 import '../screens/onboarding/look_screen.dart';
 import '../screens/onboarding/onboard_screen.dart';
+import '../screens/onboarding/first_task_screen.dart';
 import '../screens/onboarding/quote_splash_screen.dart';
 import '../screens/onboarding/signin_screen.dart';
 import '../screens/onboarding/signup_screen.dart';
@@ -140,6 +141,11 @@ const _kSettingsSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="non
     'l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09'
     'a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
+const _branchRoots = {
+  KaalRoutes.focus, KaalRoutes.tasks, KaalRoutes.habits, KaalRoutes.cal, KaalRoutes.inbox,
+  KaalRoutes.notes, KaalRoutes.search, KaalRoutes.settings, KaalRoutes.profile,
+};
+
 // Per-branch navigator keys — each branch gets its own stack.
 final _rootKey      = GlobalKey<NavigatorState>(debugLabel: 'root');
 final _focusKey     = GlobalKey<NavigatorState>(debugLabel: 'focus');
@@ -173,9 +179,16 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
       KaalRoutes.signup,
       KaalRoutes.look,
       KaalRoutes.onboard,
+      KaalRoutes.firstTask,
       KaalRoutes.legal, // Terms/Privacy links on sign-in/sign-up
     };
-    if (publicPaths.contains(path)) return null;
+    // First run: sign in (or skip it) before the tour and onboarding.
+    if (path == KaalRoutes.onboard &&
+        !AppLaunchPrefs.skipAuth(prefs) &&
+        Supabase.instance.client.auth.currentUser == null) {
+      return KaalRoutes.signin;
+    }
+    if (publicPaths.contains(path) || firstRunTourActive) return null;
 
     // Must complete onboarding before accessing any other screen.
     if (!AppLaunchPrefs.onboardingDone(prefs)) return KaalRoutes.quote;
@@ -195,6 +208,7 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
     GoRoute(path: KaalRoutes.signup,      pageBuilder: (c, s) => slideRightPage(child: const SignupScreen(),  state: s)),
     GoRoute(path: KaalRoutes.look,        pageBuilder: (c, s) => fadePage(child: const LookScreen(),          state: s)),
     GoRoute(path: KaalRoutes.onboard,     pageBuilder: (c, s) => fadePage(child: const OnboardScreen(),      state: s)),
+    GoRoute(path: KaalRoutes.firstTask,   pageBuilder: (c, s) => fadePage(child: const FirstTaskScreen(),    state: s)),
 
     // ── Authenticated shell — bottom nav always visible ──────────────────
     ShellRoute(
@@ -563,13 +577,13 @@ class _RouterShell extends ConsumerWidget {
       case KaalTab.focus:
         return [
           const _SyncPill(),
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.tasks:
         return [
-          GestureDetector(
+          Semantics(button: true, label: trNow('Upcoming'), child: GestureDetector(
             onTap: () => context.push(KaalRoutes.tasksUpcoming),
             child: SizedBox(
               width: 38,
@@ -578,54 +592,54 @@ class _RouterShell extends ConsumerWidget {
                 child: SvgPicture.string(_k7DaysSvg, width: 22, height: 22, colorFilter: cf),
               ),
             ),
-          ),
-          TopIcoButton(icon: SvgPicture.string(_kAnalyticsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.push(KaalRoutes.tasksAnalytics)),
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,    width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg,  width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          )),
+          TopIcoButton(label: trNow('Analytics'), icon: SvgPicture.string(_kAnalyticsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.push(KaalRoutes.tasksAnalytics)),
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,    width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg,  width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.habits:
         return [
-          TopIcoButton(icon: SvgPicture.string(_kHabitStatsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.push('/habits/habitstats')),
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,      width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg,    width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          TopIcoButton(label: trNow('Analytics'), icon: SvgPicture.string(_kHabitStatsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.push('/habits/habitstats')),
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,      width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg,    width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.calendar:
         return [
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.notes:
         return [
-          TopIcoButton(icon: SvgPicture.string(_kShareSvg,    width: 22, height: 22, colorFilter: cf), onTap: () {}),
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          TopIcoButton(label: trNow('Share'), icon: SvgPicture.string(_kShareSvg,    width: 22, height: 22, colorFilter: cf), onTap: () {}),
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.inbox:
         return [
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.search:
         return [
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.settings:
         return [
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22,
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22,
               colorFilter: const ColorFilter.mode(KaalColors.acc, BlendMode.srcIn)), onTap: () {}),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: () => context.go(KaalRoutes.profile)),
         ];
       case KaalTab.profile:
         return [
-          TopIcoButton(icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
-          TopIcoButton(icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
+          TopIcoButton(label: trNow('Search'), icon: SvgPicture.string(_kSearchSvg,   width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.search)),
+          TopIcoButton(label: trNow('Settings'), icon: SvgPicture.string(_kSettingsSvg, width: 22, height: 22, colorFilter: cf), onTap: () => context.go(KaalRoutes.settings)),
           TopIcoButton(icon: const KaalAvatar(size: 24), onTap: null),
         ];
     }
@@ -648,6 +662,11 @@ class _RouterShell extends ConsumerWidget {
     final tab = _tab;
     if (tab.index <= KaalTab.notes.index) _lastBarTab = tab;
 
+    // The leaf match: a pushed sub-screen does not change the URI.
+    final leaf = GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation;
+    // Sub-screens have their own title and back button, which take the top bar's place.
+    final isRoot = _branchRoots.contains(leaf);
+
     AppShell appShell() => AppShell(
           title: _title(context),
           subtitle: _subtitle(
@@ -661,15 +680,16 @@ class _RouterShell extends ConsumerWidget {
           ),
           actions: _actions(context),
           bottomPadding: tab == KaalTab.habits ? 5 : 4, // Habits: +1px after the subtitle
-          // The leaf match: a pushed sub-screen does not change the URI.
-          topBar: GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation == KaalRoutes.cal
-              ? CalendarTopBar(
-                  title: _title(context),
-                  actions: _actions(context),
-                  leading: const FocusTopBtn(),
-                  syncStatus: const _CalSyncDot(),
-                )
-          : null,
+          topBar: !isRoot
+              ? SizedBox(height: MediaQuery.paddingOf(context).top)
+              : leaf == KaalRoutes.cal
+                  ? CalendarTopBar(
+                      title: _title(context),
+                      actions: _actions(context),
+                      leading: const FocusTopBtn(),
+                      syncStatus: const _CalSyncDot(),
+                    )
+                  : null,
           body: shell,
         );
 
@@ -735,7 +755,9 @@ class _RouterShell extends ConsumerWidget {
       final at = router.routerDelegate.currentConfiguration.last.matchedLocation;
       if (_forms.hasMatch(at) && !(fromEdge && dir < 0)) return;
       FocusManager.instance.primaryFocus?.unfocus();
+      exitToLeft = dir > 0;
       router.pop();
+      Future.delayed(const Duration(milliseconds: 300), () => exitToLeft = false);
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
@@ -795,7 +817,7 @@ class _CalSyncDot extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final connected = ref.watch(integrationsProvider).googleCalendarConnected;
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('Calendar'), child: GestureDetector(
       onTap: () => context.go(KaalRoutes.calSync),
       child: SizedBox(
         width: 38, height: 38,
@@ -809,7 +831,7 @@ class _CalSyncDot extends ConsumerWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

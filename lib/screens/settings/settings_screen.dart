@@ -2166,7 +2166,7 @@ class _Sw extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sw = kaalSwitchColors(KaalTheme.of(context).colors, value);
-    return GestureDetector(
+    return Semantics(toggled: value, child: GestureDetector(
       onTap: () => onChanged?.call(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -2189,7 +2189,7 @@ class _Sw extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

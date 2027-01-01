@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +12,9 @@ import '../../widgets/appearance_controls.dart';
 import '../../settings/prefs_provider.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
-import '../../widgets/wallpaper_background.dart';
+import '../../data/providers/database_provider.dart';
+import '../../widgets/guided_tour.dart';
+import 'slide_card.dart';
 import '../../l10n/now.dart';
 
 // Single-screen onboarding — every persona option (who, focus style,
@@ -41,7 +41,31 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   static const _focusEmoji = ['🎯', '🍅', '✅', '🌊'];
   static const _peakEmoji  = ['🌅', '☀️', '🌤', '🌙'];
 
-  // Completes onboarding and hands off to the paywall (the relocated upsell).
+  final _page = PageController();
+  int _i = 0;
+
+  static const _colors = [
+    Color(0xFF7C83F7), Color(0xFFF2A45E), Color(0xFF58BFC2), Color(0xFFE87998), Color(0xFF88B78B),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    // The tour of the real screens comes first, and ends back here.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final prefs = ref.read(sharedPreferencesProvider);
+      if (mounted && !tourSeen(prefs)) {
+        showFirstRunTour(context, prefs, next: KaalRoutes.onboard);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
+
   // [savePrefs] persists the persona answers; Skip passes false.
   Future<void> _complete({required bool savePrefs}) async {
     if (_saving) return;
@@ -56,51 +80,112 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
 
     await AppLaunchPrefs.completeOnboarding(prefs);
     AnalyticsService.instance.capture('onboard_completed', props: {'skipped': !savePrefs});
+    final isNew = (await ref.read(appDatabaseProvider).tasksDao.watchAll().first).isEmpty;
     if (!mounted) return;
-    // Go straight to the app — users explore with demo data first.
-    // The paywall is offered later from within the app.
-    context.go(KaalRoutes.tasks);
+    final router = GoRouter.of(context);
+    router.go(KaalRoutes.tasks);
+    // Let a new user see Tasks, then ask for their first one.
+    if (isNew) {
+      Future.delayed(const Duration(milliseconds: 800), () => router.push(KaalRoutes.firstTask));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    final safeTop = MediaQuery.of(context).padding.top;
-    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    // The blur and dim are for the wallpaper; on solid themes they only grey it out.
-    final glass = KaalTheme.of(context).mode == KaalThemeMode.glass;
+    final font = KaalTheme.of(context).fontFamily;
+    final l = AppL10n.of(context);
+    final pages = _pages(colors);
+    final last = _i == pages.length - 1;
 
     return Stack(
       children: [
-        const Positioned.fill(child: WallpaperBackground()),
-        Scaffold(
-          backgroundColor: Colors.transparent,
-          body: Column(
+        SlideCard(
+          color: _colors[_i],
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: safeTop),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+                child: Row(children: [
+                  Text('TaskEra',
+                      style: TextStyle(fontFamily: font, fontSize: 15,
+                          fontVariations: const [FontVariation('wght', 700)], color: colors.ink)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => _complete(savePrefs: false),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Text(l.skip,
+                          style: TextStyle(fontFamily: font, fontSize: 13, color: colors.ink3)),
+                    ),
+                  ),
+                ]),
+              ),
               Expanded(
-                child: ClipRect(
-                  child: BackdropFilter(
-                    enabled: glass, // same tree either way, so the scroll position stays
-                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                    child: Container(
-                      color: glass ? const Color(0x33000000) : Colors.transparent,
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-                        child: _content(colors),
+                child: PageView(
+                  controller: _page,
+                  onPageChanged: (i) => setState(() => _i = i),
+                  children: [
+                    for (final page in pages)
+                      SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: page),
+                      ),
+                  ],
+                ),
+              ),
+              // ── Age / terms consent ───────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text.rich(
+                  TextSpan(
+                    style: TextStyle(fontFamily: font, fontSize: 10, color: colors.ink3, height: 1.5),
+                    children: [
+                      TextSpan(text: l.consentPre),
+                      TextSpan(text: l.termsShort, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
+                      TextSpan(text: l.andWord),
+                      TextSpan(text: l.privacyPolicy, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
+                      TextSpan(text: l.consentPost),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Row(children: [
+                  for (var d = 0; d < pages.length; d++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: d == _i ? 18 : 6, height: 6,
+                      margin: const EdgeInsets.only(right: 5),
+                      decoration: BoxDecoration(
+                        color: d == _i ? KaalColors.acc : colors.bdr0,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: GestureDetector(
+                        onTap: last
+                            ? () => _complete(savePrefs: true)
+                            : () => _page.nextPage(
+                                duration: const Duration(milliseconds: 280), curve: Curves.easeOut),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
+                          decoration: BoxDecoration(
+                              color: KaalColors.acc, borderRadius: BorderRadius.circular(10)),
+                          child: Text(last ? l.startUsing : context.tr('Next'),
+                              style: TextStyle(fontFamily: font, fontSize: 14,
+                                  fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              // Pinned bottom action bar — Start (saves) + Skip (no save).
-              _ActionBar(
-                saving: _saving,
-                onStart: () => _complete(savePrefs: true),
-                onSkip: () => _complete(savePrefs: false),
-                safeBottom: safeBottom,
-                colors: colors,
+                ]),
               ),
             ],
           ),
@@ -109,24 +194,22 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     );
   }
 
-  Widget _content(KaalColors colors) {
+  /// One list of widgets per slide.
+  List<List<Widget>> _pages(KaalColors colors) {
     final l = AppL10n.of(context);
     final s = ref.watch(kaalSettingsProvider);
     final n = ref.read(kaalSettingsProvider.notifier);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // ── Who are you ───────────────────────────────────────────────────
-        _SectionHeader(l.whoAreYou, colors, sub: l.whoSub),
+    return [
+      [
+        _SectionHeader(context.tr('Let the app know who you are'), colors, sub: l.whoSub),
         SizedBox(height: 10),
         for (var i = 0; i < _roleEmoji.length; i++) ...[
           if (i > 0) SizedBox(height: 6),
           _ObOpt(emoji: _roleEmoji[i], title: l.roleOpts[i].$1, subtitle: l.roleOpts[i].$2,
               selected: _role == i, onTap: () => setState(() => _role = i), colors: colors),
         ],
-        SizedBox(height: 22),
-
-        // ── Focus style ───────────────────────────────────────────────────
+      ],
+      [
         _SectionHeader(l.focusStyleTitle, colors, sub: l.focusStyleSub),
         SizedBox(height: 10),
         for (var i = 0; i < _focusEmoji.length; i++) ...[
@@ -134,9 +217,8 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
           _ObOpt(emoji: _focusEmoji[i], title: l.focusOpts[i].$1, subtitle: l.focusOpts[i].$2,
               selected: _focus == i, onTap: () => setState(() => _focus = i), colors: colors),
         ],
-        SizedBox(height: 22),
-
-        // ── Peak hours ────────────────────────────────────────────────────
+      ],
+      [
         _SectionHeader(l.peakHoursTitle, colors, sub: l.peakHoursSub),
         SizedBox(height: 10),
         for (var i = 0; i < _peakEmoji.length; i++) ...[
@@ -144,9 +226,8 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
           _ObOpt(emoji: _peakEmoji[i], title: l.peakOpts[i], subtitle: null,
               selected: _peak == i, onTap: () => setState(() => _peak = i), colors: colors),
         ],
-        SizedBox(height: 22),
-
-        // ── Handedness ────────────────────────────────────────────────────
+      ],
+      [
         _SectionHeader(trNow("Which hand do you use?"), colors, sub: trNow("Checkboxes sit on that side. Change it anytime in Settings.")),
         SizedBox(height: 10),
         _ObOpt(emoji: '🫱', title: trNow("Right-handed"), subtitle: null,
@@ -154,9 +235,8 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
         SizedBox(height: 6),
         _ObOpt(emoji: '🫲', title: trNow("Left-handed"), subtitle: null,
             selected: s.sw('leftHanded'), onTap: () => n.toggle('leftHanded', true), colors: colors),
-        SizedBox(height: 22),
-
-        // ── Appearance ────────────────────────────────────────────────────
+      ],
+      [
         _SectionHeader(l.themeAndAppearance, colors),
         SizedBox(height: 10),
         VtRow(label: l.themeAndAppearance, options: kThemeOptions, selected: s.theme,
@@ -168,26 +248,9 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
         VtRow(options: const ['Mono', 'Caveat Brush', 'Finger Paint'], selected: s.font - 3,
             colors: colors, onTap: (i) => n.setFont(i + 3), optionFontSize: 13,
             optionFontWeight: FontWeight.w600),
-        SizedBox(height: 22),
-
-        // ── Age / terms consent ───────────────────────────────────────────
-        Text.rich(
-          TextSpan(
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1.6),
-            children: [
-              TextSpan(text: l.consentPre),
-              TextSpan(text: l.termsShort, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
-              TextSpan(text: l.andWord),
-              TextSpan(text: l.privacyPolicy, style: TextStyle(color: colors.textOrPlain(KaalColors.acc2))),
-              TextSpan(text: l.consentPost),
-            ],
-          ),
-          textAlign: TextAlign.center,
-        ),
       ],
-    );
+    ];
   }
-
 }
 
 // ── Section header ──────────────────────────────────────────────────────────
@@ -211,61 +274,6 @@ class _SectionHeader extends StatelessWidget {
           Text(sub!, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
         ],
       ],
-    );
-  }
-}
-
-// ── Bottom action bar ───────────────────────────────────────────────────────
-
-class _ActionBar extends StatelessWidget {
-  final bool saving;
-  final VoidCallback onStart;
-  final VoidCallback onSkip;
-  final double safeBottom;
-  final KaalColors colors;
-  const _ActionBar({
-    required this.saving,
-    required this.onStart,
-    required this.onSkip,
-    required this.safeBottom,
-    required this.colors,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, safeBottom + 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GestureDetector(
-            onTap: saving ? null : onStart,
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(
-                color: KaalColors.acc,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [BoxShadow(color: Color(0x4D0A84FF), blurRadius: 14, offset: Offset(0, 3))],
-              ),
-              child: saving
-                  ? SizedBox(width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(AppL10n.of(context).startUsing, style: TextStyle(
-                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
-            ),
-          ),
-          SizedBox(height: 8),
-          GestureDetector(
-            onTap: saving ? null : onSkip,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(AppL10n.of(context).skipForNow, style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3)),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

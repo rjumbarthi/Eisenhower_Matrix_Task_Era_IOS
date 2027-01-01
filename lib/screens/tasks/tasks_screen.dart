@@ -1043,7 +1043,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                   onTap: () {},
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: GestureDetector(
+                    child: Semantics(button: true, label: trNow('Done'), child: GestureDetector(
                       onTap: _complete,
                       behavior: HitTestBehavior.opaque,
                       child: AnimatedContainer(
@@ -1061,7 +1061,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                               color: _completing ? Colors.white : quadColor.withAlpha(0x80)),
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 ),
               ],
@@ -1280,7 +1280,7 @@ class _CompletedSection extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                GestureDetector(
+                                Semantics(button: true, label: trNow('Restore'), child: GestureDetector(
                                   onTap: () {
                                     ref.read(appDatabaseProvider).tasksDao.toggleDone(t.id, false);
                                     ref.logActivity('Task "${t.title}" restored from completed');
@@ -1295,9 +1295,9 @@ class _CompletedSection extends ConsumerWidget {
                                     alignment: Alignment.center,
                                     child: Icon(Icons.restore_rounded, size: 15, color: colors.ink),
                                   ),
-                                ),
+                                )),
                                 SizedBox(width: 6),
-                                GestureDetector(
+                                Semantics(button: true, label: trNow('Delete'), child: GestureDetector(
                                   onTap: () {
                                     ref.read(appDatabaseProvider).tasksDao.deleteTask(t.id);
                                     ref.logActivity('Task "${t.title}" deleted');
@@ -1312,7 +1312,7 @@ class _CompletedSection extends ConsumerWidget {
                                     alignment: Alignment.center,
                                     child: Icon(Icons.delete_outline_rounded, size: 15, color: Color(0xFFFF3B30)),
                                   ),
-                                ),
+                                )),
                               ],
                             ),
                           ),
@@ -1763,7 +1763,7 @@ class _ListItemChip extends ConsumerWidget {
 class _Fab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('Add'), child: GestureDetector(
       onTap: () => _showFabChooser(context),
       child: Container(
         width: 42,
@@ -1775,7 +1775,7 @@ class _Fab extends StatelessWidget {
         alignment: Alignment.center,
         child: Icon(Icons.add, color: Colors.white, size: 24),
       ),
-    );
+    ));
   }
 }
 

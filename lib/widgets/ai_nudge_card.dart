@@ -46,10 +46,10 @@ class AiNudgeCard extends StatelessWidget {
               ),
               const Spacer(),
               if (onDismiss != null)
-                GestureDetector(
+                Semantics(button: true, label: trNow('Dismiss'), child: GestureDetector(
                   onTap: onDismiss,
                   child: Icon(Icons.close, size: 16, color: colors.ink3),
-                ),
+                )),
             ],
           ),
           SizedBox(height: 6),

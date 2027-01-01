@@ -606,7 +606,7 @@ class _BlockEditorState extends State<BlockEditor> {
       case BlockType.todo:
         return Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: GestureDetector(
+          child: Semantics(button: true, label: trNow('Done'), child: GestureDetector(
             onTap: () {
               setState(() => b.checked = !b.checked);
               _emit();
@@ -623,7 +623,7 @@ class _BlockEditorState extends State<BlockEditor> {
                   ? const Icon(Icons.check_rounded, size: 13, color: Colors.white)
                   : null,
             ),
-          ),
+          )),
         );
       default:
         return null;
@@ -751,14 +751,14 @@ class _GutterBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, label: trNow('More'), child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.only(top: 3),
         child: Icon(icon, size: 17, color: colors.ink3),
       ),
-    );
+    ));
   }
 }
 

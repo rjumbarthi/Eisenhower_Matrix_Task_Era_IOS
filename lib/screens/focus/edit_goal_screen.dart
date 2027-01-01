@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/database.dart' show GoalsCompanion, Habit;
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/dual_pane_provider.dart';
+import '../../routing/routes.dart';
+import '../../widgets/dual_pane.dart';
 import '../../data/providers/habits_provider.dart';
 import '../../data/providers/goals_provider.dart';
 import '../../util/kaal_dialogs.dart';
@@ -513,10 +516,10 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                             SizedBox(width: 8),
                             Expanded(child: Text(trNow(e.value),
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink))),
-                            GestureDetector(
+                            Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                               onTap: () => setState(() => _milestones.removeAt(e.key)),
                               child: Icon(Icons.close_rounded, size: 14, color: colors.ink3),
-                            ),
+                            )),
                           ],
                         ),
                       )),
@@ -626,10 +629,10 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                                 child: Text(h.name,
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1.3)),
                               ),
-                              GestureDetector(
+                              Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                                 onTap: () => setState(() => _habitIds.remove(h.id)),
                                 child: Icon(Icons.close_rounded, size: 14, color: colors.ink3),
-                              ),
+                              )),
                             ],
                           ),
                         ),
@@ -673,7 +676,10 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                       final confirmed = await kaalConfirmDelete(context);
                       if (confirmed && context.mounted) {
                         await ref.read(appDatabaseProvider).goalsDao.deleteGoal(_id!);
-                        if (context.mounted) context.pop();
+                        if (!context.mounted) return;
+                        // Not pop: that lands on the deleted goal's detail page.
+                        ref.read(goalPaneProvider.notifier).state = PaneSelection.none;
+                        context.go(KaalRoutes.goals);
                       }
                     },
                     child: Container(

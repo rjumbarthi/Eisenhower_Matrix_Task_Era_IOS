@@ -408,13 +408,13 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                           ),
                         ),
                         if (_dueDate != null)
-                          GestureDetector(
+                          Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                             onTap: () => setState(() => _dueDate = null),
                             child: Padding(
                               padding: const EdgeInsets.only(right: 6),
                               child: Icon(Icons.close, size: 14, color: colors.ink3),
                             ),
-                          ),
+                          )),
                         Icon(Icons.calendar_today_outlined, size: 14, color: colors.ink3),
                       ],
                     ),
@@ -442,13 +442,13 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                           ),
                         ),
                         if (_reminderTime != null)
-                          GestureDetector(
+                          Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                             onTap: () => setState(() => _reminderTime = null),
                             child: Padding(
                               padding: const EdgeInsets.only(right: 6),
                               child: Icon(Icons.close, size: 14, color: colors.ink3),
                             ),
-                          ),
+                          )),
                         Icon(Icons.notifications_none, size: 14, color: colors.ink3),
                       ],
                     ),
@@ -500,16 +500,16 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                         ),
                       ),
                       SizedBox(width: 6),
-                      GestureDetector(
+                      Semantics(button: true, label: trNow('Save'), child: GestureDetector(
                         onTap: _confirmSubtask,
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(6)),
                           child: Icon(Icons.check, size: 14, color: Colors.white),
                         ),
-                      ),
+                      )),
                       SizedBox(width: 4),
-                      GestureDetector(
+                      Semantics(button: true, label: trNow('Cancel'), child: GestureDetector(
                         onTap: () => setState(() { _addingSubtask = false; _newSubCtrl.clear(); }),
                         child: Container(
                           padding: const EdgeInsets.all(6),
@@ -520,7 +520,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                           ),
                           child: Icon(Icons.close, size: 14, color: colors.ink3),
                         ),
-                      ),
+                      )),
                     ],
                   ),
                   SizedBox(height: 4),
@@ -563,7 +563,7 @@ class _SubtaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GestureDetector(
+        Semantics(button: true, label: trNow('Done'), child: GestureDetector(
           onTap: onToggle,
           child: Container(
             width: 15, height: 15,
@@ -574,7 +574,7 @@ class _SubtaskRow extends StatelessWidget {
             ),
             child: sub.done ? Center(child: Icon(Icons.check, size: 8, color: KaalColors.q2)) : null,
           ),
-        ),
+        )),
         SizedBox(width: 9),
         Expanded(
           child: Text(
