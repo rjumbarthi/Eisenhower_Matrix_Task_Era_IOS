@@ -10,7 +10,7 @@
 import 'app_strings.dart';
 
 extension OnboardingStrings on AppStrings {
-  String _x(List<String> t) => t[langIdx < t.length ? langIdx : 0];
+  String _x(List<String> t) => pick(t);
 
   // ── Splash ──────────────────────────────────────────────────────────────────
   String get tagline     => _x(["Focus & Task Planner","集中＆タスクプランナー","Fokus- & Aufgabenplaner","집중 & 할 일 플래너","Planificateur de focus et de tâches","专注与任务规划","Planificador de enfoque y tareas","Planejador de foco e tarefas","Pianificatore di focus e attività","Focus- & takenplanner","مخطط التركيز والمهام"]);

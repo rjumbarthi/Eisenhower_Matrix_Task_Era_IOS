@@ -1,4 +1,5 @@
 // ignore_for_file: lines_longer_than_80_chars
+import '../l10n/languages.dart';
 import 'package:drift/drift.dart';
 import 'database.dart';
 
@@ -7,9 +8,11 @@ import 'database.dart';
 // Seed order: 0=en,1=ja,2=de,3=ko,4=fr,5=zh,6=es,7=pt,8=hi,9=ar,10=te,
 //             11=it,12=nl,13=ta,14=kn,15=ml,16=mr,17=gu,18=bn
 int _seedLang(int appLang) {
-  const map = <int>[0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 9, 8, 10, 13, 14, 15, 16, 17, 18];
-  //               en ja de ko fr zh es pt  it  nl ar hi  te  ta  kn  ml  mr  gu  bn
-  return map[appLang < map.length ? appLang : 0];
+  // Position = language index inside the seed lists; unlisted ones get English.
+  const seeded = ['en', 'ja', 'de', 'ko', 'fr', 'zh', 'es', 'pt', 'hi', 'ar',
+    'te', 'it', 'nl', 'ta', 'kn', 'ml', 'mr', 'gu', 'bn'];
+  final i = seeded.indexOf(languageCodeAt(appLang));
+  return i < 0 ? 0 : i;
 }
 
 String _s(List<String> opts, int lang) =>

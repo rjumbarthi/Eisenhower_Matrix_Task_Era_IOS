@@ -7,8 +7,6 @@ TaskEra t'ajuda a decidir què importa, concentrar-te i complir cada dia.
 • Calendari, notes i captura ràpida en un sol lloc
 • Sincronitza entre dispositius amb un compte, o desa les dades només en aquest dispositiu amb TaskEra Pro
 
-Nota: l'aplicació està disponible en anglès.
-
 TaskEra Pro: subscripció mensual o anual. El pagament es carrega al teu Apple ID en confirmar la compra. Es renova automàticament si no la cancel·les com a mínim 24 hores abans del final del període. Gestiona-la a la configuració del teu compte de l'App Store.
 
 Privadesa: https://apps.port443.llc/taskera/privacy/

@@ -1,3 +1,4 @@
+import '../l10n/app_strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -364,7 +365,8 @@ class KaalSettingsNotifier extends Notifier<KaalSettingsState> {
     _persist(state);
   }
 
-  void setLang(int i) {
+  Future<void> setLang(int i) async {
+    await AppStrings.load(i);
     state = state.copyWith(lang: i);
     _persist(state);
   }

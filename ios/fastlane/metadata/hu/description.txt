@@ -7,8 +7,6 @@ A TaskEra segít minden nap eldönteni, mi a fontos, arra koncentrálni és vég
 • Naptár, jegyzetek és gyors rögzítés egy helyen
 • Szinkronizálás eszközök között fiókkal, vagy az adatok csak ezen az eszközön a TaskEra Próval
 
-Megjegyzés: az app angol nyelven érhető el.
-
 TaskEra Pro: havi vagy éves előfizetés. A díjat a vásárlás megerősítésekor az Apple ID-dhez terheljük. Automatikusan megújul, hacsak nem mondod le legalább 24 órával az időszak vége előtt. Kezeld az App Store-fiókod beállításaiban.
 
 Adatvédelem: https://apps.port443.llc/taskera/privacy/

@@ -7,8 +7,6 @@ TaskEra her gün neyin önemli olduğuna karar vermene, ona odaklanmana ve bitir
 • Takvim, notlar ve hızlı not alma tek yerde
 • Hesapla cihazlar arasında eşitleyin veya TaskEra Pro ile verileri yalnızca bu cihazda tutun
 
-Not: uygulama İngilizce olarak sunulmaktadır.
-
 TaskEra Pro: aylık veya yıllık abonelik. Ödeme, satın alma onaylandığında Apple Kimliğinden tahsil edilir. Dönem bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir. App Store hesap ayarlarından yönetebilirsin.
 
 Gizlilik: https://apps.port443.llc/taskera/privacy/

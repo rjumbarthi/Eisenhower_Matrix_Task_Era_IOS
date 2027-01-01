@@ -7,8 +7,6 @@ TaskEra ti pomáhá každý den rozhodnout, co je důležité, soustředit se a 
 • Kalendář, poznámky a rychlé zápisky na jednom místě
 • Synchronizujte mezi zařízeními s účtem, nebo mějte data jen v tomto zařízení s TaskEra Pro
 
-Poznámka: aplikace je dostupná v angličtině.
-
 TaskEra Pro: měsíční nebo roční předplatné. Platba se strhne z Apple ID při potvrzení nákupu. Obnovuje se automaticky, pokud ho nezrušíš alespoň 24 hodin před koncem období. Spravuj ho v nastavení účtu App Store.
 
 Soukromí: https://apps.port443.llc/taskera/privacy/

@@ -1,3 +1,4 @@
+import '../../l10n/languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,21 +26,6 @@ class LanguageSelectScreen extends ConsumerStatefulWidget {
 }
 
 class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
-  // Same index order as AppStrings / _kLocales in main.dart.
-  static const _langs = [
-    ('en', 'English',    'English'),
-    ('ja', '日本語',      'Japanese'),
-    ('de', 'Deutsch',    'German'),
-    ('ko', '한국어',      'Korean'),
-    ('fr', 'Français',   'French'),
-    ('zh', '中文',        'Chinese'),
-    ('es', 'Español',    'Spanish'),
-    ('pt', 'Português',  'Portuguese'),
-    ('it', 'Italiano',   'Italian'),
-    ('nl', 'Nederlands', 'Dutch'),
-    ('ar', 'العربية',     'Arabic'),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -47,16 +33,9 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
     // don't mutate a provider during the first build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(kaalSettingsProvider.notifier).setLang(_deviceLangIndex());
+      ref.read(kaalSettingsProvider.notifier).setLang(
+          deviceLanguageIndex(WidgetsBinding.instance.platformDispatcher.locales));
     });
-  }
-
-  int _deviceLangIndex() {
-    for (final locale in WidgetsBinding.instance.platformDispatcher.locales) {
-      final i = _langs.indexWhere((l) => l.$1 == locale.languageCode);
-      if (i >= 0) return i;
-    }
-    return 0;
   }
 
   Future<void> _continue() async {
@@ -119,11 +98,11 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
                           clipBehavior: Clip.antiAlias,
                           child: Column(
                             children: [
-                              for (var i = 0; i < _langs.length; i++) ...[
+                              for (var i = 0; i < kLanguages.length; i++) ...[
                                 if (i > 0) Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
                                 _LangRow(
-                                  native: _langs[i].$2,
-                                  english: _langs[i].$3,
+                                  native: kLanguages[i].$2,
+                                  english: kLanguages[i].$3,
                                   selected: selected == i,
                                   colors: colors,
                                   onTap: () => ref.read(kaalSettingsProvider.notifier).setLang(i),

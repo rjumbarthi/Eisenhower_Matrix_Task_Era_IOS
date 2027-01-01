@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/languages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'blocker/blocker_provider.dart';
 import 'l10n/app_l10n.dart';
@@ -45,6 +46,7 @@ import 'l10n/now.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'services/device_record.dart';
+import 'services/device_status.dart';
 import 'data/providers/app_version_provider.dart';
 
 void main() async {
@@ -175,7 +177,8 @@ void main() async {
   // Date names for every app language (notifications format outside widgets).
   await initializeDateFormatting();
   nowStrings = AppStrings(prefs.getInt('kaal.lang') ?? 0);
-  Intl.defaultLocale = _kLocales[nowStrings.langIdx.clamp(0, _kLocales.length - 1)].languageCode;
+  await AppStrings.load(nowStrings.langIdx);
+  Intl.defaultLocale = intlLocaleAt(nowStrings.langIdx);
   await NotificationService.instance.init();
   await NotificationService.instance.requestPermission();
   // ── Ads (AdMob) ──────────────────────────────────────────────────────────
@@ -304,14 +307,6 @@ String _computeInitialLocation(SharedPreferences prefs) {
   return KaalRoutes.quote;
 }
 
-// Matches AppStrings index order (0-10). Global build — no Indian-language
-// group (see Kaal for that; Kaal targets the global market).
-const _kLocales = [
-  Locale('en'), Locale('ja'), Locale('de'), Locale('ko'),
-  Locale('fr'), Locale('zh'), Locale('es'), Locale('pt'),
-  Locale('it'), Locale('nl'), Locale('ar'),
-];
-
 // Ordered to match settings screen accent picker
 const _kAccents = [
   (Color(0xFF0A84FF), Color(0xFF409CFF), Color(0x1F0A84FF)), // blue
@@ -347,9 +342,6 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     AnalyticsService.instance.setEnabled(ref.read(kaalSettingsProvider).sw('analytics'));
     final analytics = AnalyticsService.instance;
     if (analytics.firstLaunch) analytics.capture('app_installed');
-    final granted = NotificationService.instance.permissionGranted;
-    analytics.capture('app_open',
-        props: {if (granted != null) r'$set': {'notifications_granted': granted}});
     widget.router.routerDelegate.addListener(_trackRoute);
     AnalyticsService.instance.captureSettingsSnapshot(
         settingsAnalyticsProps(ref.read(kaalSettingsProvider)),
@@ -358,15 +350,50 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // a session was restored on launch.
     refreshProEntitlement(ref);
     _sync(); // a restored session fires no signedIn event
-    unawaited(_recordDevice());
+    unawaited(_appOpened());
     ref.read(appleNotesProvider); // starts listening
   }
 
   void _trackRoute() => AnalyticsService.instance.trackRoute(widget.router);
 
-  Future<void> _recordDevice() async => recordDevice(Supabase.instance.client,
-      enabled: ref.read(kaalSettingsProvider).sw('analytics'),
-      appVersion: await ref.read(appVersionProvider.future));
+  /// When the app last came to the front; null while it is in the background.
+  DateTime? _openedAt;
+
+  Future<void> _appOpened() async {
+    _openedAt = DateTime.now();
+    final status = await _deviceStatus();
+    final analytics = AnalyticsService.instance;
+    final on = status.notificationsOn, widgets = status.widgets;
+    unawaited(analytics.capture('app_open', props: {
+      r'$set': {
+        if (on != null) 'notifications_granted': on,
+        if (widgets != null) ...{'widgets': widgets, 'widget_count': widgets.length},
+      },
+    }));
+    if (!mounted) return;
+    if (analytics.enabled) {
+      final changes =
+          await takeStatusChanges(ref.read(sharedPreferencesProvider), status);
+      changes.forEach((event, props) => analytics.capture(event, props: props));
+    }
+    await _recordDevice(status);
+  }
+
+  Future<DeviceStatus> _deviceStatus() async => (
+        notificationsOn: await NotificationService.instance.enabled(),
+        widgets: await readWidgets(),
+      );
+
+  Future<void> _recordDevice([DeviceStatus? known]) async {
+    final status = known ?? await _deviceStatus();
+    final appVersion = await ref.read(appVersionProvider.future);
+    if (!mounted) return;
+    await recordDevice(Supabase.instance.client,
+        enabled: ref.read(kaalSettingsProvider).sw('analytics'),
+        appVersion: appVersion,
+        notificationsOn: status.notificationsOn,
+        widgets: status.widgets);
+  }
 
   void _sync() {
     final sync = ref.read(syncServiceProvider)..startRealtime();
@@ -377,9 +404,14 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _sync();
-      unawaited(_recordDevice());
+      // A permission dialog also "resumes"; only a return from the background counts.
+      if (_openedAt == null) unawaited(_appOpened());
       ref.read(appleCalendarProvider.notifier).refresh();
       ref.read(appleNotesProvider.notifier).refresh();
+    } else if (state == AppLifecycleState.paused && _openedAt != null) {
+      AnalyticsService.instance.capture('app_background',
+          props: {'seconds': DateTime.now().difference(_openedAt!).inSeconds});
+      _openedAt = null;
     }
   }
 
@@ -414,7 +446,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     // Scheduled notifications carry their text, so rebuild them in the new language.
     ref.listen(kaalSettingsProvider.select((s) => s.lang), (_, lang) {
       nowStrings = AppStrings(lang);
-      Intl.defaultLocale = _kLocales[lang.clamp(0, _kLocales.length - 1)].languageCode;
+      Intl.defaultLocale = intlLocaleAt(lang);
       final prefs = ref.read(sharedPreferencesProvider);
       unawaited(_rescheduleNotifications(ref.read(appDatabaseProvider), prefs));
       unawaited(_rescheduleReminders(prefs));
@@ -498,15 +530,15 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     );
 
     nowStrings = AppStrings(s.lang);
-    Intl.defaultLocale = _kLocales[s.lang.clamp(0, _kLocales.length - 1)].languageCode;
+    Intl.defaultLocale = intlLocaleAt(s.lang);
 
     return KaalTheme(
       data: themeData,
       child: MaterialApp.router(
         title: trNow("TaskEra - Focus & Task Planner"),
         debugShowCheckedModeBanner: false,
-        locale: _kLocales[s.lang.clamp(0, _kLocales.length - 1)],
-        supportedLocales: _kLocales,
+        locale: localeAt(s.lang),
+        supportedLocales: [for (var i = 0; i < kLanguages.length; i++) localeAt(i)],
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
@@ -541,7 +573,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
               systemNavigationBarColor: Colors.transparent,
             ),
             child: Directionality(
-            textDirection: s.lang == 10 ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: isRtlLanguage(s.lang) ? TextDirection.rtl : TextDirection.ltr,
             child: MediaQuery(
               data: MediaQuery.of(context).copyWith(
                 textScaler: TextScaler.linear(scale),

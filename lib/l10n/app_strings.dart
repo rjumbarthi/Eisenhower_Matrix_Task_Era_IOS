@@ -3,6 +3,11 @@
 // (see Kaal for that; Kaal targets the global market):
 // 0=en 1=ja 2=de 3=ko 4=fr 5=zh 6=es 7=pt 8=it 9=nl 10=ar
 
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+import 'languages.dart';
 import 'ui_strings.dart';
 
 class AppStrings {
@@ -11,12 +16,26 @@ class AppStrings {
 
   int get langIdx => _i;
 
-  String _t(List<String> t) => t[_i < t.length ? _i : 0];
+  // Languages beyond the built-in lists, English → translation.
+  static final _loaded = <int, Map<String, String>>{};
+
+  /// Call before showing language [i]. A no-op for the built-in ones.
+  static Future<void> load(int i) async {
+    if (i < kBuiltInLanguages || i >= kLanguages.length || _loaded.containsKey(i)) return;
+    final json = await rootBundle.loadString('assets/l10n/${languageCodeAt(i)}.json');
+    _loaded[i] = Map<String, String>.from(jsonDecode(json) as Map);
+  }
+
+  /// [t] is one string in each built-in language, English first.
+  String pick(List<String> t) => _i < t.length ? t[_i] : (_loaded[_i]?[t[0]] ?? t[0]);
+
+  String _t(List<String> t) => pick(t);
 
   // English-keyed lookup for UI text (see ui_strings.dart). Missing keys and
   // English return the input unchanged, so wrapping is always safe.
   String tr(String en) {
     if (_i == 0) return en;
+    if (_i >= kBuiltInLanguages) return _loaded[_i]?[en] ?? en;
     final t = uiStrings[en];
     return t == null || _i - 1 >= t.length ? en : t[_i - 1];
   }

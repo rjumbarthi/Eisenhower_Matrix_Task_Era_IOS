@@ -1,3 +1,4 @@
+import '../../l10n/languages.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -1883,11 +1884,6 @@ class _LangRow extends StatefulWidget {
 }
 
 class _LangRowState extends State<_LangRow> {
-  static const _worldLangs = [
-    'English', '日本語', 'Deutsch', '한국어', 'Français',
-    '中文', 'Español', 'Português', 'Italiano', 'Nederlands', 'العربية',
-  ];
-
   Widget _chip(int idx, String label) {
     final sel = widget.selected == idx;
     return GestureDetector(
@@ -1916,7 +1912,7 @@ class _LangRowState extends State<_LangRow> {
       child: Wrap(
         spacing: 4, runSpacing: 4,
         children: [
-          for (int i = 0; i < _worldLangs.length; i++) _chip(i, _worldLangs[i]),
+          for (int i = 0; i < kLanguages.length; i++) _chip(i, kLanguages[i].$2),
         ],
       ),
     );

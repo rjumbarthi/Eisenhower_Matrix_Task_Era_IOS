@@ -140,6 +140,7 @@ const _kTaskQueueKey = 'kaal.taskdue.pending';
 @pragma('vm:entry-point')
 Future<void> notificationBackgroundResponse(NotificationResponse r) async {
   nowStrings = AppStrings((await SharedPreferences.getInstance()).getInt('kaal.lang') ?? 0);
+  await AppStrings.load(nowStrings.langIdx);
   final payload = r.payload;
   final action  = r.actionId;
   if (payload == null) return;
@@ -728,6 +729,27 @@ class NotificationService {
 
   /// The OS answer from [requestPermission]; null where it isn't asked.
   bool? permissionGranted;
+
+  /// Whether the OS lets notifications through now; null where it can't tell.
+  Future<bool?> enabled() async {
+    if (!_ready || kIsWeb) return null;
+    try {
+      if (Platform.isAndroid) {
+        return await _plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+            ?.areNotificationsEnabled();
+      }
+      if (Platform.isIOS) {
+        return (await _plugin
+                .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+                ?.checkPermissions())
+            ?.isEnabled;
+      }
+    } catch (e) {
+      debugPrint('[device] notification state not read: $e');
+    }
+    return null;
+  }
 
   Future<void> requestPermission() async {
     if (!_ready) return;

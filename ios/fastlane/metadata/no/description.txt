@@ -7,8 +7,6 @@ TaskEra hjelper deg å bestemme hva som betyr noe, fokusere og fullføre – hve
 • Kalender, notater og hurtignotater på ett sted
 • Synkroniser mellom enheter med en konto, eller lagre data bare på denne enheten med TaskEra Pro
 
-Merk: appen er tilgjengelig på engelsk.
-
 TaskEra Pro: månedlig eller årlig abonnement. Betalingen belastes Apple-ID-en din når kjøpet bekreftes. Abonnementet fornyes automatisk med mindre det sies opp minst 24 timer før perioden utløper. Administrer det i App Store-kontoinnstillingene.
 
 Personvern: https://apps.port443.llc/taskera/privacy/

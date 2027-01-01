@@ -7,8 +7,6 @@ TaskEra auttaa sinua päättämään joka päivä, mikä on tärkeää, keskitty
 • Kalenteri, muistiinpanot ja pikamerkinnät yhdessä paikassa
 • Synkronoi laitteiden välillä tilillä tai pidä tiedot vain tällä laitteella TaskEra Prolla
 
-Huom: sovellus on saatavilla englanniksi.
-
 TaskEra Pro: kuukausi- tai vuositilaus. Maksu veloitetaan Apple ID:ltäsi oston vahvistuksen yhteydessä. Tilaus uusiutuu automaattisesti, ellei sitä peruta vähintään 24 tuntia ennen kauden päättymistä. Hallinnoi sitä App Storen tiliasetuksissa.
 
 Tietosuoja: https://apps.port443.llc/taskera/privacy/
