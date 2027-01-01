@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../util/platform_layout.dart';
 import '../data/providers/auth_provider.dart';
 import '../data/providers/calendar_provider.dart';
 import '../data/providers/integrations_provider.dart';
@@ -499,6 +500,13 @@ class _NavShell extends ConsumerWidget {
 
     final tab = _tabFromPath(path);
     final mq  = MediaQuery.of(context);
+    if (isWideDesktop(context)) {
+      return KaalDesktopFrame(
+        currentTab: tab,
+        onTabChanged: (t) => _switchToTab(context, ref, t),
+        child: child,
+      );
+    }
     return MediaQuery(
       data: mq.copyWith(
         padding: mq.padding.copyWith(
@@ -613,6 +621,12 @@ class _RouterShell extends ConsumerWidget {
         _                => null,
       };
 
+  // The desktop sidebar already has Search and Settings.
+  List<Widget> _barActions(BuildContext context) => [
+        for (final a in _actions(context))
+          if (!(isWideDesktop(context) && a is TopIcoButton && (a.label == trNow('Search') || a.label == trNow('Settings')))) a,
+      ];
+
   List<Widget> _actions(BuildContext context) {
     final ink3 = KaalTheme.of(context).colors.ink3;
     final cf   = ColorFilter.mode(ink3, BlendMode.srcIn);
@@ -721,7 +735,7 @@ class _RouterShell extends ConsumerWidget {
             eventCount:    todayEvents.length,
             inviteCount:   inviteCount,
           ),
-          actions: _actions(context),
+          actions: _barActions(context),
           // Habits and Focus: +1px after the subtitle
           bottomPadding: tab == KaalTab.habits || tab == KaalTab.focus ? 5 : 4,
           topBar: !isRoot
@@ -729,8 +743,8 @@ class _RouterShell extends ConsumerWidget {
               : leaf == KaalRoutes.cal
                   ? CalendarTopBar(
                       title: _title(context),
-                      actions: _actions(context),
-                      leading: const FocusTopBtn(),
+                      actions: _barActions(context),
+                      leading: isWideDesktop(context) ? null : const FocusTopBtn(),
                       syncStatus: const _CalSyncDot(),
                     )
                   : null,
@@ -738,6 +752,19 @@ class _RouterShell extends ConsumerWidget {
         );
 
     final mq  = MediaQuery.of(context);
+    if (isWideDesktop(context)) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _handleBack(context, ref);
+        },
+        child: KaalDesktopFrame(
+          currentTab: tab,
+          onTabChanged: (t) => context.go(_NavShell._routeForTab(t)),
+          child: CurrentTab(tab: tab, child: appShell()),
+        ),
+      );
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {

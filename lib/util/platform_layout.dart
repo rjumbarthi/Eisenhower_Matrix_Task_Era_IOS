@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/widgets.dart' show BuildContext, View;
 
 enum KaalPlatform { mobile, desktop, web }
 
@@ -13,6 +14,15 @@ KaalPlatform currentPlatform() {
 bool get isDesktop => currentPlatform() == KaalPlatform.desktop;
 bool get isMobile  => currentPlatform() == KaalPlatform.mobile;
 bool get isWeb     => kIsWeb;
+
+/// A desktop window wide enough for a sidebar instead of the phone's bottom
+/// bar. Read from the window itself: the screens beside the sidebar are told
+/// they are narrower than it.
+bool isWideDesktop(BuildContext context) {
+  if (!isDesktop) return false;
+  final view = View.of(context);
+  return view.physicalSize.width / view.devicePixelRatio >= 720;
+}
 
 /// True where flutter_web_auth_2 catches the OAuth redirect with a loopback
 /// `http://localhost` server (Windows, Linux). macOS uses

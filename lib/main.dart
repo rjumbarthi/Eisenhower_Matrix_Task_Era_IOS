@@ -61,6 +61,9 @@ class _KaalBinding extends WidgetsFlutterBinding {
 String get _phoneFont => switch (defaultTargetPlatform) {
       TargetPlatform.iOS => 'CupertinoSystemText',
       TargetPlatform.android => 'sans-serif',
+      // Variable faces, so the weights the design asks for still apply.
+      TargetPlatform.windows => 'Segoe UI Variable Text',
+      TargetPlatform.macOS => '.AppleSystemUIFont',
       _ => 'Inter',
     };
 

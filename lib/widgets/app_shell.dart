@@ -49,6 +49,7 @@ class AppShell extends ConsumerWidget {
   // blue shortcut on other main tabs, null on utility routes.
   Widget? _focusLeading(BuildContext context) {
     if (leading != null) return leading;
+    if (isWideDesktop(context)) return null; // the sidebar has Focus
     final loc = GoRouterState.of(context).matchedLocation;
     if (loc == '/focus' || loc.startsWith('/focus/')) {
       // On the Focus screen — show icon as active visual identifier
@@ -90,7 +91,8 @@ class AppShell extends ConsumerWidget {
     // removeBottom stops inner screens from *also* adding the system inset as
     // scroll padding — that would double the gap. The wallpaper still renders
     // full-bleed behind the nav (it's a separate Positioned.fill layer).
-    final navReserve = MediaQuery.viewPaddingOf(context).bottom + _kNavContentHeight;
+    final wide = isWideDesktop(context);
+    final navReserve = wide ? 0.0 : MediaQuery.viewPaddingOf(context).bottom + _kNavContentHeight;
     final underNav = _scrollsUnderNav(
         GoRouter.of(context).routerDelegate.currentConfiguration.last.matchedLocation);
     final column = Column(
@@ -115,7 +117,7 @@ class AppShell extends ConsumerWidget {
     if (isCenteredLayout) {
       return Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: BoxConstraints(maxWidth: wide ? 860 : 480),
           child: column,
         ),
       );

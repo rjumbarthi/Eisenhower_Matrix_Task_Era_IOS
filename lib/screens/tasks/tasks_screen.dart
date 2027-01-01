@@ -183,7 +183,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         ),
         Positioned(
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          right: 32,
+          right: 16,
           child: _Fab(),
         ),
       ],

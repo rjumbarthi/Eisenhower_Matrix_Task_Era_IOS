@@ -453,7 +453,9 @@ class _NavItemState extends State<_NavItem> {
   bool _pressed = false;
 
   // Focus tab uses an asset SVG (handled in _icon); this getter is only called for the other tabs.
-  String get _svg => switch (widget.tab) {
+  String get _svg => svgFor(widget.tab);
+
+  static String svgFor(KaalTab tab) => switch (tab) {
         KaalTab.tasks    => _svgTasks,
         KaalTab.habits   => _svgHabits,
         KaalTab.calendar => _svgCalendar,
@@ -550,3 +552,128 @@ class _NavItemState extends State<_NavItem> {
     );
   }
 }
+
+/// The desktop's side navigation, with [child] beside it.
+class KaalDesktopFrame extends ConsumerWidget {
+  static const width = 220.0;
+
+  final KaalTab currentTab;
+  final ValueChanged<KaalTab> onTabChanged;
+  final Widget child;
+  const KaalDesktopFrame(
+      {super.key, required this.currentTab, required this.onTabChanged, required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = KaalTheme.of(context);
+    final colors = t.colors;
+    final settings = ref.watch(kaalSettingsProvider);
+    final l = AppL10n.of(context);
+    final mq = MediaQuery.of(context);
+
+    Widget item(KaalTab tab, String label) {
+      final active = tab == currentTab;
+      final color = active ? KaalColors.acc : colors.ink2;
+      return Semantics(
+        button: true,
+        selected: active,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTabChanged(tab),
+            child: Container(
+              height: 38,
+              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: active ? KaalColors.accBg : null,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(children: [
+                SizedBox(
+                  width: 22,
+                  child: Center(
+                    child: tab == KaalTab.focus
+                        ? SvgPicture.asset('assets/icons/focus_nav.svg',
+                            width: 20, height: 20,
+                            colorFilter: ColorFilter.mode(color, BlendMode.srcIn))
+                        : SvgPicture.string(_NavItemState.svgFor(tab),
+                            width: 20, height: 20,
+                            colorFilter: ColorFilter.mode(color, BlendMode.srcIn)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: t.fontFamily,
+                        fontSize: 13,
+                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        color: active ? KaalColors.acc : colors.ink,
+                        decoration: TextDecoration.none,
+                      )),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final tabs = [
+      (KaalTab.focus, l.focus),
+      (KaalTab.tasks, l.tasks),
+      (KaalTab.habits, l.habits),
+      (KaalTab.calendar, l.calendar),
+      (KaalTab.notes, l.notes),
+      (KaalTab.inbox, l.inbox),
+    ];
+
+    return ColoredBox(
+      color: colors.appBg,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: width - 1,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                  child: Text('TaskEra',
+                      style: TextStyle(
+                        fontFamily: t.fontFamily,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: colors.ink,
+                        decoration: TextDecoration.none,
+                      )),
+                ),
+                for (final (tab, label) in tabs)
+                  if (KaalBottomNav._enabled(settings, tab)) item(tab, label),
+                const Spacer(),
+                item(KaalTab.search, l.search),
+                item(KaalTab.settings, l.settings),
+              ],
+            ),
+          ),
+          ColoredBox(color: colors.bdr, child: const SizedBox(width: 1)),
+          Expanded(
+            child: ClipRect(
+              child: MediaQuery(
+                data: mq.copyWith(size: Size(mq.size.width - width, mq.size.height)),
+                child: child,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
