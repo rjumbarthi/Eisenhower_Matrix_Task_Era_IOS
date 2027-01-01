@@ -5,7 +5,7 @@ publish_to: 'none'
 # Play Store release. Format: semantic+versionCode.
 # Bump the +N (versionCode) on EVERY upload — Play rejects a build whose
 # versionCode it has already seen. versionName (1.0.0) can stay across builds.
-version: 1.0.9+138
+version: 1.0.9+139
 
 environment:
   sdk: ^3.12.0
@@ -48,6 +48,8 @@ dependencies:
   app_tracking_transparency: ^2.0.6+1  # iOS ATT prompt (Guideline 5.1.1) — must precede ad SDK init
   package_info_plus: ^9.0.1
   sentry_flutter: ^10.7.0
+  device_info_plus: ^12.4.0
+  connectivity_plus: ^7.3.1
 
 dev_dependencies:
   flutter_test:

@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
+  connectivity_plus
   desktop_webview_window
   flutter_secure_storage_windows
   screen_retriever_windows

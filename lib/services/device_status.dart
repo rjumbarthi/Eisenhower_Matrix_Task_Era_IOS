@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +25,36 @@ Future<List<String>?> readWidgets() async {
     ]..sort();
   } catch (e) {
     debugPrint('[device] widgets not read: $e');
+    return null;
+  }
+}
+
+typedef DeviceModel = ({String model, String os, bool physical});
+
+/// Phone model and OS version. Null off Android and iOS.
+Future<DeviceModel?> readDeviceModel() async {
+  if (kIsWeb) return null;
+  try {
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        final a = await DeviceInfoPlugin().androidInfo;
+        return (
+          model: '${a.manufacturer} ${a.model}',
+          os: 'Android ${a.version.release}',
+          physical: a.isPhysicalDevice,
+        );
+      case TargetPlatform.iOS:
+        final i = await DeviceInfoPlugin().iosInfo;
+        return (
+          model: i.utsname.machine, // e.g. iPhone15,2
+          os: '${i.systemName} ${i.systemVersion}',
+          physical: i.isPhysicalDevice,
+        );
+      default:
+        return null;
+    }
+  } catch (e) {
+    debugPrint('[device] model not read: $e');
     return null;
   }
 }

@@ -623,12 +623,15 @@ class _DataInfoContent extends StatelessWidget {
             '• Purchase status — whether you have TaskEra Pro, to unlock paid features.\n'
             '• Usage analytics — install and app opens, which screens you visit, actions such as '
             'finishing setup, creating a task or habit, opening a notification or starting a '
-            'purchase, your app settings choices, your device platform and your approximate '
+            'purchase, your app settings choices, your device platform, model and OS version and your approximate '
             'location (country and city, from your IP address). Never the text of your tasks, '
             'notes or other content. Before sign-in this uses a random per-install ID; once you '
             'sign in it is linked to your account ID (not your name or email). Processed by '
             'PostHog, to improve the app. You can turn it off in '
-            'Settings → About & Legal → "Share usage analytics".\n\n'
+            'Settings → About & Legal → "Share usage analytics".\n'
+            '• Sign-in security — for each device and network you use while signed in: IP '
+            'address, country, device model, OS version, mobile carrier (Android), Wi-Fi or mobile data, a random '
+            'install ID and times. Kept up to 12 months to detect fraud and abuse.\n\n'
             'We do not sell your data. Your content is never used for advertising.',
         colors: colors,
       ),

@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.telephony.TelephonyManager
 import com.port443.kaal.blocker.registerBlockerChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -30,6 +31,15 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         registerBlockerChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "taskera/device")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "carrier") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val phone = getSystemService(TELEPHONY_SERVICE) as TelephonyManager
+                result.success(phone.networkOperatorName.ifEmpty { null })
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "taskera/home_widget_pin")
             .setMethodCallHandler { call, result ->
                 if (call.method != "requestPin") {

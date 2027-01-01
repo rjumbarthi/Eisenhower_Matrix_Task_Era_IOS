@@ -46,6 +46,7 @@ import 'l10n/now.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'services/device_record.dart';
+import 'services/login_log.dart';
 import 'services/device_status.dart';
 import 'data/providers/app_version_provider.dart';
 
@@ -387,12 +388,18 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
   Future<void> _recordDevice([DeviceStatus? known]) async {
     final status = known ?? await _deviceStatus();
     final appVersion = await ref.read(appVersionProvider.future);
+    final device = await readDeviceModel();
     if (!mounted) return;
+    unawaited(logLogin(Supabase.instance.client,
+        prefs: ref.read(sharedPreferencesProvider),
+        appVersion: appVersion,
+        device: device));
     await recordDevice(Supabase.instance.client,
         enabled: ref.read(kaalSettingsProvider).sw('analytics'),
         appVersion: appVersion,
         notificationsOn: status.notificationsOn,
-        widgets: status.widgets);
+        widgets: status.widgets,
+        device: device);
   }
 
   void _sync() {
