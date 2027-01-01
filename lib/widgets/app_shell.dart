@@ -137,10 +137,13 @@ class AppShell extends ConsumerWidget {
 
     return Stack(
       children: [
-        // Temporary comparison switch: Settings → Display → Slides background.
+        // The intro slides' background is the default on Glass; Settings →
+        // Display can switch it off, and a chosen wallpaper or dim still applies.
         Positioned.fill(
           child: settings.sw('slidesBg') && KaalTheme.of(context).mode == KaalThemeMode.glass
-              ? const _SlidesBackground()
+              ? _SlidesBackground(
+                  wallpaper: wallpaper,
+                  dim: settings.dimGlass == KaalSettingsState.defaultDimGlass ? null : dim)
               : WallpaperBackground(wallpaper: wallpaper, dim: dim),
         ),
         Scaffold(
@@ -164,7 +167,9 @@ class AppShell extends ConsumerWidget {
 /// The intro slides' look: the default wallpaper, blurred, under their glass
 /// gradient. Temporary, for comparing with the chosen wallpaper.
 class _SlidesBackground extends StatelessWidget {
-  const _SlidesBackground();
+  final KaalWallpaper wallpaper;
+  final double? dim;
+  const _SlidesBackground({required this.wallpaper, this.dim});
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +179,7 @@ class _SlidesBackground extends StatelessWidget {
       children: [
         ImageFiltered(
           imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30, tileMode: TileMode.clamp),
-          child: const WallpaperBackground(),
+          child: WallpaperBackground(wallpaper: wallpaper, dim: dim),
         ),
         DecoratedBox(
           decoration: BoxDecoration(

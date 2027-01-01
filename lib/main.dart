@@ -544,6 +544,12 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     final scale = _kFontSizeScales[s.fontSize.clamp(0, _kFontSizeScales.length - 1)] *
         (s.font == 0 ? 1.15 : 1.0);
 
+    // A wallpaper dimmed less than designed is brighter behind the text, so
+    // cards and secondary text get the same boost the Brightness slider gives.
+    final fade = themeMode == KaalThemeMode.glass
+        ? (1 - s.dimGlass / KaalSettingsState.defaultDimGlass).clamp(0.0, 1.0)
+        : 0.0;
+
     final themeData = KaalThemeData.fromMode(
       themeMode,
       accent: ac.$1, accent2: ac.$2, accentBg: ac.$3,
@@ -554,7 +560,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
       glassOpacity: s.glassOpacity,
       contrastText: s.sw('contrastText'),
       glassBlur: s.sw('glassBlur'),
-      brightness: s.appBrightness,
+      brightness: fade > s.appBrightness ? fade : s.appBrightness,
     );
 
     nowStrings = AppStrings(s.lang);
