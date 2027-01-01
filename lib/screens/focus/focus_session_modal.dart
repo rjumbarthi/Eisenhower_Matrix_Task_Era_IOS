@@ -244,7 +244,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
               children: [
                 Expanded(
                   child: _PrimaryBtn(
-                    label: _running ? 'PAUSE' : 'START FOCUS',
+                    label: trNow(_running ? 'PAUSE' : 'START FOCUS'),
                     color: _running ? const Color(0xFF636366) : KaalColors.acc,
                     onTap: _startPause,
                   ),

@@ -169,7 +169,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
     if (!mounted) return;
     setState(() => _sending = false);
     _snack(
-      _isBug ? 'Thanks! Bug report sent 🐞' : 'Thanks! Feature request sent ✨',
+      _isBug ? '${trNow('Thanks! Bug report sent')} 🐞' : '${trNow('Thanks! Feature request sent')} ✨',
     );
     context.pop();
   }
@@ -277,7 +277,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                         const SizedBox(height: 16),
 
                         _label(
-                          _isBug ? 'WHAT HAPPENED?' : 'DESCRIBE THE FEATURE',
+                          trNow(_isBug ? 'WHAT HAPPENED?' : 'DESCRIBE THE FEATURE'),
                           colors,
                         ),
                         Container(

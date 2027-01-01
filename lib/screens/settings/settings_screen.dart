@@ -224,7 +224,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _comingSoon(BuildContext context, String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(trfNow("{feature} — coming soon", {'feature': feature}),
+        content: Text(trfNow("{feature} — coming soon", {'feature': trNow(feature)}),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white)),
         backgroundColor: const Color(0xFF1C1C1E),
         duration: const Duration(seconds: 2),
@@ -1738,8 +1738,8 @@ class _WidgetSettingRow extends ConsumerWidget {
     final appliesPreferred = sizes.contains(preferredSize);
     final selectedSize = appliesPreferred ? preferredSize : sizes.first;
     final sizeCaption = appliesPreferred
-        ? 'Sizes: ${sizes.join(' · ')}'
-        : 'Sizes: ${sizes.join(' · ')} · Uses $selectedSize';
+        ? trfNow('Sizes: {sizes}', {'sizes': sizes.map(trNow).join(' · ')})
+        : '${trfNow('Sizes: {sizes}', {'sizes': sizes.map(trNow).join(' · ')})} · ${trfNow('Uses {size}', {'size': trNow(selectedSize)})}';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),

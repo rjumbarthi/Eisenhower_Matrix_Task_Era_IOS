@@ -87,7 +87,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(height: 12),
           _menuRow(ctx, colors, Icons.edit_rounded, context.tr('Rename'), 'rename'),
-          _menuRow(ctx, colors, Icons.swap_horiz_rounded, 'Change type (now: ${propTypeOf(prop).label})', 'type'),
+          _menuRow(ctx, colors, Icons.swap_horiz_rounded, '${trNow('Change type')} (${trNow(propTypeOf(prop).label)})', 'type'),
           if (propCount > 1)
             _menuRow(ctx, colors, Icons.delete_outline_rounded, context.tr('Delete property'), 'delete', danger: true),
           SizedBox(height: 8),

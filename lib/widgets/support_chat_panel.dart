@@ -119,10 +119,10 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
           .invoke('support-message', body: body);
       final d = res.data;
       if (d is Map && d['ok'] == true) return d;
-      throw Exception(d is Map ? d['error'] : 'Request failed');
+      throw Exception(d is Map ? d['error'] : trNow('Request failed'));
     } on FunctionException catch (e) {
       final d = e.details;
-      throw Exception(d is Map ? d['error'] : 'Check your connection');
+      throw Exception(d is Map ? d['error'] : trNow('Check your connection'));
     }
   }
 

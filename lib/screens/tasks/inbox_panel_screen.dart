@@ -207,10 +207,10 @@ class _CaptureRow extends StatelessWidget {
 
   static String _timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return trNow('just now');
+    if (diff.inMinutes < 60) return trfNow('{n}m ago', {'n': diff.inMinutes});
+    if (diff.inHours < 24) return trfNow('{n}h ago', {'n': diff.inHours});
+    return trfNow('{n}d ago', {'n': diff.inDays});
   }
 
   @override

@@ -31,7 +31,7 @@ final calendarEventsForDayProvider =
 
 /// What the Calendar tab is showing; shared by its header and its body.
 class CalendarView {
-  const CalendarView({required this.day, this.month = true, this.expanded = false, this.invitesExpanded = true});
+  const CalendarView({required this.day, this.month = false, this.expanded = false, this.invitesExpanded = true});
   final DateTime day;   // selected day; its month or week is on screen
   final bool month;     // month grid, else week strip
   final bool expanded;  // event titles inside the day cells

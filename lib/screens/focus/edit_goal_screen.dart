@@ -356,7 +356,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 // Why this matters
                 _FormRow(
                   label: trNow("WHY THIS MATTERS"),
-                  labelSuffix: ' · keeps you anchored',
+                  labelSuffix: ' · ${trNow('keeps you anchored')}',
                   colors: colors,
                   child: _Input(
                     controller: _whyCtrl,
@@ -497,7 +497,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 // Milestones
                 _FormRow(
                   label: trNow("MILESTONES"),
-                  labelSuffix: ' · break into ≤ 5',
+                  labelSuffix: ' · ${trNow('break into ≤ 5')}',
                   colors: colors,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -566,7 +566,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 // Supporting tasks
                 _FormRow(
                   label: trNow("SUPPORTING TASKS"),
-                  labelSuffix: ' · concrete next steps',
+                  labelSuffix: ' · ${trNow('concrete next steps')}',
                   colors: colors,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -613,7 +613,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 // Supporting habits — link recurring routines to this goal
                 _FormRow(
                   label: trNow("SUPPORTING HABITS"),
-                  labelSuffix: ' · recurring routines',
+                  labelSuffix: ' · ${trNow('recurring routines')}',
                   colors: colors,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

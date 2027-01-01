@@ -24,10 +24,10 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
 
   static String _ago(DateTime t) {
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'just now';
-    if (d.inMinutes < 60) return '${d.inMinutes}m ago';
-    if (d.inHours < 24) return '${d.inHours}h ago';
-    if (d.inDays < 7) return '${d.inDays}d ago';
+    if (d.inMinutes < 1) return trNow('just now');
+    if (d.inMinutes < 60) return trfNow('{n}m ago', {'n': d.inMinutes});
+    if (d.inHours < 24) return trfNow('{n}h ago', {'n': d.inHours});
+    if (d.inDays < 7) return trfNow('{n}d ago', {'n': d.inDays});
     return '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
   }
 

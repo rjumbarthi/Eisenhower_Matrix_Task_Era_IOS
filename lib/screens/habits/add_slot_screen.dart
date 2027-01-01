@@ -170,7 +170,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
               AddBackButton(onTap: () => context.pop()),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(_isEdit ? 'Edit time block' : 'Add time block', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
+                child: Text(trNow(_isEdit ? 'Edit time block' : 'Add time block'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
               ),
               Semantics(button: true, child: GestureDetector(
                 onTap: canSave ? _save : null,
@@ -221,7 +221,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: colors.bdr)),
-                  child: Text(_startTime != null ? _fmt(_startTime!) : 'Tap to set', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: _startTime != null ? colors.ink : colors.ink3)),
+                  child: Text(_startTime != null ? _fmt(_startTime!) : trNow('Tap to set'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: _startTime != null ? colors.ink : colors.ink3)),
                 ),
               ))),
               // End time
@@ -230,7 +230,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: colors.bdr)),
-                  child: Text(_endTime != null ? _fmt(_endTime!) : 'Tap to set', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: _endTime != null ? colors.ink : colors.ink3)),
+                  child: Text(_endTime != null ? _fmt(_endTime!) : trNow('Tap to set'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: _endTime != null ? colors.ink : colors.ink3)),
                 ),
               ))),
               // Date

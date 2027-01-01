@@ -433,7 +433,7 @@ class _SuggestionsPanel extends StatelessWidget {
                 SizedBox(height: 10),
                 Semantics(button: true, child: GestureDetector(
                   onTap: listCreated ? null : () {
-                    final ctx2 = suggestions['context'] as String? ?? 'My list';
+                    final ctx2 = suggestions['context'] as String? ?? trNow('My list');
                     onCreateList(ctx2, checklist);
                   },
                   child: Container(

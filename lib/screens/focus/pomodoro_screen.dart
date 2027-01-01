@@ -454,7 +454,7 @@ class _ActiveCard extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      running ? 'PAUSE' : 'START FOCUS',
+                      trNow(running ? 'PAUSE' : 'START FOCUS'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 14,

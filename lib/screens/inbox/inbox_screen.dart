@@ -118,7 +118,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         emails.add(_Email(
           id: msg.id ?? '',
           sender: sender,
-          subject: subject.isEmpty ? '(no subject)' : subject,
+          subject: subject.isEmpty ? trNow('(no subject)') : subject,
           preview: (msg.snippet?.trim().isNotEmpty ?? false) ? msg.snippet!.trim() : from,
           time: _relativeTime(date), date: date, unread: true,
         ));
@@ -150,16 +150,16 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         s.contains('insufficient authentication scopes')) {
       return trNow("Gmail permission not granted. Reconnect and allow read-only Gmail access.");
     }
-    return "Couldn't load Gmail. Pull down to retry.";
+    return trNow("Couldn't load Gmail. Pull down to retry.");
   }
 
   static String _syncAgo(DateTime dt) {
     final d = DateTime.now().difference(dt);
-    if (d.inSeconds < 10) return 'just now';
-    if (d.inMinutes < 1) return '${d.inSeconds}s ago';
-    if (d.inHours < 1)   return '${d.inMinutes}m ago';
-    if (d.inDays < 1)    return '${d.inHours}h ago';
-    return '${d.inDays}d ago';
+    if (d.inSeconds < 10) return trNow('just now');
+    if (d.inMinutes < 1) return trfNow('{n}s ago', {'n': d.inSeconds});
+    if (d.inHours < 1)   return trfNow('{n}m ago', {'n': d.inMinutes});
+    if (d.inDays < 1)    return trfNow('{n}h ago', {'n': d.inHours});
+    return trfNow('{n}d ago', {'n': d.inDays});
   }
 
   void _snack(String msg) {
@@ -225,9 +225,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   static String _relativeTime(DateTime? dt) {
     if (dt == null) return '';
     final d = DateTime.now().difference(dt);
-    if (d.inMinutes < 60) return '${d.inMinutes}m ago';
-    if (d.inHours < 24) return '${d.inHours}h ago';
-    if (d.inDays < 7) return '${d.inDays}d ago';
+    if (d.inMinutes < 60) return trfNow('{n}m ago', {'n': d.inMinutes});
+    if (d.inHours < 24) return trfNow('{n}h ago', {'n': d.inHours});
+    if (d.inDays < 7) return trfNow('{n}d ago', {'n': d.inDays});
     return '${(d.inDays / 7).floor()}w ago';
   }
 
@@ -237,7 +237,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         lo.contains('rsvp') || lo.contains('join us') ||
         lo.contains("you're invited") || lo.contains('you are invited')) {
       return _ActionItem(
-        title: subject, source: 'From $sender', quadLabel: 'Invite',
+        title: subject, source: trfNow('From {name}', {'name': sender}), quadLabel: 'Invite',
         dotColor: KaalColors.q4,
         btnBg: const Color(0x1ABF5AF2), btnBorder: const Color(0x40BF5AF2),
         btnText: const Color(0xFFBF5AF2),
@@ -247,7 +247,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         lo.contains('deadline') || lo.contains('urgent') ||
         lo.contains('approval') || lo.contains('overdue')) {
       return _ActionItem(
-        title: subject, source: 'From $sender', quadLabel: 'Q1 · Task',
+        title: subject, source: trfNow('From {name}', {'name': sender}), quadLabel: 'Q1 · Task',
         dotColor: KaalColors.q1,
         btnBg: const Color(0x1AFF453A), btnBorder: const Color(0x40FF453A),
         btnText: KaalColors.q1,
@@ -257,7 +257,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         lo.contains('appointment') || lo.contains('calendar') ||
         lo.contains('follow up') || lo.contains('follow-up')) {
       return _ActionItem(
-        title: subject, source: 'From $sender', quadLabel: 'Q2 · Plan',
+        title: subject, source: trfNow('From {name}', {'name': sender}), quadLabel: 'Q2 · Plan',
         dotColor: KaalColors.q2,
         btnBg: const Color(0x1A7FBA00), btnBorder: const Color(0x407FBA00),
         btnText: KaalColors.q2,
@@ -957,7 +957,7 @@ class _Suggestion {
 String _cleanSubject(String s) {
   var t = s.replaceAll(RegExp(r'^(re|fwd|fw)\s*:\s*', caseSensitive: false), '').trim();
   if (t.length > 80) t = '${t.substring(0, 77)}…';
-  return t.isEmpty ? '(no subject)' : t;
+  return t.isEmpty ? trNow('(no subject)') : t;
 }
 
 String? _firstTimeSlot(String text) {
@@ -981,13 +981,13 @@ List<_Suggestion> _kaalSuggest(String subject, String sender, String body) {
   } else if (RegExp(r'newsletter|promotion|\bsale\b|% off|unsubscribe|digest|no-reply').hasMatch(text)) {
     quad = 4;
   }
-  out.add(_Suggestion(type: _SugType.task, title: clean, detail: 'Q$quad · follow up on this email', quadrant: quad));
+  out.add(_Suggestion(type: _SugType.task, title: clean, detail: 'Q$quad · ${trNow('Follow up on this email')}', quadrant: quad));
 
   if (RegExp(r'meeting|invitation|\binvite\b|rsvp|calendar|schedule|reschedule|zoom|google meet|\bteams\b|webinar|appointment|join us').hasMatch(text)) {
     final slot = _firstTimeSlot(text);
     out.add(_Suggestion(
       type: _SugType.invite, title: clean,
-      detail: slot != null ? 'Tomorrow · $slot' : 'Add to calendar',
+      detail: slot != null ? '${trNow('Tomorrow')} · $slot' : 'Add to calendar',
       timeSlot: slot ?? 'TBD',
       when: DateTime.now().add(const Duration(days: 1)),
     ));
@@ -1202,7 +1202,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                           child: CircularProgressIndicator(strokeWidth: 2, color: KaalColors.acc))),
                     )
                   : SingleChildScrollView(
-                      child: Text(_body!.isEmpty ? '(no preview available)' : _body!,
+                      child: Text(_body!.isEmpty ? trNow('(no preview available)') : _body!,
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1.5)),
                     ),
             ),

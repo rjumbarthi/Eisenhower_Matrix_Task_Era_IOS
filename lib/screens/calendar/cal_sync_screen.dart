@@ -135,7 +135,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                             children: [
                               Text(context.tr('Google Calendar'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                               Text(
-                                _connected ? '● Connected · Syncs every 15 min · 5 min in-app' : '○ Not connected',
+                                _connected ? '● ${trNow('Connected · Syncs every 15 min · 5 min in-app')}' : '○ ${trNow('Not connected')}',
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                                     color: _connected ? colors.successFg : colors.ink3)),
                               if (_connected && ref.watch(integrationsProvider).calendarEmail != null)
@@ -254,7 +254,7 @@ class _AppleCalendarCard extends ConsumerWidget {
             Text(
               s.error ??
                   (s.enabled
-                      ? 'On · ${s.events.length} Apple events shown'
+                      ? trfNow('On · {n} Apple events shown', {'n': s.events.length})
                       : trNow("Shows your Apple events here, and adds TaskEra events to a separate TaskEra calendar. Your own events are never changed.")),
               style: TextStyle(fontFamily: t.fontFamily, fontSize: 11,
                   color: s.error == null ? t.colors.ink3 : t.colors.textOrPlain(KaalColors.warn)),

@@ -14,7 +14,7 @@ import 'package:kaal_app/widgets/calendar_top_bar.dart';
 
 void main() {
   test('view steps clamp to the month and ranges cover it', () {
-    final jan = CalendarView(day: DateTime(2026, 1, 31));
+    final jan = CalendarView(day: DateTime(2026, 1, 31), month: true);
     expect(jan.step(1).day, DateTime(2026, 2, 28));
     expect(jan.step(-1).day, DateTime(2025, 12, 31));
     expect(jan.range, (DateTime(2026, 1), DateTime(2026, 2)));
@@ -31,7 +31,7 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         overrides: [
           calendarViewEventsProvider.overrideWithValue(const []),
-          calendarViewProvider.overrideWith((_) => CalendarView(day: DateTime(2026, 9, 15))),
+          calendarViewProvider.overrideWith((_) => CalendarView(day: DateTime(2026, 9, 15), month: true)),
         ],
         child: _themed(CalendarTopBar(
             title: 'Calendar',

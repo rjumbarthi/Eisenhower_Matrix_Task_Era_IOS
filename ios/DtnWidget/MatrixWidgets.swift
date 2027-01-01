@@ -133,10 +133,14 @@ extension View {
         modifier(AppFont(size: size, weight: weight))
     }
     func chrome(_ look: Look) -> some View { modifier(Chrome(look: look)) }
+    /// The app's timeline card: the colour only on its edge.
+    func outline(_ tint: Color, radius: CGFloat = 10) -> some View {
+        overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(tint.opacity(0.4), lineWidth: 0.6))
+    }
     /// The app's outlined card.
     func card(_ tint: Color, radius: CGFloat = 12) -> some View {
         background(RoundedRectangle(cornerRadius: radius).fill(tint.opacity(0.07)))
-            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(tint.opacity(0.35), lineWidth: 0.8))
+            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(tint.opacity(0.4), lineWidth: 0.6))
     }
 }
 
@@ -184,8 +188,8 @@ struct Tick: View {
     var size: CGFloat = 18
     var body: some View {
         ZStack {
-            Circle().fill(color.opacity(done ? 1 : 0.14))
-            Circle().strokeBorder(color.opacity(0.6), lineWidth: 0.8)
+            Circle().fill(color.opacity(done ? 1 : 0.1))
+            Circle().strokeBorder(color.opacity(0.6), lineWidth: 0.6)
             Image(systemName: "checkmark").font(.system(size: size * 0.45, weight: .semibold))
                 .foregroundColor(done ? .white : color.opacity(0.7))
         }
@@ -261,6 +265,146 @@ struct TaskRow: View {
     }
 }
 
+/// Soft tint and thin rim behind an emoji or icon.
+struct Badge<Mark: View>: View {
+    let color: Color
+    var size: CGFloat = 22
+    @ViewBuilder var mark: () -> Mark
+    var body: some View {
+        ZStack {
+            Circle().fill(color.opacity(0.12))
+            Circle().strokeBorder(color.opacity(0.6), lineWidth: 0.6)
+            mark()
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// One line of the app's day plan: time, a badge joined to its neighbours by a
+/// line with a dot at each end of the list, then the details in a bordered card.
+struct RailRow<Mark: View, Trailing: View>: View {
+    @Environment(\.look) private var look
+    let color: Color
+    var next: Color? = nil
+    var first = false
+    var last = false
+    var time: String? = nil
+    let title: String
+    var subtitle: String? = nil
+    var done = false
+    var bars: BoardHabit? = nil
+    var font: CGFloat = 12
+    @ViewBuilder var mark: () -> Mark
+    @ViewBuilder var trailing: () -> Trailing
+
+    private var end: some View { Circle().fill(color.opacity(0.6)).frame(width: 7, height: 7) }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let time {
+                Text(time).tx(9).foregroundColor(.secondary).lineLimit(1)
+                    .minimumScaleFactor(0.7).frame(width: 44, alignment: .leading)
+            }
+            VStack(spacing: 0) {
+                ZStack(alignment: .top) {
+                    Rectangle().fill(color.opacity(0.4)).frame(width: 3)
+                    if first { end }
+                }
+                .frame(height: 5)
+                Badge(color: color, mark: mark)
+                ZStack(alignment: .bottom) {
+                    Rectangle()
+                        .fill(LinearGradient(colors: [color.opacity(0.4), (next ?? color).opacity(0.4)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .frame(width: 3)
+                    if last { end }
+                }
+                .frame(minHeight: 5, maxHeight: .infinity)
+            }
+            .frame(width: 22)
+            HStack(spacing: 6) {
+                if look.left ?? false { trailing() }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).tx(font).lineLimit(1).strikethrough(done)
+                        .foregroundColor(done ? .secondary : .primary)
+                    if let subtitle { Text(subtitle).tx(9).foregroundColor(.secondary).lineLimit(1) }
+                    if let bars { Segments(habit: bars).padding(.top, 2) }
+                }
+                Spacer(minLength: 0)
+                if !(look.left ?? false) { trailing() }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .frame(minHeight: 24)
+            .outline(color)
+            .padding(.vertical, 2)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private extension BoardTask {
+    var kind: String { q > 0 ? "TASK · Q\(q)" : invite == true ? "Invite" : "Event" }
+}
+
+/// Tasks and events down the line.
+struct TaskRail: View {
+    let tasks: [BoardTask]
+    var time = false
+    var detail = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(tasks.enumerated()), id: \.element.id) { i, t in
+                RailRow(color: t.color, next: i + 1 < tasks.count ? tasks[i + 1].color : nil,
+                        first: i == 0, last: i == tasks.count - 1,
+                        time: time ? clock(t.min) : nil,
+                        title: t.title,
+                        subtitle: detail ? t.kind : nil,
+                        done: t.done) {
+                    Image(systemName: t.q > 0 ? "doc.text" : "calendar")
+                        .font(.system(size: 11)).foregroundColor(t.color)
+                } trailing: {
+                    // Events can't be ticked off.
+                    if t.q > 0 { TaskTick(id: t.id, title: t.title, color: t.color, done: t.done, size: 18) }
+                }
+            }
+        }
+    }
+}
+
+/// Habits down the line; `detail` adds the schedule and the day-by-day bars.
+struct HabitRail: View {
+    let habits: [BoardHabit]
+    var detail = false
+    var streak = true
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(habits.enumerated()), id: \.element.id) { i, h in
+                RailRow(color: Color(argb: h.color), next: i + 1 < habits.count ? Color(argb: habits[i + 1].color) : nil,
+                        first: i == 0, last: i == habits.count - 1,
+                        title: h.name,
+                        subtitle: detail ? h.label : nil,
+                        bars: streak ? h : nil) {
+                    Text(h.emoji).font(.system(size: 12))
+                } trailing: {
+                    HStack(spacing: 5) {
+                        if streak { Text(h.streak).tx(10, .semibold).lineLimit(1) }
+                        HabitTick(habit: h, size: 18)
+                    }
+                }
+            }
+        }
+    }
+}
+
+func clock(_ min: Int?) -> String {
+    guard let min else { return "—" }
+    let h = min / 60 % 12 == 0 ? 12 : min / 60 % 12
+    return String(format: "%d:%02d %@", h, min % 60, min < 720 ? "AM" : "PM")
+}
+
 struct Bar: View {
     let value: Double
     let color: Color
@@ -333,7 +477,7 @@ struct QuadSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(quadEmoji[q - 1]).font(.system(size: 15))
+                Badge(color: quadColor(q)) { Text(quadEmoji[q - 1]).font(.system(size: 12)) }
                 Text("Q\(q) · \(board.name(q))").tx(12, .bold).lineLimit(1).minimumScaleFactor(0.75)
             }
             Spacer(minLength: 0)
@@ -426,7 +570,7 @@ struct QuadView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text(quadEmoji[entry.q - 1]).font(.system(size: 14))
+            Badge(color: quadColor(entry.q)) { Text(quadEmoji[entry.q - 1]).font(.system(size: 12)) }
             Text("Q\(entry.q) · \(entry.board.name(entry.q))").tx(14, .bold).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 2)
             Text("\(entry.board.open(entry.q))").tx(14, .bold)
@@ -511,7 +655,7 @@ struct TaskListView: View {
         let open = board.tasks.filter { !$0.done && $0.q > 0 }
         let today = Board.key(entry.date)
         let overdue = open.filter { ($0.due ?? "9") < today }.count
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             if family == .systemSmall {
                 Title(text: "Tasks")
                 Text("\(board.openTotal) active · \(overdue) overdue").tx(10).foregroundColor(.secondary).lineLimit(1)
@@ -526,7 +670,7 @@ struct TaskListView: View {
                 .card(.primary)
             }
             if open.isEmpty { Text("Nothing queued").tx(13).foregroundColor(.secondary) }
-            ForEach(open.prefix(family == .systemLarge ? 9 : 3)) { TaskRow(task: $0, font: 13) }
+            TaskRail(tasks: Array(open.prefix(family == .systemLarge ? 7 : 3)), detail: family == .systemLarge)
         }
     }
 }
@@ -550,7 +694,7 @@ struct QuickAddView: View {
 
     @ViewBuilder private func tile(_ q: Int) -> some View {
         let face = VStack(spacing: 2) {
-            Text(quadEmoji[q - 1]).font(.system(size: 18))
+            Badge(color: quadColor(q), size: 30) { Text(quadEmoji[q - 1]).font(.system(size: 16)) }
             Text("+ \(board.name(q))").tx(10, .semibold).lineLimit(1).minimumScaleFactor(0.6)
         }
         .padding(4)
@@ -596,11 +740,6 @@ struct PlanItem: Identifiable {
     let task: BoardTask?
     let habit: BoardHabit?
 
-    var time: String {
-        guard let min else { return "–" }
-        let h = min / 60 % 12 == 0 ? 12 : min / 60 % 12
-        return String(format: "%d:%02d %@", h, min % 60, min < 720 ? "AM" : "PM")
-    }
 }
 
 extension Board {
@@ -624,60 +763,49 @@ extension Board {
     }
 }
 
-struct PlanRow: View {
-    @Environment(\.look) private var look
-    let item: PlanItem
-    var time = true
-    var meta = false
-
-    var body: some View {
-        let done = item.task?.done ?? item.habit?.done ?? false
-        let left = look.left ?? false
-        HStack(spacing: 7) {
-            if left { planTick }
-            if time {
-                Text(item.time).tx(10).foregroundColor(.secondary).lineLimit(1)
-                    .minimumScaleFactor(0.8).frame(width: 48, alignment: .leading)
-            }
-            if let h = item.habit {
-                Text(h.emoji).font(.system(size: 12)).frame(width: 14)
-            } else {
-                Circle().fill(item.task?.color ?? .secondary)
-                    .frame(width: 7, height: 7).frame(width: 14)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(item.title).tx(13).lineLimit(1).strikethrough(done)
-                    .foregroundColor(done ? .secondary : .primary)
-                if meta { Text(item.meta).tx(9.5).foregroundColor(.secondary).lineLimit(1) }
-            }
-            Spacer(minLength: 0)
-            if !left { planTick }
-        }
-    }
-
-    @ViewBuilder private var planTick: some View {
-        if let h = item.habit {
-            HabitTick(habit: h, size: 20)
-        } else if let t = item.task {
-            TaskTick(id: t.id, title: t.title, color: t.color, done: t.done, size: 20)
-        }
-    }
-}
-
 struct TodayView: View {
     @Environment(\.widgetFamily) private var family
     let entry: BoardEntry
 
+    private func color(_ p: PlanItem) -> Color {
+        p.task?.color ?? Color(argb: p.habit?.color ?? entry.board.look.accent)
+    }
+
+    private func detail(_ p: PlanItem) -> String {
+        if let t = p.task, t.q > 0 { return "TASK · " + p.meta }
+        return p.meta
+    }
+
     var body: some View {
         let items = entry.board.plan(entry.date)
         let left = items.filter { !($0.task?.done ?? $0.habit?.done ?? false) }.count
-        let rows = family == .systemLarge ? 7 : 4
-        VStack(alignment: .leading, spacing: family == .systemLarge ? 5 : 4) {
-            Title(text: "Today's Plan", trailing: "\(left)")
+        let shown = Array(items.prefix(family == .systemLarge ? 7 : 3))
+        VStack(alignment: .leading, spacing: 4) {
+            Title(text: "Today's Plan",
+                  trailing: family == .systemSmall ? "\(left)" : "\(localized(entry.date, "EEEE").uppercased()) · \(left)")
             if items.isEmpty { Text("Nothing planned").tx(13).foregroundColor(.secondary) }
-            ForEach(Array(items.prefix(rows).enumerated()), id: \.element.id) { i, item in
-                if i > 0 && family == .systemLarge { Divider() }
-                PlanRow(item: item, time: family != .systemSmall, meta: family == .systemLarge)
+            VStack(spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
+                    RailRow(color: color(item), next: i + 1 < shown.count ? color(shown[i + 1]) : nil,
+                            first: i == 0, last: i == shown.count - 1,
+                            time: family == .systemSmall ? nil : clock(item.min),
+                            title: item.title,
+                            subtitle: family == .systemLarge ? detail(item) : nil,
+                            done: item.task?.done ?? item.habit?.done ?? false) {
+                        if let h = item.habit {
+                            Text(h.emoji).font(.system(size: 12))
+                        } else {
+                            Image(systemName: item.task?.q ?? 0 > 0 ? "doc.text" : "calendar")
+                                .font(.system(size: 11)).foregroundColor(color(item))
+                        }
+                    } trailing: {
+                        if let h = item.habit {
+                            HabitTick(habit: h, size: 18)
+                        } else if let t = item.task, t.q > 0 {
+                            TaskTick(id: t.id, title: t.title, color: t.color, done: t.done, size: 18)
+                        }
+                    }
+                }
             }
         }
     }
@@ -711,34 +839,6 @@ struct Segments: View {
     }
 }
 
-struct HabitCard: View {
-    @Environment(\.look) private var look
-    let habit: BoardHabit
-    var big = false
-    var body: some View {
-        let c = Color(argb: habit.color)
-        VStack(spacing: big ? 6 : 4) {
-            HStack(spacing: 8) {
-                if look.left ?? false { HabitTick(habit: habit, size: big ? 24 : 20) }
-                Text(habit.emoji).font(.system(size: big ? 15 : 12))
-                    .frame(width: big ? 26 : 20, height: big ? 26 : 20)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(c.opacity(0.16)))
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(habit.name).tx(13, .semibold).lineLimit(1)
-                    if big { Text(habit.label).tx(9.5).foregroundColor(.secondary).lineLimit(1) }
-                }
-                Spacer(minLength: 0)
-                Text(habit.streak).tx(11, .semibold).lineLimit(1)
-                if !(look.left ?? false) { HabitTick(habit: habit, size: big ? 24 : 20) }
-            }
-            Segments(habit: habit)
-        }
-        .padding(.horizontal, big ? 8 : 0)
-        .padding(.vertical, big ? 7 : 0)
-        .background(RoundedRectangle(cornerRadius: 12).strokeBorder(c.opacity(big ? 0.35 : 0), lineWidth: 0.8))
-    }
-}
-
 /// M T W T F S S with the days any habit was checked.
 struct HabitWeek: View {
     let board: Board
@@ -769,31 +869,22 @@ struct HabitWeek: View {
 
 struct HabitsView: View {
     @Environment(\.widgetFamily) private var family
-    @Environment(\.look) private var look
     let entry: BoardEntry
 
     var body: some View {
         let habits = entry.board.habits(on: entry.date)
         let done = habits.filter { $0.done }.count
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Title(text: "Habits", trailing: habits.isEmpty ? "" : "\(done)/\(habits.count)")
             if habits.isEmpty { Text("No habits yet").tx(13).foregroundColor(.secondary) }
             switch family {
             case .systemSmall:
-                ForEach(habits.prefix(4)) { h in
-                    HStack(spacing: 6) {
-                        if look.left ?? false { HabitTick(habit: h, size: 20) }
-                        Text(h.emoji).font(.system(size: 13))
-                        Text(h.name).tx(12).lineLimit(1)
-                        Spacer(minLength: 0)
-                        if !(look.left ?? false) { HabitTick(habit: h, size: 20) }
-                    }
-                }
+                HabitRail(habits: Array(habits.prefix(3)), streak: false)
             case .systemMedium:
-                ForEach(habits.prefix(3)) { HabitCard(habit: $0) }
+                HabitRail(habits: Array(habits.prefix(3)))
             default:
                 HabitWeek(board: entry.board, date: entry.date)
-                ForEach(habits.prefix(4)) { HabitCard(habit: $0, big: true) }
+                HabitRail(habits: Array(habits.prefix(5)), detail: true)
             }
         }
     }
@@ -918,14 +1009,14 @@ struct WeekView: View {
         VStack(alignment: .leading, spacing: 4) {
             if family == .systemSmall {
                 Title(text: localized(entry.date, "EEEd"), trailing: localized(entry.date, "MMM"))
-                AgendaRows(items: entry.board.items(on: entry.date), rows: 5)
+                AgendaRows(items: entry.board.items(on: entry.date), rows: 3)
             } else {
                 CalendarHeader(title: localized(start, "MMMMyyyy"), scope: "week")
                 WeekdayHeader()
                 HStack(spacing: 0) {
                     ForEach(days, id: \.self) { DayCell(board: entry.board, day: $0, today: entry.date) }
                 }
-                AgendaRows(items: items, rows: family == .systemLarge ? 11 : 2)
+                AgendaRows(items: items, rows: family == .systemLarge ? 8 : 2, time: family == .systemLarge)
             }
         }
     }
@@ -934,11 +1025,10 @@ struct WeekView: View {
 struct AgendaRows: View {
     let items: [BoardTask]
     let rows: Int
+    var time = false
     var body: some View {
         if items.isEmpty { Text("Nothing planned").tx(12).foregroundColor(.secondary) }
-        ForEach(items.prefix(rows)) { item in
-            TaskRow(task: item, font: 12)
-        }
+        TaskRail(tasks: Array(items.prefix(rows)), time: time)
     }
 }
 
@@ -982,7 +1072,7 @@ struct MonthView: View {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(localized(entry.date, "EEEEMMMd")).tx(13, .bold).lineLimit(1).minimumScaleFactor(0.7)
-                    AgendaRows(items: items, rows: 5)
+                    AgendaRows(items: items, rows: 3)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
@@ -997,11 +1087,9 @@ struct MonthView: View {
                 MonthGrid(entry: entry, month: month)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(localized(entry.date, "EEEEMMMMd")).tx(12, .bold).lineLimit(1)
-                    AgendaRows(items: items, rows: monthWeeks(month).count > 5 ? 2 : 3)
+                    AgendaRows(items: items, rows: monthWeeks(month).count > 5 ? 2 : 3, time: true)
                 }
-                .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .card(Color(argb: entry.board.look.accent))
             }
         }
     }
@@ -1237,19 +1325,21 @@ struct ChecklistView: View {
     }
 
     private var home: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let shown = Array(items.prefix(family == .systemLarge ? 8 : 3))
+        return VStack(alignment: .leading, spacing: 4) {
             Title(text: entry.list.map { "\($0.emoji) \($0.title)" } ?? "Checklists",
                   trailing: items.isEmpty ? "" : "\(doneCount)/\(items.count)")
             if !items.isEmpty { Bar(value: Double(doneCount) / Double(items.count), color: accent) }
             if items.isEmpty { Text("No items yet").tx(13).foregroundColor(.secondary) }
-            ForEach(items.prefix(family == .systemLarge ? 11 : 4)) { item in
-                toggle(item) {
-                    HStack(spacing: 7) {
-                        if entry.look.left ?? false { Tick(color: accent, done: item.done, size: 17) }
-                        Text(item.title).tx(13).lineLimit(1).strikethrough(item.done)
-                            .foregroundColor(item.done ? .secondary : .primary)
-                        Spacer(minLength: 0)
-                        if !(entry.look.left ?? false) { Tick(color: accent, done: item.done, size: 17) }
+            VStack(spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
+                    toggle(item) {
+                        RailRow(color: accent, first: i == 0, last: i == shown.count - 1,
+                                title: item.title, done: item.done) {
+                            Text("\(i + 1)").tx(10, .semibold).foregroundColor(accent)
+                        } trailing: {
+                            Tick(color: accent, done: item.done, size: 18)
+                        }
                     }
                 }
             }
@@ -1347,7 +1437,7 @@ struct LockRow: View {
     /// A habit's streak, or the time of a timed task or event.
     private var trailing: String? {
         if let h = item.habit { return h.streak }
-        return item.min != nil ? item.time : nil
+        return item.min != nil ? clock(item.min) : nil
     }
     private var line: some View {
         HStack(spacing: 5) {

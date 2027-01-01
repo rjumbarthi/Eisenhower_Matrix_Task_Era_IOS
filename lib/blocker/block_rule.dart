@@ -41,7 +41,7 @@ class BlockRule {
     if (hasSchedule) {
       if (days.isEmpty) return trNow("Choose at least one day");
       // An end earlier than the start runs past midnight.
-      if ((endMin! - startMin!) % 1440 < 15) return 'A schedule needs at least 15 minutes';
+      if ((endMin! - startMin!) % 1440 < 15) return trNow('A schedule needs at least 15 minutes');
     }
     final r = reelLimit;
     if (r != null && r != 0 && (r < 100 || r > 1000)) return trNow("Reel limit is 100 to 1000, or block all");

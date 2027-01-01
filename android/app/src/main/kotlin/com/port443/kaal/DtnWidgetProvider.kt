@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.widget.RemoteViews
+import org.json.JSONArray
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
 
@@ -28,6 +29,19 @@ class DtnWidgetProvider : HomeWidgetProvider() {
                 setTextViewText(R.id.dtn_widget_title, title)
                 setTextViewText(R.id.dtn_widget_meta, meta)
                 paint(context, widgetData)
+
+                // The card and tick take the top task's quadrant colour.
+                val q = runCatching {
+                    JSONArray(widgetData.getString("dtn_tasks", "[]")).getJSONObject(0).getInt("q")
+                }.getOrDefault(3)
+                val quad = when (q) {
+                    1 -> 0xFFF25022
+                    2 -> 0xFF7FBA00
+                    3 -> 0xFF00A4EF
+                    else -> 0xFFFFB900
+                }.toInt()
+                setInt(R.id.dtn_widget_card, "setColorFilter", quad)
+                setInt(R.id.dtn_widget_dot, "setColorFilter", quad)
 
                 val launchIntent = HomeWidgetLaunchIntent.getActivity(
                     context,

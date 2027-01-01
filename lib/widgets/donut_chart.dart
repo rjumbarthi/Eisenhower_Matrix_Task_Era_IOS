@@ -1,5 +1,6 @@
 import 'dart:math' show pi;
 import 'package:flutter/material.dart';
+import '../l10n/now.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 
@@ -147,7 +148,7 @@ class KaalQuadrantDonut extends StatelessWidget {
   Widget build(BuildContext context) {
     return DonutChart(
       centerText: centerText,
-      centerLabel: 'hrs focus',
+      centerLabel: trNow('hrs focus'),
       segments: [
         DonutSegment(value: q1Hours, color: KaalColors.q1),
         DonutSegment(value: q2Hours, color: KaalColors.q2),

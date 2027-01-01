@@ -121,8 +121,10 @@ private struct HomeView: View {
             .padding(9)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .card(color, radius: 14)
-            ForEach(entry.tasks.dropFirst().prefix(more)) { t in
-                TaskRow(task: BoardTask(id: t.id, title: t.title, q: t.q, done: false, due: nil), font: 13)
+            if more > 0 {
+                TaskRail(tasks: entry.tasks.dropFirst().prefix(more).map {
+                    BoardTask(id: $0.id, title: $0.title, q: $0.q, done: false, due: nil)
+                }, detail: true)
             }
         }
     }

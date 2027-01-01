@@ -126,8 +126,8 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                               Text(_connected ? 'Gmail' : trNow("Connect Gmail"),
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
                               Text(_connected
-                                      ? '● Connected · Syncs every 15 min · 5 min in-app'
-                                      : (gmailEnabled ? '○ Not connected' : '○ Coming soon'),
+                                      ? '● ${trNow('Connected · Syncs every 15 min · 5 min in-app')}'
+                                      : (gmailEnabled ? '○ ${trNow('Not connected')}' : '○ ${trNow('Coming soon')}'),
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                                       color: _connected ? colors.successFg : colors.ink3)),
                               if (_connected && ref.watch(integrationsProvider).gmailEmail != null)

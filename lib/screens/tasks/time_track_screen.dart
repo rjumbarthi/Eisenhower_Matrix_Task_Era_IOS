@@ -76,7 +76,7 @@ class TimeTrackContent extends ConsumerWidget {
     for (final s in todaySorted) {
       final end = s.startedAt.add(Duration(seconds: s.durationSeconds));
       todayLog.add(_LogEntry(
-        taskById[s.taskId]?.title ?? 'Task #${s.taskId}',
+        taskById[s.taskId]?.title ?? '${trNow('Task')} #${s.taskId}',
         '${_fmtTime(s.startedAt)}–${_fmtTime(end)}',
         s.completed ? 'Done' : 'Logged',
         _fmtDuration(s.durationSeconds),
@@ -145,7 +145,7 @@ class TimeTrackContent extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tracker.running ? 'ACTIVE NOW' : 'PAUSED', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: colors.textOrPlain(KaalColors.acc2))),
+                Text(trNow(tracker.running ? 'ACTIVE NOW' : 'PAUSED'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: colors.textOrPlain(KaalColors.acc2))),
                 SizedBox(height: 6),
                 Text(tracker.taskTitle ?? '—', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                 Text(trfNow("Started {startLabel}", {'startLabel': startLabel}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),

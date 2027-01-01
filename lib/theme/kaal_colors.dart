@@ -84,6 +84,12 @@ class KaalColors {
     // Neutral colours (white text on a filled button, greys) are deliberate —
     // only tint-carrying semantic colours get nudged.
     if (hsl.saturation < 0.15) return c;
+    // Darkened as they are, yellow turns mud brown and lime turns olive; lean
+    // them to amber and leaf green so they stay rich.
+    if (lightTheme && ratio(hsl.toColor().computeLuminance()) < 4.5) {
+      if (hsl.hue >= 38 && hsl.hue < 65) hsl = hsl.withHue(32);
+      if (hsl.hue >= 65 && hsl.hue < 100) hsl = hsl.withHue(105);
+    }
     for (var i = 0; i < 25 && ratio(hsl.toColor().computeLuminance()) < 4.5; i++) {
       hsl = hsl.withLightness((hsl.lightness + (lightTheme ? -0.04 : 0.04)).clamp(0.0, 1.0));
     }
@@ -104,38 +110,38 @@ class KaalColors {
     bdr2:  Color(0x38FFFFFF), // rgba(255,255,255,.22)
   );
 
-  // Dark theme — wallpaper shows through a strong dark scrim. Surfaces are
-  // glass-like (translucent white) so the wallpaper colour bleeds through cards,
-  // giving the same depth as glass but a darker, moodier mood.
+  // Dark theme — a deep blue-charcoal with quiet surfaces and hairline edges;
+  // softened ink so white text does not glare.
   static const dark = KaalColors(
-    bg:    Colors.transparent, // wallpaper + dark scrim shows through
-    appBg: Color(0xFF0A0A0C),  // fallback when wallpaper is off
-    surf:  Color(0x21FFFFFF), // rgba(255,255,255,.13)
-    surf3: Color(0x2EFFFFFF), // rgba(255,255,255,.18)
-    ink:   Color(0xFFF2F2F7),
-    ink2:  Color(0xFFC8C8D0),
-    ink3:  Color(0xFFA6A6B0),
-    ink4:  Color(0xFF7E7E8A),
-    bdr:   Color(0x2EFFFFFF), // rgba(255,255,255,.18)
-    bdr2:  Color(0x38FFFFFF), // rgba(255,255,255,.22)
+    bg:    Colors.transparent,
+    appBg: Color(0xFF0F1118),
+    surf:  Color(0x12FFFFFF), // white @ 7%
+    surf2: Color(0x0BFFFFFF),
+    bdr0:  Color(0x12FFFFFF),
+    surf3: Color(0x1FFFFFFF),
+    ink:   Color(0xFFE9E9F0),
+    ink2:  Color(0xFFBEBECA),
+    ink3:  Color(0xFF9494A2),
+    ink4:  Color(0xFF70707E),
+    bdr:   Color(0x17FFFFFF), // white @ 9%
+    bdr2:  Color(0x24FFFFFF),
   );
 
-  // Light theme — wallpaper shows through a soft white wash. Surfaces are
-  // translucent white (bright but layered) with dark ink, so cards stay airy
-  // and legible while picking up a hint of wallpaper colour, matching glass depth.
+  // Light theme — porcelain background, white cards, navy-tinted (not black)
+  // hairlines and charcoal ink.
   static const light = KaalColors(
-    bg:    Colors.transparent, // wallpaper + white wash shows through
-    appBg: Color(0xFFF2F2F7),  // fallback when wallpaper is off
-    surf:  Color(0xE6FFFFFF), // rgba(255,255,255,.90)
-    surf2: Color(0x12000000), // neutral fill: black @ 7% — visible on bright surfaces
-    bdr0:  Color(0x14000000), // neutral border: black @ 8%
-    surf3: Color(0xB8FFFFFF), // rgba(255,255,255,.72)
-    ink:   Color(0xFF111113),
-    ink2:  Color(0xFF2C2C2E),
-    ink3:  Color(0xFF48484C),
-    ink4:  Color(0xFF68686E),
-    bdr:   Color(0x24000000), // rgba(0,0,0,.14)
-    bdr2:  Color(0x3B000000), // rgba(0,0,0,.23)
+    bg:    Colors.transparent,
+    appBg: Color(0xFFF5F5F8),
+    surf:  Color(0xE6FFFFFF), // white @ 90%
+    surf2: Color(0x0A101848),
+    bdr0:  Color(0x0F101848),
+    surf3: Color(0xB8FFFFFF),
+    ink:   Color(0xFF1E1E27),
+    ink2:  Color(0xFF3B3B47),
+    ink3:  Color(0xFF636370),
+    ink4:  Color(0xFF83838F),
+    bdr:   Color(0x14101848),
+    bdr2:  Color(0x26101848),
     // Darkened so they remain legible on the bright translucent surfaces.
     successFg:  Color(0xFF3F7A00), // readable green on white
     labelMuted: Color(0xFF5C5C61), // solid grey (not translucent white)

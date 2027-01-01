@@ -191,10 +191,10 @@ class _ConflictCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Text(
               overlap
-                  ? '⚡ Overlaps by ${conflict.minutes} min'
+                  ? '⚡ ${trfNow('Overlaps by {n} min', {'n': conflict.minutes})}'
                   : conflict.minutes == 0
                       ? trNow("No buffer between them")
-                      : 'Only ${conflict.minutes} min between them',
+                      : trfNow('Only {n} min between them', {'n': conflict.minutes}),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,

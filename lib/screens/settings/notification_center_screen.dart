@@ -43,10 +43,10 @@ class _Notif {
 String _relTime(DateTime t) {
   final d = DateTime.now().difference(t);
   if (d.inMinutes < 1) return trNow("Just now");
-  if (d.inMinutes < 60) return '${d.inMinutes}m ago';
-  if (d.inHours < 24) return '${d.inHours}h ago';
-  if (d.inDays == 1) return '1 day ago';
-  return '${d.inDays} days ago';
+  if (d.inMinutes < 60) return trfNow('{n}m ago', {'n': d.inMinutes});
+  if (d.inHours < 24) return trfNow('{n}h ago', {'n': d.inHours});
+  if (d.inDays == 1) return trfNow('{n}d ago', {'n': 1});
+  return trfNow('{n}d ago', {'n': d.inDays});
 }
 
 (String, Color) _typeIcon(String type) => switch (type) {
@@ -97,7 +97,7 @@ class _NotificationCenterScreenState
         .toList();
     if (overdue.isNotEmpty) {
       final titles = overdue.take(3).map((t) => t.title).join(', ');
-      final extra = overdue.length > 3 ? ' +${overdue.length - 3} more' : '';
+      final extra = overdue.length > 3 ? ' ${trfNow('+{n} more', {'n': overdue.length - 3})}' : '';
       out.add(_Notif(
         key: 'overdue',
         emoji: '⚡',

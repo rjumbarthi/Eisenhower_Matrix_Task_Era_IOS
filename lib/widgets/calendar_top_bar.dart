@@ -47,9 +47,13 @@ class CalendarTopBar extends ConsumerWidget {
         actions: actions,
         leading: leading,
         bottomPadding: 0.5,
-        rightPadding: 12, // a little air after the Month/Week toggle
         contentInset: suX,
-        bottomRow: _CalendarControls(syncStatus: syncStatus),
+        // The air after the Month/Week toggle is on this row only, so the icons
+        // above sit where they do on every other screen.
+        bottomRow: Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: _CalendarControls(syncStatus: syncStatus),
+        ),
       );
     });
   }

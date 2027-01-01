@@ -568,8 +568,8 @@ class _PriceHero extends StatelessWidget {
         _LoadState.notFound => trNow("This plan isn’t available in your store region right now."),
         _LoadState.storeUnavailable => trNow("The App Store / Play Store isn’t reachable right now."),
         _LoadState.unsupported => trNow("Subscribe from the TaskEra mobile app to see pricing."),
-        _LoadState.error => errorMessage ?? 'Couldn’t load pricing.',
-        _ => 'Couldn’t load pricing.',
+        _LoadState.error => errorMessage ?? trNow('Couldn’t load pricing.'),
+        _ => trNow('Couldn’t load pricing.'),
       };
       return _Card(colors: colors, child: Column(children: [
         Text(message, textAlign: TextAlign.center,

@@ -149,8 +149,8 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                               );
                               ref.logActivity(
                                 wasChecked
-                                    ? 'Habit "${r.name}" unchecked for today'
-                                    : 'Habit "${r.name}" checked for today',
+                                    ? '${trNow('Habit unchecked for today')} · ${r.name}'
+                                    : '${trNow('Habit checked for today')} · ${r.name}',
                                 type: 'habit');
                             },
                             onLongPress: () => _showHabitMenu(ctx, ref, r, colors),

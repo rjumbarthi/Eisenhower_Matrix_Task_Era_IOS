@@ -114,7 +114,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(SnackBar(
         content: Text((summary == null || summary.isEmpty)
-            ? 'AI returned no summary. Try again.'
+            ? trNow('AI returned no summary. Try again.')
             : summary),
         duration: const Duration(seconds: 6),
       ));

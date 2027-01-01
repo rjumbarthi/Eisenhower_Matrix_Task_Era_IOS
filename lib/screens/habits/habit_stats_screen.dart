@@ -264,7 +264,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
               // Stats grid
               Row(
                 children: [
-                  _StatTile(label: trNow("Longest Streak"), value: longestStreak > 0 ? '$longestStreak days 🔥' : '—', valueColor: colors.ink, colors: colors),
+                  _StatTile(label: trNow("Longest Streak"), value: longestStreak > 0 ? '${trfNow('{n} days', {'n': longestStreak})} 🔥' : '—', valueColor: colors.ink, colors: colors),
                   const SizedBox(width: 6),
                   _StatTile(label: trNow("Habits Tracked"), value: '${habits.length}', valueColor: colors.ink, colors: colors),
                 ],
