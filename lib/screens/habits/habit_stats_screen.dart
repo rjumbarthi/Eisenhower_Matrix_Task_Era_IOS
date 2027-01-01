@@ -2,6 +2,7 @@ import 'dart:math' show max;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../widgets/swipe_nav.dart';
 import '../../data/habit_math.dart';
 import '../../data/providers/habits_provider.dart';
 import '../../theme/kaal_colors.dart';
@@ -168,8 +169,11 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
       sparkPts.addAll(List.filled(10, 0.0));
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return TabSwipe(
+      index: _tabIdx,
+      count: _tabs.length,
+      onIndex: _switchTab,
+      child: Column(      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 12, 6),
@@ -361,6 +365,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 }

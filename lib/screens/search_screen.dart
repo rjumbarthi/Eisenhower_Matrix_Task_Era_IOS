@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/swipe_nav.dart';
 import '../l10n/app_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -148,8 +149,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ? _buildResults(tasks, notes, habits, dbs, dbRows, dbProps)
         : <_Result>[];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+    return TabSwipe(
+      index: _filter,
+      count: _filters.length,
+      onIndex: (i) => setState(() => _filter = i),
+      child: ListView(      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       children: [
         const QuickCaptureBar(),
         const SizedBox(height: 12),
@@ -212,6 +216,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             const SizedBox(height: 4),
           ],
       ],
+      ),
     );
   }
 }

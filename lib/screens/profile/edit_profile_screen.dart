@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:go_router/go_router.dart';
+import '../../widgets/swipe_nav.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/add_back_button.dart';
 import '../../widgets/kaal_top_bar.dart';
@@ -95,8 +96,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final settings  = ref.watch(kaalSettingsProvider);
     final wallpaper = settings.wallpaper;
 
-    return Stack(
-      children: [
+    return TabSwipe(
+      index: _tab.index,
+      count: _PickerTab.values.length,
+      onIndex: (i) => setState(() => _tab = _PickerTab.values[i]),
+      child: Stack(      children: [
         Positioned.fill(
             child: WallpaperBackground(wallpaper: wallpaper, dim: settings.wallpaperDim)),
         Scaffold(
@@ -258,6 +262,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 }

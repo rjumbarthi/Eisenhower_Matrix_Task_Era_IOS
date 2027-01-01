@@ -93,17 +93,10 @@ class _FocusListScreenState extends ConsumerState<FocusListScreen> {
       FocusFilter.overdue => overdueTasks,
     };
 
-    // A swipe moves between this screen's own tabs; back past the first leaves.
-    return SwipeNav(
-      edges: false,
-      onSwipe: (dir, _) {
-        final i = _filter.index + dir;
-        if (i < 0) {
-          context.pop();
-        } else if (i < FocusFilter.values.length) {
-          setState(() => _filter = FocusFilter.values[i]);
-        }
-      },
+    return TabSwipe(
+      index: _filter.index,
+      count: FocusFilter.values.length,
+      onIndex: (i) => setState(() => _filter = FocusFilter.values[i]),
       child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

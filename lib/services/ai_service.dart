@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'openai_service.dart';
@@ -17,13 +18,21 @@ class AiService {
 
   // ── Low-level invoke ───────────────────────────────────────────────────────
 
+  /// Asks the model to answer in the app's language. Empty for English.
+  static String _replyLanguage() {
+    final l = Intl.defaultLocale ?? 'en';
+    if (l.startsWith('en')) return '';
+    return '\n\n(Write every text value of your reply in the language with locale code "$l". '
+        'Keep JSON keys in English.)';
+  }
+
   Future<String?> _invoke(String action, String content) async {
     final creds = await _getUserCreds?.call();
     final res = await _client.functions.invoke(
       'ai-proxy',
       body: {
         'action': action,
-        'content': content,
+        'content': content + _replyLanguage(),
         if (creds != null) 'provider': creds.provider,
         if (creds != null) 'apiKey': creds.key,
       },

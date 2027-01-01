@@ -1134,7 +1134,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   : (integrations.googleCalendarConnected ? AppL10n.of(context).connected : ''),
               rightColor: calendarEnabled ? colors.successFg : KaalColors.acc2,
               sub: integrations.googleCalendarConnected ? integrations.calendarEmail : null,
-              colors: colors, onTap: () => context.go(KaalRoutes.calSync)),
+              colors: colors, onTap: () => context.push(KaalRoutes.calSync)),
           if (appleNotesSupported) ...[
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _NavRow(label: trNow("Apple Notes"), right: ref.watch(appleNotesProvider) ? 'On' : '',
@@ -1151,7 +1151,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _NavRow(label: AppL10n.of(context).gmailSync, right: gmailEnabled ? '' : 'Soon', rightColor: KaalColors.acc2,
               sub: integrations.gmailConnected ? integrations.gmailEmail : null,
-              colors: colors, onTap: () => context.go(KaalRoutes.calGmail)),
+              colors: colors, onTap: () => context.push(KaalRoutes.calGmail)),
           Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
           _SwRow(settingKey: 'suggestTasks', label: AppL10n.of(context).suggestTasksInbox, colors: colors),
         ]),

@@ -862,7 +862,7 @@ class _CalSyncDot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final connected = ref.watch(integrationsProvider).googleCalendarConnected;
     return Semantics(button: true, label: trNow('Calendar'), child: GestureDetector(
-      onTap: () => context.go(KaalRoutes.calSync),
+      onTap: () => context.push(KaalRoutes.calSync),
       child: SizedBox(
         width: 38, height: 38,
         child: Center(

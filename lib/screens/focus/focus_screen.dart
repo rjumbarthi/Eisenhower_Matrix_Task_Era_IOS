@@ -89,7 +89,7 @@ class _FocusDashboardScreenState extends ConsumerState<FocusDashboardScreen> {
       action: SnackBarAction(
         label: context.tr('Open'),
         textColor: const Color(0xFFCF7BFF),
-        onPressed: () => context.go(KaalRoutes.brainDump),
+        onPressed: () => context.push(KaalRoutes.brainDump),
       ),
     ));
     // Safety net: the Focus screen rebuilds every second (focus timer), which
@@ -154,7 +154,7 @@ class _GoalsStrip extends ConsumerWidget {
         children: [
           // Header — taps to goals list
           Semantics(button: true, child: GestureDetector(
-            onTap: () => context.go(KaalRoutes.goals),
+            onTap: () => context.push(KaalRoutes.goals),
             behavior: HitTestBehavior.opaque,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
@@ -180,7 +180,7 @@ class _GoalsStrip extends ConsumerWidget {
           // Goal columns — each taps to that goal's detail
           if (shown.isEmpty)
             Semantics(button: true, child: GestureDetector(
-              onTap: () => context.go(KaalRoutes.goals),
+              onTap: () => context.push(KaalRoutes.goals),
               behavior: HitTestBehavior.opaque,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -468,7 +468,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                     ),
                   ),
                   Semantics(button: true, label: trNow('Today'), child: GestureDetector(
-                    onTap: () => context.go('${KaalRoutes.focusList}?f=today'),
+                    onTap: () => context.push('${KaalRoutes.focusList}?f=today'),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       width: 32, height: 32,
@@ -638,7 +638,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                         child: _DtnSideBtn(
                           label: AppL10n.of(context).viewAll,
                           colors: colors,
-                          onTap: () => context.go('${KaalRoutes.focusList}?f=today'),
+                          onTap: () => context.push('${KaalRoutes.focusList}?f=today'),
                         ),
                       ),
                     ],
@@ -1057,7 +1057,7 @@ class _UtilGrid extends StatelessWidget {
           iconBg: const Color(0x245856D6),
           borderColor: const Color(0x665856D6),
           compact: true,
-          onTap: () => context.go(KaalRoutes.predictive),
+          onTap: () => context.push(KaalRoutes.predictive),
         ))),
         if (showPeak && showBrain) SizedBox(width: 6),
         if (showBrain) Expanded(child: Builder(builder: (context) => _UtilCard(
@@ -1066,7 +1066,7 @@ class _UtilGrid extends StatelessWidget {
           iconBg: const Color(0x24BF5AF2),
           borderColor: const Color(0x4DBF5AF2),
           compact: true,
-          onTap: () => context.go(KaalRoutes.brainDump),
+          onTap: () => context.push(KaalRoutes.brainDump),
         ))),
       ],
     );

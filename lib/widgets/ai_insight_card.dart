@@ -108,7 +108,8 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Text((unlocked || _adUnlock) ? '✦ TASKERA AI' : '✦ TASKERA AI · PRO',
+              Text(trNow('✨ TASKERA AI').replaceFirst('✨', '✦') +
+                      ((unlocked || _adUnlock) ? '' : ' · ${trNow('✦ PRO').replaceFirst('✦ ', '')}'),
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700,
                       letterSpacing: 0.4, color: colors.textOrPlain(KaalColors.acc2), height: 1)),

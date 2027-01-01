@@ -71,3 +71,27 @@ class _SwipeNavState extends State<SwipeNav> {
         child: widget.child,
       );
 }
+
+/// Swipes between a sub-screen's own tabs. Back past the first tab works as the
+/// back button; forward stops at the last.
+class TabSwipe extends StatelessWidget {
+  const TabSwipe({super.key, required this.index, required this.count, required this.onIndex, required this.child});
+
+  final int index, count;
+  final ValueChanged<int> onIndex;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SwipeNav(
+        edges: false,
+        onSwipe: (dir, _) {
+          final i = index + dir;
+          if (i < 0) {
+            Navigator.of(context).maybePop();
+          } else if (i < count) {
+            onIndex(i);
+          }
+        },
+        child: child,
+      );
+}
