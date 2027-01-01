@@ -146,14 +146,14 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                           ),
                         ),
                         if (_connected)
-                          GestureDetector(
+                          Semantics(button: true, child: GestureDetector(
                             onTap: _disconnect,
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
                               decoration: BoxDecoration(color: const Color(0x1AFF453A), borderRadius: BorderRadius.circular(6)),
                               child: Text(AppL10n.of(context).disconnect, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(const Color(0xFFFF6B6B)))),
                             ),
-                          ),
+                          )),
                       ],
                     ),
                     if (_connected) ...[
@@ -165,7 +165,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                       ),
                     ] else ...[
                       const SizedBox(height: 10),
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: _connecting ? null : _connect,
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -177,7 +177,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                               : Text(AppL10n.of(context).connectGoogleCal,
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                         ),
-                      ),
+                      )),
                     ],
                   ],
                 ),

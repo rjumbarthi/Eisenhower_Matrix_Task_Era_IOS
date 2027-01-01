@@ -365,7 +365,7 @@ class _RowEditorSheet extends ConsumerWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, letterSpacing: 0.4)),
           ]),
           const SizedBox(height: 6),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => editCell(context, ref, colors, dbId, p, rowId),
             child: Container(
               width: double.infinity,
@@ -378,7 +378,7 @@ class _RowEditorSheet extends ConsumerWidget {
               ),
               child: _valuePreview(context, colors, p, type, value),
             ),
-          ),
+          )),
         ],
       ),
     );

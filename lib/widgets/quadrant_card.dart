@@ -92,7 +92,7 @@ class _QuadrantCardState extends State<QuadrantCard> {
     final q = widget.quadrant;
     final colors = KaalTheme.of(context).colors;
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: widget.onTap,
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -246,6 +246,6 @@ class _QuadrantCardState extends State<QuadrantCard> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

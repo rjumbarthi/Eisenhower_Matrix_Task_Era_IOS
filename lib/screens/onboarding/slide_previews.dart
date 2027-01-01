@@ -59,7 +59,8 @@ class _P {
         width: 20, height: 20,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(width: 1.5, color: done ? col : c.ink3),
+          color: done ? col.withAlpha(0x26) : null,
+          border: Border.all(width: 1.5, color: col),
         ),
         child: done ? Icon(Icons.check_rounded, size: 13, color: col) : null,
       );
@@ -71,9 +72,9 @@ class _P {
             height: 78,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: col.withAlpha(0x12),
+              color: col.withAlpha(0x26),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(width: 0.5, color: col.withAlpha(0x33)),
+              border: Border.all(width: 1, color: col.withAlpha(0x80)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr(task), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(12)),
@@ -98,9 +99,9 @@ class _P {
   // ── Do This Task Now ─────────────────────────────────────────────────────
   Widget doNow() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.bolt_rounded, size: 16, color: color),
+          const Icon(Icons.bolt_rounded, size: 16, color: KaalColors.q1),
           const SizedBox(width: 6),
-          Text(tr('DO THIS TASK NOW'), style: ts(11, col: color, w: 700)),
+          Text(tr('DO THIS TASK NOW'), style: ts(11, col: KaalColors.q1, w: 700)),
         ]),
         const SizedBox(height: 12),
         Text(tr('Send the proposal'), style: ts(20, w: 700)),
@@ -113,25 +114,25 @@ class _P {
         Container(
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 11),
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: KaalColors.q1, borderRadius: BorderRadius.circular(10)),
           child: Text(tr('Start focus'), style: ts(14, col: Colors.white, w: 700)),
         ),
       ]);
 
   // ── Habits ───────────────────────────────────────────────────────────────
   Widget habits() {
-    Widget row(String name, String streak, bool done) => Padding(
+    Widget row(String name, String streak, bool done, Color col) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 7),
           child: Row(children: [
-            circle(done, color), const SizedBox(width: 12),
+            circle(done, col), const SizedBox(width: 12),
             Expanded(child: Text(tr(name), style: ts(14))),
             chip('🔥 $streak', KaalColors.q3),
           ]),
         );
     return Column(children: [
-      row('Morning walk', '12', true),
-      row('Read 20 pages', '5', true),
-      row('Stretch', '3', false),
+      row('Morning walk', '12', true, KaalColors.q2),
+      row('Read 20 pages', '5', true, KaalColors.acc2),
+      row('Stretch', '3', false, KaalColors.q3),
     ]);
   }
 
@@ -185,6 +186,7 @@ class _P {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(
+                  color: col.withAlpha(0x1F),
                   borderRadius: BorderRadius.circular(8),
                   border: Border(left: BorderSide(width: 3, color: col)),
                 ),
@@ -194,7 +196,7 @@ class _P {
           ]),
         );
     return Column(children: [
-      slot('9:00', 'Deep work', color, h: 52),
+      slot('9:00', 'Deep work', KaalColors.q1, h: 52),
       slot('11:00', 'Team sync', KaalColors.q3),
       slot('13:00', 'Plan the quarter', KaalColors.q2),
     ]);
@@ -202,10 +204,10 @@ class _P {
 
   // ── Notes ────────────────────────────────────────────────────────────────
   Widget notes() {
-    Widget line(String s, bool done) => Padding(
+    Widget line(String s, bool done, Color col) => Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Row(children: [
-            circle(done, color), const SizedBox(width: 10),
+            circle(done, col), const SizedBox(width: 10),
             // Wraps: translations run longer than the English.
             Flexible(
               child: Text(tr(s), style: ts(13, col: done ? c.ink3 : c.ink)
@@ -215,9 +217,9 @@ class _P {
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(tr('Launch ideas'), style: ts(17, w: 700)),
-      line('Write the announcement', true),
-      line('Ask for feedback', false),
-      line('Turn this note into a task', false),
+      line('Write the announcement', true, KaalColors.q1),
+      line('Ask for feedback', false, KaalColors.q2),
+      line('Turn this note into a task', false, KaalColors.q3),
     ]);
   }
 
@@ -239,8 +241,8 @@ class _P {
           ]),
         );
     return Column(children: [
-      goal('Run a 10K', 0.6, color),
-      goal('Launch the app', 0.35, KaalColors.q3),
+      goal('Run a 10K', 0.6, KaalColors.q2),
+      goal('Launch the app', 0.35, KaalColors.q1),
     ]);
   }
 
@@ -250,12 +252,14 @@ class _P {
     return SizedBox(
       height: 110,
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        for (final h in v)
+        for (final (i, h) in v.indexed)
           Expanded(
             child: Container(
               height: 110 * h,
               margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(color: color.withAlpha(0xB0), borderRadius: BorderRadius.circular(5)),
+              decoration: BoxDecoration(
+                  color: [KaalColors.q1, KaalColors.q2, KaalColors.q3, KaalColors.q4][i % 4],
+                  borderRadius: BorderRadius.circular(5)),
             ),
           ),
       ]),
@@ -264,20 +268,20 @@ class _P {
 
   // ── History ──────────────────────────────────────────────────────────────
   Widget history() {
-    Widget item(String s) => Padding(
+    Widget item(String s, Color col) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: Row(children: [
-            Icon(Icons.check_circle_rounded, size: 16, color: color),
+            Icon(Icons.check_circle_rounded, size: 16, color: col),
             const SizedBox(width: 10),
             Text(tr(s), style: ts(13)),
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(tr('TODAY'), style: ts(10, col: c.ink3, w: 700)),
-      item('Send the proposal'), item('Morning walk'),
+      item('Send the proposal', KaalColors.q1), item('Morning walk', KaalColors.q2),
       const SizedBox(height: 6),
       Text(tr('YESTERDAY'), style: ts(10, col: c.ink3, w: 700)),
-      item('Plan the quarter'),
+      item('Plan the quarter', KaalColors.q3),
     ]);
   }
 }

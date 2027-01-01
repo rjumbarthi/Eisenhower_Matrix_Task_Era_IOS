@@ -92,7 +92,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
     final l = AppL10n.of(context);
     final quotes = l.splashQuotes;
     final quote = quotes[_quoteIdx % quotes.length];
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: _skip,
       behavior: HitTestBehavior.opaque,
       child: Scaffold(
@@ -247,6 +247,6 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
           ),
         ),
       ),
-    );
+    ));
   }
 }

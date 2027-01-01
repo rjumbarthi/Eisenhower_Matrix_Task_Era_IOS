@@ -95,7 +95,7 @@ class _Col extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Column(
@@ -111,7 +111,7 @@ class _Col extends StatelessWidget {
                 color: colors.ink3, height: 1.2)),
         ],
       ),
-    );
+    ));
   }
 }
 

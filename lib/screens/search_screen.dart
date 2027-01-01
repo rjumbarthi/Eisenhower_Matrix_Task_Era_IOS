@@ -264,12 +264,12 @@ class _SearchInput extends StatelessWidget {
             ),
           ),
           if (query.isNotEmpty)
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: onClear,
               child: Text('×',
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: colors.ink3, height: 1)),
-            ),
+            )),
         ],
       ),
     );
@@ -299,7 +299,7 @@ class _FilterRow extends StatelessWidget {
           for (int i = 0; i < filters.length; i++)
             Padding(
               padding: const EdgeInsets.only(right: 4),
-              child: GestureDetector(
+              child: Semantics(button: true, child: GestureDetector(
                 onTap: () => onSelect(i),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
@@ -321,7 +321,7 @@ class _FilterRow extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
         ],
       ),
@@ -347,7 +347,7 @@ class _ResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kindColor = _kindColor[result.kind] ?? KaalColors.acc2;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -391,6 +391,6 @@ class _ResultTile extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

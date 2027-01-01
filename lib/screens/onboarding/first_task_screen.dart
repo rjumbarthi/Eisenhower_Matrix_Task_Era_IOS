@@ -74,7 +74,7 @@ class _FirstTaskScreenState extends ConsumerState<FirstTaskScreen> {
         fontVariations: [FontVariation('wght', weight)]);
     final added = _added;
 
-    Widget button(String label, VoidCallback onTap) => GestureDetector(
+    Widget button(String label, VoidCallback onTap) => Semantics(button: true, child: GestureDetector(
           onTap: onTap,
           child: Container(
             alignment: Alignment.center,
@@ -82,7 +82,7 @@ class _FirstTaskScreenState extends ConsumerState<FirstTaskScreen> {
             decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(12)),
             child: Text(label, style: style(15, Colors.white, 700)),
           ),
-        );
+        ));
 
     return Stack(
       children: [
@@ -135,14 +135,14 @@ class _FirstTaskScreenState extends ConsumerState<FirstTaskScreen> {
                   const Spacer(),
                   if (added == null) ...[
                     button(context.tr('Add task'), _add),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: _leave,
                       child: Padding(
                         padding: const EdgeInsets.only(top: 14),
                         child: Text(l.skip, textAlign: TextAlign.center, style: style(13, colors.ink3)),
                       ),
-                    ),
+                    )),
                   ] else
                     button(l.continueLabel, _done),
                 ],

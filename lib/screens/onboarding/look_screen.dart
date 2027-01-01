@@ -63,7 +63,7 @@ class LookScreen extends ConsumerWidget {
               Padding(
                 padding: EdgeInsets.fromLTRB(20, 12, 20, pad.bottom + 14),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => context.go(KaalRoutes.onboard),
                   child: Container(
                     alignment: Alignment.center,
@@ -73,9 +73,9 @@ class LookScreen extends ConsumerWidget {
                         style: TextStyle(fontFamily: t.fontFamily, fontSize: 15,
                             fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
-                ),
+                )),
                 // Skip = the defaults (System theme, System font), even if they were tapped.
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () {
                     n.setTheme(3);
                     n.setFont(0);
@@ -89,7 +89,7 @@ class LookScreen extends ConsumerWidget {
                               fontWeight: FontWeight.w600, color: colors.ink3)),
                     ),
                   ),
-                ),
+                )),
                 ]),
               ),
             ],

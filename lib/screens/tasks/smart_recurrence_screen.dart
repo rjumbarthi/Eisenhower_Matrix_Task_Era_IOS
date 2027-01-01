@@ -330,7 +330,7 @@ class _SuggestionCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: () => onApply(newSpec),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -346,11 +346,11 @@ class _SuggestionCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             color: colors.textOrPlain(KaalColors.acc2))),
                   ),
-                ),
+                )),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: onKeep,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -362,7 +362,7 @@ class _SuggestionCard extends StatelessWidget {
                     child: Text(context.tr('Keep as is'),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                   ),
-                ),
+                )),
               ),
             ],
           ),

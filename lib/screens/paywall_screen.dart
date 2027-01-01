@@ -228,7 +228,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       color: colors.ink3, height: 1.5),
                 ),
                 SizedBox(height: 10),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: leave,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -241,8 +241,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1))),
                   ),
-                ),
-                GestureDetector(
+                )),
+                Semantics(button: true, child: GestureDetector(
                   onTap: _restore,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -250,7 +250,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1))),
                   ),
-                ),
+                )),
                 SizedBox(height: 4),
                 _LegalLinksRow(colors: colors),
                 SizedBox(height: 10),
@@ -511,7 +511,7 @@ class _PlanTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     return Expanded(
-      child: GestureDetector(
+      child: Semantics(button: true, child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
@@ -526,7 +526,7 @@ class _PlanTab extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: selected ? Colors.white : colors.ink2, height: 1.2)),
         ),
-      ),
+      )),
     );
   }
 }
@@ -576,12 +576,12 @@ class _PriceHero extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1.4)),
         if (loadState != _LoadState.unsupported) ...[
           SizedBox(height: 8),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onRetry,
             child: Text(context.tr('Retry'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
-          ),
+          )),
         ],
       ]));
     }
@@ -752,7 +752,7 @@ class _SubscribeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: double.infinity,
@@ -778,7 +778,7 @@ class _SubscribeButton extends StatelessWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                     fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
       ),
-    );
+    ));
   }
 }
 
@@ -791,7 +791,7 @@ class _UpiButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: double.infinity,
@@ -819,7 +819,7 @@ class _UpiButton extends StatelessWidget {
                   fontWeight: FontWeight.w600, color: colors.ink, height: 1)),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -831,13 +831,13 @@ class _LegalLinksRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget link(String label, VoidCallback onTap) => GestureDetector(
+    Widget link(String label, VoidCallback onTap) => Semantics(button: true, child: GestureDetector(
           onTap: onTap,
           child: Text(label,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   color: colors.ink3, decoration: TextDecoration.underline,
                   decorationColor: colors.ink3, height: 1)),
-        );
+        ));
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       link('Terms of Use', () => context.push(KaalRoutes.legal)),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -868,7 +868,7 @@ class _ReferralNudge extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                 color: colors.ink3, height: 1.4)),
         SizedBox(height: 4),
-        GestureDetector(
+        Semantics(button: true, child: GestureDetector(
           onTap: () => context.push(KaalRoutes.referral),
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
@@ -880,7 +880,7 @@ class _ReferralNudge extends StatelessWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                     fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),
-        ),
+        )),
       ]),
     );
   }

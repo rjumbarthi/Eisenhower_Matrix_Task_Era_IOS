@@ -145,7 +145,7 @@ class _ReferralLinkCardState extends State<_ReferralLinkCard> {
             ),
           ),
           SizedBox(width: 6),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: _copy,
             child: Container(
               padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
@@ -157,7 +157,7 @@ class _ReferralLinkCardState extends State<_ReferralLinkCard> {
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                       fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
             ),
-          ),
+          )),
         ]),
       ]),
     );
@@ -219,7 +219,7 @@ class _ShareBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: double.infinity,
@@ -230,7 +230,7 @@ class _ShareBtn extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                 fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
       ),
-    );
+    ));
   }
 }
 

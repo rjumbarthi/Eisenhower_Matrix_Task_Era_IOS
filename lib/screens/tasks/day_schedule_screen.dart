@@ -68,7 +68,7 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
                   ],
                 ),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(context.tr('Auto-scheduling coming soon')))),
                 child: Container(
@@ -76,7 +76,7 @@ class _DayScheduleScreenState extends ConsumerState<DayScheduleScreen> {
                   decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(8)),
                   child: Text(context.tr('Schedule all'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -197,7 +197,7 @@ class _SuggestionCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: onConfirm,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -219,11 +219,11 @@ class _SuggestionCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
+                )),
               ),
               SizedBox(width: 8),
               Expanded(
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(context.tr('Alternative slots coming soon')))),
                   child: Container(
@@ -236,7 +236,7 @@ class _SuggestionCard extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(context.tr('Other slots'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                   ),
-                ),
+                )),
               ),
             ],
           ),

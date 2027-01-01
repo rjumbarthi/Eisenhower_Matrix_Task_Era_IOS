@@ -77,7 +77,7 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
     }
 
     Widget button(String label, VoidCallback onTap, {bool fill = false}) => Expanded(
-          child: GestureDetector(
+          child: Semantics(button: true, child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: Container(
@@ -91,7 +91,7 @@ class _AppleNotesSheetState extends ConsumerState<_AppleNotesSheet> {
               child: Text(trNow(label),
                   style: style(13, fill ? Colors.white : colors.ink, FontWeight.w600)),
             ),
-          ),
+          )),
         );
 
     return SafeArea(

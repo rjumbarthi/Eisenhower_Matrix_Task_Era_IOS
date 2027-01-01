@@ -23,7 +23,7 @@ class SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -70,6 +70,6 @@ class SettingsRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

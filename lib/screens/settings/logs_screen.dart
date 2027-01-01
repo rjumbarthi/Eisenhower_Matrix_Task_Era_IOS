@@ -57,10 +57,10 @@ class LogsScreen extends ConsumerWidget {
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5,
                           color: colors.ink, height: 1.1)),
                 ),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => ref.read(activityLogProvider.notifier).clear(),
                   child: Text(AppL10n.of(context).clearAll, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
-                ),
+                )),
               ],
             ),
           ),
@@ -88,12 +88,12 @@ class LogsScreen extends ConsumerWidget {
                   Expanded(child: Text(AppL10n.of(context).activityLog,
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5,
                           color: colors.ink, height: 1.1))),
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: () => ref.read(activityLogProvider.notifier).clear(),
                     child: Text(AppL10n.of(context).clearAll,
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                             color: colors.ink3, height: 1)),
-                  ),
+                  )),
                 ]),
               ),
               Expanded(child: logList),

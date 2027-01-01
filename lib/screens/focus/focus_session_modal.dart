@@ -250,7 +250,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
                   ),
                 ),
                 SizedBox(width: 8),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: _end,
                   child: Container(
                     height: 44, width: 64,
@@ -263,7 +263,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                             fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.warn))),
                   ),
-                ),
+                )),
               ],
             ),
         ],
@@ -287,7 +287,7 @@ class _DurPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final active = value == selected;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => onTap(value),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
@@ -300,7 +300,7 @@ class _DurPill extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
                 color: active ? colors.textOrPlain(color) : colors.ink3)),
       ),
-    );
+    ));
   }
 }
 
@@ -312,7 +312,7 @@ class _PrimaryBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         height: 44,
@@ -322,6 +322,6 @@ class _PrimaryBtn extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                 fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.2)),
       ),
-    );
+    ));
   }
 }

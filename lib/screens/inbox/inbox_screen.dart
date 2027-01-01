@@ -539,7 +539,7 @@ class _SourceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = connected;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -568,7 +568,7 @@ class _SourceChip extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -581,7 +581,7 @@ class _AddManuallyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -601,7 +601,7 @@ class _AddManuallyButton extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -692,7 +692,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
               for (int i = 0; i < _quads.length; i++) ...[
                 if (i > 0) SizedBox(width: 6),
                 Expanded(
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: () => setState(() => _quad = i + 1),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -714,13 +714,13 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                                   : const Color(0xB3FFFFFF),
                               height: 1)),
                     ),
-                  ),
+                  )),
                 ),
               ],
             ],
           ),
           SizedBox(height: 14),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: _submit,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -732,7 +732,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                   : Text(context.tr('Add task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                       fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
             ),
-          ),
+          )),
         ],
       ),
       ),
@@ -765,7 +765,7 @@ class _ConnectGmailPrompt extends StatelessWidget {
           Text(AppL10n.of(context).inboxEmptyHint,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4)),
           SizedBox(height: 10),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onConnect,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 9),
@@ -774,7 +774,7 @@ class _ConnectGmailPrompt extends StatelessWidget {
               child: Text(trfNow("{connect} Gmail", {'connect': AppL10n.of(context).connect}),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -875,7 +875,7 @@ class _EmailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showUnread = email.unread && !isRead;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
       onSecondaryTap: onLongPress,
@@ -927,7 +927,7 @@ class _EmailItem extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -1236,7 +1236,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
             Row(
               children: [
                 Expanded(
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: widget.onArchive,
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1249,11 +1249,11 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                       child: Text(AppL10n.of(context).archive, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                           color: colors.plainText ? colors.ink : const Color(0xFF8E8E93), height: 1)),
                     ),
-                  ),
+                  )),
                 ),
                 SizedBox(width: 8),
                 Expanded(
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: widget.onSnooze,
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1266,7 +1266,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
                       child: Text(AppL10n.of(context).snooze, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                           color: colors.plainText ? colors.ink : const Color(0xFFFFB900), height: 1)),
                     ),
-                  ),
+                  )),
                 ),
               ],
             ),
@@ -1328,7 +1328,7 @@ class _SuggestionCard extends StatelessWidget {
             ),
           ),
           SizedBox(width: 8),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: added ? null : onAdd,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -1340,7 +1340,7 @@ class _SuggestionCard extends StatelessWidget {
               child: Text(trNow(added ? "✓ Added" : "+ Add"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   fontWeight: FontWeight.w700, color: added ? colors.ink3 : colors.textOrPlain(m.color))),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -1404,7 +1404,7 @@ class _ActionCard extends StatelessWidget {
                   color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
             )
           else
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: onConvert,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
@@ -1416,7 +1416,7 @@ class _ActionCard extends StatelessWidget {
                 child: Text(trNow(item.quadLabel), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.textOrPlain(item.btnText), height: 1)),
               ),
-            ),
+            )),
         ],
       ),
     );

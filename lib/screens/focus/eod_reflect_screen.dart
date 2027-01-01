@@ -152,7 +152,7 @@ class _ReflectCard extends StatelessWidget {
         children: [
           Align(
             alignment: Alignment.topRight,
-            child: GestureDetector(
+            child: Semantics(button: true, child: GestureDetector(
               onTap: () => context.go(KaalRoutes.focus),
               behavior: HitTestBehavior.opaque,
               child: SizedBox(
@@ -170,7 +170,7 @@ class _ReflectCard extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            )),
           ),
           SizedBox(height: 2),
           Text('🌙', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, height: 1)),
@@ -269,7 +269,7 @@ class _ReflectCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: () => context.go(KaalRoutes.focus),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 11),
@@ -289,11 +289,11 @@ class _ReflectCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
+                )),
               ),
               SizedBox(width: 7),
               Expanded(
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: () => context.go(KaalRoutes.focus),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 11),
@@ -313,7 +313,7 @@ class _ReflectCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
+                )),
               ),
             ],
           ),
@@ -338,7 +338,7 @@ class _ReflectCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 8),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => context.go(KaalRoutes.focus),
             child: Text(
               context.tr('Skip for tonight'),
@@ -350,7 +350,7 @@ class _ReflectCard extends StatelessWidget {
                 height: 1.3,
               ),
             ),
-          ),
+          )),
         ],
       ),
     );

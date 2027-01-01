@@ -564,7 +564,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         color: colors.ink2, height: 1.4)),
                   ),
                 SizedBox(height: 10),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => context.push(KaalRoutes.paywall),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 11),
@@ -577,10 +577,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                             color: Colors.white, height: 1)),
                   ),
-                ),
+                )),
                 if (ref.watch(isAdFreeProvider)) ...[
                   SizedBox(height: 6),
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: _managePlaySubscription,
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -593,10 +593,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                               fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                     ),
-                  ),
+                  )),
                 ],
                 SizedBox(height: 6),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => context.push(KaalRoutes.referral),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -609,7 +609,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600,
                             color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -640,7 +640,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         '✦ Home screen widget', '✦ Export / share (PDF, image)', '✦ Pro badge + custom themes', '✦ Gmail deep sync'])
         feature(s),
       SizedBox(height: 10),
-      GestureDetector(
+      Semantics(button: true, child: GestureDetector(
         onTap: _managePlaySubscription,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 11),
@@ -653,9 +653,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700,
                   color: Colors.white, height: 1)),
         ),
-      ),
+      )),
       SizedBox(height: 6),
-      GestureDetector(
+      Semantics(button: true, child: GestureDetector(
         onTap: _restorePurchase,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -668,7 +668,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600,
                   color: colors.textOrPlain(KaalColors.acc2), height: 1)),
         ),
-      ),
+      )),
     ];
   }
 
@@ -901,6 +901,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
                 VtRow(label: trNow("Glass effect"), options: const ['Clear', 'Frosted'],
                     selected: s.sw('glassBlur') ? 1 : 0, colors: colors, onTap: (i) => n.toggle('glassBlur', i == 1)),
+              Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
+                // Temporary: compare the intro slides' background with the wallpaper.
+                _SwRow(settingKey: 'slidesBg', label: 'Slides background', colors: colors),
               ],
               Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
               VtRow(label: trNow("Text contrast"), options: const ['Standard', 'High'],
@@ -923,7 +926,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Row(children: [
                   for (int i = 3; i < fonts.length; i++)
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: () => n.setFont(i),
                         child: Container(
                           margin: EdgeInsets.only(right: i < fonts.length - 1 ? 3 : 0, bottom: 8),
@@ -943,7 +946,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   fontWeight: FontWeight.w500,
                                   color: s.font == i ? colors.textOrPlain(KaalColors.acc2) : colors.ink3)),
                         ),
-                      ),
+                      )),
                     ),
                 ]),
               ),
@@ -984,7 +987,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             VtRow(label: AppL10n.of(context).quadrantNames, options: qnames, selected: s.qnames, colors: colors,
                 onTap: n.setQnames),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => showEditQuadNames(context),
               child: Padding(
@@ -997,7 +1000,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Icon(Icons.edit_outlined, size: 14, color: colors.ink3),
                 ]),
               ),
-            ),
+            )),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
             _SwRow(settingKey: 'quadColors', label: AppL10n.of(context).quadBgColors, colors: colors),
             Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
@@ -1618,7 +1621,7 @@ class _Sgrp extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
+        Semantics(button: true, child: GestureDetector(
           onTap: onToggle,
           child: Container(
             color: headerColor ?? Colors.transparent,
@@ -1640,7 +1643,7 @@ class _Sgrp extends StatelessWidget {
               ),
             ]),
           ),
-        ),
+        )),
         AnimatedSize(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeInOut,
@@ -1846,7 +1849,7 @@ class _NavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -1869,7 +1872,7 @@ class _NavRow extends StatelessWidget {
           ],
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -1886,7 +1889,7 @@ class _LangRow extends StatefulWidget {
 class _LangRowState extends State<_LangRow> {
   Widget _chip(int idx, String label) {
     final sel = widget.selected == idx;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => widget.onTap(idx),
       child: Container(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
@@ -1902,7 +1905,7 @@ class _LangRowState extends State<_LangRow> {
           height: 1,
         )),
       ),
-    );
+    ));
   }
 
   @override
@@ -2027,7 +2030,7 @@ class _IntServiceRow extends StatelessWidget {
     final effectiveStatus = liveStatus ?? service.status;
     final isHighlighted = effectiveStatus == _IntStatus.active;
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap ?? () {},
       child: Container(
         decoration: BoxDecoration(
@@ -2068,7 +2071,7 @@ class _IntServiceRow extends StatelessWidget {
           _IntStatusBadge(status: effectiveStatus, colors: colors),
         ]),
       ),
-    );
+    ));
   }
 }
 

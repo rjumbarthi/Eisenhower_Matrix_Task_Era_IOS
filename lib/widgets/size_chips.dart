@@ -23,7 +23,7 @@ class SizeChips extends StatelessWidget {
       children: [
         for (int i = 0; i < _kSizes.length; i++) ...[
           if (i > 0) const SizedBox(width: 6),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => onChanged?.call(i),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
@@ -46,7 +46,7 @@ class SizeChips extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          )),
         ],
       ],
     );

@@ -16,7 +16,7 @@ class _KaalFabState extends State<KaalFab> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: widget.onTap,
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -51,6 +51,6 @@ class _KaalFabState extends State<KaalFab> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

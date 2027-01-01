@@ -15,6 +15,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/integrations_provider.dart';
 import '../../services/notification_service.dart';
 import '../../routing/routes.dart';
+import '../../theme/kaal_shape.dart';
 import '../../theme/kaal_colors.dart';
 import '../../theme/kaal_theme.dart';
 import '../../widgets/kaal_sheet.dart';
@@ -288,7 +289,7 @@ class _WeekStrip extends StatelessWidget {
           }).map((e) => Color(e.colorValue)).toSet().take(3).toList();
 
           return Expanded(
-            child: GestureDetector(
+            child: Semantics(button: true, child: GestureDetector(
               behavior: HitTestBehavior.opaque,
             onTap: () => onTap(day),
               child: Column(children: [
@@ -330,7 +331,7 @@ SizedBox(
               ),
 _CellEvents(events: titles[day] ?? const [], rows: 6),
 ]),
-            ),
+            )),
           );
         }),
       ),
@@ -414,7 +415,7 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     if (day < 1 || day > daysInMonth) return SizedBox(height: 28);
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
             onTap: () => onTap(day),
       child: Column(children: [
@@ -456,7 +457,7 @@ SizedBox(
       ),
 _CellEvents(events: events, rows: 3),
 ]),
-    );
+    ));
   }
 }
 
@@ -592,29 +593,89 @@ class _WeekInsightBannerState extends ConsumerState<_WeekInsightBanner> {
             Row(
               children: [
                 if (showMove) ...[
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: () => context.push(KaalRoutes.calConflicts),
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(9, 3, 9, 3),
                       decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(6)),
                       child: Text(AppL10n.of(context).moveIt, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
                     ),
-                  ),
+                  )),
                   SizedBox(width: 5),
                 ],
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => setState(() => _dismissed = true),
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(9, 3, 9, 3),
                     decoration: BoxDecoration(color: Colors.transparent, borderRadius: BorderRadius.circular(6), border: Border.all(width: 0.5, color: colors.bdr)),
                     child: Text(AppL10n.of(context).dismiss, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
                   ),
-                ),
+                )),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Invites top to bottom in time order, joined by a line with a dot at each
+/// end, as on Focus → Today's plan.
+class _InviteTimeline extends StatelessWidget {
+  final List<CalendarEvent> invites;
+  final KaalColors colors;
+  const _InviteTimeline({required this.invites, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final day = DateTime(2000);
+    final sorted = [...invites]..sort((a, b) =>
+        (parseSlot(a.timeSlot, day) ?? day).compareTo(parseSlot(b.timeSlot, day) ?? day));
+    Widget line(Color c) => Container(width: 5, color: c.withAlpha(0x66));
+    Widget dot(Color c) => Container(
+        width: 11, height: 11,
+        decoration: BoxDecoration(color: c.withAlpha(0x99), shape: BoxShape.circle));
+
+    return Column(
+      children: [
+        for (var i = 0; i < sorted.length; i++)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 11,
+                  child: Column(
+                    children: [
+                      // The first and last dots mark the ends of the line.
+                      if (i == 0) ...[const SizedBox(height: 6), dot(Color(sorted[i].colorValue))],
+                      Expanded(child: line(Color(sorted[i].colorValue))),
+                      if (i == sorted.length - 1) ...[dot(Color(sorted[i].colorValue)), const SizedBox(height: 10)],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.fromLTRB(8, 4, 2, 4),
+                    decoration: BoxDecoration(
+                      borderRadius: KaalShape.card,
+                      border: Border.all(width: 0.5, color: Color(sorted[i].colorValue).withAlpha(0x66)),
+                    ),
+                    child: _EventBlock(
+                      event: _Event(id: sorted[i].id, title: sorted[i].title,
+                          subtitle: sorted[i].subtitle, color: Color(sorted[i].colorValue),
+                          isOverdue: sorted[i].isOverdue, isInvite: true),
+                      colors: colors,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -693,7 +754,7 @@ class _DayCard extends ConsumerWidget {
                     ),
                   ),
                   if (conflictCount > 0)
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () => context.push(KaalRoutes.calConflicts),
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
@@ -705,13 +766,13 @@ class _DayCard extends ConsumerWidget {
                         child: Text(trNowN(conflictCount, "⚠ {n} conflict", "⚠ {n} conflicts"),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF8080)), height: 1)),
                       ),
-                    ),
+                    )),
                 ],
               ),
             ),
             Container(height: 0.5, color: colors.bdr),
             if (inviteEvents.isNotEmpty) ...[
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => ref.read(calendarViewProvider.notifier).state =
                     ref.read(calendarViewProvider).copyWith(invitesExpanded: !invitesExpanded),
                 behavior: HitTestBehavior.opaque,
@@ -725,19 +786,13 @@ class _DayCard extends ConsumerWidget {
                             fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
                   ]),
                 ),
-              ),
+              )),
               if (invitesExpanded)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                   child: Column(
                     children: [
-                      for (int i = 0; i < inviteEvents.length; i++)
-                        _EventBlock(
-                          event: _Event(id: inviteEvents[i].id, title: inviteEvents[i].title,
-                              subtitle: inviteEvents[i].subtitle, color: Color(inviteEvents[i].colorValue),
-                              isOverdue: inviteEvents[i].isOverdue, isInvite: true),
-                          colors: colors,
-                        ),
+                      _InviteTimeline(invites: inviteEvents, colors: colors),
                     ],
                   ),
                 ),
@@ -855,7 +910,7 @@ class _EventBlock extends ConsumerWidget {
                     style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
               ] else ...[
               SizedBox(height: 16),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () {
                   Navigator.of(sheetCtx).pop();
                   ctx.push('/cal/addslot/${event.id}');
@@ -870,9 +925,9 @@ class _EventBlock extends ConsumerWidget {
                   alignment: Alignment.center,
                   child: Text(AppL10n.of(ctx).editEvent, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(const Color(0xFF0A84FF)))),
                 ),
-              ),
+              )),
               SizedBox(height: 8),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () {
                   Navigator.of(sheetCtx).pop();
                   ref.read(appDatabaseProvider).calendarDao.deleteEvent(event.id);
@@ -887,7 +942,7 @@ class _EventBlock extends ConsumerWidget {
                   alignment: Alignment.center,
                   child: Text(AppL10n.of(ctx).deleteEvent, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(Color(0xFFFF8080)))),
                 ),
-              ),
+              )),
               ],
             ],
           ),
@@ -900,7 +955,7 @@ class _EventBlock extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => _showDetail(context, ref),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -974,7 +1029,7 @@ class _EventBlock extends ConsumerWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -988,7 +1043,7 @@ class _InviteBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque, // the padding is tappable too
       onTap: onTap,
       child: Padding(
@@ -1003,6 +1058,6 @@ class _InviteBtn extends StatelessWidget {
         child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
         ),
       ),
-    );
+    ));
   }
 }

@@ -120,7 +120,7 @@ class _GoogleAccessSheet extends StatelessWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4),
               ),
               SizedBox(height: 4),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () {
                   final router = GoRouter.of(context);
                   Navigator.of(context).pop(false);
@@ -131,12 +131,12 @@ class _GoogleAccessSheet extends StatelessWidget {
                   child: Text(trNow("Read the Privacy Policy"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc))),
                 ),
-              ),
+              )),
               SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                    child: GestureDetector(
+                    child: Semantics(button: true, child: GestureDetector(
                       onTap: () => Navigator.of(context).pop(false),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -148,12 +148,12 @@ class _GoogleAccessSheet extends StatelessWidget {
                         ),
                         child: Text(trNow("Cancel"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2)),
                       ),
-                    ),
+                    )),
                   ),
                   SizedBox(width: 10),
                   Expanded(
                     flex: 2,
-                    child: GestureDetector(
+                    child: Semantics(button: true, child: GestureDetector(
                       onTap: () => Navigator.of(context).pop(true),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -162,7 +162,7 @@ class _GoogleAccessSheet extends StatelessWidget {
                         child: Text(trNow("Continue to Google"),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                       ),
-                    ),
+                    )),
                   ),
                 ],
               ),

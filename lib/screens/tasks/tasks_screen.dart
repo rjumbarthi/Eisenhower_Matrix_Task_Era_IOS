@@ -385,7 +385,7 @@ class _ViewChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
@@ -401,7 +401,7 @@ class _ViewChip extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -564,7 +564,7 @@ class _Chip extends StatelessWidget {
     final bgCol  = bg     ?? Colors.transparent;
     final bdCol  = border ?? const Color(0x24FFFFFF);
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
       padding: const EdgeInsets.fromLTRB(9, 3, 9, 3),
@@ -581,7 +581,7 @@ class _Chip extends StatelessWidget {
         ],
       ),
       ),
-    );
+    ));
   }
 }
 
@@ -628,7 +628,7 @@ class _QuadSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: onToggle,
               behavior: HitTestBehavior.opaque,
               child: Padding(
@@ -642,7 +642,7 @@ class _QuadSection extends StatelessWidget {
                     SizedBox(width: 7),
                     Flexible(
                       flex: 3,
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                       onTap: () => context.push('/tasks/quad/$quadKey'),
                       child: Text(
                         name,
@@ -650,7 +650,7 @@ class _QuadSection extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.textOrPlain(quadColor), height: 1),
                       ),
-                    )),
+                    ))),
                     const EditQuadNamesButton(),
                     if (aiBadge != null) ...[SizedBox(width: 6), aiBadge!],
                     const Spacer(),
@@ -671,7 +671,7 @@ class _QuadSection extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
+            )),
             // Progress bar
             SizedBox(
               height: 2,
@@ -779,7 +779,7 @@ Future<void> _showTaskMenu(BuildContext ctx, WidgetRef ref, _Task task, Color qu
                   Text(AppL10n.of(ctx).moveTo, style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, color: colors.ink3, height: 1)),
                   SizedBox(width: 10),
                   for (final (lbl, quad, clr) in [('Q1', 1, KaalColors.q1), ('Q2', 2, KaalColors.q2), ('Q3', 3, KaalColors.q3), ('Q4', 4, KaalColors.q4)])
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () {
                         Navigator.of(sheetCtx).pop();
                         ref.read(appDatabaseProvider).tasksDao
@@ -795,7 +795,7 @@ Future<void> _showTaskMenu(BuildContext ctx, WidgetRef ref, _Task task, Color qu
                         ),
                         child: Text(trNow(lbl), style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: colors.textOrPlain(clr), height: 1)),
                       ),
-                    ),
+                    )),
                 ],
               ),
             ),
@@ -826,7 +826,7 @@ class _ContextItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -839,7 +839,7 @@ class _ContextItem extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -941,7 +941,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
       axisAlignment: -1,
       child: FadeTransition(
         opacity: _fadeOut,
-        child: GestureDetector(
+        child: Semantics(button: true, child: GestureDetector(
           onTap: () {
             if (DualPane.isActive(context)) {
               ref.read(taskPaneProvider.notifier).state = PaneSelection.item(task.id.toString());
@@ -1007,7 +1007,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                               child: Text(_localizeRec(task.recLabel!, l10n), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1.2)),
                             ),
                           if (task.hasPomo)
-                            GestureDetector(
+                            Semantics(button: true, child: GestureDetector(
                               onTap: () => context.push(KaalRoutes.tasksPomodoro),
                               child: Container(
                                 padding: const EdgeInsets.fromLTRB(5, 2, 5, 2),
@@ -1025,7 +1025,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                                   ],
                                 ),
                               ),
-                            ),
+                            )),
                         ],
                       ),
                       if (task.subs.isNotEmpty) ...[
@@ -1038,7 +1038,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                 SizedBox(width: 10),
                 // Dead-zone buffer: taps in the padding around the checkbox are
                 // absorbed (never open task details); only the icon completes.
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {},
                   child: Padding(
@@ -1063,11 +1063,11 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                       ),
                     )),
                   ),
-                ),
+                )),
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }
@@ -1200,7 +1200,7 @@ class _CompletedSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: onToggle,
               behavior: HitTestBehavior.opaque,
               child: Padding(
@@ -1233,7 +1233,7 @@ class _CompletedSection extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
+            )),
             if (isOpen)
               Padding(
                 padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
@@ -1259,7 +1259,7 @@ class _CompletedSection extends ConsumerWidget {
                         ),
                       ),
                       for (final t in entry.value)
-                        GestureDetector(
+                        Semantics(button: true, child: GestureDetector(
                           onLongPress: () => _showCompletedMenu(context, ref, t, colors),
                           child: Padding(
                           padding: const EdgeInsets.fromLTRB(12, 3, 12, 3),
@@ -1316,11 +1316,11 @@ class _CompletedSection extends ConsumerWidget {
                               ],
                             ),
                           ),
-                        ),
+                        )),
                     ],
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: () => context.push(KaalRoutes.tasksPanelComp),
                         child: Container(
                           alignment: Alignment.center,
@@ -1333,7 +1333,7 @@ class _CompletedSection extends ConsumerWidget {
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc2), height: 1),
                           ),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -1393,10 +1393,10 @@ class _PruneCardState extends State<_PruneCard> {
                   ],
                 ),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: widget.onDismiss,
                 child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: widget.colors.ink3, height: 1)),
-              ),
+              )),
             ],
           ),
           SizedBox(height: 8),
@@ -1429,7 +1429,7 @@ class _PruneItemRow extends StatelessWidget {
           SizedBox(width: 6),
           Text(item.age, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1)),
           SizedBox(width: 6),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(trfNow("{moveLabel} — coming soon", {'moveLabel': item.moveLabel})))),
             child: Container(
@@ -1437,16 +1437,16 @@ class _PruneItemRow extends StatelessWidget {
               decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(6)),
               child: Text(trNow(item.moveLabel), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
             ),
-          ),
+          )),
           SizedBox(width: 5),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onDel,
             child: Container(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
               decoration: BoxDecoration(color: const Color(0x14FF453A), borderRadius: BorderRadius.circular(6)),
               child: Text(AppL10n.of(context).delete, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.warn), height: 1)),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -1499,7 +1499,7 @@ class _QuadCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Header — taps to quad screen
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => context.push('/tasks/quad/$quadKey'),
                 child: Row(
                   children: [
@@ -1512,7 +1512,7 @@ class _QuadCard extends StatelessWidget {
                     Text('$count', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.textOrPlain(quadColor), height: 1)),
                   ],
                 ),
-              ),
+              )),
               SizedBox(height: 6),
               ClipRRect(
                 borderRadius: BorderRadius.circular(2),
@@ -1537,7 +1537,7 @@ class _QuadCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (int i = 0; i < maxCount && i < tasks.length; i++)
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: () => onTapTask?.call(tasks[i].id),
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 6),
@@ -1556,7 +1556,7 @@ class _QuadCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ),
+                      )),
                   ],
                 ),
               ),
@@ -1589,12 +1589,12 @@ class _ListsInTasksSection extends ConsumerWidget {
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600,
                       color: colors.ink3, letterSpacing: 0.5, height: 1)),
             ),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => context.push(KaalRoutes.tasksLists),
               child: Text('${AppL10n.of(context).seeAll} ›',
                   style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
-            ),
+            )),
           ]),
         ),
         for (final list in lists)
@@ -1627,7 +1627,7 @@ class _ListCardInTasks extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header row — opens the full checklist screen scrolled to this list.
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => context.push('${KaalRoutes.tasksLists}/${list.id}'),
             behavior: HitTestBehavior.opaque,
             child: Padding(
@@ -1671,7 +1671,7 @@ class _ListCardInTasks extends ConsumerWidget {
                 Icon(Icons.chevron_right_rounded, size: 16, color: colors.ink3),
               ]),
             ),
-          ),
+          )),
           // Item chips — pending first, then checked items on a separate row
           if (items.isNotEmpty) ...[
             Container(height: 0.5, color: colors.bdr),
@@ -1719,7 +1719,7 @@ class _ListItemChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final done = item.isDone;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => ref.read(appDatabaseProvider).listsDao.toggleItem(item.id, !done),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -1754,7 +1754,7 @@ class _ListItemChip extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

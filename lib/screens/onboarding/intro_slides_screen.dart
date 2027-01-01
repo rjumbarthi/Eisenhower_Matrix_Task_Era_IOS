@@ -97,14 +97,14 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                     fontVariations: const [FontVariation('wght', 700)], color: colors.ink)),
             const Spacer(),
             if (!last)
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: _finish,
                 child: Padding(
                   padding: const EdgeInsets.all(6),
                   child: Text(context.tr('Skip'),
                       style: TextStyle(fontFamily: font, fontSize: 13, color: colors.ink3)),
                 ),
-              ),
+              )),
           ]),
         ),
         Expanded(
@@ -132,7 +132,7 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                 ),
               ),
             const Spacer(),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: last
                   ? _finish
                   : () => _page.nextPage(
@@ -147,7 +147,7 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                     style: TextStyle(fontFamily: font, fontSize: 14,
                         fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
               ),
-            ),
+            )),
           ]),
         ),
       ],

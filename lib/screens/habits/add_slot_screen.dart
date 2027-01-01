@@ -172,14 +172,14 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
               Expanded(
                 child: Text(_isEdit ? 'Edit time block' : 'Add time block', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink, height: 1.1)),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: canSave ? _save : null,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
                   decoration: BoxDecoration(color: canSave ? KaalColors.acc : colors.surf2, borderRadius: BorderRadius.circular(8)),
                   child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3, height: 1)),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -216,32 +216,32 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
               )),
               if (_isEdit || _titleCtrl.text.trim().isNotEmpty) ...[
               // Start time
-              _FormRow(label: context.tr('Start time'), colors: colors, child: GestureDetector(
+              _FormRow(label: context.tr('Start time'), colors: colors, child: Semantics(button: true, child: GestureDetector(
                 onTap: () => _pickTime(isStart: true),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: colors.bdr)),
                   child: Text(_startTime != null ? _fmt(_startTime!) : 'Tap to set', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: _startTime != null ? colors.ink : colors.ink3)),
                 ),
-              )),
+              ))),
               // End time
-              _FormRow(label: context.tr('End time'), colors: colors, child: GestureDetector(
+              _FormRow(label: context.tr('End time'), colors: colors, child: Semantics(button: true, child: GestureDetector(
                 onTap: () => _pickTime(isStart: false),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: colors.bdr)),
                   child: Text(_endTime != null ? _fmt(_endTime!) : 'Tap to set', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: _endTime != null ? colors.ink : colors.ink3)),
                 ),
-              )),
+              ))),
               // Date
-              _FormRow(label: context.tr('Date'), colors: colors, child: GestureDetector(
+              _FormRow(label: context.tr('Date'), colors: colors, child: Semantics(button: true, child: GestureDetector(
                 onTap: _pickDate,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: colors.bdr)),
                   child: Text(dateStr, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink)),
                 ),
-              )),
+              ))),
               // Repeat block
               _FormRow(label: context.tr('Repeat block'), colors: colors, child: Wrap(
                 spacing: 5, runSpacing: 5,
@@ -282,7 +282,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
               ],
               if (_isEdit) ...[
                 const SizedBox(height: 16),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: _delete,
                   child: Container(
                     padding: const EdgeInsets.all(12),
@@ -294,7 +294,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                     alignment: Alignment.center,
                     child: Text(AppL10n.of(context).deleteEvent, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                   ),
-                ),
+                )),
               ],
             ],
           ),
@@ -340,7 +340,7 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(9, 5, 9, 5),
@@ -352,6 +352,6 @@ class _Chip extends StatelessWidget {
         child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
           color: selected ? Colors.white : colors.ink2, height: 1)),
       ),
-    );
+    ));
   }
 }

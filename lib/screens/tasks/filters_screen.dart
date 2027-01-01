@@ -165,18 +165,18 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                     prefix: 'And', field: 'Score', op: '≥', value: '7.0', colors: colors),
                 SizedBox(height: 8),
 
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => _snack(trNow("Custom conditions coming soon")),
                   child: Text(trNow("+ Add condition"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc))),
-                ),
+                )),
                 SizedBox(height: 12),
 
                 // Run + Focus — both run the built filter (Q2 · Score ≥ 7 = preset 1)
                 Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: () => setState(() => _selected = 1),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -190,11 +190,11 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white)),
                         ),
-                      ),
+                      )),
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: () => setState(() => _selected = 1),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -211,13 +211,13 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: colors.textOrPlain(KaalColors.acc2))),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
                 SizedBox(height: 16),
 
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => _snack(trNow("Saved filters coming soon")),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -230,7 +230,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                     child: Text(trNow("+ Save as Filter"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(KaalColors.acc))),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -257,7 +257,7 @@ class _PresetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = preset.matches.length;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -313,7 +313,7 @@ class _PresetRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -331,7 +331,7 @@ class _ResultRow extends StatelessWidget {
         (task.urgencyScore != null
             ? 'Q${task.quadrant} · Score ${task.urgencyScore!.toStringAsFixed(1)}'
             : 'Q${task.quadrant}');
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => context.push('/tasks/taskdetail/${task.id}'),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -362,7 +362,7 @@ class _ResultRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

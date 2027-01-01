@@ -153,7 +153,7 @@ class _GoalsStrip extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header — taps to goals list
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => context.go(KaalRoutes.goals),
             behavior: HitTestBehavior.opaque,
             child: Padding(
@@ -175,11 +175,11 @@ class _GoalsStrip extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
+          )),
           SizedBox(height: 10),
           // Goal columns — each taps to that goal's detail
           if (shown.isEmpty)
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => context.go(KaalRoutes.goals),
               behavior: HitTestBehavior.opaque,
               child: Padding(
@@ -189,7 +189,7 @@ class _GoalsStrip extends ConsumerWidget {
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
                 ),
               ),
-            )
+            ))
           else
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
@@ -198,7 +198,7 @@ class _GoalsStrip extends ConsumerWidget {
                   children: [
                     for (int i = 0; i < shown.length; i++) ...[
                       if (i > 0) VerticalDivider(width: 1, thickness: 0.5, color: colors.bdr),
-                      Expanded(child: GestureDetector(
+                      Expanded(child: Semantics(button: true, child: GestureDetector(
                         onTap: () => context.push('/focus/goals/${shown[i].id}'),
                         behavior: HitTestBehavior.opaque,
                         child: _GoalCol(
@@ -207,7 +207,7 @@ class _GoalsStrip extends ConsumerWidget {
                           label: shown[i].title,
                           colors: colors,
                         ),
-                      )),
+                      ))),
                     ],
                   ],
                 ),
@@ -490,7 +490,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
             // ── Task title — centered block, top: 50 ────────────────────────
             Positioned(
               top: 50, left: 14, right: 14,
-              child: GestureDetector(
+              child: Semantics(button: true, child: GestureDetector(
                 onTap: () => context.push('/focus/taskdetail/${t.id}'),
                 behavior: HitTestBehavior.opaque,
                 child: Center(
@@ -509,7 +509,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
 
             // ── Meta + action row — pinned to bottom ─────────────────────────
@@ -570,7 +570,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                   key: const ValueKey('active'),
                                   children: [
                                     Expanded(
-                                      child: GestureDetector(
+                                      child: Semantics(button: true, child: GestureDetector(
                                         onTap: () {
                                           setState(() => _paused = !_paused);
                                           final tracker = ref.read(timeTrackerProvider.notifier);
@@ -588,11 +588,11 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: KaalType.sm, fontWeight: FontWeight.w600, color: colors.ink2, height: 1),
                                           ),
                                         ),
-                                      ),
+                                      )),
                                     ),
                                     SizedBox(width: 5),
                                     Expanded(
-                                      child: GestureDetector(
+                                      child: Semantics(button: true, child: GestureDetector(
                                         onTap: () {
                                           _logSession(t);
                                           _markDone(t);
@@ -609,11 +609,11 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                           child: Text(AppL10n.of(context).done,
                                               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: KaalType.sm, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
                                         ),
-                                      ),
+                                      )),
                                     ),
                                   ],
                                 )
-                              : GestureDetector(
+                              : Semantics(button: true, child: GestureDetector(
                                   key: const ValueKey('idle'),
                                   onTap: () => _start(t),
                                   child: Container(
@@ -629,7 +629,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: KaalType.sm, fontWeight: FontWeight.w700, color: colors.textOrPlain(th.color), height: 1),
                                     ),
                                   ),
-                                ),
+                                )),
                         ),
                       ),
                       SizedBox(width: 6),
@@ -663,7 +663,7 @@ class _DtnSideBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minWidth: 52),
@@ -684,7 +684,7 @@ class _DtnSideBtn extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -897,7 +897,7 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
       _               => null,
     };
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: widget.onTap,
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -1034,7 +1034,7 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -1106,7 +1106,7 @@ class _UtilCardState extends State<_UtilCard> {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: widget.onTap,
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -1185,7 +1185,7 @@ class _UtilCardState extends State<_UtilCard> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

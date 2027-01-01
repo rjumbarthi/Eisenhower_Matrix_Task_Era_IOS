@@ -108,7 +108,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 title: AppL10n.of(context).editProfile,
                 leading: AddBackButton(onTap: () => context.pop()),
                 actions: [
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: _save,
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(14, 7, 14, 7),
@@ -121,7 +121,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                               fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
                     ),
-                  ),
+                  )),
                 ],
               ),
               Expanded(
@@ -164,7 +164,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       colors: colors,
                     ),
                     const SizedBox(height: 32),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () async {
                         // Actually end the Supabase session, then clear local
                         // profile overrides so the next user starts clean.
@@ -193,10 +193,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           ),
                         ),
                       ),
-                    ),
+                    )),
                     const SizedBox(height: 8),
                     // ── delete account ──────────────────────────────────────
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () async {
                         final ok = await kaalConfirmDelete(
                           context,
@@ -239,7 +239,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           ),
                         ),
                       ),
-                    ),
+                    )),
                     Center(
                       child: Text(
                         trNow("Permanently erases your account and data."),
@@ -417,7 +417,7 @@ class _TabChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
@@ -434,7 +434,7 @@ class _TabChip extends StatelessWidget {
                 color: selected ? KaalColors.acc2 : KaalTheme.of(context).colors.ink3,
                 height: 1)),
       ),
-    );
+    ));
   }
 }
 
@@ -452,7 +452,7 @@ class _ColorBody extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         for (int i = 0; i < kKaalAvatarColors.length; i++)
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () { HapticFeedback.selectionClick(); onTap(i); },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
@@ -467,7 +467,7 @@ class _ColorBody extends StatelessWidget {
                     : null,
               ),
             ),
-          ),
+          )),
       ],
     );
   }
@@ -499,7 +499,7 @@ class _LogoBody extends StatelessWidget {
       ),
       itemBuilder: (context, i) {
         final sel = selected == i;
-        return GestureDetector(
+        return Semantics(button: true, child: GestureDetector(
           onTap: () { HapticFeedback.selectionClick(); onTap(i); },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
@@ -519,7 +519,7 @@ class _LogoBody extends StatelessWidget {
                     child: Image.asset((_kLogos[i] as _AssetLogo).path, fit: BoxFit.cover))
                 : Center(child: _buildLogoContent(_kLogos[i], 22)),
           ),
-        );
+        ));
       },
     );
   }

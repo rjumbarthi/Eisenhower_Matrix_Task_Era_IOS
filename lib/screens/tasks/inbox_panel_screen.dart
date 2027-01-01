@@ -128,11 +128,11 @@ class _InboxPanelScreenState extends ConsumerState<InboxPanelScreen> {
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc2)),
                 ),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(trNow("AI auto-sort coming soon")))),
                 child: Text(AppL10n.of(context).sortAll, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
-              ),
+              )),
             ],
           ),
         ),
@@ -257,7 +257,7 @@ class _CaptureRow extends StatelessWidget {
           Row(
             children: [
               for (final (val, lbl, clr) in _qDots) ...[
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => onAssign(val),
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
@@ -268,7 +268,7 @@ class _CaptureRow extends StatelessWidget {
                     ),
                     child: Text(lbl, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(clr))),
                   ),
-                ),
+                )),
                 const SizedBox(width: 4),
               ],
             ],

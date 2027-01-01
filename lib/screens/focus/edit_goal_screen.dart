@@ -131,7 +131,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 runSpacing: 8,
                 children: _emojiOptions.map((e) {
                   final selected = _emoji == e;
-                  return GestureDetector(
+                  return Semantics(button: true, child: GestureDetector(
                     onTap: () {
                       setState(() => _emoji = e);
                       Navigator.pop(sheetCtx);
@@ -149,7 +149,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                       alignment: Alignment.center,
                       child: Text(e, style: TextStyle(fontSize: 22)),
                     ),
-                  );
+                  ));
                 }).toList(),
               ),
             ],
@@ -265,7 +265,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                   ),
                 ),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: _loading || !canSave ? null : _save,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
@@ -280,7 +280,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3),
                         ),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -307,7 +307,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         ),
                       ),
                       SizedBox(width: 8),
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: _showEmojiPicker,
                         child: Container(
                           width: 42, height: 42,
@@ -319,7 +319,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                           alignment: Alignment.center,
                           child: Text(_emoji, style: TextStyle(fontSize: 20)),
                         ),
-                      ),
+                      )),
                     ],
                   ),
                 ),
@@ -340,7 +340,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                   child: Wrap(
                     spacing: 5,
                     runSpacing: 5,
-                    children: List.generate(_cats.length, (i) => GestureDetector(
+                    children: List.generate(_cats.length, (i) => Semantics(button: true, child: GestureDetector(
                       onTap: () => setState(() => _catIdx = i),
                       child: _Chip(
                         label: _cats[i].$1,
@@ -348,7 +348,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         active: _catIdx == i,
                         colors: colors,
                       ),
-                    )),
+                    ))),
                   ),
                 ),
                 SizedBox(height: 10),
@@ -424,7 +424,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: () async {
                           final picked = await showDatePicker(
                             context: context,
@@ -457,7 +457,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                             ],
                           ),
                         ),
-                      ),
+                      )),
                       SizedBox(height: 6),
                       Wrap(
                         spacing: 4,
@@ -481,7 +481,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                   child: Wrap(
                     spacing: 5,
                     runSpacing: 5,
-                    children: List.generate(_quads.length, (i) => GestureDetector(
+                    children: List.generate(_quads.length, (i) => Semantics(button: true, child: GestureDetector(
                       onTap: () => setState(() => _quadIdx = i),
                       child: _Chip(
                         label: context.quadLabel(i + 1),
@@ -489,7 +489,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         active: _quadIdx == i,
                         colors: colors,
                       ),
-                    )),
+                    ))),
                   ),
                 ),
                 SizedBox(height: 10),
@@ -534,7 +534,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                               ),
                             ),
                             SizedBox(width: 8),
-                            GestureDetector(
+                            Semantics(button: true, child: GestureDetector(
                               onTap: () {
                                 final text = _milestoneCtrl.text.trim();
                                 if (text.isNotEmpty) {
@@ -555,7 +555,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                                         fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                               ),
-                            ),
+                            )),
                           ],
                         ),
                     ],
@@ -638,7 +638,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         ),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: GestureDetector(
+                        child: Semantics(button: true, child: GestureDetector(
                           onTap: () {
                             showHabitLinkPicker(
                               context: context,
@@ -663,7 +663,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                                     fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFBF5AF2)))),
                           ),
-                        ),
+                        )),
                       ),
                     ],
                   ),
@@ -671,7 +671,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                 ],
                 if (!_isNew) ...[
                   SizedBox(height: 16),
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: () async {
                       final confirmed = await kaalConfirmDelete(context);
                       if (confirmed && context.mounted) {
@@ -692,7 +692,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                       alignment: Alignment.center,
                       child: Text(AppL10n.of(context).deleteGoal, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                     ),
-                  ),
+                  )),
                 ],
               ],
             ),
@@ -720,7 +720,7 @@ class _DeadlineChip extends StatelessWidget {
         deadline!.year == target.year &&
         deadline!.month == target.month &&
         deadline!.day == target.day;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => onSet(target),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -737,7 +737,7 @@ class _DeadlineChip extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

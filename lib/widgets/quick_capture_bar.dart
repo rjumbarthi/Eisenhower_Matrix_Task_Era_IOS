@@ -122,7 +122,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
               SizedBox(width: 6),
               _typeToggle(colors, 'Task', _asTask, () => setState(() => _asTask = true)),
               const Spacer(),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: _capture,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 7, 14, 7),
@@ -130,7 +130,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
                   child: Text(context.tr('Capture'),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
                 ),
-              ),
+              )),
             ],
           ),
         ],
@@ -139,7 +139,7 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
   }
 
   Widget _typeToggle(KaalColors colors, String label, bool active, VoidCallback onTap) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
@@ -151,6 +151,6 @@ class _QuickCaptureBarState extends ConsumerState<QuickCaptureBar> {
         child: Text(label,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: active ? Colors.white : colors.ink2, height: 1)),
       ),
-    );
+    ));
   }
 }

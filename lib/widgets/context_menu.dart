@@ -109,11 +109,11 @@ class _ContextMenuOverlayState extends State<_ContextMenuOverlay>
       children: [
         // Dismiss tap area
         Positioned.fill(
-          child: GestureDetector(
+          child: Semantics(button: true, child: GestureDetector(
             onTap: widget.onDismiss,
             behavior: HitTestBehavior.opaque,
             child: const ColoredBox(color: Colors.transparent),
-          ),
+          )),
         ),
         Positioned(
           left: widget.position.dx,
@@ -174,7 +174,7 @@ class _MenuItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final itemColor = item.color ?? colors.ink;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -197,6 +197,6 @@ class _MenuItemTile extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

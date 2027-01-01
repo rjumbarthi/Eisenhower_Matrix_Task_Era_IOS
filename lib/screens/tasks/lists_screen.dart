@@ -89,7 +89,7 @@ Future<void> _showListSheet(
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: suggestions.map((t) => GestureDetector(
+                      children: suggestions.map((t) => Semantics(button: true, child: GestureDetector(
                         onTap: () { setSS(() { emojiCtrl.text = t.$1; titleCtrl.text = t.$2; }); },
                         child: Container(
                           margin: const EdgeInsets.only(right: 6),
@@ -102,7 +102,7 @@ Future<void> _showListSheet(
                           child: Text('${t.$1} ${t.$2}',
                               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink2, height: 1)),
                         ),
-                      )).toList(),
+                      ))).toList(),
                     ),
                   ),
                   SizedBox(height: 12),
@@ -159,7 +159,7 @@ Future<void> _showListSheet(
                   children: [
                     SizedBox(width: 96, child: Text(trNow("DUE DATE"),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3))),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: sheetCtx,
@@ -188,13 +188,13 @@ Future<void> _showListSheet(
                           ],
                         ),
                       ),
-                    ),
+                    )),
                     if (selectedDate != null) ...[
                       SizedBox(width: 6),
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: () => setSS(() => selectedDate = null),
                         child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: colors.ink3, height: 1)),
-                      ),
+                      )),
                     ],
                   ],
                 ),
@@ -211,7 +211,7 @@ Future<void> _showListSheet(
                     child: Row(
                     children: repeats.map((r) {
                       final active = selectedRepeat == r;
-                      return GestureDetector(
+                      return Semantics(button: true, child: GestureDetector(
                         onTap: () => setSS(() => selectedRepeat = active ? null : r),
                         child: Container(
                           margin: const EdgeInsets.only(right: 6),
@@ -225,7 +225,7 @@ Future<void> _showListSheet(
                             ),
                           ),
                           child: Text(
-                            '↻ $r',
+                            '↻ ${trNow(r)}',
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: 12,
@@ -234,7 +234,7 @@ Future<void> _showListSheet(
                             ),
                           ),
                         ),
-                      );
+                      ));
                     }).toList(),
                   ))),
                   ],
@@ -242,7 +242,7 @@ Future<void> _showListSheet(
                 SizedBox(height: 14),
 
                 // Confirm button
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: existing != null || titleCtrl.text.trim().isNotEmpty
                       ? () async {
                     final t = titleCtrl.text.trim();
@@ -283,7 +283,7 @@ Future<void> _showListSheet(
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700,
                             color: existing != null || titleCtrl.text.trim().isNotEmpty ? Colors.white : colors.ink3)),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -411,7 +411,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
         Positioned(
           bottom: 14 + MediaQuery.paddingOf(context).bottom,
           right: 16,
-          child: GestureDetector(
+          child: Semantics(button: true, child: GestureDetector(
             onTap: () => _showListSheet(context, ref),
             child: Container(
               width: 38, height: 38,
@@ -423,7 +423,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
               alignment: Alignment.center,
               child: Text('+', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 22, color: Colors.white, fontWeight: FontWeight.w300, height: 1)),
             ),
-          ),
+          )),
         ),
       ],
     );
@@ -522,7 +522,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                 Text(context.tr('All items will be reset. Pick a date for the new list.'),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
                 SizedBox(height: 14),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: sheetCtx,
@@ -550,9 +550,9 @@ class _ListCardState extends ConsumerState<_ListCard> {
                       ],
                     ),
                   ),
-                ),
+                )),
                 SizedBox(height: 14),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () async {
                     if (newDate == null) return;
                     final d = newDate!;
@@ -582,7 +582,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700,
                             color: newDate != null ? Colors.white : colors.ink3)),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -620,7 +620,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                     Text(list.emoji, style: TextStyle(fontSize: 18)),
                     SizedBox(width: 10),
                     Expanded(
-                      child: Text(list.title,
+                      child: Text(trNow(list.title),
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink)),
                     ),
                     // Edit icon
@@ -653,7 +653,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                     ),
                     const Spacer(),
                     if (showDuplicate)
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: () => _duplicate(items),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -664,7 +664,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg), height: 1)),
                           ],
                         ),
-                      ),
+                      )),
                   ],
                 ),
               ],
@@ -741,13 +741,13 @@ class _ListCardState extends ConsumerState<_ListCard> {
                             child: Icon(Icons.send_rounded, size: 14, color: KaalColors.acc2),
                           ),
                         )),
-                        GestureDetector(
+                        Semantics(button: true, child: GestureDetector(
                           onTap: () => setState(() { _isAdding = false; _addCtrl.clear(); }),
                           child: Padding(
                             padding: const EdgeInsets.only(right: 10),
                             child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: colors.ink3, height: 1)),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),
@@ -758,7 +758,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                     children: [
                       for (final s in listSuggestions(widget.list.title))
                         if (!items.any((i) => i.content == trNow(s))) trNow(s),
-                    ].map((s) => GestureDetector(
+                    ].map((s) => Semantics(button: true, child: GestureDetector(
                       onTap: () => _addItem(s),
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
@@ -769,7 +769,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                         ),
                         child: Text(s, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
                       ),
-                    )).toList(),
+                    ))).toList(),
                   ),
                 ],
               ),
@@ -781,7 +781,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
             child: Row(
               children: [
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => setState(() => _isAdding = true),
                   child: Row(
                     children: [
@@ -790,12 +790,12 @@ class _ListCardState extends ConsumerState<_ListCard> {
                       Text(context.tr('Add item'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(KaalColors.acc2))),
                     ],
                   ),
-                ),
+                )),
                 const Spacer(),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: widget.onDelete,
                   child: Text(context.tr('Delete'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
-                ),
+                )),
               ],
             ),
           ),
@@ -845,7 +845,7 @@ class _ItemChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final done = item.isDone;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onToggle,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -895,6 +895,6 @@ class _ItemChip extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

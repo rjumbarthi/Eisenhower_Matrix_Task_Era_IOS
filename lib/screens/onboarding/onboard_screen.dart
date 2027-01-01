@@ -100,14 +100,14 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                       style: TextStyle(fontFamily: font, fontSize: 15,
                           fontVariations: const [FontVariation('wght', 700)], color: colors.ink)),
                   const Spacer(),
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: () => _complete(savePrefs: false),
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Text(l.skip,
                           style: TextStyle(fontFamily: font, fontSize: 13, color: colors.ink3)),
                     ),
-                  ),
+                  )),
                 ]),
               ),
               Expanded(
@@ -143,7 +143,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: () => _complete(savePrefs: true),
                   child: Container(
                     alignment: Alignment.center,
@@ -154,7 +154,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                         style: TextStyle(fontFamily: font, fontSize: 14,
                             fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
                   ),
-                ),
+                )),
               ),
             ],
           ),
@@ -170,7 +170,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     final n = ref.read(kaalSettingsProvider.notifier);
     return [
       [
-        _SectionHeader(context.tr('Let the app know who you are'), colors, sub: l.whoSub),
+        _SectionHeader(context.tr('Let TaskEra know who you are'), colors, sub: l.whoSub),
         SizedBox(height: 10),
         for (var i = 0; i < _roleEmoji.length; i++) ...[
           if (i > 0) SizedBox(height: 6),
@@ -267,7 +267,7 @@ class _ObOpt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, selected: selected, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -294,6 +294,6 @@ class _ObOpt extends StatelessWidget {
           ),
         ]),
       ),
-    );
+    ));
   }
 }

@@ -29,7 +29,7 @@ class KaalSegmentedControl extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (int i = 0; i < options.length; i++)
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => onChanged?.call(i),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
@@ -48,7 +48,7 @@ class KaalSegmentedControl extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            )),
         ],
       ),
     );

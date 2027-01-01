@@ -26,7 +26,7 @@ class _KaalPressableState extends State<KaalPressable> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown:   widget.enabled ? (_) => _setPressed(true)  : null,
       onTapUp:     widget.enabled ? (_) => _setPressed(false) : null,
@@ -40,7 +40,7 @@ class _KaalPressableState extends State<KaalPressable> {
         curve: Curves.easeOut,
         child: widget.child,
       ),
-    );
+    ));
   }
 
   void _setPressed(bool v) {

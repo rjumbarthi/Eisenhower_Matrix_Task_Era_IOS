@@ -264,7 +264,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                   children: [
                     Expanded(child: _InputField(controller: _nameCtrl, hint: trNow("e.g. Morning journaling"), colors: colors)),
                     const SizedBox(width: 8),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () => setState(() => _showIconPicker = !_showIconPicker),
                       child: Container(
                         width: 42, height: 42,
@@ -275,7 +275,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                         ),
                         child: Center(child: Text(_icon, style: TextStyle(fontSize: 20, height: 1))),
                       ),
-                    ),
+                    )),
                   ],
                 ),
               ),
@@ -295,7 +295,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                     runSpacing: 7,
                     children: [
                       for (final s in _kSuggestions)
-                        GestureDetector(
+                        Semantics(button: true, child: GestureDetector(
                           onTap: () => setState(() {
                             _nameCtrl.text = s.name;
                             _icon = s.emoji;
@@ -317,7 +317,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                               ],
                             ),
                           ),
-                        ),
+                        )),
                     ],
                   ),
                 ),
@@ -347,10 +347,10 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                     ),
                     child: Wrap(
                       spacing: 4, runSpacing: 4,
-                      children: _icons.map((e) => GestureDetector(
+                      children: _icons.map((e) => Semantics(button: true, child: GestureDetector(
                         onTap: () => setState(() { _icon = e; _showIconPicker = false; }),
                         child: Padding(padding: const EdgeInsets.all(4), child: Text(e, style: TextStyle(fontSize: 22, height: 1))),
-                      )).toList(),
+                      ))).toList(),
                     ),
                   ),
                 ),
@@ -514,7 +514,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: _reminderOn
                             ? () async {
@@ -534,7 +534,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                             color: _reminderOn ? colors.ink : colors.ink3,
                           ),
                         ),
-                      ),
+                      )),
                     ),
                     _Toggle(value: _reminderOn, onChanged: (v) => setState(() => _reminderOn = v)),
                   ],
@@ -544,7 +544,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               _FormRow(
                 label: context.tr('Remind me'),
                 colors: colors,
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => showAddReminderSheet(context, ref,
                       initialLabel: _nameCtrl.text.trim()),
@@ -558,7 +558,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                       Icon(Icons.alarm, size: 14, color: colors.ink3),
                     ],
                   ),
-                ),
+                )),
               ),
               // When & Where
               _FormRow(
@@ -587,7 +587,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
               ],
               if (_isEdit) ...[
                 const SizedBox(height: 8),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: _delete,
                   child: Container(
                     padding: const EdgeInsets.all(12),
@@ -600,7 +600,7 @@ class _AddHabitScreenState extends ConsumerState<AddHabitScreen> {
                     child: Text(AppL10n.of(context).deleteHabit,
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                   ),
-                ),
+                )),
               ],
             ],
           ),
@@ -649,14 +649,14 @@ class _SaveBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: enabled ? onTap : null,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
         decoration: BoxDecoration(color: enabled ? KaalColors.acc : KaalTheme.of(context).colors.surf2, borderRadius: BorderRadius.circular(8)),
         child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: enabled ? Colors.white : KaalTheme.of(context).colors.ink3, height: 1)),
       ),
-    );
+    ));
   }
 }
 
@@ -719,7 +719,7 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(9, 5, 9, 5),
@@ -732,7 +732,7 @@ class _Chip extends StatelessWidget {
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
             color: selected ? Colors.white : colors.ink2, height: 1)),
       ),
-    );
+    ));
   }
 }
 

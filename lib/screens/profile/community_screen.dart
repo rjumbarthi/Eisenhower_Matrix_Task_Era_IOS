@@ -116,7 +116,7 @@ class _PostCard extends StatelessWidget {
         ? [context.tr(offerTypeLabel(p.offerType)), if (p.merchantName != null) p.merchantName!,
             context.tr(claimStatusLabel(p.claimStatus))].join(' · ')
         : context.tr('Challenge completed');
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: TintedCard(
@@ -139,7 +139,7 @@ class _PostCard extends StatelessWidget {
           ],
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -250,7 +250,7 @@ class _PostActionsState extends State<_PostActions> {
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final (code, label) in const [('spam', 'Spam'), ('offensive', 'Offensive name'),
               ('misleading', 'Misleading'), ('other', 'Other')])
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: _busy ? null : () => _run(() => reportPost(p.id, code), 'Thanks. We review every report.'),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -260,7 +260,7 @@ class _PostActionsState extends State<_PostActions> {
                 ),
                 child: Text(context.tr(label), style: t.type.label.copyWith(color: t.colors.ink)),
               ),
-            ),
+            )),
         ]),
         const SizedBox(height: 12),
         _SheetButton(label: context.trf('Block {name}', {'name': p.pseudonym}), color: KaalColors.q1,

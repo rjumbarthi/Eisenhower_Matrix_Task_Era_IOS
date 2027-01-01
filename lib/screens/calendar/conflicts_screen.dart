@@ -291,7 +291,7 @@ class _ActionBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(8),
@@ -313,7 +313,7 @@ class _ActionBtn extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

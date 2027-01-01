@@ -138,14 +138,14 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                           ),
                         ),
                         if (_connected)
-                          GestureDetector(
+                          Semantics(button: true, child: GestureDetector(
                             onTap: _disconnect,
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
                               decoration: BoxDecoration(color: const Color(0x1AFF453A), borderRadius: BorderRadius.circular(6)),
                               child: Text(AppL10n.of(context).disconnect, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(const Color(0xFFFF6B6B)))),
                             ),
-                          ),
+                          )),
                       ],
                     ),
                     if (_connected) ...[
@@ -161,7 +161,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                       ),
                     ] else ...[
                       const SizedBox(height: 10),
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: _connecting ? null : _connect,
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -173,7 +173,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                               : Text(gmailEnabled ? trfNow("{connect} Gmail", {'connect': AppL10n.of(context).connect}) : trNow("Coming soon"),
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                         ),
-                      ),
+                      )),
                     ],
                   ],
                 ),

@@ -119,7 +119,7 @@ class _HeroCard extends ConsumerWidget {
     }();
 
     return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      GestureDetector(
+      Semantics(button: true, child: GestureDetector(
         onTap: onTap,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const KaalAvatar(size: 44),
@@ -132,7 +132,7 @@ class _HeroCard extends ConsumerWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3)),
           ]),
         ]),
-      ),
+      )),
       const Spacer(),
       if (isPro)
         Container(
@@ -146,7 +146,7 @@ class _HeroCard extends ConsumerWidget {
                   fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
         )
       else
-        GestureDetector(
+        Semantics(button: true, child: GestureDetector(
           onTap: () => context.push(KaalRoutes.paywall),
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
@@ -158,7 +158,7 @@ class _HeroCard extends ConsumerWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
           ),
-        ),
+        )),
     ]);
   }
 }
@@ -236,11 +236,11 @@ class _ReviewAchievementsStats extends ConsumerWidget {
               Text(l.weeklyReviewLabel.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                   fontWeight: FontWeight.w700, color: colors.ink3, letterSpacing: 0.5, height: 1)),
               const Spacer(),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => context.push(KaalRoutes.weeklyReview),
                 child: Text(l.startLabel, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.textOrPlain(KaalColors.acc2), height: 1)),
-              ),
+              )),
             ]),
             SizedBox(height: 6),
             Text('${l.week} $weekNum · $weekLabel',
@@ -263,7 +263,7 @@ class _ReviewAchievementsStats extends ConsumerWidget {
               ),
             ]),
             SizedBox(height: 10),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => context.push(KaalRoutes.weeklyReview),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
@@ -277,7 +277,7 @@ class _ReviewAchievementsStats extends ConsumerWidget {
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
                         fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
               ),
-            ),
+            )),
           ]),
         ),
 
@@ -291,11 +291,11 @@ class _ReviewAchievementsStats extends ConsumerWidget {
               Text(l.achievementsLabel.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                   fontWeight: FontWeight.w700, color: colors.ink3, letterSpacing: 0.5, height: 1)),
               const Spacer(),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => context.push(KaalRoutes.habitsAchievements),
                 child: Text(l.viewAllArrow, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.textOrPlain(KaalColors.acc2), height: 1)),
-              ),
+              )),
             ]),
             SizedBox(height: 10),
             Row(
@@ -698,11 +698,11 @@ class _GoalsList extends ConsumerWidget {
               Text(l.goals.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontWeight: FontWeight.w700, fontSize: 9,
                   color: colors.ink3, letterSpacing: 0.5, height: 1)),
               const Spacer(),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => context.push(KaalRoutes.goals),
                 child: Text(l.viewAllArrow, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.textOrPlain(KaalColors.acc2), height: 1)),
-              ),
+              )),
             ]),
           ),
           if (goals.isEmpty)
@@ -923,7 +923,7 @@ class _InviteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 13),
@@ -937,7 +937,7 @@ class _InviteButton extends StatelessWidget {
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                 fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(colors.accent2), height: 1)),
       ),
-    );
+    ));
   }
 }
 
@@ -950,7 +950,7 @@ class _SignOutButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: busy ? null : onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 13),
@@ -969,7 +969,7 @@ class _SignOutButton extends StatelessWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                     fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(const Color(0xFFFF453A)), height: 1)),
       ),
-    );
+    ));
   }
 }
 
@@ -1102,7 +1102,7 @@ class _StreakBanner extends ConsumerWidget {
             SizedBox(height: 2),
             Text(
                 current > 0
-                    ? 'Best $best d · $activeMonth active this month'
+                    ? trfNow('Best {n} d · {m} active this month', {'n': best, 'm': activeMonth})
                     : trNow("Complete a task today to start a streak"),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3)),
           ]),
@@ -1284,7 +1284,7 @@ class _AccountCard extends ConsumerWidget {
 
     final email = user?.email ?? 'Local storage (this device)';
     final signIn = () {
-      if (user == null) return 'Local — no account';
+      if (user == null) return trNow('Local — no account');
       final p = user.appMetadata['provider'] as String?;
       switch (p) {
         case 'google':

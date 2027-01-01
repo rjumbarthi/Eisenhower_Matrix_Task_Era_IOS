@@ -80,7 +80,7 @@ class DatabasesListScreen extends ConsumerWidget {
                 child: Text(context.tr('Documents'),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => _create(context, ref),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(12, 6, 14, 6),
@@ -91,7 +91,7 @@ class DatabasesListScreen extends ConsumerWidget {
                     Text(context.tr('New'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                   ]),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -134,7 +134,7 @@ class DatabasesListScreen extends ConsumerWidget {
           Text(context.tr('Tables, boards & lists for anything.'),
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
           SizedBox(height: 16),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => _create(context, ref),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -146,7 +146,7 @@ class DatabasesListScreen extends ConsumerWidget {
               child: Text(context.tr('+ New document'),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -163,7 +163,7 @@ class _DbCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rows = ref.watch(dbRowsProvider(db.id)).value ?? const <DbRow>[];
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       onLongPress: onDelete,
       child: Container(
@@ -194,6 +194,6 @@ class _DbCard extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

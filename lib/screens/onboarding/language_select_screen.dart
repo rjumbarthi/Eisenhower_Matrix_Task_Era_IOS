@@ -117,7 +117,7 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(18, 12, 18, safeBottom + 14),
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: _continue,
                     child: Container(
                       alignment: Alignment.center,
@@ -131,7 +131,7 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
                         style: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                     ),
-                  ),
+                  )),
                 ),
               ],
             ),
@@ -159,7 +159,7 @@ class _LangRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final font = KaalTheme.of(context).fontFamily;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
@@ -186,6 +186,6 @@ class _LangRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

@@ -315,7 +315,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                 SizedBox(height: 10),
 
                 // Save button
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: _save,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 11),
@@ -336,7 +336,7 @@ class _WeeklyReviewScreenState extends ConsumerState<WeeklyReviewScreen> {
                       ),
                     ),
                   ),
-                ),
+                )),
               ],
             ),
           ),

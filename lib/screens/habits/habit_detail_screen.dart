@@ -567,7 +567,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () async {
                   final confirmed = await kaalConfirmDelete(context);
                   if (confirmed && context.mounted) {
@@ -585,7 +585,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                   alignment: Alignment.center,
                   child: Text(trfNow("{delete} Habit", {'delete': AppL10n.of(context).delete}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFF453A)), height: 1)),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -804,7 +804,7 @@ class _SubHabitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       onLongPress: onDelete,
@@ -833,7 +833,7 @@ class _SubHabitRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -854,7 +854,7 @@ class _AddStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!adding) {
-      return GestureDetector(
+      return Semantics(button: true, child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onStart,
         child: Padding(
@@ -868,7 +868,7 @@ class _AddStepRow extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ));
     }
     return Padding(
       padding: const EdgeInsets.only(top: 6),
@@ -912,7 +912,7 @@ class _HabitSkipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     Widget btn(String emoji, String label) => Expanded(
-      child: GestureDetector(
+      child: Semantics(button: true, child: GestureDetector(
         onTap: onSkip,
         behavior: HitTestBehavior.opaque,
         child: Container(
@@ -929,7 +929,7 @@ class _HabitSkipCard extends StatelessWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w600, color: colors.ink2, height: 1)),
           ]),
         ),
-      ),
+      )),
     );
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),

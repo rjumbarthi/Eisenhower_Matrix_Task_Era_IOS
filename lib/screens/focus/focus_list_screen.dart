@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/now.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../data/database.dart' show Task, Habit, CalendarEvent;
 import '../../data/habit_math.dart';
@@ -10,6 +11,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/habits_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../theme/kaal_colors.dart';
+import '../../theme/kaal_shape.dart';
 import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/habit_bars.dart';
@@ -176,7 +178,8 @@ class _FilterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      // Starts at the emoji column of the list below (12 + 54 time + 8 gap).
+      padding: const EdgeInsetsDirectional.fromSTEB(74, 0, 12, 8),
       child: Row(
         children: [
           _Pill(label: context.tr('Today'),   count: counts.today,   value: FocusFilter.today,   current: filter, onTap: onChanged),
@@ -211,7 +214,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, selected: _active, child: GestureDetector(
       onTap: () => onTap(value),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -233,7 +236,7 @@ class _Pill extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -290,6 +293,7 @@ class _TodayList extends ConsumerWidget {
       for (final h in habits)
         if (habitWeekdays(h.frequencyLabel).contains(day.weekday))
           _Entry(
+            order: h.scheduledTime ?? _kUntimed + 5,
             minutes: h.scheduledTime,
             color: Color(h.accentColorValue),
             mark: Text(h.emoji, style: const TextStyle(fontSize: 19)),
@@ -311,23 +315,34 @@ class _TodayList extends ConsumerWidget {
           ),
       for (final e in invites)
         _Entry(
+          order: _parseSlot(e.timeSlot) ?? _kUntimed + 5,
           minutes: _parseSlot(e.timeSlot),
           color: Color(e.colorValue),
-          mark: const Icon(Icons.event, size: 19, color: Colors.white),
+          mark: Icon(Icons.event, size: 19, color: Color(e.colorValue)),
           title: e.title,
           subtitle: [context.tr('Invite'), if (e.subtitle.isNotEmpty) e.subtitle].join(' · '),
         ),
-    ]..sort((a, b) => (a.minutes ?? _kUntimed).compareTo(b.minutes ?? _kUntimed));
+    ]..sort((a, b) => a.order != b.order
+        ? a.order.compareTo(b.order)
+        : a.title.compareTo(b.title));
 
+    if (entries.isEmpty) return const [];
     return [
+      _TimelineCap(color: entries.first.color, start: true),
       for (var i = 0; i < entries.length; i++)
-        _TimelineRow(entry: entries[i], next: i + 1 < entries.length ? entries[i + 1].color : null),
+        _TimelineRow(
+            entry: entries[i],
+            next: i + 1 < entries.length ? entries[i + 1].color : entries[i].color),
+      _TimelineCap(color: entries.last.color, start: false),
     ];
   }
 
   _Entry _taskEntry(BuildContext context, WidgetRef ref, Task t) {
     final d = t.dueDate;
-    final timed = d != null && !(d.hour == 0 && d.minute == 0);
+    // Left over from an earlier day: first in the plan, its old clock time dropped.
+    final now = DateTime.now();
+    final carried = d != null && d.isBefore(DateTime(now.year, now.month, now.day));
+    final timed = d != null && !carried && !(d.hour == 0 && d.minute == 0);
     final color = switch (t.quadrant) {
       1 => KaalColors.q1,
       2 => KaalColors.q2,
@@ -336,9 +351,12 @@ class _TodayList extends ConsumerWidget {
     };
     final score = t.urgencyScore;
     return _Entry(
+      order: carried
+          ? -1
+          : timed ? d.hour * 60 + d.minute : _kUntimed + t.quadrant.clamp(1, 4),
       minutes: timed ? d.hour * 60 + d.minute : null,
       color: color,
-      mark: const Icon(Icons.description_outlined, size: 19, color: Colors.white),
+      mark: Icon(Icons.description_outlined, size: 19, color: color),
       title: t.title,
       subtitle: [
         context.tr('TASK'),
@@ -349,7 +367,7 @@ class _TodayList extends ConsumerWidget {
           ...t.dueLabel!.split(' · ').where((p) => score == null || !p.startsWith('Score')),
         if (score != null) context.trf('Score {n}', {'n': score.toStringAsFixed(1)}),
       ].join(' · '),
-      subtitleColor: t.isOverdue ? colors.textOrPlain(KaalColors.q1) : null,
+      subtitleColor: t.isOverdue ? colors.textOrPlain(KaalColors.warn) : null,
       onTap: () => context.push('/tasks/taskdetail/${t.id}'),
       trailing: Semantics(
         button: true,
@@ -358,14 +376,14 @@ class _TodayList extends ConsumerWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => ref.read(appDatabaseProvider).tasksDao.toggleDone(t.id, true),
           child: Container(
-            width: 30,
-            height: 30,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: color.withAlpha(0x12),
-              border: Border.all(width: 1, color: color.withAlpha(0x66)),
+              color: color.withAlpha(0x1A),
+              border: Border.all(width: 0.5, color: color.withAlpha(0x99)),
             ),
-            child: Icon(Icons.check, size: 16, color: color),
+            child: Icon(Icons.check_rounded, size: 14, color: color.withAlpha(0x80)),
           ),
         )),
       ),
@@ -391,7 +409,7 @@ class _TodayList extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + MediaQuery.paddingOf(context).bottom),
       children: [
         if (todayRows.isNotEmpty) ...[
-          _DayHeader(context.tr('Today')),
+          _DayHeader(DateFormat.EEEE().format(now)),
           ...todayRows,
         ],
         if (tomorrowRows.isNotEmpty) ...[
@@ -412,7 +430,7 @@ class _DayHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 14, 0, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(54 + 8, 14, 0, 6),
       child: Text(
         label.toUpperCase(),
         style: TextStyle(
@@ -429,6 +447,7 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _Entry {
+  final int order; // place in the day
   final int? minutes;
   final Color color;
   final Widget mark;
@@ -439,6 +458,7 @@ class _Entry {
   final Widget? trailing;
   final VoidCallback? onTap;
   const _Entry({
+    required this.order,
     required this.minutes,
     required this.color,
     required this.mark,
@@ -451,11 +471,37 @@ class _Entry {
   });
 }
 
-/// Time, a coloured dot joined to the [next] one by a line, then the details.
+/// The small dot that opens and closes a day's line.
+class _TimelineCap extends StatelessWidget {
+  final Color color;
+  final bool start;
+  const _TimelineCap({required this.color, required this.start});
+
+  @override
+  Widget build(BuildContext context) {
+    final dot = Container(
+        width: 11, height: 11,
+        decoration: BoxDecoration(color: color.withAlpha(0x99), shape: BoxShape.circle));
+    final line = Container(width: 5, height: 10, color: color.withAlpha(0x66));
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 54 + 8),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: SizedBox(
+          width: _TimelineRow._dot,
+          child: Column(children: start ? [dot, line] : [line, dot]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Time, a coloured dot joined to the [next] one by a line, then the details
+/// in a bordered card.
 class _TimelineRow extends StatelessWidget {
   final _Entry entry;
-  final Color? next;
-  const _TimelineRow({required this.entry, this.next});
+  final Color next;
+  const _TimelineRow({required this.entry, required this.next});
 
   static const _dot = 38.0;
 
@@ -463,7 +509,7 @@ class _TimelineRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
     final font = KaalTheme.of(context).fontFamily;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: entry.onTap,
       behavior: HitTestBehavior.opaque,
       child: IntrinsicHeight(
@@ -480,7 +526,7 @@ class _TimelineRow extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      entry.minutes == null ? '' : _fmtMinutes(entry.minutes),
+                      entry.minutes == null ? '—' : _fmtMinutes(entry.minutes),
                       style: TextStyle(fontFamily: font, fontSize: 11, color: colors.ink3),
                     ),
                   ),
@@ -496,18 +542,22 @@ class _TimelineRow extends StatelessWidget {
                     width: _dot,
                     height: _dot,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: entry.color, shape: BoxShape.circle),
+                    // Soft tint and thin rim, as on the app's other cards.
+                    decoration: BoxDecoration(
+                      color: entry.color.withAlpha(0x1F),
+                      shape: BoxShape.circle,
+                      border: Border.all(width: 0.5, color: entry.color.withAlpha(0x99)),
+                    ),
                     child: entry.mark,
                   ),
-                  if (next != null)
-                    Expanded(
+                  Expanded(
                       child: Container(
                         width: 5,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [entry.color, next!],
+                            colors: [entry.color.withAlpha(0x66), next.withAlpha(0x66)],
                           ),
                         ),
                       ),
@@ -517,54 +567,60 @@ class _TimelineRow extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _dot),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        entry.title,
-                        style: TextStyle(
-                          fontFamily: font,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: colors.ink,
-                          height: 1.35,
-                        ),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+                constraints: const BoxConstraints(minHeight: _dot),
+                decoration: BoxDecoration(
+                  borderRadius: KaalShape.card,
+                  border: Border.all(width: 0.5, color: entry.color.withAlpha(0x66)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            entry.title,
+                            style: TextStyle(
+                              fontFamily: font,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: colors.ink,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            entry.subtitle,
+                            style: TextStyle(
+                              fontFamily: font,
+                              fontSize: 11,
+                              color: entry.subtitleColor ?? colors.ink3,
+                              height: 1.3,
+                            ),
+                          ),
+                          if (entry.bars != null && entry.bars!.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            HabitBars(bars: entry.bars!, color: entry.color, height: 4),
+                          ],
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        entry.subtitle,
-                        style: TextStyle(
-                          fontFamily: font,
-                          fontSize: 11,
-                          color: entry.subtitleColor ?? colors.ink3,
-                          height: 1.3,
-                        ),
-                      ),
-                      if (entry.bars != null && entry.bars!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        HabitBars(bars: entry.bars!, color: entry.color, height: 4),
-                      ],
+                    ),
+                    if (entry.trailing != null) ...[
+                      const SizedBox(width: 8),
+                      entry.trailing!,
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
-            if (entry.trailing != null) ...[
-              const SizedBox(width: 8),
-              Align(
-                alignment: Alignment.topRight,
-                child: SizedBox(height: _dot, child: Center(child: entry.trailing)),
-              ),
-            ],
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -637,7 +693,7 @@ class _TaskRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final qc = _quadColor;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => context.push('/tasks/taskdetail/${task.id}'),
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -702,7 +758,7 @@ class _TaskRow extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 10),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () {
                 final nowDone = !task.isDone;
                 ref.read(appDatabaseProvider).tasksDao.toggleDone(task.id, nowDone);
@@ -747,10 +803,10 @@ class _TaskRow extends ConsumerWidget {
                       color: task.isDone ? Colors.white : qc.withAlpha(0x80)),
                 ),
               ),
-            ),
+            )),
           ],
         ),
       ),
-    );
+    ));
   }
 }

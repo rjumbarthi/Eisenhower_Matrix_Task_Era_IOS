@@ -160,7 +160,7 @@ class TimeTrackContent extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: tracker.running ? notifier.pause : notifier.resume,
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -179,11 +179,11 @@ class TimeTrackContent extends ConsumerWidget {
                             ],
                           ),
                         ),
-                      ),
+                      )),
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: notifier.stop,
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -202,7 +202,7 @@ class TimeTrackContent extends ConsumerWidget {
                             ],
                           ),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -335,7 +335,7 @@ class TimeTrackScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(context.tr('Grouping by task coming soon')))),
                 child: Container(
@@ -347,7 +347,7 @@ class TimeTrackScreen extends ConsumerWidget {
                   ),
                   child: Text(context.tr('By task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                 ),
-              ),
+              )),
             ],
           ),
         ),

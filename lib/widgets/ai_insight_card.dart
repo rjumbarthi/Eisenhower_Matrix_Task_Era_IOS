@@ -127,11 +127,11 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
               ],
               const Spacer(),
               if (unlocked && _generated && !_loading)
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: _generate,
                   child: Text(trNow("↻ Refresh"),
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
-                ),
+                )),
             ]),
             SizedBox(height: 7),
             if (unlocked || _adUnlock) _body(colors) else _upgradeBody(context, colors),
@@ -144,7 +144,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
   // Shown to free users instead of real AI output.
   Widget _upgradeBody(BuildContext context, KaalColors colors) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      GestureDetector(
+      Semantics(button: true, child: GestureDetector(
         onTap: () => context.push(KaalRoutes.paywall),
         behavior: HitTestBehavior.opaque,
         child: Row(children: [
@@ -173,13 +173,13 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
                     color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),
         ]),
-      ),
+      )),
       // Rewarded-ad path (mobile only): watch a short ad to get one insight free.
       if (isMobile && !ref.watch(isAdFreeProvider)) ...[ // Free plan only
         SizedBox(height: 9),
         Divider(height: 0.5, thickness: 0.5, color: colors.bdr),
         SizedBox(height: 9),
-        GestureDetector(
+        Semantics(button: true, child: GestureDetector(
           onTap: _watchAdForInsight,
           behavior: HitTestBehavior.opaque,
           child: Row(children: [
@@ -192,7 +192,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
             Text(context.tr('Free'),
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
           ]),
-        ),
+        )),
       ],
     ]);
   }
@@ -207,15 +207,15 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
       ]);
     }
     if (_error != null) {
-      return GestureDetector(
+      return Semantics(button: true, child: GestureDetector(
         onTap: _generate,
         behavior: HitTestBehavior.opaque,
         child: Text(trfNow("{_error} · tap to retry", {'_error': _error ?? ''}),
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.textOrPlain(const Color(0xFFFF6B6B)), height: 1.4)),
-      );
+      ));
     }
     if (!_generated) {
-      return GestureDetector(
+      return Semantics(button: true, child: GestureDetector(
         onTap: _generate,
         behavior: HitTestBehavior.opaque,
         child: Row(children: [
@@ -235,7 +235,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),
         ]),
-      );
+      ));
     }
     if (_insights.isEmpty) {
       return Text(context.tr('No insight available right now — tap ↻ to retry.'),

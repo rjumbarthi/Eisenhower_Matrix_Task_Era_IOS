@@ -63,7 +63,7 @@ class AiNudgeCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 10),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onCta,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -85,7 +85,7 @@ class AiNudgeCard extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          )),
         ],
       ),
     );

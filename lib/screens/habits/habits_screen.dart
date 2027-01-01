@@ -282,7 +282,7 @@ class _DayCell extends StatelessWidget {
     );
 
     return Expanded(
-      child: GestureDetector(
+      child: Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Column(
@@ -315,7 +315,7 @@ class _DayCell extends StatelessWidget {
           ),
         ],
       ),
-      ),
+      )),
     );
   }
 }
@@ -485,7 +485,7 @@ class _StreakBanner extends ConsumerWidget {
     if (habits.isEmpty || hasReminder) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-      child: GestureDetector(
+      child: Semantics(button: true, child: GestureDetector(
       onTap: () => context.push(KaalRoutes.habitsStats),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
@@ -520,10 +520,10 @@ class _StreakBanner extends ConsumerWidget {
             ),
             if (!hasReminder) ...[
             const SizedBox(width: 7),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => showAddReminderSheet(context, ref,
-                  initialLabel: '🔥 Check in your habits', initialRepeat: ReminderRepeat.daily),
+                  initialLabel: '🔥 ${trNow('Check in your habits')}', initialRepeat: ReminderRepeat.daily),
               child: Container(
               padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
               decoration: BoxDecoration(
@@ -535,12 +535,12 @@ class _StreakBanner extends ConsumerWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFFB900)), height: 1),
               ),
             ),
-            ),
+            )),
             ],
           ],
         ),
       ),
-      ),
+      )),
     );
   }
 }
@@ -587,7 +587,7 @@ class _HabitCard extends ConsumerWidget {
     final Widget check =
         // Dead-zone buffer: taps in the padding around the checkmark are
         // absorbed (never open habit details); only the icon toggles.
-        GestureDetector(
+        Semantics(button: true, child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {},
           child: Padding(
@@ -617,8 +617,8 @@ class _HabitCard extends ConsumerWidget {
               ),
             )),
           ),
-        );
-    return GestureDetector(
+        ));
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
       onSecondaryTap: onSecondaryTap,
@@ -664,7 +664,7 @@ class _HabitCard extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(6, 2, 2, 2),
                   child: Text('⋯', style: TextStyle(fontSize: 15, color: colors.ink3, height: 1)),
                 ),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: onExpand,
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
@@ -675,7 +675,7 @@ class _HabitCard extends ConsumerWidget {
                       child: Text('›', style: TextStyle(fontSize: 13, color: colors.ink3, height: 1)),
                     ),
                   ),
-                ),
+                )),
                 if (!left) ...[const SizedBox(width: 4), check],
               ],
             ),
@@ -693,7 +693,7 @@ class _HabitCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      habit.subLabel.toUpperCase(),
+                      trNow(habit.subLabel).toUpperCase(),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 11,
@@ -751,7 +751,7 @@ class _HabitCard extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -880,7 +880,7 @@ void _showStreakProtectDialog(BuildContext ctx, KaalColors colors) {
               style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, color: const Color(0xCCFFFFFF), height: 1.5),
             ),
             const SizedBox(height: 20),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => Navigator.of(dialogCtx).pop(),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -894,15 +894,15 @@ void _showStreakProtectDialog(BuildContext ctx, KaalColors colors) {
                   style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.black),
                 ),
               ),
-            ),
+            )),
             const SizedBox(height: 8),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => Navigator.of(dialogCtx).pop(),
               child: Text(
                 AppL10n.of(ctx).notNow,
                 style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, color: const Color(0xB3FFFFFF)),
               ),
-            ),
+            )),
           ],
         ),
       ),
@@ -920,7 +920,7 @@ class _HabitMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -933,7 +933,7 @@ class _HabitMenuItem extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -946,7 +946,7 @@ class _AddHabitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: CustomPaint(
         painter: _DashedBorderPainter(color: colors.bdr2, radius: 12),
@@ -965,7 +965,7 @@ class _AddHabitRow extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

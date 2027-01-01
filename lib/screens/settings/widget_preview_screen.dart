@@ -1977,7 +1977,7 @@ class _ThemeSelector extends StatelessWidget {
       child: Row(children: List.generate(3, (i) {
         final active = selected == i;
         return Expanded(
-          child: GestureDetector(
+          child: Semantics(button: true, child: GestureDetector(
             onTap: () => onSelect(i),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
@@ -1993,7 +1993,7 @@ class _ThemeSelector extends StatelessWidget {
                         color: active ? Colors.white : colors.ink3, height: 1)),
               ),
             ),
-          ),
+          )),
         );
       })),
     );
@@ -2049,7 +2049,7 @@ class _AddToHomeBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => showModalBottomSheet(
         context: context,
         backgroundColor: Colors.transparent,
@@ -2075,7 +2075,7 @@ class _AddToHomeBtn extends StatelessWidget {
           Icon(Icons.chevron_right_rounded, color: KaalColors.acc, size: 16),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -2153,7 +2153,7 @@ class _WidgetAddToHomeSheetState extends State<WidgetAddToHomeSheet> {
                   fontWeight: FontWeight.w600, color: colors.ink2, height: 1)),
           SizedBox(width: 10),
           for (var i = 0; i < sizes.length; i++) ...[
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => selectSize(i),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -2171,7 +2171,7 @@ class _WidgetAddToHomeSheetState extends State<WidgetAddToHomeSheet> {
                         color: i == _sel ? KaalColors.acc : colors.ink3,
                         height: 1)),
               ),
-            ),
+            )),
             if (i < sizes.length - 1) SizedBox(width: 6),
           ],
         ]),

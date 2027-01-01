@@ -64,10 +64,10 @@ class LinkRow extends StatelessWidget {
       Expanded(child: Text(label, style: t.type.bodyMedium.copyWith(color: t.colors.ink))),
       Icon(Icons.chevron_right_rounded, size: 18, color: t.colors.ink3),
     ]);
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: inCard ? row : TintedCard(child: row),
-    );
+    ));
   }
 }

@@ -194,7 +194,7 @@ class _NotificationCenterScreenState
             leading: AddBackButton(onTap: () => context.pop()),
             actions: [
               if (feed.isNotEmpty)
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => setState(() => _dismissed.addAll(feed.map((n) => n.key))),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -202,7 +202,7 @@ class _NotificationCenterScreenState
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1)),
                   ),
-                ),
+                )),
             ],
           ),
           Expanded(
@@ -257,7 +257,7 @@ class _NotifTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 5),
@@ -297,7 +297,7 @@ class _NotifTile extends StatelessWidget {
                       fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1)),
             ]),
           ),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onDismiss,
             child: Container(
                 width: 28,
@@ -306,10 +306,10 @@ class _NotifTile extends StatelessWidget {
                 child: Text('✕',
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1))),
-          ),
+          )),
         ]),
       ),
-    );
+    ));
   }
 }
 

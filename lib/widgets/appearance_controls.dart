@@ -45,7 +45,7 @@ class VtRow extends StatelessWidget {
             children: [
               for (int i = 0; i < options.length; i++)
                 Expanded(
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: () => onTap(i),
                     child: Container(
                       margin: EdgeInsets.only(right: i < options.length - 1 ? 3 : 0),
@@ -67,7 +67,7 @@ class VtRow extends StatelessWidget {
                             height: 1,
                           )),
                     ),
-                  ),
+                  )),
                 ),
             ],
           ),
@@ -145,7 +145,7 @@ class AccentSwatches extends StatelessWidget {
           for (int i = 0; i < kAccentSwatches.length; i++)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
+              child: Semantics(button: true, child: GestureDetector(
                 onTap: () => onTap(i),
                 child: Container(
                   width: 22, height: 22,
@@ -155,7 +155,7 @@ class AccentSwatches extends StatelessWidget {
                     border: selected == i ? Border.all(width: 2, color: colors.ink) : null,
                   ),
                 ),
-              ),
+              )),
             ),
         ]),
       ]),
@@ -192,7 +192,7 @@ class WallpaperPicker extends StatelessWidget {
         itemCount: _labels.length,
         itemBuilder: (context, i) {
           final sel = selected == i;
-          return GestureDetector(
+          return Semantics(button: true, child: GestureDetector(
             onTap: () => onTap(i),
             child: SizedBox(
               width: 58,
@@ -220,7 +220,7 @@ class WallpaperPicker extends StatelessWidget {
                     )),
               ]),
             ),
-          );
+          ));
         },
       ),
     );

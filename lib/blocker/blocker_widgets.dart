@@ -45,7 +45,7 @@ class BlockerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
@@ -64,7 +64,7 @@ class BlockerRow extends StatelessWidget {
           if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -89,7 +89,7 @@ class BlockerChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(11, 7, 11, 7),
@@ -100,7 +100,7 @@ class BlockerChip extends StatelessWidget {
         ),
         child: Text(label, style: blockerText(context, 12)),
       ),
-    );
+    ));
   }
 }
 

@@ -142,7 +142,7 @@ class _BoardColumn extends StatelessWidget {
           ))),
 
           // + Add button
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => context.push('/tasks/quickadd'),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -154,7 +154,7 @@ class _BoardColumn extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(trNow("+ Add"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -182,7 +182,7 @@ class _BoardTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => context.push('/tasks/taskdetail/${task.id}'),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
@@ -203,6 +203,6 @@ class _BoardTaskCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

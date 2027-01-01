@@ -162,7 +162,7 @@ class NotesScreen extends ConsumerWidget {
               showProBadge: true,
             ),
             const SizedBox(height: 8),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => context.push(KaalRoutes.databases),
               child: Container(
                 padding: const EdgeInsets.all(13),
@@ -188,7 +188,7 @@ class NotesScreen extends ConsumerWidget {
                   Icon(Icons.chevron_right_rounded, size: 20, color: colors.ink3),
                 ]),
               ),
-            ),
+            )),
             const SizedBox(height: 8),
             if (pinned.isNotEmpty) ...[
               _SectionLabel(label: context.tr('Pinned'), colors: colors),
@@ -330,7 +330,7 @@ class _NoteCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isLinked = note.route != null;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () {
         if (isLinked) {
           context.push(note.route!);
@@ -401,7 +401,7 @@ class _NoteCard extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -444,7 +444,7 @@ class _NoteMenuSheet extends StatelessWidget {
             colors: colors,
             onTap: () async {
               await dao.updateNote(note.id, NotesCompanion(isPinned: Value(!note.isPinned)));
-              onLog(note.isPinned ? 'Note "${note.title}" unpinned' : 'Note "${note.title}" pinned');
+              onLog('${trNow(note.isPinned ? 'Note unpinned' : 'Note pinned')} · ${note.title}');
               if (context.mounted) Navigator.pop(context);
             },
           ),
@@ -478,7 +478,7 @@ class _MenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = textColor ?? KaalTheme.of(context).colors.ink2;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: double.infinity,
@@ -492,7 +492,7 @@ class _MenuItem extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

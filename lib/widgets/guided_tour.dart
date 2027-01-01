@@ -318,11 +318,11 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
                         style: TextStyle(fontFamily: font, fontSize: 11, color: const Color(0x99FFFFFF))),
                     const Spacer(),
                     if (!last)
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: widget.onEnd,
                         child: Text(context.tr('Skip tour'),
                             style: TextStyle(fontFamily: font, fontSize: 12, color: const Color(0xB3FFFFFF))),
-                      ),
+                      )),
                   ]),
                   const SizedBox(height: 12),
                   Row(children: [
@@ -389,7 +389,7 @@ class _Btn extends StatelessWidget {
   const _Btn(this.label, {required this.filled, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(button: true, child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -403,5 +403,5 @@ class _Btn extends StatelessWidget {
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
         ),
-      );
+      ));
 }

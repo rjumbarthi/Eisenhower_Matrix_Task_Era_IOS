@@ -444,7 +444,7 @@ class _ActiveCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: GestureDetector(
+                child: Semantics(button: true, child: GestureDetector(
                   onTap: onStartPause,
                   child: Container(
                     height: 44,
@@ -464,7 +464,7 @@ class _ActiveCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
+                )),
               ),
               SizedBox(width: 8),
               _IconCircleBtn(icon: Icons.check_rounded, color: colors.successFg, onTap: onComplete),
@@ -497,7 +497,7 @@ class _DurationPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => onTap(value),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
@@ -521,7 +521,7 @@ class _DurationPill extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -540,7 +540,7 @@ class _CustomDurationPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () async {
         final result = await showModalBottomSheet<int>(
           context: context,
@@ -571,7 +571,7 @@ class _CustomDurationPill extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -716,7 +716,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
           ),
           SizedBox(height: 24),
           // Set button
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: _set,
             child: Container(
               height: 44,
@@ -736,7 +736,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                 ),
               ),
             ),
-          ),
+          )),
         ],
       ),
         ),
@@ -895,7 +895,7 @@ class _QueueRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -966,6 +966,6 @@ class _QueueRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

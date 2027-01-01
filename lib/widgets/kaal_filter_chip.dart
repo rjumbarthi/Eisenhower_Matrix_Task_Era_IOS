@@ -18,7 +18,7 @@ class KaalFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -40,6 +40,6 @@ class KaalFilterChip extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

@@ -21,7 +21,7 @@ class NoteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = KaalTheme.of(context).colors;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -83,6 +83,6 @@ class NoteRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

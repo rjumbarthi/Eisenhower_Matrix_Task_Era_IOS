@@ -215,7 +215,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
             child: Text(trNow("No messages yet."), style: st(13, colors.ink3))));
       }
       for (final t in _threads) {
-        children.add(GestureDetector(
+        children.add(Semantics(button: true, child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => _openConversation(t.key),
           child: Padding(
@@ -242,20 +242,20 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
               ]),
             ]),
           ),
-        ));
+        )));
       }
     } else {
       // ── Conversation ──────────────────────────────────────────────────────
       if (_isAdmin) {
         final who = _threads.where((t) => t.key == _openThread).map((t) => t.who).firstOrNull ?? trNow("Conversation");
-        children.add(GestureDetector(
+        children.add(Semantics(button: true, child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => _openConversation(null),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(trfNow("‹ Inbox  ·  {who}", {'who': who}), style: st(12, KaalColors.acc2, w: FontWeight.w600)),
           ),
-        ));
+        )));
       } else {
         children.add(Text(trNow("👋 Hi! Ask the TaskEra team anything — bugs, ideas, help. Our replies show up right here."), style: st(12, colors.ink3, h: 1.5)));
         children.add(const SizedBox(height: 10));

@@ -101,7 +101,7 @@ class _CalendarControls extends ConsumerWidget {
           )),
         );
 
-    Widget viewBtn(String label, bool month) => GestureDetector(
+    Widget viewBtn(String label, bool month) => Semantics(button: true, child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => set(view.copyWith(month: month)),
           child: Container(
@@ -114,7 +114,7 @@ class _CalendarControls extends ConsumerWidget {
                 style: style(10, FontWeight.w600,
                     view.month == month ? Colors.white : colors.ink3)),
           ),
-        );
+        ));
 
     return Row(
       children: [

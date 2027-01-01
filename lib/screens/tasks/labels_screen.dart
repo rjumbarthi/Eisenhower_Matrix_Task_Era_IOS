@@ -169,7 +169,7 @@ class _LabelRowState extends State<_LabelRow> {
     final count = widget.tasks.length;
     return Column(
       children: [
-        GestureDetector(
+        Semantics(button: true, child: GestureDetector(
           onTap: () => setState(() => _expanded = !_expanded),
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -208,7 +208,7 @@ class _LabelRowState extends State<_LabelRow> {
               ],
             ),
           ),
-        ),
+        )),
         if (_expanded)
           Container(
             decoration: BoxDecoration(
@@ -239,7 +239,7 @@ class _LabelTaskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = _quadColor(task.quadrant);
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => context.push('/tasks/taskdetail/${task.id}'),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
@@ -264,6 +264,6 @@ class _LabelTaskRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

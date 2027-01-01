@@ -149,7 +149,7 @@ class QuadScreen extends ConsumerWidget {
 
           SizedBox(height: 4),
           // Add task row
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => context.push('/tasks/edittask?quad=$qi'),
             child: Container(
               padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
@@ -172,7 +172,7 @@ class QuadScreen extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -264,7 +264,7 @@ class _FeaturedCard extends StatelessWidget {
             ),
           ],
           SizedBox(height: 12),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => showFocusSession(context, taskId: task.id),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -278,7 +278,7 @@ class _FeaturedCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: Colors.white)),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -337,7 +337,7 @@ Future<void> _showQuadTaskMenu(
                 Text(trNow("Move to "), style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
                 for (final q in [1, 2, 3, 4])
                   if (q != task.quadrant)
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () { Navigator.pop(sheetCtx); db.tasksDao.updateTask(task.id, TasksCompanion(quadrant: Value(q))); },
                       child: Container(
                         margin: const EdgeInsets.only(left: 6),
@@ -349,7 +349,7 @@ Future<void> _showQuadTaskMenu(
                         ),
                         child: Text('Q$q', style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
                       ),
-                    ),
+                    )),
               ],
             ),
           ),
@@ -370,7 +370,7 @@ class _QMenuItem extends StatelessWidget {
   const _QMenuItem({required this.icon, required this.label, required this.color, required this.onTap});
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -381,7 +381,7 @@ class _QMenuItem extends StatelessWidget {
           Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: color)),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -396,7 +396,7 @@ class _QuadTaskRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => context.push('/tasks/taskdetail/${task.id}'),
       onLongPress: () => _showQuadTaskMenu(context, ref, task, qColor, colors),
       onSecondaryTap: () => _showQuadTaskMenu(context, ref, task, qColor, colors),
@@ -449,6 +449,6 @@ class _QuadTaskRow extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

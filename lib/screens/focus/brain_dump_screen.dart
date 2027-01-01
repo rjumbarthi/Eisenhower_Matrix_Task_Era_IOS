@@ -228,7 +228,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                 SizedBox(height: 8),
 
                 // Process button
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: _loading ? null : _process,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 11),
@@ -252,7 +252,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                             ),
                           ),
                   ),
-                ),
+                )),
 
                 // Error state
                 if (_error != null) ...[
@@ -431,7 +431,7 @@ class _SuggestionsPanel extends StatelessWidget {
                   )).toList(),
                 ),
                 SizedBox(height: 10),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: listCreated ? null : () {
                     final ctx2 = suggestions['context'] as String? ?? 'My list';
                     onCreateList(ctx2, checklist);
@@ -460,7 +460,7 @@ class _SuggestionsPanel extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
+                )),
               ],
             ),
           ),

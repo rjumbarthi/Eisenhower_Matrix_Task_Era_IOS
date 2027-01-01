@@ -36,7 +36,7 @@ class _ConnectAiScreenState extends ConsumerState<ConnectAiScreen> {
     final body = TextStyle(
         fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, height: 1.5, color: colors.ink2);
 
-    Widget button(String label, VoidCallback onTap) => GestureDetector(
+    Widget button(String label, VoidCallback onTap) => Semantics(button: true, child: GestureDetector(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: Container(
@@ -50,7 +50,7 @@ class _ConnectAiScreenState extends ConsumerState<ConnectAiScreen> {
             ),
             child: Text(label, style: body.copyWith(color: colors.ink, fontWeight: FontWeight.w600)),
           ),
-        );
+        ));
 
     Widget copyButton(String label, String value) =>
         button(_copied == value ? trNow('Copied') : label, () {

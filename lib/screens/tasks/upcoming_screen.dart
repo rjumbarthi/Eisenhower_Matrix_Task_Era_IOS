@@ -128,7 +128,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
             itemBuilder: (_, i) {
               final d = days[i];
               final sel = selectedDay == i;
-              return GestureDetector(
+              return Semantics(button: true, child: GestureDetector(
                 onTap: () => setState(() => _selectedDay = i),
                 child: Container(
                   width: 44,
@@ -179,7 +179,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                     ],
                   ),
                 ),
-              );
+              ));
             },
           ),
         ),
@@ -227,7 +227,7 @@ class _UpTaskRow extends ConsumerWidget {
     final timeLabel =
         task.dueLabel ?? (isOverdue ? trNow("Overdue") : trNow("No time set"));
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
@@ -313,6 +313,6 @@ class _UpTaskRow extends ConsumerWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

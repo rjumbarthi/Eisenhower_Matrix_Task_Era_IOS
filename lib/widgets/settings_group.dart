@@ -47,7 +47,7 @@ class _SettingsGroupState extends State<SettingsGroup> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => setState(() => _expanded = !_expanded),
               behavior: HitTestBehavior.opaque,
               child: Padding(
@@ -83,7 +83,7 @@ class _SettingsGroupState extends State<SettingsGroup> {
                   ],
                 ),
               ),
-            ),
+            )),
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,

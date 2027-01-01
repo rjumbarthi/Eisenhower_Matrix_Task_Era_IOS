@@ -168,7 +168,7 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () {
                     if (_confirmClear) {
                       _clearAll(done);
@@ -184,13 +184,13 @@ class _CompletedPanelScreenState extends ConsumerState<CompletedPanelScreen> {
                         fontWeight: FontWeight.w600,
                         color: colors.textOrPlain(const Color(0xFFFF6B6B))),
                   ),
-                ),
-                GestureDetector(
+                )),
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => _export(done),
                   child: Text(context.tr('Export'),
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
-                ),
+                )),
               ],
             ),
           ),
@@ -314,7 +314,7 @@ class _CompRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onRestore,
             child: Container(
               padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
@@ -333,7 +333,7 @@ class _CompRow extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          )),
         ],
       ),
     );

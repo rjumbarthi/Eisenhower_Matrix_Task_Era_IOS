@@ -57,11 +57,11 @@ class KaalTopBar extends StatelessWidget {
     // hit-area sits flush with the edge (mirrors edit_profile_screen pattern).
     final leftPad = leading != null ? 4.0 : 16.0;
 
-    Widget subtitleText() => GestureDetector(
+    Widget subtitleText() => Semantics(button: true, child: GestureDetector(
           onTap: subtitleOnTap,
           behavior: subtitleOnTap == null ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
           child: Text(subtitle!, style: subStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
-        );
+        ));
 
     // contentInset: bottomRow starts at this x (the calendar lines it up with its
     // weekday header). The subtitle always sits under the title.

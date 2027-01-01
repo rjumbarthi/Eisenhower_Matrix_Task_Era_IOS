@@ -321,10 +321,10 @@ class _BlockEditorState extends State<BlockEditor> {
       children: [
         // Outside-tap catcher.
         Positioned.fill(
-          child: GestureDetector(
+          child: Semantics(button: true, child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: _removeSlash,
-          ),
+          )),
         ),
         CompositedTransformFollower(
           link: _ctls[i].link,

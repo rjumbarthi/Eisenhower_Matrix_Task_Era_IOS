@@ -92,7 +92,7 @@ class _SheetScaffold extends StatelessWidget {
           const SizedBox(height: 12),
           ConstrainedBox(constraints: const BoxConstraints(maxHeight: 320), child: body),
           const SizedBox(height: 12),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onSave,
             child: Container(
               width: double.infinity,
@@ -102,7 +102,7 @@ class _SheetScaffold extends StatelessWidget {
               child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -164,7 +164,7 @@ class _TaskPickerSheetState extends State<_TaskPickerSheet> {
               shrinkWrap: true,
               children: widget.tasks.map((t) {
                 final on = _pending.contains(t.id);
-                return GestureDetector(
+                return Semantics(button: true, child: GestureDetector(
                   onTap: () => setState(() => on ? _pending.remove(t.id) : _pending.add(t.id)),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
@@ -179,7 +179,7 @@ class _TaskPickerSheetState extends State<_TaskPickerSheet> {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: const Color(0xB3FFFFFF))),
                     ]),
                   ),
-                );
+                ));
               }).toList(),
             ),
     );
@@ -228,7 +228,7 @@ class _HabitPickerSheetState extends State<_HabitPickerSheet> {
               shrinkWrap: true,
               children: widget.habits.map((h) {
                 final on = _pending.contains(h.id);
-                return GestureDetector(
+                return Semantics(button: true, child: GestureDetector(
                   onTap: () => setState(() => on ? _pending.remove(h.id) : _pending.add(h.id)),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
@@ -245,7 +245,7 @@ class _HabitPickerSheetState extends State<_HabitPickerSheet> {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: const Color(0xB3FFFFFF))),
                     ]),
                   ),
-                );
+                ));
               }).toList(),
             ),
     );

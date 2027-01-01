@@ -29,7 +29,7 @@ class StatCard extends StatelessWidget {
     final numColor = accentColor ?? colors.ink;
     final lblColor = accentColor ?? colors.ink3;
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -75,6 +75,6 @@ class StatCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

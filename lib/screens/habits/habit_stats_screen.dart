@@ -197,7 +197,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
                   children: [
                     for (int i = 0; i < _tabs.length; i++)
                       Expanded(
-                        child: GestureDetector(
+                        child: Semantics(button: true, child: GestureDetector(
                           onTap: () => _switchTab(i),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
@@ -211,7 +211,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
                               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
                                 color: _tabIdx == i ? colors.ink : colors.ink3, height: 1)),
                           ),
-                        ),
+                        )),
                       ),
                   ],
                 ),

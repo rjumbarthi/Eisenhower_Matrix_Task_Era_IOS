@@ -337,7 +337,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: _otpMode
                             ? (otpOnCooldown ? null : _resendOtp)
                             : _forgotPassword,
@@ -354,9 +354,9 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             ),
                           ),
                         ),
-                      ),
+                      )),
                       if (!_otpMode)
-                        GestureDetector(
+                        Semantics(button: true, child: GestureDetector(
                           onTap: () => context.go(KaalRoutes.signup),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 5),
@@ -382,14 +382,14 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                               ],
                             ),
                           ),
-                        ),
+                        )),
                     ],
                   ),
                   SizedBox(height: 10),
 
                   // ── Sign in | Email OTP  (two-col) or OTP-only (full) ─────
                   // ── Terms & Privacy — required consent checkbox ───────────
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() { _accepted = !_accepted; if (_accepted) _error = null; }),
                     child: Row(
@@ -412,18 +412,18 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             children: [
                               Text(AppL10n.of(context).iAgreeTo,
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
-                              GestureDetector(
+                              Semantics(button: true, child: GestureDetector(
                                 onTap: () => context.push(KaalRoutes.legal),
                                 child: Text(AppL10n.of(context).termsOfService,
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
-                              ),
+                              )),
                               Text(AppL10n.of(context).andWord,
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
-                              GestureDetector(
+                              Semantics(button: true, child: GestureDetector(
                                 onTap: () => context.push('${KaalRoutes.legal}?tab=privacy'),
                                 child: Text(AppL10n.of(context).privacyPolicy,
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
-                              ),
+                              )),
                               Text('${AppL10n.of(context).iAgreeSuffix}.',
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                             ],
@@ -431,7 +431,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         ),
                       ],
                     ),
-                  ),
+                  )),
                   SizedBox(height: 10),
 
                   // ── Error message ─────────────────────────────────────────
@@ -459,7 +459,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                   if (_otpMode)
                     Opacity(
                       opacity: (_emailValid && _otp.text.isNotEmpty && !_loading) ? 1.0 : 0.4,
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: (_emailValid && _otp.text.isNotEmpty && !_loading) ? _signInOtp : null,
                         child: Container(
                           alignment: Alignment.center,
@@ -477,7 +477,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                       fontWeight: FontWeight.w600, color: Colors.white),
                                 ),
                         ),
-                      ),
+                      )),
                     )
                   else
                     Row(
@@ -485,7 +485,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         Expanded(
                           child: Opacity(
                             opacity: (_emailValid && _password.text.isNotEmpty && !_loading) ? 1.0 : 0.4,
-                            child: GestureDetector(
+                            child: Semantics(button: true, child: GestureDetector(
                               onTap: (_emailValid && _password.text.isNotEmpty && !_loading) ? _signIn : null,
                               child: Container(
                                 alignment: Alignment.center,
@@ -503,14 +503,14 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                             fontWeight: FontWeight.w600, color: Colors.white),
                                       ),
                               ),
-                            ),
+                            )),
                           ),
                         ),
                         SizedBox(width: 8),
                         Expanded(
                           child: Opacity(
                             opacity: (_emailValid && !_loading) ? 1.0 : 0.4,
-                            child: GestureDetector(
+                            child: Semantics(button: true, child: GestureDetector(
                               onTap: (_emailValid && !_loading) ? _sendOtp : null,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
@@ -535,7 +535,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                   ),
                                 ),
                               ),
-                            ),
+                            )),
                           ),
                         ),
                       ],
@@ -620,7 +620,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                       ),
                       SizedBox(width: 6),
                       Expanded(
-                        child: GestureDetector(
+                        child: Semantics(button: true, child: GestureDetector(
                           onTap: () {
                             if (!_consentOk()) return;
                             final prefs = ref.read(sharedPreferencesProvider);
@@ -657,7 +657,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                               ),
                             ),
                           ),
-                        ),
+                        )),
                       ),
                     ],
                   ),
@@ -846,7 +846,7 @@ class _SocialBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Opacity(
       opacity: (onTap == null || comingSoon) ? 0.4 : 1.0,
-      child: GestureDetector(
+      child: Semantics(button: true, child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 11),
@@ -872,7 +872,7 @@ class _SocialBtn extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

@@ -182,22 +182,22 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                     alignment: WrapAlignment.center,
                     spacing: 20,
                     children: [
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: () => context.push(KaalRoutes.rewardRules),
                         child: Text(
                           context.tr('How rewards work'),
                           style: t.type.bodyMedium
                               .copyWith(color: t.colors.accent),
                         ),
-                      ),
-                      GestureDetector(
+                      )),
+                      Semantics(button: true, child: GestureDetector(
                         onTap: () => context.push(KaalRoutes.community),
                         child: Text(
                           context.tr('Community'),
                           style: t.type.bodyMedium
                               .copyWith(color: t.colors.accent),
                         ),
-                      ),
+                      )),
                     ],
                   ),
                 ],
@@ -1043,7 +1043,7 @@ class _EditOrderSheetState extends State<_EditOrderSheet> {
             field('Country', _country),
             field('Postal code', _postal, type: TextInputType.number),
             const SizedBox(height: 8),
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: _busy ? null : _save,
               child: Container(
                 height: 44,
@@ -1059,7 +1059,7 @@ class _EditOrderSheetState extends State<_EditOrderSheet> {
                   ),
                 ),
               ),
-            ),
+            )),
           ]),
         ),
       ),
@@ -1305,12 +1305,12 @@ class _HowItWorks extends StatelessWidget {
       step(4, 'Place an order',
           'Spend coins on goods — no payment needed. Enter your address and TaskEra ships it to you.'),
       const SizedBox(height: 12),
-      GestureDetector(
+      Semantics(button: true, child: GestureDetector(
         onTap: () => context.push(KaalRoutes.rewardRules),
         child: Text(context.tr('See all the rules'),
             style:
                 t.type.bodyMedium.copyWith(color: t.colors.accent)),
-      ),
+      )),
     ]);
   }
 }
@@ -1782,7 +1782,7 @@ class _FiltersButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = selected != null;
     final c = active ? t.colors.accent : t.colors.ink3;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => showModalBottomSheet<void>(
         context: context,
         backgroundColor: Colors.transparent,
@@ -1808,7 +1808,7 @@ class _FiltersButton extends StatelessWidget {
                 fontVariations: const [FontVariation('wght', 600)], color: c)),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -1823,7 +1823,7 @@ class _FilterSheet extends StatelessWidget {
        required this.onSelect, required this.t});
 
   Widget _row(BuildContext context, String label, bool active, VoidCallback onTap) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -1834,7 +1834,7 @@ class _FilterSheet extends StatelessWidget {
           if (active) Icon(Icons.check_rounded, size: 18, color: t.colors.accent),
         ]),
       ),
-    );
+    ));
   }
 
   @override

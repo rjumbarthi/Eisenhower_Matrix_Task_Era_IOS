@@ -105,7 +105,7 @@ class RemindersSection extends ConsumerWidget {
                     ],
                   ),
                 ),
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => showAddReminderSheet(context, ref),
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
@@ -122,7 +122,7 @@ class RemindersSection extends ConsumerWidget {
                             color: colors.ink2,
                             height: 1)),
                   ),
-                ),
+                )),
               ],
             ),
 
@@ -389,7 +389,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                 ]),
                 const SizedBox(height: 16),
 
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: valid ? _save : null,
                   child: Container(
                     height: 46,
@@ -407,7 +407,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                             color: valid ? Colors.white : colors.ink3,
                             height: 1)),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -438,7 +438,7 @@ class _TypeBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
+      child: Semantics(button: true, child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -457,7 +457,7 @@ class _TypeBtn extends StatelessWidget {
                   color: selected ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
                   height: 1)),
         ),
-      ),
+      )),
     );
   }
 }
@@ -472,7 +472,7 @@ class _PickField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
@@ -490,6 +490,6 @@ class _PickField extends StatelessWidget {
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1))),
         ]),
       ),
-    );
+    ));
   }
 }

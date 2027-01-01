@@ -293,7 +293,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                     SizedBox(height: 3),
                     Row(
                       children: [
-                        GestureDetector(
+                        Semantics(button: true, child: GestureDetector(
                           onTap: otpOnCooldown ? null : _resendOtp,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 5),
@@ -308,7 +308,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                               ),
                             ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ] else ...[
@@ -332,7 +332,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        GestureDetector(
+                        Semantics(button: true, child: GestureDetector(
                           onTap: () => context.go(KaalRoutes.signin),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 5),
@@ -358,14 +358,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                               ],
                             ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ],
                   SizedBox(height: 10),
 
                   // ── Terms & Privacy — required consent checkbox ───────────
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() { _accepted = !_accepted; if (_accepted) _error = null; }),
                     child: Row(
@@ -388,18 +388,18 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                             children: [
                               Text(AppL10n.of(context).iAgreeTo,
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
-                              GestureDetector(
+                              Semantics(button: true, child: GestureDetector(
                                 onTap: () => context.push(KaalRoutes.legal),
                                 child: Text(AppL10n.of(context).termsOfService,
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
-                              ),
+                              )),
                               Text(AppL10n.of(context).andWord,
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
-                              GestureDetector(
+                              Semantics(button: true, child: GestureDetector(
                                 onTap: () => context.push('${KaalRoutes.legal}?tab=privacy'),
                                 child: Text(AppL10n.of(context).privacyPolicy,
                                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1.45)),
-                              ),
+                              )),
                               Text('${AppL10n.of(context).iAgreeSuffix}.',
                                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
                             ],
@@ -407,7 +407,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         ),
                       ],
                     ),
-                  ),
+                  )),
                   SizedBox(height: 10),
 
                   // ── Error message ─────────────────────────────────────────
@@ -448,7 +448,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       ),
                     ),
                     SizedBox(height: 12),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () => context.go(KaalRoutes.signin),
                       child: Container(
                         alignment: Alignment.center,
@@ -461,11 +461,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
                               fontWeight: FontWeight.w600, color: Colors.white)),
                       ),
-                    ),
+                    )),
                   ] else if (_otpMode)
                     Opacity(
                       opacity: (_otp.text.isNotEmpty && !_loading) ? 1.0 : 0.4,
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                       onTap: (_otp.text.isNotEmpty && !_loading) ? _verifyAndCreate : null,
                       child: Container(
                         alignment: Alignment.center,
@@ -483,13 +483,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                     fontWeight: FontWeight.w600, color: Colors.white),
                               ),
                       ),
-                    ),
+                    )),
                   )
                   else
                     Row(
                       children: [
                         Expanded(
-                          child: GestureDetector(
+                          child: Semantics(button: true, child: GestureDetector(
                             onTap: _loading ? null : _createAccount,
                             child: Container(
                               alignment: Alignment.center,
@@ -507,11 +507,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                           fontWeight: FontWeight.w600, color: Colors.white),
                                     ),
                             ),
-                          ),
+                          )),
                         ),
                         SizedBox(width: 8),
                         Expanded(
-                          child: GestureDetector(
+                          child: Semantics(button: true, child: GestureDetector(
                             onTap: _loading ? null : _sendOtp,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
@@ -539,7 +539,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                 ),
                               ),
                             ),
-                          ),
+                          )),
                         ),
                       ],
                     ),
@@ -659,7 +659,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
 
                   // ── Back to sign in ───────────────────────────────────────
                   Center(
-                    child: GestureDetector(
+                    child: Semantics(button: true, child: GestureDetector(
                       onTap: () => context.go(KaalRoutes.signin),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -672,7 +672,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                           ),
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 ],
               ),
@@ -810,7 +810,7 @@ class _SocialBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Opacity(
       opacity: (onTap == null || comingSoon) ? 0.4 : 1.0,
-      child: GestureDetector(
+      child: Semantics(button: true, child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 11),
@@ -836,7 +836,7 @@ class _SocialBtn extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

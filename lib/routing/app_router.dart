@@ -604,12 +604,12 @@ class _RouterShell extends ConsumerWidget {
     required int eventCount,
     required int inviteCount,
   }) => switch (_tab) {
-        KaalTab.focus    => '${_focusDateLabel()} · 🔥 ${streakDays}d streak',
-        KaalTab.tasks    => '$taskCount ${taskCount == 1 ? 'task' : 'tasks'} active${overdueTaskCount > 0 ? ' · $overdueTaskCount overdue' : ''}',
-        KaalTab.habits   => '$habitCount active · 🔥 ${streakDays}d streak',
+        KaalTab.focus    => '${_focusDateLabel()} · 🔥 ${trfNow('{n}d streak', {'n': streakDays})}',
+        KaalTab.tasks    => '${trNowN(taskCount, '{n} task active', '{n} tasks active')}${overdueTaskCount > 0 ? ' · ${trfNow('{n} overdue', {'n': overdueTaskCount})}' : ''}',
+        KaalTab.habits   => '${trfNow('{n} active', {'n': habitCount})} · 🔥 ${trfNow('{n}d streak', {'n': streakDays})}',
         KaalTab.notes    => notesSummary,
-        KaalTab.calendar => '$eventCount ${eventCount == 1 ? 'event' : 'events'}${inviteCount > 0 ? ' · $inviteCount ${inviteCount == 1 ? 'invite' : 'invites'}' : ''}',
-        KaalTab.inbox  => 'Email · Parsed',
+        KaalTab.calendar => '${trNowN(eventCount, '{n} event', '{n} events')}${inviteCount > 0 ? ' · ${trNowN(inviteCount, '{n} invite', '{n} invites')}' : ''}',
+        KaalTab.inbox  => trNow('Email · Parsed'),
         _                => null,
       };
 

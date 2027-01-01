@@ -170,25 +170,25 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
 
     if (RegExp(r'\bp1\b|critical|deadline').hasMatch(lower)) {
       newPriority = 'P1';
-      parts.add('P1 Urgent');
+      parts.add('P1 ${trNow('Urgent')}');
     } else if (RegExp(r'\bp2\b|\bhigh\b').hasMatch(lower)) {
       newPriority = 'P2';
-      parts.add('P2 High');
+      parts.add('P2 ${trNow('High')}');
     } else if (RegExp(r'\bp3\b|\bmedium\b').hasMatch(lower)) {
       newPriority = 'P3';
-      parts.add('P3 Medium');
+      parts.add('P3 ${trNow('Medium')}');
     }
 
     if (lower.contains('today')) {
-      parts.add('📅 Today');
+      parts.add('📅 ${trNow('Today')}');
     } else if (lower.contains('tomorrow')) {
-      parts.add('📅 Tomorrow');
+      parts.add('📅 ${trNow('Tomorrow')}');
     } else if (RegExp(r'\bfri(day)?\b').hasMatch(lower)) {
-      parts.add('📅 Friday');
+      parts.add('📅 ${trNow('Friday')}');
     } else if (RegExp(r'\bmon(day)?\b').hasMatch(lower)) {
-      parts.add('📅 Monday');
+      parts.add('📅 ${trNow('Monday')}');
     } else if (RegExp(r'\b\d{1,2}(am|pm)\b').hasMatch(lower)) {
-      parts.add('⏰ Time detected');
+      parts.add('⏰ ${trNow('Time detected')}');
     }
 
     final newResult = parts.isEmpty ? '' : parts.join(' · ');
@@ -253,14 +253,14 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               Expanded(
                 child: Text(AppL10n.of(context).addTask, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: canSave ? _addTask : null,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
                   decoration: BoxDecoration(color: canSave ? KaalColors.acc : colors.surf2, borderRadius: BorderRadius.circular(8)),
                   child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3, height: 1)),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -355,20 +355,20 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 // QUADRANT
                 _OptionRow(label: trNow("QUADRANT"), colors: colors, child: Wrap(
                   spacing: 4, runSpacing: 4,
-                  children: _quads.map((q) => GestureDetector(
+                  children: _quads.map((q) => Semantics(button: true, child: GestureDetector(
                     onTap: () => setState(() => _quad = q.$1),
                     child: _HfChip(label: 'Q${q.$2} ${context.quadName(q.$2)}', on: _quad == q.$1, onColor: q.$3),
-                  )).toList(),
+                  ))).toList(),
                 )),
                 SizedBox(height: 10),
 
                 // PRIORITY
                 _OptionRow(label: trNow("PRIORITY"), colors: colors, child: Wrap(
                   spacing: 4, runSpacing: 4,
-                  children: _priorities.map((p) => GestureDetector(
+                  children: _priorities.map((p) => Semantics(button: true, child: GestureDetector(
                     onTap: () => setState(() => _priority = p.$1),
-                    child: _HfChip(label: p.$2, on: _priority == p.$1, onColor: p.$3),
-                  )).toList(),
+                    child: _HfChip(label: '${p.$1} ${trNow(p.$2.substring(3))}', on: _priority == p.$1, onColor: p.$3),
+                  ))).toList(),
                 )),
                 SizedBox(height: 10),
 
@@ -378,10 +378,10 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                   children: [
                     ..._allLabels.map((l) {
                       final on = _labels.contains(l);
-                      return GestureDetector(
+                      return Semantics(button: true, child: GestureDetector(
                         onTap: () => setState(() => on ? _labels.remove(l) : _labels.add(l)),
-                        child: _HfChip(label: '#$l', on: on),
-                      );
+                        child: _HfChip(label: '#${trNow(l)}', on: on),
+                      ));
                     }),
                     _HfChip(label: trNow("+ New"), on: false, overrideColor: KaalColors.acc2),
                   ],
@@ -389,7 +389,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 SizedBox(height: 10),
 
                 // DUE
-                _OptionRow(label: trNow("DUE"), colors: colors, child: GestureDetector(
+                _OptionRow(label: trNow("DUE"), colors: colors, child: Semantics(button: true, child: GestureDetector(
                   onTap: _pickDue,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -419,11 +419,11 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                       ],
                     ),
                   ),
-                )),
+                ))),
                 SizedBox(height: 10),
 
                 // REMINDER
-                _OptionRow(label: trNow("REMINDER"), colors: colors, child: GestureDetector(
+                _OptionRow(label: trNow("REMINDER"), colors: colors, child: Semantics(button: true, child: GestureDetector(
                   onTap: _pickReminder,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -453,16 +453,16 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                       ],
                     ),
                   ),
-                )),
+                ))),
                 SizedBox(height: 10),
 
                 // REPEAT
                 _OptionRow(label: trNow("REPEAT"), colors: colors, child: Wrap(
                   spacing: 4, runSpacing: 4,
-                  children: _repeats.map((r) => GestureDetector(
+                  children: _repeats.map((r) => Semantics(button: true, child: GestureDetector(
                     onTap: () => setState(() => _repeat = _repeat == r.$1 ? null : r.$1),
                     child: _HfChip(label: r.$2, on: _repeat == r.$1, onColor: KaalColors.acc2),
-                  )).toList(),
+                  ))).toList(),
                 )),
                 SizedBox(height: 10),
 
@@ -525,13 +525,13 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                   ),
                   SizedBox(height: 4),
                 ] else
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: () => setState(() => _addingSubtask = true),
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 4),
                       child: Text(trNow("＋ Add subtask"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.textOrPlain(KaalColors.acc))),
                     ),
-                  ),
+                  )),
                   ],
                 )),
                 SizedBox(height: 80),

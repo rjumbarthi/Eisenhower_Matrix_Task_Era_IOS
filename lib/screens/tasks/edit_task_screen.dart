@@ -187,44 +187,44 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
 
     // Priority detection
     if (RegExp(r'\bp1\b|critical|deadline').hasMatch(lower)) {
-      newPrio = 'P1'; parts.add('P1 Urgent');
+      newPrio = 'P1'; parts.add('P1 ${trNow('Urgent')}');
     } else if (RegExp(r'\bp2\b|\bhigh\b').hasMatch(lower)) {
-      newPrio = 'P2'; parts.add('P2 High');
+      newPrio = 'P2'; parts.add('P2 ${trNow('High')}');
     } else if (RegExp(r'\bp3\b|\bmedium\b').hasMatch(lower)) {
-      newPrio = 'P3'; parts.add('P3 Medium');
+      newPrio = 'P3'; parts.add('P3 ${trNow('Medium')}');
     }
 
     // Date detection
     final now = DateTime.now();
     if (lower.contains('today')) {
       newDate = DateTime(now.year, now.month, now.day);
-      parts.add('📅 Today');
+      parts.add('📅 ${trNow('Today')}');
     } else if (lower.contains('tomorrow')) {
       newDate = DateTime(now.year, now.month, now.day + 1);
-      parts.add('📅 Tomorrow');
+      parts.add('📅 ${trNow('Tomorrow')}');
     } else if (RegExp(r'\bnext week\b').hasMatch(lower)) {
       newDate = now.add(const Duration(days: 7));
-      parts.add('📅 Next week');
+      parts.add('📅 ${trNow('Next week')}');
     } else if (RegExp(r'\bin (\d+) days?\b').hasMatch(lower)) {
       final m = RegExp(r'\bin (\d+) days?\b').firstMatch(lower);
       if (m != null) {
         final n = int.tryParse(m.group(1)!);
-        if (n != null) { newDate = now.add(Duration(days: n)); parts.add('📅 In $n days'); }
+        if (n != null) { newDate = now.add(Duration(days: n)); parts.add('📅 ${trfNow('In {n} days', {'n': n})}'); }
       }
     } else if (RegExp(r'\bfri(day)?\b').hasMatch(lower)) {
       final daysUntilFri = (5 - now.weekday + 7) % 7;
       newDate = now.add(Duration(days: daysUntilFri == 0 ? 7 : daysUntilFri));
-      parts.add('📅 Friday');
+      parts.add('📅 ${trNow('Friday')}');
     } else if (RegExp(r'\bmon(day)?\b').hasMatch(lower)) {
       final daysUntil = (1 - now.weekday + 7) % 7;
       newDate = now.add(Duration(days: daysUntil == 0 ? 7 : daysUntil));
-      parts.add('📅 Monday');
+      parts.add('📅 ${trNow('Monday')}');
     } else if (RegExp(r'\bwed(nesday)?\b').hasMatch(lower)) {
       final daysUntil = (3 - now.weekday + 7) % 7;
       newDate = now.add(Duration(days: daysUntil == 0 ? 7 : daysUntil));
-      parts.add('📅 Wednesday');
+      parts.add('📅 ${trNow('Wednesday')}');
     } else if (RegExp(r'\b\d{1,2}(am|pm)\b').hasMatch(lower)) {
-      parts.add('⏰ Time detected');
+      parts.add('⏰ ${trNow('Time detected')}');
     }
 
     // Label detection (#tag)
@@ -314,7 +314,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                       final label = _formatTimeAlloc(m);
                       final current = int.tryParse(_timeAllocCtrl.text);
                       final selected = current == m;
-                      return GestureDetector(
+                      return Semantics(button: true, child: GestureDetector(
                         onTap: () {
                           setState(() => _timeAllocCtrl.text = m.toString());
                           Navigator.pop(ctx);
@@ -336,9 +336,9 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                                 color: selected ? KaalColors.acc2 : colors.ink2,
                               )),
                         ),
-                      );
+                      ));
                     }),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () async {
                         Navigator.pop(ctx);
                         await _customTimeAlloc();
@@ -353,14 +353,14 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         child: Text(context.tr('Custom…'),
                             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                       ),
-                    ),
+                    )),
                   ],
                 ),
               ),
               if (_timeAllocCtrl.text.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: () {
                       setState(() => _timeAllocCtrl.clear());
                       Navigator.pop(ctx);
@@ -375,7 +375,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                       child: Text(context.tr('Clear'), style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                     ),
-                  ),
+                  )),
                 ),
               SizedBox(height: 8),
             ],
@@ -605,7 +605,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         ),
                       ),
               ),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: _loading || !canSave ? null : _save,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 5, 14, 5),
@@ -617,7 +617,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                       ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3)),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -705,10 +705,10 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                   colors: colors,
                   child: Wrap(
                     spacing: 4, runSpacing: 4,
-                    children: _quads.map((q) => GestureDetector(
+                    children: _quads.map((q) => Semantics(button: true, child: GestureDetector(
                       onTap: () => setState(() => _quad = q.value),
                       child: _HfChip(label: context.quadLabel(q.value), on: _quad == q.value, onColor: q.color),
-                    )).toList(),
+                    ))).toList(),
                   ),
                 ),
                 SizedBox(height: 14),
@@ -719,10 +719,10 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                   colors: colors,
                   child: Wrap(
                     spacing: 4, runSpacing: 4,
-                    children: _priorities.map((p) => GestureDetector(
+                    children: _priorities.map((p) => Semantics(button: true, child: GestureDetector(
                       onTap: () => setState(() => _priority = p.value),
-                      child: _HfChip(label: p.label, on: _priority == p.value, onColor: p.color),
-                    )).toList(),
+                      child: _HfChip(label: '${p.value} ${trNow(p.label.substring(3))}', on: _priority == p.value, onColor: p.color),
+                    ))).toList(),
                   ),
                 ),
                 SizedBox(height: 14),
@@ -736,15 +736,15 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                     children: [
                       ...allLabels.map((l) {
                         final on = _labels.contains(l);
-                        return GestureDetector(
+                        return Semantics(button: true, child: GestureDetector(
                           onTap: () => setState(() => on ? _labels.remove(l) : _labels.add(l)),
-                          child: _HfChip(label: '#$l', on: on),
-                        );
+                          child: _HfChip(label: '#${trNow(l)}', on: on),
+                        ));
                       }),
-                      GestureDetector(
+                      Semantics(button: true, child: GestureDetector(
                         onTap: _addCustomLabel,
                         child: _HfChip(label: trNow("+ New"), on: false, overrideColor: KaalColors.acc2),
-                      ),
+                      )),
                     ],
                   ),
                 ),
@@ -754,7 +754,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                 _FormRow(
                   label: trNow("DUE"),
                   colors: colors,
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: _pickDate,
                     child: Container(
                       decoration: BoxDecoration(
@@ -791,7 +791,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                 ),
                 SizedBox(height: 14),
 
@@ -799,7 +799,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                 _FormRow(
                   label: trNow("REMINDER"),
                   colors: colors,
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: _pickTime,
                     child: Container(
                       decoration: BoxDecoration(
@@ -831,7 +831,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                 ),
                 SizedBox(height: 14),
 
@@ -839,7 +839,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                 _FormRow(
                   label: trNow("REMIND ME"),
                   colors: colors,
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: () => showAddReminderSheet(context, ref,
                         initialLabel: _normalizeTitle(_titleCtrl.text)),
                     child: Container(
@@ -865,7 +865,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                 ),
                 SizedBox(height: 14),
 
@@ -873,7 +873,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                 _FormRow(
                   label: trNow("TIME ALLOCATED"),
                   colors: colors,
-                  child: GestureDetector(
+                  child: Semantics(button: true, child: GestureDetector(
                     onTap: _pickTimeAlloc,
                     child: Container(
                       decoration: BoxDecoration(
@@ -912,7 +912,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                 ),
                 SizedBox(height: 14),
 
@@ -976,7 +976,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                 ],
                 if (!_isNew) ...[
                   SizedBox(height: 16),
-                  GestureDetector(
+                  Semantics(button: true, child: GestureDetector(
                     onTap: () async {
                       final confirmed = await kaalConfirmDelete(context);
                       if (confirmed && context.mounted) {
@@ -994,7 +994,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                       alignment: Alignment.center,
                       child: Text(context.tr('Delete Task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                     ),
-                  ),
+                  )),
                 ],
               ],
             ),
@@ -1125,7 +1125,7 @@ class _HfChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(width: 0.5, color: on ? const Color(0x660A84FF) : colors.bdr),
       ),
-      child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
+      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
     );
   }
 }

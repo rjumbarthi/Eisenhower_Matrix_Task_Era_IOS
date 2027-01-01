@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import '../l10n/now.dart';
 import 'package:flutter/services.dart';
@@ -135,7 +137,12 @@ class AppShell extends ConsumerWidget {
 
     return Stack(
       children: [
-        Positioned.fill(child: WallpaperBackground(wallpaper: wallpaper, dim: dim)),
+        // Temporary comparison switch: Settings → Display → Slides background.
+        Positioned.fill(
+          child: settings.sw('slidesBg') && KaalTheme.of(context).mode == KaalThemeMode.glass
+              ? const _SlidesBackground()
+              : WallpaperBackground(wallpaper: wallpaper, dim: dim),
+        ),
         Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
@@ -146,6 +153,41 @@ class AppShell extends ConsumerWidget {
                 if (constraints.maxHeight < 80) return const SizedBox.expand();
                 return _contentColumn(context, colors);
               },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The intro slides' look: the default wallpaper, blurred, under their glass
+/// gradient. Temporary, for comparing with the chosen wallpaper.
+class _SlidesBackground extends StatelessWidget {
+  const _SlidesBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = KaalTheme.of(context).colors.accent;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30, tileMode: TileMode.clamp),
+          child: const WallpaperBackground(),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: const [0, 0.35, 0.7, 1],
+              colors: [
+                Colors.white.withAlpha(0x26),
+                Colors.white.withAlpha(0x05),
+                accent.withAlpha(0x08),
+                accent.withAlpha(0x2E),
+              ],
             ),
           ),
         ),

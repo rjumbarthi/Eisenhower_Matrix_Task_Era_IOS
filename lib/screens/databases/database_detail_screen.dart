@@ -226,14 +226,14 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         Text(db.icon, style: TextStyle(fontSize: 20)),
         SizedBox(width: 8),
         Expanded(
-          child: GestureDetector(
+          child: Semantics(button: true, child: GestureDetector(
             onTap: () => _renameDatabase(db),
             child: Text(db.name.isEmpty ? context.tr('Untitled') : db.name,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 19, letterSpacing: -0.5, color: colors.ink)),
-          ),
+          )),
         ),
-        GestureDetector(
+        Semantics(button: true, child: GestureDetector(
           onTap: () => _addRow(),
           child: Container(
             padding: const EdgeInsets.fromLTRB(11, 6, 13, 6),
@@ -244,7 +244,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
               Text(context.tr('Row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
             ]),
           ),
-        ),
+        )),
       ]),
     );
   }
@@ -252,7 +252,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
   Widget _viewSwitcher(KaalColors colors, String view, KaalDatabase db) {
     Widget seg(String id, IconData icon, String label) {
       final active = view == id;
-      return GestureDetector(
+      return Semantics(button: true, child: GestureDetector(
         onTap: () {
           setState(() => _view = id);
           _dao.updateDatabase(_id, KaalDatabasesCompanion(defaultView: Value(id)));
@@ -270,7 +270,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w600, color: active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3)),
           ]),
         ),
-      );
+      ));
     }
 
     return Padding(
@@ -302,7 +302,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             // Header
             Row(children: [
               for (var i = 0; i < props.length; i++)
-                GestureDetector(
+                Semantics(button: true, child: GestureDetector(
                   onTap: () => _propertyMenu(props[i], props.length),
                   child: Container(
                     width: widthFor(i),
@@ -315,7 +315,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink2))),
                     ]),
                   ),
-                ),
+                )),
               Semantics(button: true, label: trNow('Add'), child: GestureDetector(
                 onTap: _addProperty,
                 child: Container(
@@ -333,7 +333,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                 SizedBox(width: 44),
               ]),
             // Add row
-            GestureDetector(
+            Semantics(button: true, child: GestureDetector(
               onTap: () => _addRow(),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -343,7 +343,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                   Text(context.tr('New row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
                 ]),
               ),
-            ),
+            )),
           ],
         ),
       ),
@@ -353,7 +353,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
   Widget _tableCell(KaalColors colors, DbProperty prop, DbRow row, double width, {bool isTitle = false}) {
     final type = propTypeOf(prop);
     final value = decodeCells(row)[prop.id];
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () {
         if (isTitle) {
           openRowEditor(context, _id, row.id);
@@ -369,7 +369,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         alignment: Alignment.centerLeft,
         child: _cellContent(colors, prop, type, value, isTitle: isTitle),
       ),
-    );
+    ));
   }
 
   Widget _cellContent(KaalColors colors, DbProperty prop, DbPropType type, dynamic value, {bool isTitle = false}) {
@@ -459,7 +459,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
           ),
           for (final row in colRows)
             _boardCard(colors, titleProp, props, group, row),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => _addRow(groupProp: group.id, groupValue: col.value),
             child: Container(
               width: double.infinity,
@@ -471,7 +471,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                 Text(context.tr('New'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
               ]),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -488,7 +488,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       chips.add(_miniChip(colors, p, v));
     }
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => openRowEditor(context, _id, row.id),
       child: Container(
         width: double.infinity,
@@ -511,7 +511,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _miniChip(KaalColors colors, DbProperty p, dynamic value) {
@@ -555,7 +555,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
           if (v == null || (v is String && v.isEmpty) || (v is List && v.isEmpty)) continue;
           chips.add(_miniChip(colors, p, v));
         }
-        return GestureDetector(
+        return Semantics(button: true, child: GestureDetector(
           onTap: () => openRowEditor(context, _id, row.id),
           child: Container(
             padding: const EdgeInsets.all(13),
@@ -576,7 +576,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
               ],
             ),
           ),
-        );
+        ));
       },
     );
   }
@@ -587,14 +587,14 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(context.tr('No properties'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
           SizedBox(height: 10),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: _addProperty,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(color: const Color(0x120A84FF), borderRadius: BorderRadius.circular(9), border: Border.all(width: 0.5, color: const Color(0x330A84FF))),
               child: Text(trNow("+ Add property"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
             ),
-          ),
+          )),
         ]),
       );
 
@@ -602,14 +602,14 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(context.tr('No rows yet'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
           SizedBox(height: 10),
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: () => _addRow(),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(color: const Color(0x120A84FF), borderRadius: BorderRadius.circular(9), border: Border.all(width: 0.5, color: const Color(0x330A84FF))),
               child: Text(trNow("+ New row"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
             ),
-          ),
+          )),
         ]),
       );
 }

@@ -388,7 +388,7 @@ class _Body extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 8),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () => showFocusSession(context, taskId: task.id),
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
@@ -402,7 +402,7 @@ class _Body extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
+                    )),
                   ],
                 ),
                 SizedBox(height: 8),
@@ -410,7 +410,7 @@ class _Body extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: onChangeDue,
                         child: _StatCell(
                           label: context.tr('Date  ✎'),
@@ -421,11 +421,11 @@ class _Body extends StatelessWidget {
                           colors: colors,
                           natural: true,
                         ),
-                      ),
+                      )),
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: onChangeDue,
                         child: _StatCell(
                           label: context.tr('Time  ✎'),
@@ -434,11 +434,11 @@ class _Body extends StatelessWidget {
                           colors: colors,
                           natural: true,
                         ),
-                      ),
+                      )),
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: GestureDetector(
+                      child: Semantics(button: true, child: GestureDetector(
                         onTap: onEditTimeAlloc,
                         child: _StatCell(
                           label: context.tr('Allotted  ✎'),
@@ -447,7 +447,7 @@ class _Body extends StatelessWidget {
                           colors: colors,
                           natural: true,
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -475,14 +475,14 @@ class _Body extends StatelessWidget {
                     Text(trfNow("{doneCount} / {length} done", {'doneCount': doneCount, 'length': subs.length}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                     SizedBox(width: 6),
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () => subtaskFocus.requestFocus(),
                       behavior: HitTestBehavior.opaque,
                       child: Padding(
                         padding: EdgeInsets.all(4),
                         child: Text('+', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 19, color: colors.textOrPlain(KaalColors.acc), height: 1)),
                       ),
-                    ),
+                    )),
                   ],
                 ),
                 SizedBox(height: 7),
@@ -540,7 +540,7 @@ class _Body extends StatelessWidget {
           SizedBox(height: 8),
 
           // Mark as Done
-          GestureDetector(
+          Semantics(button: true, child: GestureDetector(
             onTap: onDone,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
@@ -579,7 +579,7 @@ class _Body extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          )),
         ],
       ),
     );

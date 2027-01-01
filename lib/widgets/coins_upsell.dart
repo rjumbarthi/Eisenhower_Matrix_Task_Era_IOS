@@ -15,7 +15,7 @@ class CoinsUpsell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = KaalTheme.of(context);
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => context.push('${KaalRoutes.paywall}?from=coins'),
       child: Container(
@@ -34,7 +34,7 @@ class CoinsUpsell extends StatelessWidget {
           Icon(Icons.chevron_right_rounded, size: 18, color: t.colors.ink3),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -47,7 +47,7 @@ class CoinBalanceCard extends ConsumerWidget {
     if (!ref.watch(coinsVisibleProvider)) return const CoinsUpsell();
     final t = KaalTheme.of(context);
     final coins = ref.watch(totalXpProvider).valueOrNull ?? 0;
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => context.push(KaalRoutes.rewards),
       child: Container(
@@ -66,6 +66,6 @@ class CoinBalanceCard extends ConsumerWidget {
           Icon(Icons.card_giftcard_rounded, size: 18, color: t.colors.ink3),
         ]),
       ),
-    );
+    ));
   }
 }

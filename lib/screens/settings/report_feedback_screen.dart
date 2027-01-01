@@ -322,7 +322,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                         ),
                         const SizedBox(height: 18),
 
-                        GestureDetector(
+                        Semantics(button: true, child: GestureDetector(
                           onTap: _submit,
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 13),
@@ -352,7 +352,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                                     ),
                                   ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),
@@ -384,7 +384,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
     bool on,
     VoidCallback onTap,
     KaalColors colors,
-  ) => GestureDetector(
+  ) => Semantics(button: true, child: GestureDetector(
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -407,10 +407,10 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
         ),
       ),
     ),
-  );
+  ));
 
   Widget _chip(String label, bool on, VoidCallback onTap, KaalColors colors) =>
-      GestureDetector(
+      Semantics(button: true, child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
@@ -433,5 +433,5 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
             ),
           ),
         ),
-      );
+      ));
 }

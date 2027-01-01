@@ -136,7 +136,7 @@ class GoalsScreen extends ConsumerWidget {
                       final g = _rowToGoal(row);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: GestureDetector(
+                        child: Semantics(button: true, child: GestureDetector(
                           onTap: () {
                             if (DualPane.isActive(context)) {
                               ref.read(goalPaneProvider.notifier).state =
@@ -146,12 +146,12 @@ class GoalsScreen extends ConsumerWidget {
                             }
                           },
                           child: _GoalCard(goal: g, goalId: row.id, colors: colors),
-                        ),
+                        )),
                       );
                     }),
 
                     // Add goal row
-                    GestureDetector(
+                    Semantics(button: true, child: GestureDetector(
                       onTap: () => context.push('/focus/editgoal'),
                       behavior: HitTestBehavior.opaque,
                       child: Container(
@@ -187,7 +187,7 @@ class GoalsScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    ),
+                    )),
                   ],
                 ),
               ),
@@ -478,7 +478,7 @@ class _LinkBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 7),
@@ -497,7 +497,7 @@ class _LinkBtn extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

@@ -90,7 +90,7 @@ class _Body extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => context.push('/focus/editgoal/$goalId'),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -108,7 +108,7 @@ class _Body extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -329,7 +329,7 @@ class _WhyMattersCardState extends ConsumerState<_WhyMattersCard> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: _edit,
       child: _SectionCard(
         label: trNow("WHY THIS MATTERS"),
@@ -339,7 +339,7 @@ class _WhyMattersCardState extends ConsumerState<_WhyMattersCard> {
           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: widget.colors.ink2, height: 1.5),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -427,11 +427,11 @@ class _MilestonesCardState extends ConsumerState<_MilestonesCard> {
       colors: widget.colors,
       // Rightmost, matching "+ Link task" / "+ Link habit" placement.
       trailing: milestones.length < 5
-          ? GestureDetector(
+          ? Semantics(button: true, child: GestureDetector(
               onTap: _addMilestone,
               child: Text('+ ${AppL10n.of(context).addMilestone}',
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: widget.colors.textOrPlain(KaalColors.acc2))),
-            )
+            ))
           : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -512,11 +512,11 @@ class _LinkedTasksCard extends ConsumerWidget {
             children: [
               Text(AppL10n.of(context).linkedTasks.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => _showLinkPicker(context, ref),
                 child: Text('+ ${AppL10n.of(context).linkTask}', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 11, color: colors.textOrPlain(KaalColors.acc2))),
-              ),
+              )),
             ],
           ),
           if (linkedTasks.isEmpty) ...[
@@ -616,11 +616,11 @@ class _SupportingHabitsCard extends ConsumerWidget {
             children: [
               Text(AppL10n.of(context).supportingHabits.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
                   fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
-              GestureDetector(
+              Semantics(button: true, child: GestureDetector(
                 onTap: () => _showHabitPicker(context, ref),
                 child: Text('+ ${AppL10n.of(context).linkHabit}', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
                     fontSize: 11, color: colors.textOrPlain(KaalColors.acc2))),
-              ),
+              )),
             ],
           ),
           if (linkedHabits.isEmpty) ...[
