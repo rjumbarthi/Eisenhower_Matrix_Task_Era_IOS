@@ -3,6 +3,8 @@ package com.port443.kaal
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.telephony.TelephonyManager
 import com.port443.kaal.blocker.registerBlockerChannel
@@ -28,9 +30,35 @@ class MainActivity : FlutterActivity() {
         VoiceStore.enqueue(this, action)
     }
 
+    // Android treats a swipe from either edge as Back. This leaves a 200dp band
+    // (the most it allows) on each side, at the middle of the screen, to the app.
+    private fun excludeEdges(on: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val view = window.decorView
+        view.post {
+            val density = resources.displayMetrics.density
+            val height = (200 * density).toInt()
+            val width = (40 * density).toInt()
+            val top = (view.height - height) / 2
+            view.systemGestureExclusionRects = if (!on) emptyList() else listOf(
+                Rect(0, top, width, top + height),
+                Rect(view.width - width, top, view.width, top + height),
+            )
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         registerBlockerChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "taskera/gestures")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "excludeEdges") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                excludeEdges(call.arguments as Boolean)
+                result.success(null)
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "taskera/device")
             .setMethodCallHandler { call, result ->
                 if (call.method != "carrier") {

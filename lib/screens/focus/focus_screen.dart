@@ -21,6 +21,7 @@ import '../../data/providers/goals_provider.dart';
 import '../../data/providers/tasks_provider.dart';
 import '../../data/providers/time_tracker_provider.dart';
 import '../../widgets/coins_upsell.dart';
+import '../../widgets/guided_tour.dart' show focusGoalsKey;
 import '../../widgets/quadrant_card.dart';
 import '../../widgets/task_meta_row.dart';
 import '../../widgets/tracing_border.dart';
@@ -142,6 +143,7 @@ class _GoalsStrip extends ConsumerWidget {
     final shown = goals.take(4).toList();
 
     return Container(
+      key: focusGoalsKey,
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(12),

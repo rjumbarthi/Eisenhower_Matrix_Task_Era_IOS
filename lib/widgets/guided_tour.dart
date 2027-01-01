@@ -26,7 +26,7 @@ class _Step {
   const _Step(this.icon, this.title, this.body, this.route);
 }
 
-// The tour ends with the Focus dashboard, then returns to Tasks.
+// The tour ends on Goals, then returns to Tasks.
 const _steps = [
   _Step(Icons.grid_view_rounded, 'Tasks',
       'Your tasks, sorted into four quadrants. Tap + here to add one after the tour.',
@@ -40,16 +40,19 @@ const _steps = [
   _Step(Icons.sticky_note_2_outlined, 'Notes',
       'Ideas, lists and imported notes. Turn any note into a task.',
       KaalRoutes.notes),
+  _Step(Icons.bolt_rounded, 'Focus dashboard',
+      'Swipe left or right to switch between Focus and Tasks.',
+      KaalRoutes.focus),
+  // Opens on Focus, taps the goals card there, then follows it (see _demo).
   _Step(Icons.flag_outlined, 'Goals',
       'Bigger goals with milestones. Link tasks to see your progress.',
-      KaalRoutes.goals),
-  _Step(Icons.swipe_rounded, 'Swipe between Focus and Tasks',
-      'Swipe left or right to switch between Focus and Tasks.',
-      KaalRoutes.tasks),
-  _Step(Icons.bolt_rounded, 'Focus dashboard',
-      'Access your dashboard from the Focus icon.',
       KaalRoutes.focus),
 ];
+
+const _focusStep = 4, _goalsStep = 5;
+
+/// On the Focus screen's goals card, so the tour can point at it.
+final focusGoalsKey = GlobalKey();
 
 /// Shows the tour once per install. Returns true if it was shown.
 bool maybeShowGuidedTour(BuildContext context, SharedPreferences prefs) {
@@ -110,6 +113,7 @@ void showGuidedTour(BuildContext context, {String next = KaalRoutes.tasks}) {
         reached(i);
         router.go(_steps[i].route);
       },
+      onPeek: router.go,
       onEnd: end,
     ),
   );
@@ -135,7 +139,7 @@ void maybeShowFocusDiscoveryStep(
   }
   _entry = OverlayEntry(
     builder: (_) => _Tour(
-      initialStep: _steps.length - 1,
+      initialStep: _focusStep,
       singleStep: true,
       onStep: (_) {},
       onEnd: dismiss,
@@ -146,11 +150,14 @@ void maybeShowFocusDiscoveryStep(
 
 class _Tour extends StatefulWidget {
   final ValueChanged<int> onStep;
+  /// Moves the app within a step, to show how a screen is reached.
+  final ValueChanged<String>? onPeek;
   final VoidCallback onEnd;
   final int initialStep;
   final bool singleStep;
   const _Tour({
     required this.onStep,
+    this.onPeek,
     required this.onEnd,
     this.initialStep = 0,
     this.singleStep = false,
@@ -160,14 +167,15 @@ class _Tour extends StatefulWidget {
 }
 
 class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
-  // Drives the flashing arrow on the last step (points at the Focus icon).
+  // Drives the flashing arrow on the Focus step (points at the Focus icon).
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 650), value: 1);
   int _i = 0;
   bool _swipeRight = true;
-  Timer? _swipeTimer;
+  Timer? _demoTimer;
+  Offset? _tapAt; // where the Goals step shows a tap
 
-  bool get _isSwipeStep => _steps[_i].title == 'Swipe between Focus and Tasks';
+  bool get _isSwipeStep => _i == _focusStep;
 
   @override
   void initState() {
@@ -183,21 +191,52 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
     } else {
       _pulse.repeat(reverse: true);
     }
-    _startSwipeCue();
+    _demo();
   }
 
-  void _startSwipeCue() {
-    _swipeTimer?.cancel();
-    if (!_isSwipeStep || MediaQuery.disableAnimationsOf(context)) return;
-    _swipeTimer = Timer.periodic(const Duration(milliseconds: 520), (_) {
-      if (mounted) setState(() => _swipeRight = !_swipeRight);
-    });
+  /// Focus step: the screens really slide between Focus and Tasks. Goals step:
+  /// a tap on the Focus screen's goals card, then the Goals screen.
+  void _demo() {
+    _demoTimer?.cancel();
+    _tapAt = null;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final peek = widget.onPeek;
+    if (peek == null) return;
+    if (_i == _goalsStep) {
+      if (still) {
+        _demoTimer = Timer(Duration.zero, () => peek(KaalRoutes.goals));
+        return;
+      }
+      _demoTimer = Timer(const Duration(milliseconds: 500), () async {
+        final card = focusGoalsKey.currentContext;
+        if (card != null) {
+          await Scrollable.ensureVisible(card,
+              alignment: 0.1, duration: const Duration(milliseconds: 250));
+        }
+        if (!mounted || _i != _goalsStep) return;
+        final box = card != null && card.mounted ? card.findRenderObject() as RenderBox? : null;
+        if (box != null && box.hasSize) {
+          setState(() => _tapAt = box.localToGlobal(Offset(box.size.width / 2, 16)));
+        }
+        _demoTimer = Timer(const Duration(milliseconds: 1400), () {
+          setState(() => _tapAt = null);
+          peek(KaalRoutes.goals);
+        });
+      });
+    } else if (_isSwipeStep && !still) {
+      var onTasks = false;
+      _demoTimer = Timer.periodic(const Duration(milliseconds: 1600), (_) {
+        onTasks = !onTasks;
+        setState(() => _swipeRight = !onTasks);
+        peek(onTasks ? KaalRoutes.tasks : KaalRoutes.focus);
+      });
+    }
   }
 
   void _go(int i) {
     setState(() => _i = i);
-    _startSwipeCue();
     widget.onStep(i);
+    _demo();
   }
 
   void _onSwipe(DragEndDetails d) {
@@ -209,7 +248,7 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
-    _swipeTimer?.cancel();
+    _demoTimer?.cancel();
     _pulse.dispose();
     super.dispose();
   }
@@ -218,7 +257,7 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final font = KaalTheme.of(context).fontFamily;
     final step = _steps[_i];
-    final last = _i == _steps.length - 1;
+    final last = widget.singleStep || _i == _steps.length - 1;
 
     return Material(
       type: MaterialType.transparency,
@@ -228,7 +267,18 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
         child: Stack(children: [
         // Light enough to see the screen behind; absorbs every tap on it.
         const Positioned.fill(child: AbsorbPointer(child: ColoredBox(color: Color(0x66000000)))),
-        if (last)
+        if (_tapAt != null)
+          Positioned(
+            left: _tapAt!.dx - 20,
+            top: _tapAt!.dy - 6,
+            child: IgnorePointer(
+              child: ScaleTransition(
+                scale: Tween(begin: 0.8, end: 1.15).animate(_pulse),
+                child: const Icon(Icons.touch_app_rounded, size: 40, color: KaalColors.acc2),
+              ),
+            ),
+          ),
+        if (_i == _focusStep)
           // Centred under the Focus icon: the top bar starts 4px in, the icon box is
           // 42 wide and its row 40 tall.
           PositionedDirectional(

@@ -13,7 +13,7 @@ import 'package:kaal_app/data/database.dart';
 import 'package:kaal_app/data/providers/database_provider.dart';
 
 void main() {
-  testWidgets('onboarding slides, then tasks, then the first-task screen', (tester) async {
+  testWidgets('one-page onboarding, then tasks, then the first-task screen', (tester) async {
     SharedPreferences.setMockInitialValues({'kaal.tourSeen': true});
     final db = AppDatabase(NativeDatabase.memory());
     final prefs = await SharedPreferences.getInstance();
@@ -35,10 +35,8 @@ void main() {
       ),
     ));
     expect(find.text('Let the app know who you are'), findsOneWidget);
-    for (var i = 0; i < 4; i++) {
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-    }
+    expect(find.text('Which hand do you use?'), findsOneWidget); // all on one page
+    expect(find.text('Next'), findsNothing);
     await tester.tap(find.text('Start using TaskEra →'));
     // Database reads finish on the real event loop.
     for (var i = 0; i < 5; i++) {

@@ -524,6 +524,49 @@ class _NavShell extends ConsumerWidget {
   }
 }
 
+// The incoming tab screen slides in from the side it sits on.
+class _SlideIn extends StatefulWidget {
+  final int index;
+  final Widget child;
+  const _SlideIn({required this.index, required this.child});
+
+  @override
+  State<_SlideIn> createState() => _SlideInState();
+}
+
+class _SlideInState extends State<_SlideIn> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 280), value: 1);
+  double _from = 1;
+
+  @override
+  void didUpdateWidget(_SlideIn old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index || MediaQuery.disableAnimationsOf(context)) return;
+    _from = widget.index > old.index ? 1 : -1;
+    _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) => FractionalTranslation(
+          translation: Offset(
+              _from * (Directionality.of(context) == TextDirection.rtl ? -1 : 1) *
+                  (1 - Curves.easeOut.transform(_c.value)),
+              0),
+          child: child,
+        ),
+        child: widget.child,
+      );
+}
+
 // ── Tab shell widget ──────────────────────────────────────────────────────────
 
 class _RouterShell extends ConsumerWidget {
@@ -679,7 +722,8 @@ class _RouterShell extends ConsumerWidget {
             inviteCount:   inviteCount,
           ),
           actions: _actions(context),
-          bottomPadding: tab == KaalTab.habits ? 5 : 4, // Habits: +1px after the subtitle
+          // Habits and Focus: +1px after the subtitle
+          bottomPadding: tab == KaalTab.habits || tab == KaalTab.focus ? 5 : 4,
           topBar: !isRoot
               ? SizedBox(height: MediaQuery.paddingOf(context).top)
               : leaf == KaalRoutes.cal
@@ -690,7 +734,7 @@ class _RouterShell extends ConsumerWidget {
                       syncStatus: const _CalSyncDot(),
                     )
                   : null,
-          body: shell,
+          body: _SlideIn(index: shell.currentIndex, child: shell),
         );
 
     final mq  = MediaQuery.of(context);

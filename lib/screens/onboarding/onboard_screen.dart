@@ -41,13 +41,6 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   static const _focusEmoji = ['🎯', '🍅', '✅', '🌊'];
   static const _peakEmoji  = ['🌅', '☀️', '🌤', '🌙'];
 
-  final _page = PageController();
-  int _i = 0;
-
-  static const _colors = [
-    Color(0xFF7C83F7), Color(0xFFF2A45E), Color(0xFF58BFC2), Color(0xFFE87998), Color(0xFF88B78B),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -60,11 +53,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     });
   }
 
-  @override
-  void dispose() {
-    _page.dispose();
-    super.dispose();
-  }
+  static const _color = Color(0xFF7C83F7);
 
   // [savePrefs] persists the persona answers; Skip passes false.
   Future<void> _complete({required bool savePrefs}) async {
@@ -96,12 +85,11 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     final font = KaalTheme.of(context).fontFamily;
     final l = AppL10n.of(context);
     final pages = _pages(colors);
-    final last = _i == pages.length - 1;
 
     return Stack(
       children: [
         SlideCard(
-          color: _colors[_i],
+          color: _color,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -123,16 +111,17 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                 ]),
               ),
               Expanded(
-                child: PageView(
-                  controller: _page,
-                  onPageChanged: (i) => setState(() => _i = i),
-                  children: [
-                    for (final page in pages)
-                      SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: page),
-                      ),
-                  ],
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var p = 0; p < pages.length; p++) ...[
+                        if (p > 0) const SizedBox(height: 22),
+                        ...pages[p],
+                      ],
+                    ],
+                  ),
                 ),
               ),
               // ── Age / terms consent ───────────────────────────────────
@@ -154,38 +143,18 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                child: Row(children: [
-                  for (var d = 0; d < pages.length; d++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: d == _i ? 18 : 6, height: 6,
-                      margin: const EdgeInsets.only(right: 5),
-                      decoration: BoxDecoration(
-                        color: d == _i ? KaalColors.acc : colors.bdr0,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: GestureDetector(
-                        onTap: last
-                            ? () => _complete(savePrefs: true)
-                            : () => _page.nextPage(
-                                duration: const Duration(milliseconds: 280), curve: Curves.easeOut),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
-                          decoration: BoxDecoration(
-                              color: KaalColors.acc, borderRadius: BorderRadius.circular(10)),
-                          child: Text(last ? l.startUsing : context.tr('Next'),
-                              style: TextStyle(fontFamily: font, fontSize: 14,
-                                  fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
-                        ),
-                      ),
-                    ),
+                child: GestureDetector(
+                  onTap: () => _complete(savePrefs: true),
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: BoxDecoration(
+                        color: KaalColors.acc, borderRadius: BorderRadius.circular(10)),
+                    child: Text(l.startUsing,
+                        style: TextStyle(fontFamily: font, fontSize: 14,
+                            fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
                   ),
-                ]),
+                ),
               ),
             ],
           ),
@@ -194,7 +163,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     );
   }
 
-  /// One list of widgets per slide.
+  /// One list of widgets per section.
   List<List<Widget>> _pages(KaalColors colors) {
     final l = AppL10n.of(context);
     final s = ref.watch(kaalSettingsProvider);

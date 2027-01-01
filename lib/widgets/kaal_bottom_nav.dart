@@ -15,6 +15,7 @@ import '../theme/kaal_colors.dart';
 import '../theme/kaal_motion.dart';
 import '../theme/kaal_theme.dart';
 import '../l10n/now.dart';
+import 'tracing_border.dart';
 
 enum KaalTab { focus, tasks, habits, calendar, inbox, notes, search, settings, profile }
 
@@ -191,6 +192,7 @@ class _KaalBottomNavState extends ConsumerState<KaalBottomNav> {
       width: math.min(box.maxWidth, (box.maxWidth + 24) *
           (_expanded ? KaalBottomNav.expandedWidth : KaalBottomNav.compactWidth)),
       child: _GlassPill(
+      tab: currentTab,
       child: Row(
         children: [
           _FocusHint(key: const ValueKey('focusHint'), currentTab: currentTab,
@@ -363,7 +365,8 @@ class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProvide
 // carry the look on the solid Light and Dark backgrounds.
 class _GlassPill extends StatelessWidget {
   final Widget child;
-  const _GlassPill({required this.child});
+  final KaalTab tab;
+  const _GlassPill({required this.tab, required this.child});
 
   static final _radius = BorderRadius.circular(28);
 
@@ -395,8 +398,12 @@ class _GlassPill extends StatelessWidget {
         borderRadius: _radius,
         child: BackdropFilter(
           filter: ImageFilter.compose(outer: _vivid, inner: ImageFilter.blur(sigmaX: 10, sigmaY: 10)),
-          child: CustomPaint(
-            foregroundPainter: _RimPainter(isLight),
+          // The four quadrant colours, drawn round the bar on each tab change.
+          child: TracingBorder(
+            colors: const [KaalColors.q1, KaalColors.q2, KaalColors.q3, KaalColors.q4],
+            replay: tab,
+            radius: 27.4,
+            width: 1.6,
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -415,31 +422,6 @@ class _GlassPill extends StatelessWidget {
       ),
     );
   }
-}
-
-// Bright at the top-left and bottom-right edges, faint in between.
-class _RimPainter extends CustomPainter {
-  final bool isLight;
-  const _RimPainter(this.isLight);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(0.6);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: isLight
-            ? const [Color(0xFFFFFFFF), Color(0x26000000), Color(0x40000000)]
-            : const [Color(0xB3FFFFFF), Color(0x14FFFFFF), Color(0x66FFFFFF)],
-      ).createShader(rect);
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(27.4)), paint);
-  }
-
-  @override
-  bool shouldRepaint(_RimPainter old) => old.isLight != isLight;
 }
 
 class _NavItem extends StatefulWidget {

@@ -14,6 +14,7 @@ import '../../theme/kaal_theme.dart';
 import '../../l10n/app_l10n.dart';
 import '../../widgets/habit_bars.dart';
 import '../../widgets/add_back_button.dart';
+import '../../widgets/swipe_nav.dart';
 
 enum FocusFilter { today, active, done, overdue }
 
@@ -90,7 +91,18 @@ class _FocusListScreenState extends ConsumerState<FocusListScreen> {
       FocusFilter.overdue => overdueTasks,
     };
 
-    return Column(
+    // A swipe moves between this screen's own tabs; back past the first leaves.
+    return SwipeNav(
+      edges: false,
+      onSwipe: (dir, _) {
+        final i = _filter.index + dir;
+        if (i < 0) {
+          context.pop();
+        } else if (i < FocusFilter.values.length) {
+          setState(() => _filter = FocusFilter.values[i]);
+        }
+      },
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SubHeader(filter: _filter),
@@ -108,6 +120,7 @@ class _FocusListScreenState extends ConsumerState<FocusListScreen> {
             : _TaskList(tasks: displayTasks, filter: _filter, colors: colors),
       ),
       ],
+      ),
     );
   }
 }
