@@ -13,6 +13,7 @@ import '../settings/prefs_provider.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import '../util/platform_layout.dart';
+import 'kaal_bottom_nav.dart' show KaalDesktopFrame;
 import 'kaal_top_bar.dart';
 import 'guided_tour.dart' show kFocusVisitedKey;
 import 'wallpaper_background.dart';
@@ -128,10 +129,6 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors   = KaalTheme.of(context).colors;
-    final settings  = ref.watch(kaalSettingsProvider);
-    final wallpaper = settings.wallpaper;
-    final dim       = settings.wallpaperDim;
-
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       systemNavigationBarColor: Colors.transparent,
@@ -139,15 +136,9 @@ class AppShell extends ConsumerWidget {
 
     return Stack(
       children: [
-        // The intro slides' background is the default on Glass; Settings →
-        // Display can switch it off, and a chosen wallpaper or dim still applies.
-        Positioned.fill(
-          child: settings.sw('slidesBg') && KaalTheme.of(context).mode == KaalThemeMode.glass
-              ? _SlidesBackground(
-                  wallpaper: wallpaper,
-                  dim: settings.dimGlass == KaalSettingsState.defaultDimGlass ? null : dim)
-              : WallpaperBackground(wallpaper: wallpaper, dim: dim),
-        ),
+        // The desktop frame paints one background under the sidebar and content.
+        if (context.findAncestorWidgetOfExactType<KaalDesktopFrame>() == null)
+          const Positioned.fill(child: AppBackground()),
         Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
@@ -163,6 +154,23 @@ class AppShell extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// The intro slides' background is the default on Glass; Settings → Display can
+/// switch it off, and a chosen wallpaper or dim still applies.
+class AppBackground extends ConsumerWidget {
+  const AppBackground({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(kaalSettingsProvider);
+    final dim = settings.wallpaperDim;
+    return settings.sw('slidesBg') && KaalTheme.of(context).mode == KaalThemeMode.glass
+        ? _SlidesBackground(
+            wallpaper: settings.wallpaper,
+            dim: settings.dimGlass == KaalSettingsState.defaultDimGlass ? null : dim)
+        : WallpaperBackground(wallpaper: settings.wallpaper, dim: dim);
   }
 }
 

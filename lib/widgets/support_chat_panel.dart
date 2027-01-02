@@ -223,7 +223,7 @@ class _SupportChatPanelState extends ConsumerState<SupportChatPanel> {
             child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t.who, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: st(13, colors.ink, w: t.unread > 0 ? FontWeight.w700 : FontWeight.w500)),
+                    style: st(13, colors.ink, w: t.unread > 0 ? FontWeight.w700 : FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text('${t.lastFromTeam ? 'You: ' : ''}${t.last}', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: st(12, colors.ink3)),

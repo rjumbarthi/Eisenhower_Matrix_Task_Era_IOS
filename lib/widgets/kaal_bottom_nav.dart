@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'app_shell.dart' show AppBackground;
 import '../l10n/app_l10n.dart';
 import '../routing/routes.dart';
 import '../settings/prefs_provider.dart';
@@ -347,7 +348,7 @@ class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProvide
                   softWrap: false,
                   style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
-                    fontSize: 9.5,
+                    fontSize: 9,
                     fontWeight: FontWeight.w600,
                     color: KaalColors.acc,
                     decoration: TextDecoration.none,
@@ -366,9 +367,16 @@ class _FocusHintState extends ConsumerState<_FocusHint> with SingleTickerProvide
 class _GlassPill extends StatelessWidget {
   final Widget child;
   final KaalTab tab;
-  const _GlassPill({required this.tab, required this.child});
-
-  static final _radius = BorderRadius.circular(28);
+  final double radius;
+  final EdgeInsets padding;
+  /// Laid over the blur, under the sheen, where text needs a steadier ground.
+  final Color? tint;
+  const _GlassPill(
+      {required this.tab,
+      required this.child,
+      this.radius = 28,
+      this.padding = const EdgeInsets.fromLTRB(4, 6, 4, 6),
+      this.tint});
 
   // Saturation 1.8.
   static const _vivid = ColorFilter.matrix([
@@ -381,6 +389,7 @@ class _GlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = KaalTheme.of(context).mode == KaalThemeMode.light;
+    final round = BorderRadius.circular(radius);
     final sheen = isLight
         ? const [Color(0x99FFFFFF), Color(0x4DF2F2F7), Color(0x80FFFFFF)]
         : const [Color(0x33FFFFFF), Color(0x08FFFFFF), Color(0x1AFFFFFF)];
@@ -389,33 +398,37 @@ class _GlassPill extends StatelessWidget {
     return DecoratedBox(
       // Outside the clip, or the shadow is cut away.
       decoration: BoxDecoration(
-        borderRadius: _radius,
+        borderRadius: round,
         boxShadow: [
           BoxShadow(color: shadowCol, blurRadius: 24, offset: const Offset(0, 6), blurStyle: BlurStyle.outer),
         ],
       ),
       child: ClipRRect(
-        borderRadius: _radius,
+        borderRadius: round,
         child: BackdropFilter(
           filter: ImageFilter.compose(outer: _vivid, inner: ImageFilter.blur(sigmaX: 10, sigmaY: 10)),
           // The four quadrant colours, drawn round the bar on each tab change.
           child: TracingBorder(
             colors: const [KaalColors.q1, KaalColors.q2, KaalColors.q3, KaalColors.q4],
             replay: tab,
-            radius: 27.4,
+            radius: radius - 0.6,
             width: 1.6,
             child: Container(
+              color: tint,
+              child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: sheen,
+                  // A tinted panel keeps the rim but not the milky sheen.
+                  colors: tint == null ? sheen : [for (final c in sheen) c.withValues(alpha: c.a * 0.15)],
                   stops: const [0, 0.55, 1],
                 ),
               ),
               constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+              padding: padding,
               child: child,
+            ),
             ),
           ),
         ),
@@ -518,7 +531,7 @@ class _NavItemState extends State<_NavItem> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 9.5,
+                            fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: _iconColor,
                             decoration: TextDecoration.none,
@@ -537,7 +550,7 @@ class _NavItemState extends State<_NavItem> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
-                              fontSize: 9.5,
+                              fontSize: 9,
                               fontWeight: FontWeight.w600,
                               color: _iconColor,
                               decoration: TextDecoration.none, // nav sits outside Material
@@ -611,7 +624,7 @@ class KaalDesktopFrame extends ConsumerWidget {
                       style: TextStyle(
                         fontFamily: t.fontFamily,
                         fontSize: 13,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: active ? FontWeight.w600 : FontWeight.w600,
                         color: active ? KaalColors.acc : colors.ink,
                         decoration: TextDecoration.none,
                       )),
@@ -632,14 +645,21 @@ class KaalDesktopFrame extends ConsumerWidget {
       (KaalTab.inbox, l.inbox),
     ];
 
-    return ColoredBox(
-      color: colors.appBg,
-      child: Row(
+    return Stack(fit: StackFit.expand, children: [
+      ColoredBox(color: colors.appBg),
+      const AppBackground(),
+      Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            width: width - 1,
+            width: width,
+            padding: EdgeInsets.fromLTRB(10, mq.padding.top + 10, 0, 10),
+            // The same liquid glass as the phone's nav bar.
+            child: _GlassPill(
+            tab: currentTab,
+            radius: 20,
             padding: const EdgeInsets.symmetric(vertical: 12),
+            tint: colors.appBg.withValues(alpha: 0.82),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -648,7 +668,7 @@ class KaalDesktopFrame extends ConsumerWidget {
                   child: Text('TaskEra',
                       style: TextStyle(
                         fontFamily: t.fontFamily,
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: colors.ink,
                         decoration: TextDecoration.none,
@@ -661,8 +681,7 @@ class KaalDesktopFrame extends ConsumerWidget {
                 item(KaalTab.settings, l.settings),
               ],
             ),
-          ),
-          ColoredBox(color: colors.bdr, child: const SizedBox(width: 1)),
+          )),
           Expanded(
             child: ClipRect(
               child: MediaQuery(
@@ -673,7 +692,7 @@ class KaalDesktopFrame extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ]);
   }
 }
 

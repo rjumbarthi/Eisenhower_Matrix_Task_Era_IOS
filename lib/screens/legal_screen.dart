@@ -98,7 +98,7 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(text,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 17,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 19,
                 fontWeight: FontWeight.w700, color: colors.ink, height: 1.3)),
         const SizedBox(height: 4),
         Divider(color: colors.bdr, thickness: 0.5),

@@ -394,7 +394,7 @@ class _ViewChip extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: colors.ink3,
             height: 1.2,
@@ -648,7 +648,7 @@ class _QuadSection extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.textOrPlain(quadColor), height: 1),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(quadColor), height: 1),
                       ),
                     ))),
                     const EditQuadNamesButton(),
@@ -970,7 +970,7 @@ class _TaskRowState extends ConsumerState<_TaskRow> with SingleTickerProviderSta
                     children: [
                       Text(
                         task.title,
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w500, color: colors.textOrPlain(quadColor), height: 1.3),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(quadColor), height: 1.3),
                       ),
                       SizedBox(height: 2),
                       Wrap(
@@ -1254,7 +1254,7 @@ class _CompletedSection extends ConsumerWidget {
                               ),
                             ),
                             SizedBox(width: 5),
-                            Text(entry.key, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
+                            Text(entry.key, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
                           ],
                         ),
                       ),
@@ -1376,7 +1376,7 @@ class _PruneCardState extends State<_PruneCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('🧹', style: TextStyle(fontSize: 16, height: 1.2)),
+              Text('🧹', style: TextStyle(fontSize: 15, height: 1.2)),
               SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -1384,7 +1384,7 @@ class _PruneCardState extends State<_PruneCard> {
                   children: [
                     Text(
                       trfNow("{length} tasks haven't moved in 7+ days", {'length': visible.length}),
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: widget.colors.ink, height: 1.3),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: widget.colors.ink, height: 1.3),
                     ),
                     Text(
                       trNow("Keep, move, or cut — your list, your call."),
@@ -1395,7 +1395,7 @@ class _PruneCardState extends State<_PruneCard> {
               ),
               Semantics(button: true, child: GestureDetector(
                 onTap: widget.onDismiss,
-                child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: widget.colors.ink3, height: 1)),
+                child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 19, color: widget.colors.ink3, height: 1)),
               )),
             ],
           ),
@@ -1424,10 +1424,10 @@ class _PruneItemRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(item.title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.ink, height: 1.3)),
+            child: Text(item.title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink, height: 1.3)),
           ),
           SizedBox(width: 6),
-          Text(item.age, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1)),
+          Text(item.age, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
           SizedBox(width: 6),
           Semantics(button: true, child: GestureDetector(
             onTap: () => ScaffoldMessenger.of(context).showSnackBar(
@@ -1633,7 +1633,7 @@ class _ListCardInTasks extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
               child: Row(children: [
-                Text(list.emoji, style: TextStyle(fontSize: 16)),
+                Text(list.emoji, style: TextStyle(fontSize: 15)),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(list.title,
@@ -1659,7 +1659,7 @@ class _ListCardInTasks extends ConsumerWidget {
                     ),
                     child: Text('$doneCount/${items.length}',
                         style: TextStyle(
-                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: doneCount == items.length
                                 ? colors.textOrPlain(const Color(0xFF30D158))
@@ -1747,7 +1747,7 @@ class _ListItemChip extends ConsumerWidget {
             SizedBox(width: 6),
             Text(item.content,
                 style: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, height: 1,
+                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, height: 1,
                     color: done ? colors.ink3 : colors.ink,
                     decoration: done ? TextDecoration.lineThrough : null,
                     decorationColor: colors.ink3)),

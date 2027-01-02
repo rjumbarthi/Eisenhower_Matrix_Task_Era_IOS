@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_l10n.dart';
+import '../l10n/onboarding_strings.dart';
 import '../routing/routes.dart';
 import '../services/analytics_service.dart';
 import '../theme/kaal_colors.dart';
@@ -321,7 +322,7 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
                       Semantics(button: true, child: GestureDetector(
                         onTap: widget.onEnd,
                         child: Text(context.tr('Skip tour'),
-                            style: TextStyle(fontFamily: font, fontSize: 12, color: const Color(0xB3FFFFFF))),
+                            style: TextStyle(fontFamily: font, fontSize: 13, color: const Color(0xB3FFFFFF))),
                       )),
                   ]),
                   const SizedBox(height: 12),
@@ -330,7 +331,7 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(context.tr(step.title),
-                          style: TextStyle(fontFamily: font, fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                          style: TextStyle(fontFamily: font, fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white)),
                     ),
                   ]),
                   const SizedBox(height: 6),
@@ -339,7 +340,7 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
                     children: [
                       Expanded(
                         child: Text(context.tr(step.body),
-                            style: TextStyle(fontFamily: font, fontSize: 13.5, height: 1.45, color: const Color(0xD9FFFFFF))),
+                            style: TextStyle(fontFamily: font, fontSize: 13, height: 1.45, color: const Color(0xD9FFFFFF))),
                       ),
                       if (_isSwipeStep) ...[
                         const SizedBox(width: 8),
@@ -352,6 +353,16 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
                       ],
                     ],
                   ),
+                  // First run: using the app accepts the terms, so say so here.
+                  if (firstRunTourActive) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      [AppL10n.of(context).consentPre, AppL10n.of(context).termsShort,
+                       AppL10n.of(context).andWord, AppL10n.of(context).privacyPolicy,
+                       AppL10n.of(context).consentPost].join(),
+                      style: TextStyle(fontFamily: font, fontSize: 11, height: 1.4, color: const Color(0x99FFFFFF)),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Row(children: [
                     for (var d = 0; d < _steps.length; d++)

@@ -83,7 +83,7 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
                           style: TextStyle(
                             fontFamily: font,
                             fontVariations: const [FontVariation('wght', 700)],
-                            fontSize: 24,
+                            fontSize: 23,
                             color: colors.ink,
                             height: 1.2,
                           ),
@@ -175,7 +175,7 @@ class _LangRow extends StatelessWidget {
             if (native != english)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 10),
-                child: Text(english, style: TextStyle(fontFamily: font, fontSize: 12, color: colors.ink3)),
+                child: Text(english, style: TextStyle(fontFamily: font, fontSize: 13, color: colors.ink3)),
               ),
             SizedBox(
               width: 20,

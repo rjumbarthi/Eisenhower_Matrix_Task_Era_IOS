@@ -83,10 +83,10 @@ class _GoogleAccessSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(trNow(info.title),
-                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 21, color: colors.ink)),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontVariations: const [FontVariation('wght', 600)], fontSize: 23, color: colors.ink)),
               SizedBox(height: 4),
               Text(trNow("TaskEra is asking Google for one read-only permission."),
-                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
               SizedBox(height: 14),
               // Permission Google will display
               Container(
@@ -100,7 +100,7 @@ class _GoogleAccessSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(trNow("PERMISSION"),
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: colors.ink3)),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: colors.ink3)),
                     SizedBox(height: 4),
                     Text(trfNow("Google will show: \"{googleWordin}\"", {'googleWordin': info.googleWording}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
@@ -188,7 +188,7 @@ class _Block extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(trNow(label),
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: colors.ink3)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: colors.ink3)),
         SizedBox(height: 6),
         for (final t in items)
           Padding(
@@ -198,7 +198,7 @@ class _Block extends StatelessWidget {
               children: [
                 Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 14, color: color)),
                 SizedBox(width: 8),
-                Expanded(child: Text(trNow(t), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink2, height: 1.35))),
+                Expanded(child: Text(trNow(t), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1.35))),
               ],
             ),
           ),

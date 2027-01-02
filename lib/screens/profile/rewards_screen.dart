@@ -1804,7 +1804,7 @@ class _FiltersButton extends StatelessWidget {
           const SizedBox(width: 4),
           Text(active ? catLabel(selected!) : context.tr('Filters'),
               style: TextStyle(
-                fontFamily: t.fontFamily, fontSize: 12,
+                fontFamily: t.fontFamily, fontSize: 13,
                 fontVariations: const [FontVariation('wght', 600)], color: c)),
         ]),
       ),
@@ -1921,7 +1921,7 @@ class _Leaderboard extends StatelessWidget {
                   _users[i].$3.isNotEmpty ? _users[i].$3 : '${i + 1}',
                   style: TextStyle(
                       fontFamily: t.fontFamily,
-                      fontSize: _users[i].$3.isNotEmpty ? 14 : 11,
+                      fontSize: _users[i].$3.isNotEmpty ? 15 : 11,
                       fontVariations: const [FontVariation('wght', 700)],
                       color: i < 3 ? KaalColors.q1 : t.colors.ink3),
                 ),

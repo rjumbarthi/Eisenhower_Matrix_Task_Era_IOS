@@ -274,8 +274,8 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).type.numberFontFamily,
-                          fontVariations: const [FontVariation('wght', 500)],
-                          fontSize: 26,
+                          fontVariations: const [FontVariation('wght', 600)],
+                          fontSize: 30,
                           color: colors.ink,
                           height: 1,
                         ),
@@ -286,7 +286,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
-                          fontSize: 12,
+                          fontSize: 13,
                           color: colors.ink2,
                         ),
                       ),
@@ -308,7 +308,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                     SizedBox(height: 4),
                     Text(
                       AppL10n.of(context).invalidEmail,
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A))),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A))),
                     ),
                   ],
                   SizedBox(height: 10),
@@ -347,7 +347,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                             _otpMode ? resendLabel() : AppL10n.of(context).forgotPassword,
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
-                              fontSize: 12,
+                              fontSize: 13,
                               color: (_otpMode && otpOnCooldown)
                                   ? KaalColors.acc.withAlpha(0x80)
                                   : KaalColors.acc,
@@ -367,7 +367,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                   AppL10n.of(context).newHere,
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily,
-                                    fontSize: 12,
+                                    fontSize: 13,
                                     color: colors.ink2,
                                   ),
                                 ),
@@ -375,7 +375,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                   AppL10n.of(context).createAccountLink,
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily,
-                                    fontSize: 12,
+                                    fontSize: 13,
                                     color: colors.textOrPlain(KaalColors.acc),
                                   ),
                                 ),
@@ -441,7 +441,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                       _error!,
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
-                        fontSize: 12,
+                        fontSize: 13,
                         color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)),
                       ),
                     ),
@@ -452,7 +452,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                     SizedBox(height: 4),
                     Text(
                       AppL10n.of(context).checkEmailOtp,
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
                     ),
                     SizedBox(height: 4),
                   ],
@@ -473,7 +473,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                               : Text(
                                   trNow("Sign in with email OTP"),
-                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                                       fontWeight: FontWeight.w600, color: Colors.white),
                                 ),
                         ),
@@ -499,7 +499,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                     : Text(
                                         trNow("Sign in"),
-                                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                                             fontWeight: FontWeight.w600, color: Colors.white),
                                       ),
                               ),
@@ -528,8 +528,8 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                     trNow("Sign in with email OTP"),
                                     style: TextStyle(
                                       fontFamily: KaalTheme.of(context).fontFamily,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
                                       color: colors.textOrPlain(KaalColors.acc),
                                     ),
                                   ),
@@ -651,7 +651,7 @@ class _SigninScreenState extends ConsumerState<SigninScreen>
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w600,
                                   color: colors.ink2,
                                 ),
                               ),
@@ -774,12 +774,12 @@ class _FinputFieldState extends State<_FinputField> {
       keyboardType: widget.keyboardType,
       readOnly: widget.readOnly,
       onChanged: widget.onChanged,
-      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: widget.colors.ink),
+      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: widget.colors.ink),
       decoration: InputDecoration(
         hintText: widget.hint,
         hintStyle: TextStyle(
           fontFamily: KaalTheme.of(context).fontFamily,
-          fontSize: 14,
+          fontSize: 15,
           color: widget.colors.ink3,
         ),
         filled: true,
@@ -865,7 +865,7 @@ class _SocialBtn extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: colors.ink,
                 ),
               ),

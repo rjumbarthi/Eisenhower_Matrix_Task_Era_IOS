@@ -399,7 +399,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
           controller: ctrl,
           keyboardType: TextInputType.number,
           autofocus: true,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Colors.white),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: Colors.white),
           decoration: InputDecoration(
             hintText: AppL10n.of(context).minutesHint,
             hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Color(0xFF8E8E93)),
@@ -454,7 +454,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
           controller: ctrl,
           autofocus: true,
           textCapitalization: TextCapitalization.none,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Colors.white),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: Colors.white),
           decoration: InputDecoration(
             hintText: trNow("e.g. travel"),
             hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Color(0xFF8E8E93)),
@@ -676,7 +676,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                               Container(
                                 padding: const EdgeInsets.fromLTRB(5, 1.5, 5, 1.5),
                                 decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(3)),
-                                child: Text(trNow("AI PARSER"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
+                                child: Text(trNow("AI PARSER"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                               ),
                               SizedBox(width: 6),
                               Expanded(
@@ -992,7 +992,7 @@ class _EditTaskScreenState extends ConsumerState<EditTaskScreen> {
                         border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                       ),
                       alignment: Alignment.center,
-                      child: Text(context.tr('Delete Task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
+                      child: Text(context.tr('Delete Task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                     ),
                   )),
                 ],
@@ -1125,7 +1125,7 @@ class _HfChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(width: 0.5, color: on ? const Color(0x660A84FF) : colors.bdr),
       ),
-      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
+      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: KaalTheme.of(context).colors.textOrPlain(textColor), height: 1)),
     );
   }
 }

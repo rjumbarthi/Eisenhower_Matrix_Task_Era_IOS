@@ -266,7 +266,7 @@ class _StatCell extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 22, fontWeight: FontWeight.w700, color: colors.ink, height: 1.1)),
+            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 23, fontWeight: FontWeight.w700, color: colors.ink, height: 1.1)),
             Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
           ],
         ),
@@ -404,7 +404,7 @@ class _DonutPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: '${(fraction * 100).round()}%',
-        style: TextStyle(fontFamily: fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+        style: TextStyle(fontFamily: fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

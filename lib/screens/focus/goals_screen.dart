@@ -178,7 +178,7 @@ class GoalsScreen extends ConsumerWidget {
                                 context.tr('Add a new goal'),
                                 style: TextStyle(
                                   fontFamily: KaalTheme.of(context).fontFamily,
-                                  fontSize: 14,
+                                  fontSize: 15,
                                   color: colors.ink3,
                                 ),
                               ),
@@ -289,7 +289,7 @@ class _GoalCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 alignment: Alignment.center,
-                child: Text(goal.emoji, style: TextStyle(fontSize: 18)),
+                child: Text(goal.emoji, style: TextStyle(fontSize: 19)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -301,7 +301,7 @@ class _GoalCard extends ConsumerWidget {
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).type.numberFontFamily,
                         fontVariations: [FontVariation('wght', 600)],
-                        fontSize: 14,
+                        fontSize: 15,
                         color: colors.ink,
                         height: 1.3,
                       ),
@@ -311,7 +311,7 @@ class _GoalCard extends ConsumerWidget {
                       goal.sub,
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
-                        fontSize: 12,
+                        fontSize: 13,
                         color: colors.ink3,
                         height: 1.3,
                       ),
@@ -324,7 +324,7 @@ class _GoalCard extends ConsumerWidget {
                 '${(goal.pct * 100).round()}%',
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: colors.textOrPlain(goal.pctColor),
                 ),
@@ -491,7 +491,7 @@ class _LinkBtn extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: KaalTheme.of(context).colors.textOrPlain(fg),
           ),

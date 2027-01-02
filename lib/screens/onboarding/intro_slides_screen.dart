@@ -144,7 +144,7 @@ class _IntroSlidesScreenState extends ConsumerState<IntroSlidesScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(context.tr(last ? 'Get started' : 'Next'),
-                    style: TextStyle(fontFamily: font, fontSize: 14,
+                    style: TextStyle(fontFamily: font, fontSize: 15,
                         fontVariations: const [FontVariation('wght', 600)], color: Colors.white)),
               ),
             )),
@@ -170,7 +170,7 @@ class _SlideView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(s.titles.map(context.tr).join(' & '),
-              style: TextStyle(fontFamily: font, fontSize: 28, height: 1.15,
+              style: TextStyle(fontFamily: font, fontSize: 30, height: 1.15,
                   fontVariations: const [FontVariation('wght', 700)], color: colors.ink)),
           const SizedBox(height: 10),
           Text(s.bodies.map(context.tr).join(' '),
@@ -193,7 +193,7 @@ class _SlideView extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(context.tr(p),
-                            style: TextStyle(fontFamily: font, fontSize: 13.5, height: 1.3, color: colors.ink)),
+                            style: TextStyle(fontFamily: font, fontSize: 13, height: 1.3, color: colors.ink)),
                       ),
                     ]),
                   ),

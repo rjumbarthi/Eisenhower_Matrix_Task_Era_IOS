@@ -153,7 +153,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.tr('Unlock AI insights with TaskEra Pro'),
                   style: TextStyle(
-                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w600,
+                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                       color: colors.ink, height: 1.3)),
               SizedBox(height: 2),
               Text(context.tr('Or connect your own OpenAI / Claude key in Settings → Integrations.'),
@@ -170,7 +170,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
             ),
             child: Text(context.tr('Upgrade →'),
                 style: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
+                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                     color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),
         ]),
@@ -187,7 +187,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
             Expanded(
               child: Text(trNow("▶  Watch a short ad for one AI insight"),
                   style: TextStyle(
-                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
+                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                       color: colors.ink2, height: 1.3)),
             ),
             Text(context.tr('Free'),
@@ -204,7 +204,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         SizedBox(width: 13, height: 13,
             child: CircularProgressIndicator(strokeWidth: 1.6, color: KaalColors.acc2)),
         SizedBox(width: 8),
-        Text(context.tr('Thinking…'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+        Text(context.tr('Thinking…'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
       ]);
     }
     if (_error != null) {
@@ -212,7 +212,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         onTap: _generate,
         behavior: HitTestBehavior.opaque,
         child: Text(trfNow("{_error} · tap to retry", {'_error': _error ?? ''}),
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.textOrPlain(const Color(0xFFFF6B6B)), height: 1.4)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(const Color(0xFFFF6B6B)), height: 1.4)),
       ));
     }
     if (!_generated) {
@@ -222,7 +222,7 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
         child: Row(children: [
           Expanded(
             child: Text(trNow(widget.hint),
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4)),
           ),
           SizedBox(width: 8),
           Container(
@@ -233,14 +233,14 @@ class _AiInsightCardState extends ConsumerState<AiInsightCard> {
               border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
             ),
             child: Text(context.tr('Generate'),
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),
         ]),
       ));
     }
     if (_insights.isEmpty) {
       return Text(context.tr('No insight available right now — tap ↻ to retry.'),
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4));
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,11 +268,11 @@ class _InsightRow extends StatelessWidget {
       children: [
         if (title.isNotEmpty)
           Text(title,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: colors.ink, height: 1.3)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.ink, height: 1.3)),
         if (detail.isNotEmpty) ...[
           if (title.isNotEmpty) SizedBox(height: 2),
           Text(detail,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11.5, color: colors.ink2, height: 1.45)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink2, height: 1.45)),
         ],
       ],
     );

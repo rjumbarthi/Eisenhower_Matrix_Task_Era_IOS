@@ -197,7 +197,7 @@ class _CalSyncScreenState extends ConsumerState<CalSyncScreen> {
                     border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
                   ),
                   child: Text(context.tr('Synced events will appear here after your next sync.'),
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4)),
                 ),
                 const SizedBox(height: 14),
               ],
@@ -297,7 +297,7 @@ class _CountCell extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
+            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 19, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
             const SizedBox(height: 2),
             Text(label, textAlign: TextAlign.center, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted)),
           ],

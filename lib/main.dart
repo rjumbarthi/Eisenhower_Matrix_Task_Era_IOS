@@ -343,7 +343,6 @@ const _kFontFamilies  = ['Inter', 'Fraunces', 'Inter', 'Inter', 'Caveat Brush', 
 const _kFontSizeScales = [0.85, 1.0, 1.15, 1.3];
 // Numbers font (stat counts, streaks, timer digits) — picked independently
 // of the general UI font above.
-const _kNumberFontFamilies = ['Fraunces', 'Inter', 'Caveat Brush', 'Finger Paint'];
 
 class KaalApp extends ConsumerStatefulWidget {
   final GoRouter router;
@@ -541,7 +540,6 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
     final ac  = _kAccents[s.accent.clamp(0, _kAccents.length - 1)];
     // Font 0 is "System".
     final fam = s.font == 0 ? _phoneFont : _kFontFamilies[s.font.clamp(0, _kFontFamilies.length - 1)];
-    final numFam = _kNumberFontFamilies[s.numberFont.clamp(0, _kNumberFontFamilies.length - 1)];
     // The design's text runs 11-13px, small beside the phone's own. With the
     // System font it is lifted to sit closer to what the phone shows elsewhere.
     final scale = _kFontSizeScales[s.fontSize.clamp(0, _kFontSizeScales.length - 1)] *
@@ -557,7 +555,7 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
       themeMode,
       accent: ac.$1, accent2: ac.$2, accentBg: ac.$3,
       fontFamily: fam,
-      numberFontFamily: numFam,
+      numberFontFamily: fam,
       fontSizeScale: scale,
       plainText: s.sw('plainText'),
       glassOpacity: s.glassOpacity,
@@ -585,6 +583,8 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
         routerConfig: router,
         theme: ThemeData(
           useMaterial3: true,
+          // Text that names no family still gets the chosen font.
+          fontFamily: fam,
           colorScheme: const ColorScheme.dark(),
           scaffoldBackgroundColor: Colors.transparent,
           splashFactory: NoSplash.splashFactory,
@@ -615,6 +615,10 @@ class _KaalAppState extends ConsumerState<KaalApp> with WidgetsBindingObserver {
               // The app's own size on top of the phone's. Capped because rows
               // of fixed height clip beyond this.
               data: MediaQuery.of(context).copyWith(
+                // The Mac title bar is see-through: keep content below its buttons.
+                padding: defaultTargetPlatform == TargetPlatform.macOS
+                    ? MediaQuery.paddingOf(context).copyWith(top: 28)
+                    : null,
                 textScaler: TextScaler.linear(
                     (scale * MediaQuery.textScalerOf(context).scale(14) / 14).clamp(0.8, 1.6)),
                 disableAnimations: MediaQuery.disableAnimationsOf(context) ||

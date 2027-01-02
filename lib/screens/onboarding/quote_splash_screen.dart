@@ -123,7 +123,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).type.numberFontFamily,
-                  fontVariations: const [FontVariation('wght', 500)],
+                  fontVariations: const [FontVariation('wght', 600)],
                   fontSize: 19,
                   color: const Color(0xE0FFFFFF), // rgba(255,255,255,.88)
                   height: 1,
@@ -177,7 +177,7 @@ class _QuoteSplashScreenState extends ConsumerState<QuoteSplashScreen>
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).type.numberFontFamily,
                   fontVariations: [
-                    FontVariation('wght', 500),
+                    FontVariation('wght', 600),
                     FontVariation('opsz', 72),
                     FontVariation('SOFT', 50),
                   ],

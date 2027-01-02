@@ -87,7 +87,7 @@ class _SheetScaffold extends StatelessWidget {
                 color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2)),
           ),
           // Fixed-dark sheet — never colors.ink (near-black on light theme).
-          Text(title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+          Text(title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
               fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
           const SizedBox(height: 12),
           ConstrainedBox(constraints: const BoxConstraints(maxHeight: 320), child: body),
@@ -100,7 +100,7 @@ class _SheetScaffold extends StatelessWidget {
               decoration: BoxDecoration(color: KaalColors.acc, borderRadius: BorderRadius.circular(11)),
               alignment: Alignment.center,
               child: Text(AppL10n.of(context).save, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                  fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           )),
         ],
@@ -176,7 +176,7 @@ class _TaskPickerSheetState extends State<_TaskPickerSheet> {
                       Expanded(child: Text(t.title,
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white, height: 1))),
                       Text('Q${t.quadrant}',
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: const Color(0xB3FFFFFF))),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: const Color(0xB3FFFFFF))),
                     ]),
                   ),
                 ));
@@ -237,12 +237,12 @@ class _HabitPickerSheetState extends State<_HabitPickerSheet> {
                     child: Row(children: [
                       _checkbox(on),
                       const SizedBox(width: 10),
-                      Text(h.emoji, style: TextStyle(fontSize: 14)),
+                      Text(h.emoji, style: TextStyle(fontSize: 15)),
                       const SizedBox(width: 8),
                       Expanded(child: Text(h.name,
                           style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Colors.white, height: 1))),
                       Text(h.frequencyLabel,
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: const Color(0xB3FFFFFF))),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: const Color(0xB3FFFFFF))),
                     ]),
                   ),
                 ));

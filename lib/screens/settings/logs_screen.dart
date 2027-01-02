@@ -59,7 +59,7 @@ class LogsScreen extends ConsumerWidget {
                 ),
                 Semantics(button: true, child: GestureDetector(
                   onTap: () => ref.read(activityLogProvider.notifier).clear(),
-                  child: Text(AppL10n.of(context).clearAll, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                  child: Text(AppL10n.of(context).clearAll, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                 )),
               ],
             ),
@@ -91,7 +91,7 @@ class LogsScreen extends ConsumerWidget {
                   Semantics(button: true, child: GestureDetector(
                     onTap: () => ref.read(activityLogProvider.notifier).clear(),
                     child: Text(AppL10n.of(context).clearAll,
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                             color: colors.ink3, height: 1)),
                   )),
                 ]),
@@ -173,7 +173,7 @@ class _LogRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(time,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.ink3, height: 1)),
           ]),
         ),
@@ -221,7 +221,7 @@ class _EmptyState extends StatelessWidget {
         const SizedBox(height: 4),
         Text(trNow("Actions like completing tasks, adding items,\nor deleting goals will appear here."),
             textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: colors.ink3, height: 1.5)),
       ]),
     );

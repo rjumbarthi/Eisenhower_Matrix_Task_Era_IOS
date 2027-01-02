@@ -248,8 +248,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).type.numberFontFamily,
-                          fontVariations: const [FontVariation('wght', 500)],
-                          fontSize: 26,
+                          fontVariations: const [FontVariation('wght', 600)],
+                          fontSize: 30,
                           color: colors.ink,
                           height: 1,
                         ),
@@ -260,7 +260,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
-                          fontSize: 12,
+                          fontSize: 13,
                           color: colors.ink2,
                         ),
                       ),
@@ -301,7 +301,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                               resendLabel(),
                               style: TextStyle(
                                 fontFamily: KaalTheme.of(context).fontFamily,
-                                fontSize: 12,
+                                fontSize: 13,
                                 color: otpOnCooldown
                                     ? KaalColors.acc.withAlpha(0x80)
                                     : KaalColors.acc,
@@ -343,7 +343,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                   AppL10n.of(context).haveAccount,
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily,
-                                    fontSize: 12,
+                                    fontSize: 13,
                                     color: colors.ink2,
                                   ),
                                 ),
@@ -351,7 +351,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                   AppL10n.of(context).signIn,
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily,
-                                    fontSize: 12,
+                                    fontSize: 13,
                                     color: colors.textOrPlain(KaalColors.acc),
                                   ),
                                 ),
@@ -417,7 +417,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                       _error!,
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
-                        fontSize: 12,
+                        fontSize: 13,
                         color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)),
                       ),
                     ),
@@ -437,12 +437,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(AppL10n.of(context).accountCreated,
-                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                                 fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg))),
                           SizedBox(height: 4),
                           Text(
                             AppL10n.of(context).verifyEmailMsg,
-                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink2),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2),
                           ),
                         ],
                       ),
@@ -458,7 +458,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(AppL10n.of(context).goToSignIn,
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                               fontWeight: FontWeight.w600, color: Colors.white)),
                       ),
                     )),
@@ -479,7 +479,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                             : Text(
                                 AppL10n.of(context).verifyAndCreate,
-                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                                     fontWeight: FontWeight.w600, color: Colors.white),
                               ),
                       ),
@@ -503,7 +503,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                   : Text(
                                       AppL10n.of(context).createAccountBtn,
-                                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                                           fontWeight: FontWeight.w600, color: Colors.white),
                                     ),
                             ),
@@ -532,8 +532,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                                   AppL10n.of(context).signUpWithOtp,
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).fontFamily,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
                                     color: colors.textOrPlain(KaalColors.acc),
                                   ),
                                 ),
@@ -667,7 +667,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen>
                           AppL10n.of(context).backToSignIn,
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 12,
+                            fontSize: 13,
                             color: colors.ink2,
                           ),
                         ),
@@ -739,12 +739,12 @@ class _FinputFieldState extends State<_FinputField> {
       obscureText: widget.isPassword && _obscured,
       keyboardType: widget.keyboardType,
       onChanged: widget.onChanged,
-      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: widget.colors.ink),
+      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: widget.colors.ink),
       decoration: InputDecoration(
         hintText: widget.hint,
         hintStyle: TextStyle(
           fontFamily: KaalTheme.of(context).fontFamily,
-          fontSize: 14,
+          fontSize: 15,
           color: widget.colors.ink3,
         ),
         filled: true,
@@ -829,7 +829,7 @@ class _SocialBtn extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: colors.ink,
                 ),
               ),

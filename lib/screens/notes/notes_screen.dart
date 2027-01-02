@@ -172,16 +172,16 @@ class NotesScreen extends ConsumerWidget {
                   border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
                 ),
                 child: Row(children: [
-                  const Text('🗂️', style: TextStyle(fontSize: 20)),
+                  const Text('🗂️', style: TextStyle(fontSize: 19)),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(context.tr('Documents'),
-                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14.5, fontWeight: FontWeight.w600, color: colors.ink)),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink)),
                         Text(context.tr('Tables, boards & lists — Notion-style'),
-                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                       ],
                     ),
                   ),
@@ -435,7 +435,7 @@ class _NoteMenuSheet extends StatelessWidget {
           Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(color: c.ink4, borderRadius: BorderRadius.circular(2))),
           Text(note.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: c.ink, height: 1)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: c.ink, height: 1)),
           const SizedBox(height: 14),
           _MenuItem(icon: Icons.edit_rounded, label: context.tr('Edit note'), colors: colors, onTap: onEdit),
           _MenuItem(
@@ -488,7 +488,7 @@ class _MenuItem extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: color),
             const SizedBox(width: 12),
-            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: KaalTheme.of(context).colors.textOrPlain(color), height: 1)),
+            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: KaalTheme.of(context).colors.textOrPlain(color), height: 1)),
           ],
         ),
       ),

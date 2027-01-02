@@ -212,7 +212,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
                               border: _tabIdx == i ? Border.all(width: 0.5, color: const Color(0x330A84FF)) : null,
                             ),
                             child: Text(_tabs[i], textAlign: TextAlign.center,
-                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
+                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                                 color: _tabIdx == i ? colors.ink : colors.ink3, height: 1)),
                           ),
                         )),
@@ -226,7 +226,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _RoundBtn(icon: Icons.chevron_left, colors: colors, onTap: _prev),
-                  Text(_periodLabel(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                  Text(_periodLabel(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                   _RoundBtn(icon: Icons.chevron_right, colors: colors, onTap: _next),
                 ],
               ),
@@ -290,7 +290,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(AppL10n.of(context).habitCompletion, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                      Text(AppL10n.of(context).habitCompletion, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                       const SizedBox(height: 10),
                       for (final row in habitBars) ...[
                         _HabitBar(emoji: row.$1, name: row.$2, pct: row.$3, barColor: row.$4, colors: colors),
@@ -322,7 +322,7 @@ class _HabitStatsScreenState extends ConsumerState<HabitStatsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(AppL10n.of(context).bestDays, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                    Text(AppL10n.of(context).bestDays, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                     const SizedBox(height: 8),
                     SizedBox(
                       height: 54,
@@ -410,7 +410,7 @@ class _StatTile extends StatelessWidget {
           children: [
             Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
             const SizedBox(height: 3),
-            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
+            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 19, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
           ],
         ),
       ),
@@ -434,8 +434,8 @@ class _HabitBar extends StatelessWidget {
           children: [
             Text(emoji, style: TextStyle(fontSize: 13, height: 1)),
             const SizedBox(width: 6),
-            Expanded(child: Text(name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink), overflow: TextOverflow.ellipsis)),
-            Text('${(pct * 100).round()}%', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(barColor))),
+            Expanded(child: Text(name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink), overflow: TextOverflow.ellipsis)),
+            Text('${(pct * 100).round()}%', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(barColor))),
           ],
         ),
         const SizedBox(height: 4),

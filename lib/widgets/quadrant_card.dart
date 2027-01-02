@@ -133,7 +133,7 @@ class _QuadrantCardState extends State<QuadrantCard> {
                             borderRadius: KaalShape.sgrpIcon,
                           ),
                           alignment: Alignment.center,
-                          child: Text(widget.icon, style: TextStyle(fontSize: 14)),
+                          child: Text(widget.icon, style: TextStyle(fontSize: 15)),
                         ),
                         const SizedBox(width: 7),
                         Expanded(
@@ -162,8 +162,8 @@ class _QuadrantCardState extends State<QuadrantCard> {
                           widget.meta!,
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
                             color: q == KaalQuadrant.q4
                                 ? const Color(0x61000000)
                                 : const Color(0x99000000),
@@ -234,7 +234,7 @@ class _QuadrantCardState extends State<QuadrantCard> {
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).type.numberFontFamily,
                         fontVariations: [FontVariation('wght', 700)],
-                        fontSize: 8,
+                        fontSize: 9,
                         color: Color(0xD9000000),
                         height: 1,
                       ),

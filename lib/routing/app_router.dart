@@ -400,7 +400,11 @@ GoRouter buildAppRouter(String initialLocation, SharedPreferences prefs) => GoRo
             GoRoute(
               path: KaalRoutes.settings,
               pageBuilder: (context, state) =>
-                  NoTransitionPage<void>(key: state.pageKey, child: const SettingsScreen()),
+                  NoTransitionPage<void>(
+                      key: state.pageKey,
+                      child: SettingsScreen(
+                          key: ValueKey(state.uri.toString()),
+                          open: int.tryParse(state.uri.queryParameters['open'] ?? ''))),
               routes: [
                 GoRoute(path: 'activitylogs', pageBuilder: (c, s) => slideRightPage(child: LogsScreen(standalone: false),            state: s)),
                 GoRoute(path: 'blocker',      pageBuilder: (c, s) => slideRightPage(child: const BlockerScreen(), state: s)),

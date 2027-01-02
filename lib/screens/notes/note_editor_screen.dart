@@ -364,7 +364,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                               borderRadius: BorderRadius.circular(5),
                               border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
                             ),
-                            child: Text(trNow("✦ AI scan"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.textOrPlain(KaalColors.acc2))),
+                            child: Text(trNow("✦ AI scan"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.textOrPlain(KaalColors.acc2))),
                           ),
                         )),
                       ],
@@ -428,7 +428,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                         ),
                         child: Text(
                           linkedTasks.isEmpty ? trNow("+ Link tasks") : trNow("+ Edit linked tasks"),
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                               fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1),
                         ),
                       ),
@@ -467,7 +467,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                       border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                     ),
                     alignment: Alignment.center,
-                    child: Text(AppL10n.of(context).deleteNote, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
+                    child: Text(AppL10n.of(context).deleteNote, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                   ),
                 )),
               ],
@@ -524,7 +524,7 @@ class _Chip extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(width: 0.5, color: selected ? KaalColors.acc : colors.bdr),
         ),
-        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
+        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
           color: selected ? Colors.white : colors.ink2, height: 1)),
       ),
     ));
@@ -555,7 +555,7 @@ class _LinkedTaskChip extends StatelessWidget {
         children: [
           Flexible(
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                     color: colors.ink, height: 1)),
           ),
           SizedBox(width: 6),

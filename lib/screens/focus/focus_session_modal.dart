@@ -187,7 +187,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
                       Text(
                         task?.title ?? context.tr('Loading…'),
                         maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                             fontWeight: FontWeight.w600, color: colors.ink, height: 1.25),
                       ),
                       SizedBox(height: 2),
@@ -207,7 +207,7 @@ class _FocusSessionModalState extends ConsumerState<_FocusSessionModal> {
             _timerLabel,
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily,
-                fontVariations: const [FontVariation('wght', 300)],
+                fontVariations: const [FontVariation('wght', 400)],
                 fontSize: 64, color: colors.ink, height: 1),
           ),
           SizedBox(height: 12),
@@ -297,7 +297,7 @@ class _DurPill extends StatelessWidget {
           border: Border.all(width: 0.5, color: active ? color.withValues(alpha: 0.4) : colors.bdr),
         ),
         child: Text(label,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                 color: active ? colors.textOrPlain(color) : colors.ink3)),
       ),
     ));
@@ -319,7 +319,7 @@ class _PrimaryBtn extends StatelessWidget {
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
         alignment: Alignment.center,
         child: Text(label,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                 fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.2)),
       ),
     ));

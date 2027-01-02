@@ -319,7 +319,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                             Container(
                               padding: const EdgeInsets.fromLTRB(5, 1.5, 5, 1.5),
                               decoration: BoxDecoration(color: KaalColors.accBg, borderRadius: BorderRadius.circular(3)),
-                              child: Text(trNow("AI PARSER"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
+                              child: Text(trNow("AI PARSER"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                             ),
                             SizedBox(width: 6),
                             Expanded(

@@ -287,11 +287,11 @@ class _HeroSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(children: [
       Text('✦',
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 28,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 30,
               color: colors.ink, height: 1.2)),
       SizedBox(height: 8),
       Text(context.tr(basic ? 'TaskEra Basic' : 'TaskEra Pro'),
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 24,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 23,
               fontVariations: const [FontVariation('wght', 700)],
               color: colors.ink, height: 1.2)),
       SizedBox(height: 4),
@@ -449,7 +449,7 @@ class _FeatureRow extends StatelessWidget {
         ]),
       ),
       Text(trailLabel,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
               fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(trailColor), height: 1)),
     ]);
   }
@@ -598,7 +598,7 @@ class _PriceHero extends StatelessWidget {
       SizedBox(height: 6),
       RichText(textAlign: TextAlign.center, text: TextSpan(children: [
         TextSpan(text: billed.label,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 30, fontWeight: FontWeight.w800,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 30, fontWeight: FontWeight.w700,
                 color: colors.ink, height: 1)),
         TextSpan(text: ' / $periodLabel',
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600,
@@ -606,7 +606,7 @@ class _PriceHero extends StatelessWidget {
       ])),
       SizedBox(height: 4),
       Text(billedLabel,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.3)),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.3)),
       if (annual) ...[
         SizedBox(height: 6),
         // Subordinate to the billed amount above — smaller, muted, computed
@@ -810,12 +810,12 @@ class _UpiButton extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: Text('UPI',
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 7,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                     fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
           ),
           SizedBox(width: 8),
           Text(context.tr('Pay with UPI (India)'),
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                   fontWeight: FontWeight.w600, color: colors.ink, height: 1)),
         ]),
       ),
@@ -865,7 +865,7 @@ class _ReferralNudge extends StatelessWidget {
       child: Column(children: [
         Text(trNow("Know someone who'd love TaskEra?"),
             textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: colors.ink3, height: 1.4)),
         SizedBox(height: 4),
         Semantics(button: true, child: GestureDetector(
@@ -877,7 +877,7 @@ class _ReferralNudge extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(trNow("🎁 Invite → both get 1 month free"),
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2), height: 1)),
           ),
         )),

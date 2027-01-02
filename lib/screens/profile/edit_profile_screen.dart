@@ -190,7 +190,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           AppL10n.of(context).signOut,
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: colors.textOrPlain(KaalColors.warn),
                             height: 1,
@@ -303,7 +303,7 @@ class _AvatarHero extends StatelessWidget {
                 blurRadius: 16, offset: const Offset(0, 4))]),
         alignment: Alignment.center,
         child: Text(initials,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 26,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 30,
                 fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
       );
     }
@@ -434,7 +434,7 @@ class _TabChip extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: Text(label,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 color: selected ? KaalColors.acc2 : KaalTheme.of(context).colors.ink3,
                 height: 1)),
@@ -566,11 +566,11 @@ class _GlassField extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         textInputAction: TextInputAction.done,
-        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
             color: colors.ink, height: 1.4),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+          hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
               color: colors.ink3, height: 1.4),
           contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           border: InputBorder.none,
@@ -600,7 +600,7 @@ class _ReadonlyField extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Text(value,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                   color: colors.ink3, height: 1.4)),
         ),
         Container(

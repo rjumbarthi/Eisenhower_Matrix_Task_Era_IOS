@@ -1731,4 +1731,7 @@ const Map<String, List<String>> uiStrings = {
   "Sizes: {sizes}": ["サイズ: {sizes}","Größen: {sizes}","크기: {sizes}","Tailles : {sizes}","尺寸：{sizes}","Tamaños: {sizes}","Tamanhos: {sizes}","Dimensioni: {sizes}","Formaten: {sizes}","الأحجام: {sizes}"],
   "Uses {size}": ["{size}を使用","Nutzt {size}","{size} 사용","Utilise {size}","使用{size}","Usa {size}","Usa {size}","Usa {size}","Gebruikt {size}","يستخدم {size}"],
   "Real-time sync details": ["リアルタイム同期の詳細","Details zur Echtzeit-Synchronisierung","실시간 동기화 정보","Détails de la synchro en temps réel","实时同步详情","Detalles de sincronización en tiempo real","Detalhes da sincronização em tempo real","Dettagli sincronizzazione in tempo reale","Details realtime synchronisatie","تفاصيل المزامنة الفورية"],
+  "Databases": ["データベース","Datenbanken","데이터베이스","Bases de données","数据库","Bases de datos","Bancos de dados","Database","Databases","قواعد البيانات"],
+  "Setting": ["設定","Einstellung","설정","Réglage","设置","Ajuste","Ajuste","Impostazione","Instelling","إعداد"],
+  "Wallpaper": ["壁紙","Hintergrund","배경화면","Fond d’écran","壁纸","Fondo de pantalla","Papel de parede","Sfondo","Achtergrond","الخلفية"],
 };

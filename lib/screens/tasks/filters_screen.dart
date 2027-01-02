@@ -138,7 +138,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                   if (results.isEmpty)
                     Text(context.tr('No tasks match this filter right now.'),
                         style: TextStyle(
-                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3))
+                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3))
                   else
                     for (final t in results) ...[
                       _ResultRow(task: t, colors: colors),
@@ -277,7 +277,7 @@ class _PresetRow extends StatelessWidget {
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                           color: colors.textOrPlain(preset.quadColor))),
                   Text(trNow(preset.sub),
                       style: TextStyle(
@@ -350,7 +350,7 @@ class _ResultRow extends StatelessWidget {
                       style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                           color: colors.ink)),
                   Text(meta,
                       style: TextStyle(

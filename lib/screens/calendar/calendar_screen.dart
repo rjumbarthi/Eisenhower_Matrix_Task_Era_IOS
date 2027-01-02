@@ -220,13 +220,13 @@ class _CellEvents extends StatelessWidget {
             borderRadius: BorderRadius.circular(3),
           ),
           child: Text(e.title, maxLines: 1, overflow: TextOverflow.clip, softWrap: false,
-              style: TextStyle(fontFamily: t.fontFamily, fontSize: 8.5, color: t.colors.ink, height: 1.1)),
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: 9, color: t.colors.ink, height: 1.1)),
         ),
       if (events.length > shown)
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Text('+${events.length - shown}', textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: t.fontFamily, fontSize: 8.5, color: t.colors.ink3, height: 1)),
+              style: TextStyle(fontFamily: t.fontFamily, fontSize: 9, color: t.colors.ink3, height: 1)),
         ),
     ]);
   }
@@ -783,7 +783,7 @@ class _DayCard extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Text(trfNow("Invites ({length})", {'length': inviteEvents.length}),
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
+                            fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
                   ]),
                 ),
               )),
@@ -907,7 +907,7 @@ class _EventBlock extends ConsumerWidget {
               if (event.id < 0) ...[
                 SizedBox(height: 12),
                 Text(trNow("From Apple Calendar. Open the Calendar app to change it."),
-                    style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
+                    style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, color: colors.ink3)),
               ] else ...[
               SizedBox(height: 16),
               Semantics(button: true, child: GestureDetector(

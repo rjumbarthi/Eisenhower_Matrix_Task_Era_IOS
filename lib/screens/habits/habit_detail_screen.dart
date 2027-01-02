@@ -146,7 +146,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         // Before the habit existed → dim date number, no miss marker.
         cell = Center(
           child: Text('$day',
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
               color: colors.ink3.withAlpha(0x28), height: 1)),
         );
       } else if (isToday) {
@@ -158,7 +158,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
           ),
           child: Center(
             child: Text('$day',
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                 color: colors.textOrPlain(KaalColors.acc), height: 1)),
           ),
         );
@@ -169,7 +169,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         // Future date — dim number.
         cell = Center(
           child: Text('$day',
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
               color: colors.ink3.withAlpha(0x55), height: 1)),
         );
       }
@@ -328,7 +328,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                   children: [
                     Text(emoji, style: TextStyle(fontSize: 36, height: 1)),
                     const SizedBox(height: 6),
-                    Text(name, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w600, color: colors.ink, height: 1.1)),
+                    Text(name, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 19, fontWeight: FontWeight.w600, color: colors.ink, height: 1.1)),
                     const SizedBox(height: 3),
                     Text(meta, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                     if (habit != null) ...[
@@ -447,8 +447,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(AppL10n.of(context).last8Weeks, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
-                        Text(weekAvgPct, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg))),
+                        Text(AppL10n.of(context).last8Weeks, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
+                        Text(weekAvgPct, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(colors.successFg))),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -477,7 +477,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 3),
-                                  Text(weekLabels[i], style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8, color: colors.ink3)),
+                                  Text(weekLabels[i], style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                                 ],
                               ),
                             ),
@@ -496,7 +496,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(trNow("30-day trend"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                    Text(trNow("30-day trend"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                     const SizedBox(height: 8),
                     SizedBox(height: 52, child: CustomPaint(painter: _TrendPainter(points: trendPts))),
                     const SizedBox(height: 4),
@@ -517,7 +517,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(AppL10n.of(context).reminder, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                    Text(AppL10n.of(context).reminder, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -527,7 +527,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                           children: [
                             Text(
                                 habit?.scheduledTime != null ? _fmtReminder(habit!.scheduledTime!) : trNow("Not set"),
-                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w500, color: colors.ink)),
+                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink)),
                             Text(
                                 habit?.frequencyLabel.isNotEmpty == true ? habit!.frequencyLabel : AppL10n.of(context).everyWeekday,
                                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
@@ -546,7 +546,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(AppL10n.of(context).allTimeStats, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                    Text(AppL10n.of(context).allTimeStats, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                     const SizedBox(height: 10),
                     Row(
                       children: [
@@ -583,7 +583,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                   ),
                   alignment: Alignment.center,
-                  child: Text(trfNow("{delete} Habit", {'delete': AppL10n.of(context).delete}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFF453A)), height: 1)),
+                  child: Text(trfNow("{delete} Habit", {'delete': AppL10n.of(context).delete}), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFFF453A)), height: 1)),
                 ),
               )),
             ],
@@ -634,7 +634,7 @@ class _HeroStat extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 17, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
+            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 19, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
             const SizedBox(height: 3),
             Text(label, textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted, height: 1.2)),
@@ -703,7 +703,7 @@ class _StatCell2 extends StatelessWidget {
           children: [
             Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted)),
             const SizedBox(height: 3),
-            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1)),
+            Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 19, fontWeight: FontWeight.w700, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1)),
           ],
         ),
       ),
@@ -824,7 +824,7 @@ class _SubHabitRow extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(title, style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: isDone ? colors.ink3 : colors.ink,
                 decoration: isDone ? TextDecoration.lineThrough : null,
                 decorationColor: colors.ink3,
@@ -864,7 +864,7 @@ class _AddStepRow extends StatelessWidget {
               Icon(Icons.add_rounded, size: 15, color: accent),
               const SizedBox(width: 6),
               Text(context.tr('Add step'), style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.textOrPlain(accent))),
+                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.textOrPlain(accent))),
             ],
           ),
         ),
@@ -878,13 +878,13 @@ class _AddStepRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               autofocus: true,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink),
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => onSubmit(),
               decoration: InputDecoration(
                 isDense: true,
                 hintText: context.tr('New step…'),
-                hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
+                hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(7), borderSide: BorderSide(width: 0.5, color: colors.bdr)),
                 focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(7), borderSide: BorderSide(width: 0.5, color: accent)),

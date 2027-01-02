@@ -144,7 +144,7 @@ class DatabasesListScreen extends ConsumerWidget {
                 border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
               ),
               child: Text(context.tr('+ New document'),
-                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc2))),
             ),
           )),
         ],
@@ -175,7 +175,7 @@ class _DbCard extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Text(db.icon, style: TextStyle(fontSize: 22)),
+            Text(db.icon, style: TextStyle(fontSize: 23)),
             SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -186,7 +186,7 @@ class _DbCard extends ConsumerWidget {
                       style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink)),
                   SizedBox(height: 2),
                   Text('${rows.length} ${rows.length == 1 ? 'row' : 'rows'}',
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                 ],
               ),
             ),

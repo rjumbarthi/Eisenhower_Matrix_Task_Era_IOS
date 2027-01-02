@@ -171,7 +171,7 @@ class _EmptyInbox extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('📥', style: TextStyle(fontSize: 32)),
+          const Text('📥', style: TextStyle(fontSize: 30)),
           const SizedBox(height: 8),
           Text(
             trNow("Inbox is clear"),
@@ -180,7 +180,7 @@ class _EmptyInbox extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             trNow("Capture a thought above to get started"),
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
           ),
         ],
       ),
@@ -240,7 +240,7 @@ class _CaptureRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(task.title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w500, color: colors.ink)),
+                    Text(task.title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                     const SizedBox(height: 2),
                     Text(when, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3)),
                   ],

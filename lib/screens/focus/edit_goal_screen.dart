@@ -123,7 +123,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                     color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2)),
               ),
               // Fixed-dark sheet — never colors.ink (near-black on light theme).
-              Text(context.tr('Choose an icon'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+              Text(context.tr('Choose an icon'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                   fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
               SizedBox(height: 14),
               Wrap(
@@ -147,7 +147,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: Text(e, style: TextStyle(fontSize: 22)),
+                      child: Text(e, style: TextStyle(fontSize: 23)),
                     ),
                   ));
                 }).toList(),
@@ -277,7 +277,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                       ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Text(
                           context.tr('Save'),
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: canSave ? Colors.white : colors.ink3),
                         ),
                 ),
               )),
@@ -317,7 +317,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                             border: Border.all(width: 1.5, color: const Color(0xFFBF5AF2)),
                           ),
                           alignment: Alignment.center,
-                          child: Text(_emoji, style: TextStyle(fontSize: 20)),
+                          child: Text(_emoji, style: TextStyle(fontSize: 19)),
                         ),
                       )),
                     ],
@@ -450,7 +450,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                                     ? '${_deadline!.month.toString().padLeft(2, '0')}/${_deadline!.day.toString().padLeft(2, '0')}/${_deadline!.year}'
                                     : context.tr('Select deadline…'),
                                 style: TextStyle(
-                                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                                   color: _deadline != null ? colors.ink : colors.ink3,
                                 ),
                               ),
@@ -552,7 +552,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                                   border: Border.all(width: 0.5, color: const Color(0x4D0A84FF)),
                                 ),
                                 child: Text('＋ ${AppL10n.of(context).add}',
-                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                                         fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
                               ),
                             )),
@@ -588,7 +588,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                               trNow("＋ Add"),
                               style: TextStyle(
                                 fontFamily: KaalTheme.of(context).fontFamily,
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: colors.textOrPlain(KaalColors.acc2),
                               ),
@@ -601,7 +601,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         trNow("＋ Create full task →"),
                         style: TextStyle(
                           fontFamily: KaalTheme.of(context).fontFamily,
-                          fontSize: 12,
+                          fontSize: 13,
                           color: colors.textOrPlain(KaalColors.acc2),
                         ),
                       ),
@@ -623,7 +623,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                           padding: const EdgeInsets.only(bottom: 6),
                           child: Row(
                             children: [
-                              Text(h.emoji, style: TextStyle(fontSize: 14)),
+                              Text(h.emoji, style: TextStyle(fontSize: 15)),
                               SizedBox(width: 8),
                               Expanded(
                                 child: Text(h.name,
@@ -660,7 +660,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                               border: Border.all(width: 0.5, color: const Color(0x4DBF5AF2)),
                             ),
                             child: Text('＋ ${AppL10n.of(context).linkHabit}',
-                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                                     fontWeight: FontWeight.w700, color: colors.textOrPlain(const Color(0xFFBF5AF2)))),
                           ),
                         )),
@@ -690,7 +690,7 @@ class _EditGoalScreenState extends ConsumerState<EditGoalScreen> {
                         border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                       ),
                       alignment: Alignment.center,
-                      child: Text(AppL10n.of(context).deleteGoal, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
+                      child: Text(AppL10n.of(context).deleteGoal, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                     ),
                   )),
                 ],
@@ -731,7 +731,7 @@ class _DeadlineChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
             fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
             color: isActive ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
           ),
@@ -816,14 +816,14 @@ class _Input extends StatelessWidget {
       textAlign: centered ? TextAlign.center : TextAlign.start,
       style: TextStyle(
         fontFamily: KaalTheme.of(context).fontFamily,
-        fontSize: small ? 12 : 14,
+        fontSize: small ? 13 : 15,
         color: colors.ink,
       ),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(
           fontFamily: KaalTheme.of(context).fontFamily,
-          fontSize: small ? 12 : 14,
+          fontSize: small ? 13 : 15,
           color: colors.ink3,
         ),
         filled: true,
@@ -872,7 +872,7 @@ class _Chip extends StatelessWidget {
         label,
         style: TextStyle(
           fontFamily: KaalTheme.of(context).fontFamily,
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: active ? FontWeight.w700 : FontWeight.w400,
           color: colors.textOrPlain(color),
         ),

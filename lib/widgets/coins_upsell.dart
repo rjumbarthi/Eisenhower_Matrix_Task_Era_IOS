@@ -28,7 +28,7 @@ class CoinsUpsell extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Text(context.tr('Earn coins and redeem them in the marketplace with Pro'),
-                style: TextStyle(fontFamily: t.fontFamily, fontSize: 12, fontWeight: FontWeight.w600,
+                style: TextStyle(fontFamily: t.fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
                     color: t.colors.ink, height: 1.3)),
           ),
           Icon(Icons.chevron_right_rounded, size: 18, color: t.colors.ink3),

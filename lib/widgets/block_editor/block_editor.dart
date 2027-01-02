@@ -526,7 +526,7 @@ class _BlockEditorState extends State<BlockEditor> {
             contentPadding: const EdgeInsets.symmetric(vertical: 3),
             hintText: i == 0 && _ctls.length == 1 ? widget.hintText : null,
             hintStyle: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3, height: 1.5),
+                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3, height: 1.5),
           ),
         ),
       ),
@@ -601,7 +601,7 @@ class _BlockEditorState extends State<BlockEditor> {
         return Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Text('${_numberFor(i)}.',
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2, height: 1.5)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink2, height: 1.5)),
         );
       case BlockType.todo:
         return Padding(
@@ -639,17 +639,17 @@ class _BlockEditorState extends State<BlockEditor> {
     );
     switch (b.type) {
       case BlockType.heading1:
-        return base.copyWith(fontSize: 22, fontWeight: FontWeight.w700, height: 1.3);
+        return base.copyWith(fontSize: 23, fontWeight: FontWeight.w700, height: 1.3);
       case BlockType.heading2:
-        return base.copyWith(fontSize: 18, fontWeight: FontWeight.w700, height: 1.35);
+        return base.copyWith(fontSize: 19, fontWeight: FontWeight.w700, height: 1.35);
       case BlockType.heading3:
         return base.copyWith(fontSize: 15, fontWeight: FontWeight.w700, height: 1.4);
       case BlockType.quote:
-        return base.copyWith(fontSize: 14, fontStyle: FontStyle.italic, height: 1.55);
+        return base.copyWith(fontSize: 15, height: 1.55);
       case BlockType.code:
         return base.copyWith(fontSize: 13, height: 1.5);
       default:
-        return base.copyWith(fontSize: 14, height: 1.55);
+        return base.copyWith(fontSize: 15, height: 1.55);
     }
   }
 
@@ -790,7 +790,7 @@ class _SlashItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(trNow(desc.label),
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
                 Text(trNow(desc.hint),
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.3)),
               ],

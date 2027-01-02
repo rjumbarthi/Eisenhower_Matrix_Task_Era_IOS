@@ -218,14 +218,14 @@ class _EmptyState extends StatelessWidget {
             Text(context.tr('No completed tasks yet'),
                 style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: colors.ink2)),
             const SizedBox(height: 4),
             Text(context.tr('Tasks you complete will be collected here.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
+                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4)),
           ],
         ),
       ),

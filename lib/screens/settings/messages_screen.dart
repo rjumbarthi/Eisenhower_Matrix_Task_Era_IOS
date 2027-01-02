@@ -101,7 +101,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
         children: [
           Row(
             children: [
-              Text(a.emoji, style: TextStyle(fontSize: 16)),
+              Text(a.emoji, style: TextStyle(fontSize: 15)),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -111,7 +111,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                   border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
                 ),
                 child: Text(a.kindLabel,
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: colors.textOrPlain(KaalColors.acc2))),
               ),
               const Spacer(),
               Text(_ago(a.createdAt),
@@ -121,7 +121,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
           if (a.title.isNotEmpty) ...[
             const SizedBox(height: 9),
             Text(a.title,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14.5, fontWeight: FontWeight.w700, color: colors.ink, height: 1.25)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink, height: 1.25)),
           ],
           if (a.body.isNotEmpty) ...[
             const SizedBox(height: 4),

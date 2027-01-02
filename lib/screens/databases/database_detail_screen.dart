@@ -60,7 +60,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surf,
-        title: Text(context.tr('Rename document'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
+        title: Text(context.tr('Rename document'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink)),
         content: TextField(
           controller: ctrl, autofocus: true,
           style: TextStyle(color: colors.ink),
@@ -115,7 +115,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: colors.surf,
-        title: Text(context.tr('Property name'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
+        title: Text(context.tr('Property name'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink)),
         content: TextField(controller: ctrl, autofocus: true, style: TextStyle(color: colors.ink), onSubmitted: (x) => Navigator.pop(ctx, x)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.tr('Cancel'), style: TextStyle(color: colors.ink3))),
@@ -223,7 +223,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
       child: Row(children: [
         AddBackButton(onTap: () => context.pop()),
         SizedBox(width: 4),
-        Text(db.icon, style: TextStyle(fontSize: 20)),
+        Text(db.icon, style: TextStyle(fontSize: 19)),
         SizedBox(width: 8),
         Expanded(
           child: Semantics(button: true, child: GestureDetector(
@@ -241,7 +241,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.add_rounded, size: 15, color: Colors.white),
               SizedBox(width: 2),
-              Text(context.tr('Row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+              Text(context.tr('Row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
             ]),
           ),
         )),
@@ -267,7 +267,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 14, color: active ? KaalColors.acc2 : colors.ink3),
             SizedBox(width: 5),
-            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, fontWeight: FontWeight.w600, color: active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3)),
+            Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3)),
           ]),
         ),
       ));
@@ -312,7 +312,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                       Icon(propTypeOf(props[i]).icon, size: 13, color: colors.ink3),
                       SizedBox(width: 5),
                       Flexible(child: Text(props[i].name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink2))),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink2))),
                     ]),
                   ),
                 )),
@@ -340,7 +340,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
                 child: Row(children: [
                   Icon(Icons.add_rounded, size: 15, color: colors.ink3),
                   SizedBox(width: 5),
-                  Text(context.tr('New row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
+                  Text(context.tr('New row'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                 ]),
               ),
             )),
@@ -454,7 +454,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
               SizedBox(width: 7),
               Text(trNow(col.label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
               SizedBox(width: 6),
-              Text('${colRows.length}', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+              Text('${colRows.length}', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
             ]),
           ),
           for (final row in colRows)
@@ -468,7 +468,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
               child: Row(children: [
                 Icon(Icons.add_rounded, size: 15, color: colors.ink3),
                 SizedBox(width: 5),
-                Text(context.tr('New'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12.5, color: colors.ink3)),
+                Text(context.tr('New'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
               ]),
             ),
           )),
@@ -503,7 +503,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title.isEmpty ? context.tr('Untitled') : title,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13.5, fontWeight: FontWeight.w600, color: title.isEmpty ? colors.ink3 : colors.ink)),
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: title.isEmpty ? colors.ink3 : colors.ink)),
             if (chips.isNotEmpty) ...[
               SizedBox(height: 7),
               Wrap(spacing: 5, runSpacing: 5, children: chips),
@@ -568,7 +568,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title.isEmpty ? context.tr('Untitled') : title,
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14.5, fontWeight: FontWeight.w600, color: title.isEmpty ? colors.ink3 : colors.ink)),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: title.isEmpty ? colors.ink3 : colors.ink)),
                 if (chips.isNotEmpty) ...[
                   SizedBox(height: 8),
                   Wrap(spacing: 5, runSpacing: 5, children: chips),
@@ -585,7 +585,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
 
   Widget _needProperty(KaalColors colors) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(context.tr('No properties'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
+          Text(context.tr('No properties'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink2)),
           SizedBox(height: 10),
           Semantics(button: true, child: GestureDetector(
             onTap: _addProperty,
@@ -600,7 +600,7 @@ class _DatabaseDetailScreenState extends ConsumerState<DatabaseDetailScreen> {
 
   Widget _emptyRows(KaalColors colors) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(context.tr('No rows yet'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
+          Text(context.tr('No rows yet'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink2)),
           SizedBox(height: 10),
           Semantics(button: true, child: GestureDetector(
             onTap: () => _addRow(),

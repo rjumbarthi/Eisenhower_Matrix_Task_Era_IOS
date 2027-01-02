@@ -172,7 +172,7 @@ class _IntegrationRow extends StatelessWidget {
           width: 32, height: 32,
           decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(9)),
           alignment: Alignment.center,
-          child: Text(emoji, style: TextStyle(fontSize: 16)),
+          child: Text(emoji, style: TextStyle(fontSize: 15)),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -195,7 +195,7 @@ class _IntegrationRow extends StatelessWidget {
               border: Border.all(width: 0.5, color: const Color(0x337FBA00)),
             ),
             child: Text(AppL10n.of(context).connected,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.q2), height: 1)),
           )
         else
@@ -207,7 +207,7 @@ class _IntegrationRow extends StatelessWidget {
               border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
             ),
             child: Text(AppL10n.of(context).connect,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     fontWeight: FontWeight.w600, color: colors.textOrPlain(KaalColors.acc), height: 1)),
           ),
       ]),
@@ -280,7 +280,7 @@ class _Step extends StatelessWidget {
       const SizedBox(width: 8),
       Expanded(
         child: Text(text,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: colors.ink2, height: 1.4)),
       ),
     ]);

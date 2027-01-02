@@ -42,7 +42,7 @@ class LookScreen extends ConsumerWidget {
                         style: TextStyle(
                             fontFamily: t.fontFamily,
                             fontVariations: const [FontVariation('wght', 700)],
-                            fontSize: 26, height: 1.15, color: colors.ink)),
+                            fontSize: 30, height: 1.15, color: colors.ink)),
                     const SizedBox(height: 6),
                     Text(l.welcomeSub,
                         style: TextStyle(fontFamily: t.fontFamily, fontSize: 13, height: 1.5, color: colors.ink3)),
@@ -56,7 +56,7 @@ class LookScreen extends ConsumerWidget {
                         selected: s.font - 3, colors: colors, onTap: (i) => n.setFont(i + 3)),
                     const SizedBox(height: 10),
                     Text(context.tr('You can change this anytime in Settings → Display.'),
-                        style: TextStyle(fontFamily: t.fontFamily, fontSize: 12, color: colors.ink3)),
+                        style: TextStyle(fontFamily: t.fontFamily, fontSize: 13, color: colors.ink3)),
                   ]),
                 ),
               ),
@@ -85,7 +85,7 @@ class LookScreen extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 12),
                     child: Center(
                       child: Text(l.skipForNow,
-                          style: TextStyle(fontFamily: t.fontFamily, fontSize: 12,
+                          style: TextStyle(fontFamily: t.fontFamily, fontSize: 13,
                               fontWeight: FontWeight.w600, color: colors.ink3)),
                     ),
                   ),

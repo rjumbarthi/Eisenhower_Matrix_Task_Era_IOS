@@ -334,7 +334,7 @@ Future<void> _showQuadTaskMenu(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
             child: Row(
               children: [
-                Text(trNow("Move to "), style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, color: colors.ink3)),
+                Text(trNow("Move to "), style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, color: colors.ink3)),
                 for (final q in [1, 2, 3, 4])
                   if (q != task.quadrant)
                     Semantics(button: true, child: GestureDetector(
@@ -347,7 +347,7 @@ Future<void> _showQuadTaskMenu(
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(width: 0.5, color: qColor.withAlpha(0x40)),
                         ),
-                        child: Text('Q$q', style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink)),
+                        child: Text('Q$q', style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink)),
                       ),
                     )),
               ],
@@ -378,7 +378,7 @@ class _QMenuItem extends StatelessWidget {
         child: Row(children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 10),
-          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: color)),
+          Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: color)),
         ]),
       ),
     ));

@@ -207,7 +207,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                     minLines: 8,
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
-                      fontSize: 14,
+                      fontSize: 15,
                       color: colors.ink,
                       height: 1.6,
                     ),
@@ -215,7 +215,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                       hintText: AppL10n.of(context).brainDumpHint,
                       hintStyle: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
-                        fontSize: 14,
+                        fontSize: 15,
                         color: colors.ink3,
                         height: 1.6,
                       ),
@@ -246,7 +246,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                             trNow("✦ Process with AI"),
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
-                              fontSize: 14,
+                              fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
@@ -266,7 +266,7 @@ class _BrainDumpScreenState extends ConsumerState<BrainDumpScreen> {
                     ),
                     child: Row(
                       children: [
-                        Text('⚠', style: TextStyle(fontSize: 14)),
+                        Text('⚠', style: TextStyle(fontSize: 15)),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -425,7 +425,7 @@ class _SuggestionsPanel extends StatelessWidget {
                     ),
                     child: Text(item,
                         style: TextStyle(
-                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                             color: listCreated ? const Color(0xFF30D158) : colors.ink,
                             height: 1)),
                   )).toList(),
@@ -639,7 +639,7 @@ class _GoalSugRowState extends State<_GoalSugRow> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 9, 10, 9),
       child: Row(children: [
-        Text('🎯', style: TextStyle(fontSize: 14)),
+        Text('🎯', style: TextStyle(fontSize: 15)),
         SizedBox(width: 8),
         Expanded(
           child: Text(widget.title,
@@ -852,7 +852,7 @@ class _SubHeader extends StatelessWidget {
                   context.tr('Get everything out of your head'),
                   style: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
-                    fontSize: 12,
+                    fontSize: 13,
                     color: Color(0xFF8E8E93),
                     height: 1.3,
                   ),

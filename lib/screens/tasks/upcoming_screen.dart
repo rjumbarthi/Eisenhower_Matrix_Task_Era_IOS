@@ -254,7 +254,7 @@ class _UpTaskRow extends ConsumerWidget {
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                       color: colors.textOrPlain(qc),
                     ),
                   ),

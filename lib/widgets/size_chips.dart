@@ -41,7 +41,7 @@ class SizeChips extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 11,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: i == selectedIndex ? colors.textOrPlain(KaalColors.acc) : colors.ink3,
                 ),
               ),

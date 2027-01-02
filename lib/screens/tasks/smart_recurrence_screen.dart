@@ -400,7 +400,7 @@ class _RecurRow extends StatelessWidget {
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         color: KaalTheme.of(context).colors.textOrPlain(stat.badge.color))),
                 Row(
                   children: [
@@ -454,18 +454,18 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
         children: [
-          Text('🔁', style: TextStyle(fontSize: 32, color: colors.ink3)),
+          Text('🔁', style: TextStyle(fontSize: 30, color: colors.ink3)),
           const SizedBox(height: 10),
           Text(context.tr('No habits to analyse yet'),
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: colors.ink2)),
           const SizedBox(height: 4),
           Text(context.tr('Create a few habits and TaskEra will suggest smarter frequencies as you log them.'),
               textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4)),
         ],
       ),
     );

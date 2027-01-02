@@ -163,7 +163,7 @@ class _ReflectCard extends StatelessWidget {
                     '×',
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
-                      fontSize: 22,
+                      fontSize: 23,
                       color: Color(0x66FFFFFF),
                       height: 1,
                     ),
@@ -207,7 +207,7 @@ class _ReflectCard extends StatelessWidget {
             style: TextStyle(
               fontFamily: KaalTheme.of(context).type.numberFontFamily,
               fontSize: 19,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               color: colors.ink,
               height: 1.45,
             ),
@@ -307,7 +307,7 @@ class _ReflectCard extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontSize: 15,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         color: colors.ink2,
                         height: 1,
                       ),

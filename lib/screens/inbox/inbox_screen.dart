@@ -393,7 +393,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               border: Border.all(width: 0.5, color: const Color(0x330A84FF)),
             ),
             child: Row(children: [
-              Text('ℹ️', style: TextStyle(fontSize: 12)),
+              Text('ℹ️', style: TextStyle(fontSize: 13)),
               SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -552,7 +552,7 @@ class _SourceChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(emoji, style: TextStyle(fontSize: 12)),
+            Text(emoji, style: TextStyle(fontSize: 13)),
             SizedBox(width: 5),
             Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w400,
@@ -562,7 +562,7 @@ class _SourceChip extends StatelessWidget {
               Container(width: 5, height: 5, decoration: const BoxDecoration(color: KaalColors.q2, shape: BoxShape.circle)),
             ] else if (soon) ...[
               SizedBox(width: 5),
-              Text(context.tr('Soon'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+              Text(context.tr('Soon'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                   fontWeight: FontWeight.w700, letterSpacing: 0.3, color: colors.ink3, height: 1)),
             ],
           ],
@@ -596,7 +596,7 @@ class _AddManuallyButton extends StatelessWidget {
           children: [
             Icon(Icons.add_rounded, size: 15, color: KaalColors.acc2),
             SizedBox(width: 5),
-            Text(context.tr('Add task manually'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            Text(context.tr('Add task manually'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w600, color: colors.ink2, height: 1)),
           ],
         ),
@@ -664,7 +664,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
             child: Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(color: colors.ink4, borderRadius: BorderRadius.circular(2))),
           ),
-          Text(context.tr('Add to inbox'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+          Text(context.tr('Add to inbox'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
               fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
           SizedBox(height: 12),
           Container(
@@ -677,10 +677,10 @@ class _AddItemSheetState extends State<_AddItemSheet> {
             child: TextField(
               controller: _ctrl,
               autofocus: true,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink, height: 1.4),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink, height: 1.4),
               decoration: InputDecoration(
                 hintText: context.tr('Task title…'),
-                hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3),
+                hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3),
                 border: InputBorder.none,
               ),
               onSubmitted: (_) => _submit(),
@@ -706,7 +706,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                       ),
                       alignment: Alignment.center,
                       child: Text(_quads[i].n,
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                               fontWeight: FontWeight.w600,
                               // Fixed-dark sheet (see backgroundColor above) — never colors.ink/textOrPlain here.
                               color: _quad == i + 1
@@ -729,7 +729,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
               child: _saving
                   ? SizedBox(width: 18, height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(context.tr('Add task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14,
+                  : Text(context.tr('Add task'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15,
                       fontWeight: FontWeight.w600, color: Colors.white, height: 1)),
             ),
           )),
@@ -1182,7 +1182,7 @@ class _EmailDetailSheetState extends ConsumerState<_EmailDetailSheet> {
               children: [
                 Expanded(
                   child: Text(email.sender, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
                 ),
                 SizedBox(width: 8),
                 Text(email.time, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
@@ -1315,15 +1315,15 @@ class _SuggestionCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.fromLTRB(5, 1, 5, 1),
                   decoration: BoxDecoration(color: m.color.withAlpha(0x26), borderRadius: BorderRadius.circular(3)),
-                  child: Text(m.label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 8,
+                  child: Text(m.label.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                       fontWeight: FontWeight.w700, color: colors.textOrPlain(m.color))),
                 ),
                 SizedBox(height: 3),
                 Text(s.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: colors.ink, height: 1.25)),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink, height: 1.25)),
                 SizedBox(height: 1),
                 Text(trNow(s.detail), maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1.2)),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.2)),
               ],
             ),
           ),
@@ -1384,7 +1384,7 @@ class _ActionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.title, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
-                    fontWeight: FontWeight.w500, color: colors.ink, height: 1.2)),
+                    fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
                 SizedBox(height: 1),
                 Text(item.source, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.ink3, height: 1)),

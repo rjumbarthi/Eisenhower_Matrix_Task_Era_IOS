@@ -100,7 +100,7 @@ Future<void> _showListSheet(
                             border: Border.all(width: 0.5, color: colors.bdr),
                           ),
                           child: Text('${t.$1} ${t.$2}',
-                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink2, height: 1)),
+                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink2, height: 1)),
                         ),
                       ))).toList(),
                     ),
@@ -117,7 +117,7 @@ Future<void> _showListSheet(
                       child: TextField(
                         controller: emojiCtrl,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 20),
+                        style: TextStyle(fontSize: 19),
                         decoration: const InputDecoration(border: InputBorder.none),
                         maxLength: 2,
                         buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
@@ -183,7 +183,7 @@ Future<void> _showListSheet(
                             SizedBox(width: 5),
                             Text(
                               selectedDate != null ? _fmtDate(selectedDate!) : trNow("Add date"),
-                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: selectedDate != null ? KaalColors.acc2 : colors.ink3),
+                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: selectedDate != null ? KaalColors.acc2 : colors.ink3),
                             ),
                           ],
                         ),
@@ -193,7 +193,7 @@ Future<void> _showListSheet(
                       SizedBox(width: 6),
                       Semantics(button: true, child: GestureDetector(
                         onTap: () => setSS(() => selectedDate = null),
-                        child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: colors.ink3, height: 1)),
+                        child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 19, color: colors.ink3, height: 1)),
                       )),
                     ],
                   ],
@@ -228,7 +228,7 @@ Future<void> _showListSheet(
                             '↻ ${trNow(r)}',
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
-                              fontSize: 12,
+                              fontSize: 13,
                               color: active ? KaalColors.acc2 : colors.ink3,
                               height: 1,
                             ),
@@ -280,7 +280,7 @@ Future<void> _showListSheet(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(existing == null ? trNow("Create Checklist") : trNow("Save Changes"),
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700,
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700,
                             color: existing != null || titleCtrl.text.trim().isNotEmpty ? Colors.white : colors.ink3)),
                   ),
                 )),
@@ -384,7 +384,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                           Text(context.tr('No checklists yet'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3)),
                           SizedBox(height: 4),
                           Text(context.tr('Tap + to create one'), textAlign: TextAlign.center,
-                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                         ],
                       ),
                     )
@@ -421,7 +421,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
                 boxShadow: [BoxShadow(color: Color(0x800A84FF), blurRadius: 14, offset: Offset(0, 4))],
               ),
               alignment: Alignment.center,
-              child: Text('+', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 22, color: Colors.white, fontWeight: FontWeight.w300, height: 1)),
+              child: Text('+', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 23, color: Colors.white, fontWeight: FontWeight.w400, height: 1)),
             ),
           )),
         ),
@@ -520,7 +520,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                     style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.ink)),
                 SizedBox(height: 4),
                 Text(context.tr('All items will be reset. Pick a date for the new list.'),
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                 SizedBox(height: 14),
                 Semantics(button: true, child: GestureDetector(
                   onTap: () async {
@@ -579,7 +579,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(context.tr('Duplicate'),
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w700,
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700,
                             color: newDate != null ? Colors.white : colors.ink3)),
                   ),
                 )),
@@ -617,11 +617,11 @@ class _ListCardState extends ConsumerState<_ListCard> {
               children: [
                 Row(
                   children: [
-                    Text(list.emoji, style: TextStyle(fontSize: 18)),
+                    Text(list.emoji, style: TextStyle(fontSize: 19)),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(trNow(list.title),
-                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink)),
+                          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink)),
                     ),
                     // Edit icon
                     Semantics(button: true, label: trNow('Edit'), child: GestureDetector(
@@ -679,7 +679,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(context.tr('No items yet'),
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                   )
                 : Wrap(
                     spacing: 5,
@@ -745,7 +745,7 @@ class _ListCardState extends ConsumerState<_ListCard> {
                           onTap: () => setState(() { _isAdding = false; _addCtrl.clear(); }),
                           child: Padding(
                             padding: const EdgeInsets.only(right: 10),
-                            child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: colors.ink3, height: 1)),
+                            child: Text('×', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 19, color: colors.ink3, height: 1)),
                           ),
                         )),
                       ],
@@ -877,7 +877,7 @@ class _ItemChip extends ConsumerWidget {
               Text(
                 item.content,
                 style: TextStyle(
-                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, height: 1,
+                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, height: 1,
                   color: done ? colors.ink3 : colors.ink,
                   decoration: done ? TextDecoration.lineThrough : null,
                   decorationColor: colors.ink3,

@@ -26,7 +26,7 @@ class VtRow extends StatelessWidget {
   final FontWeight optionFontWeight;
   const VtRow({super.key, this.label, required this.options, required this.selected,
     required this.colors, required this.onTap, this.optionFontSize = 10,
-    this.optionFontWeight = FontWeight.w500});
+    this.optionFontWeight = FontWeight.w600});
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +116,7 @@ class DimSliderRow extends StatelessWidget {
                   child: Slider(value: value, min: 0.0, max: 1.0, onChanged: onChanged),
                 ),
               ),
-              Text(highGlyph, style: TextStyle(fontSize: 10, color: colors.ink2)),
+              Text(highGlyph, style: TextStyle(fontSize: 11, color: colors.ink2)),
             ],
           ),
         ],

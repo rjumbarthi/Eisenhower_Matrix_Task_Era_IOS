@@ -198,7 +198,7 @@ class _ConflictCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: KaalTheme.of(context).colors.textOrPlain(accent)),
             ),
@@ -266,7 +266,7 @@ class _ItemRow extends StatelessWidget {
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
                   fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: colors.ink)),
           Text(sched.meta,
               style: TextStyle(
@@ -307,7 +307,7 @@ class _ActionBtn extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: filled ? Colors.white : KaalTheme.of(context).colors.textOrPlain(accent),
           ),
@@ -344,7 +344,7 @@ class _AllClearCard extends StatelessWidget {
             footer ? trNow("Rest of your schedule looks clear") : trNow("✓ No conflicts"),
             style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
-                fontSize: footer ? 12 : 14,
+                fontSize: footer ? 13 : 15,
                 fontWeight: FontWeight.w700,
                 color: KaalTheme.of(context).colors.textOrPlain(colors.successFg)),
           ),

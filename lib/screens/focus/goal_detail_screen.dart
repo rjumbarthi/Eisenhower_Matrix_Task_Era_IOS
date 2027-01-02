@@ -104,7 +104,7 @@ class _Body extends StatelessWidget {
                     children: [
                       Icon(Icons.edit_rounded, size: 13, color: colors.ink2),
                       const SizedBox(width: 5),
-                      Text(AppL10n.of(context).edit, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: colors.ink2)),
+                      Text(AppL10n.of(context).edit, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: colors.ink2)),
                     ],
                   ),
                 ),
@@ -139,7 +139,7 @@ class _Body extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             alignment: Alignment.center,
-                            child: Text(goal.emoji, style: TextStyle(fontSize: 20)),
+                            child: Text(goal.emoji, style: TextStyle(fontSize: 19)),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -151,7 +151,7 @@ class _Body extends StatelessWidget {
                                   style: TextStyle(
                                     fontFamily: KaalTheme.of(context).type.numberFontFamily,
                                     fontVariations: [FontVariation('wght', 700)],
-                                    fontSize: 16,
+                                    fontSize: 15,
                                     color: colors.ink,
                                     height: 1.25,
                                   ),
@@ -159,7 +159,7 @@ class _Body extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   goal.subtitle,
-                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.3),
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.3),
                                 ),
                               ],
                             ),
@@ -170,10 +170,10 @@ class _Body extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(AppL10n.of(context).overallProgress, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3)),
+                          Text(AppL10n.of(context).overallProgress, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3)),
                           Text(
                             '${(goal.progressPct * 100).round()}%',
-                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: colors.textOrPlain(accentColor)),
+                            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: colors.textOrPlain(accentColor)),
                           ),
                         ],
                       ),
@@ -254,11 +254,11 @@ class _SectionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           trailing == null
-              ? Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3))
+              ? Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3))
               : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
+                    Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
                     trailing!,
                   ],
                 ),
@@ -298,7 +298,7 @@ class _WhyMattersCardState extends ConsumerState<_WhyMattersCard> {
           controller: ctrl,
           autofocus: true,
           maxLines: 4,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Colors.white),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: Colors.white),
           decoration: InputDecoration(
             hintText: trNow("Why does this goal matter to you?"),
             hintStyle: TextStyle(color: Color(0xB3FFFFFF)),
@@ -336,7 +336,7 @@ class _WhyMattersCardState extends ConsumerState<_WhyMattersCard> {
         colors: widget.colors,
         child: Text(
           widget.goal.subtitle.isNotEmpty ? widget.goal.subtitle : trNow("Tap to add why this goal matters to you."),
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: widget.colors.ink2, height: 1.5),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: widget.colors.ink2, height: 1.5),
         ),
       ),
     ));
@@ -378,7 +378,7 @@ class _MilestonesCardState extends ConsumerState<_MilestonesCard> {
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Colors.white),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: Colors.white),
           decoration: InputDecoration(
             hintText: AppL10n.of(context).milestoneTitle,
             hintStyle: const TextStyle(color: Color(0xB3FFFFFF)),
@@ -510,7 +510,7 @@ class _LinkedTasksCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(AppL10n.of(context).linkedTasks.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+              Text(AppL10n.of(context).linkedTasks.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
               Semantics(button: true, child: GestureDetector(
                 onTap: () => _showLinkPicker(context, ref),
@@ -553,7 +553,7 @@ class _LinkedTasksCard extends ConsumerWidget {
                           )),
                     ),
                     Text('Q${task.quadrant}',
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                     const SizedBox(width: 6),
                     Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                       onTap: () => ref.read(appDatabaseProvider).goalsDao.unlinkTask(goalId, task.id),
@@ -614,7 +614,7 @@ class _SupportingHabitsCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(AppL10n.of(context).supportingHabits.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+              Text(AppL10n.of(context).supportingHabits.toUpperCase(), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                   fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.ink3)),
               Semantics(button: true, child: GestureDetector(
                 onTap: () => _showHabitPicker(context, ref),
@@ -634,12 +634,12 @@ class _SupportingHabitsCard extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: [
-                    Text(habit.emoji, style: TextStyle(fontSize: 14)),
+                    Text(habit.emoji, style: TextStyle(fontSize: 15)),
                     const SizedBox(width: 8),
                     Expanded(child: Text(habit.name,
                         style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink, height: 1.3))),
                     Text(habit.frequencyLabel,
-                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
+                        style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
                     const SizedBox(width: 6),
                     Semantics(button: true, label: trNow('Remove'), child: GestureDetector(
                       onTap: () => ref.read(appDatabaseProvider).goalsDao.unlinkHabit(goalId, habit.id),

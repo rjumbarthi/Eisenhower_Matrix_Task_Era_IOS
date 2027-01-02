@@ -186,7 +186,7 @@ class _GoalsStrip extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Text(
                   AppL10n.of(context).noGoalsTapAdd,
-                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3),
+                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3),
                 ),
               ),
             ))
@@ -236,7 +236,7 @@ class _GoalCol extends StatelessWidget {
           style: TextStyle(
             fontFamily: KaalTheme.of(context).type.numberFontFamily,
             fontVariations: const [FontVariation('wght', 700)],
-            fontSize: 16,
+            fontSize: 15,
             color: colors.textOrPlain(color),
             height: 1,
           ),
@@ -244,7 +244,7 @@ class _GoalCol extends StatelessWidget {
         SizedBox(height: 3),
         Text(
           label,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
               color: colors.ink3, height: 1.2),
           textAlign: TextAlign.center,
           maxLines: 1,
@@ -524,7 +524,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                     style: _started
                         ? TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 22,
+                            fontSize: 23,
                             fontWeight: FontWeight.w700,
                             color: colors.textOrPlain(th.color),
                             height: 1,
@@ -533,7 +533,7 @@ class _DoThisNowCardState extends ConsumerState<_DoThisNowCard> {
                         : TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
                             fontSize: KaalType.sm,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                             color: colors.textOrPlain(th.color),
                             height: 1,
                           ),
@@ -709,7 +709,7 @@ class _DtnEmpty extends StatelessWidget {
             AppL10n.of(context).doThisNow,
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
-              fontSize: 17,
+              fontSize: 19,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
               color: colors.ink3,
@@ -934,7 +934,7 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
                       child: Text(widget.emoji,
-                          style: TextStyle(fontSize: 20, height: 1)),
+                          style: TextStyle(fontSize: 19, height: 1)),
                     ),
                     SizedBox(width: 7),
                     Expanded(
@@ -947,7 +947,7 @@ class _FocusQuadCardState extends State<_FocusQuadCard> {
                             style: TextStyle(
                               fontFamily: KaalTheme.of(context).fontFamily,
                               fontSize: KaalType.md,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: flat ? colors.textOrPlain(accentColor) : const Color(0xE6000000),
                               height: 1,
                             ),
@@ -1144,7 +1144,7 @@ class _UtilCardState extends State<_UtilCard> {
                             borderRadius: KaalShape.sgrpIcon,
                           ),
                           alignment: Alignment.center,
-                          child: Text(widget.emoji, style: TextStyle(fontSize: 14)),
+                          child: Text(widget.emoji, style: TextStyle(fontSize: 15)),
                         ),
                         SizedBox(width: 7),
                         Expanded(

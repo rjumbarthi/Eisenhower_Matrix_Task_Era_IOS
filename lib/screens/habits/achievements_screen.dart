@@ -173,13 +173,13 @@ class _UnlockedCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(emoji, style: TextStyle(fontSize: 28, height: 1)),
+          Text(emoji, style: TextStyle(fontSize: 30, height: 1)),
           const SizedBox(height: 5),
           Text(trNow(title), textAlign: TextAlign.center,
             style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.ink, height: 1.2)),
           const SizedBox(height: 3),
           Text(trNow(desc), textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.labelMuted, height: 1.4)),
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.labelMuted, height: 1.4)),
         ],
       ),
     );
@@ -213,14 +213,14 @@ class _LockedCard extends StatelessWidget {
                 0.2126, 0.7152, 0.0722, 0, 0,
                 0,      0,      0,      1, 0,
               ]),
-              child: Text(emoji, style: TextStyle(fontSize: 28, height: 1)),
+              child: Text(emoji, style: TextStyle(fontSize: 30, height: 1)),
             ),
             const SizedBox(height: 5),
             Text(trNow(title), textAlign: TextAlign.center,
               style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: colors.ink, height: 1.2)),
             const SizedBox(height: 3),
             Text(trNow(desc), textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1.4)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1.4)),
             const SizedBox(height: 6),
             if (pct > 0) ...[
               Container(
@@ -232,9 +232,9 @@ class _LockedCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text('${(pct * 100).toInt()}%', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
+              Text('${(pct * 100).toInt()}%', style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
             ] else
-              Text(trNow("🔒 Locked"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3)),
+              Text(trNow("🔒 Locked"), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3)),
           ],
         ),
       ),

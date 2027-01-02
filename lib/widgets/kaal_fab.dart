@@ -43,7 +43,7 @@ class _KaalFabState extends State<KaalFab> {
               '+',
               style: TextStyle(
                 fontSize: 23,
-                fontWeight: FontWeight.w300,
+                fontWeight: FontWeight.w400,
                 color: Colors.white,
                 height: 1,
               ),

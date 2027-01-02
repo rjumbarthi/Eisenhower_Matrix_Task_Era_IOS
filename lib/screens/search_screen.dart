@@ -4,6 +4,7 @@ import '../l10n/app_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../blocker/blocker_provider.dart';
 import '../data/database.dart' show Task, Note, Habit, KaalDatabase, DbRow, DbProperty;
 import '../data/models/note_block.dart';
 import '../data/models/db_models.dart';
@@ -28,7 +29,7 @@ class _Result {
     required this.sub,
     required this.route,
   });
-  final String kind;   // 'Task' | 'Note' | 'Habit' | 'DB'
+  final String kind;   // 'Task' | 'Note' | 'Habit' | 'DB' | 'Setting'
   final String title;
   final String sub;
   final String route;
@@ -48,7 +49,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   int _filter = 0;
   String _query = '';
 
-  static const _filters = ['All', 'Tasks', 'Notes', 'Habits', 'Databases'];
+  static const _filters = ['All', 'Tasks', 'Notes', 'Habits', 'Databases', 'Settings'];
 
   @override
   void dispose() {
@@ -136,6 +137,78 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return results;
   }
 
+  // Every setting by name, under the group that holds it. Matches the name as
+  // shown and, for those written in English here, the English one too.
+  List<_Result> _settingResults() {
+    final q = _query.toLowerCase();
+    final l = AppL10n.of(context);
+    final t = context.tr;
+    (String, String) en(String s) => (t(s), s);
+    (String, String) own(String s) => (s, s);
+    String section(int n) => '${KaalRoutes.settings}?open=$n';
+
+    final groups = <(String, (String, String), List<(String, String)>)>[
+      (section(20), own(l.languageLabel), []),
+      (section(1), own(l.display), [
+        own(l.themeAndAppearance), own(l.fontStyle),
+        own(l.fontSizeLabel), own(l.lineSpacing), en('Wallpaper'), en('Wallpaper dim'),
+        en('Glass opacity'), en('Glass effect'), en('Slides background'),
+        en('Text contrast'), en('Text style'), en('Brightness'),
+      ]),
+      (section(3), own(l.tabsLabel), [
+        en('Show tab titles'), en('Show tab icons'), en('Handedness (checkbox side)'),
+      ]),
+      (section(2), own(l.tasks), [
+        own(l.layoutLabel), own(l.quadrantNames), own(l.quadBgColors), own(l.showMyChecklists),
+      ]),
+      (section(5), own(l.calendarAndInbox), [
+        en('Apple Notes'), own(l.calendarSync), own(l.inboxLabel), own(l.gmailSync),
+        own(l.suggestTasksInbox),
+      ]),
+      (section(4), own(l.featuresAndSmart), [
+        own(l.scoreRec), own(l.quoteSplash), own(l.eodReflect), own(l.eodReflectTime),
+        own(l.peakCard), own(l.brainDumpCard),
+      ]),
+      (section(8), own(l.notificationsLabel), [
+        en('Task reminders'), en('Habit reminders'), en('Goal check-ins'),
+        en('Calendar alerts'), en('Inbox digest'), en('Focus & Pomodoro'),
+        own(l.q1UrgentAlerts), own(l.q2DailyNudge), own(l.q1OverloadWarning),
+        own(l.q2NeglectNudge), en('Ongoing "Do The Next" card'), en('Show on lock screen'),
+        en('Check off from notifications'),
+      ]),
+      (section(6), own(l.integrationsLabel), [en('Connect AI'), en('AI Assistants')]),
+      (section(21), en('Home screen widgets'), [
+        en('Preferred widget size'), en('Widget style'), en('Widget opacity'),
+      ]),
+      (section(7), own(l.syncAndData), [
+        own(l.realTimeSync), own(l.cloudSync), own(l.connectedDevices), own(l.backUpNow),
+        own(l.exportJson), own(l.activityLog), own(l.studentMode),
+      ]),
+      (section(10), en('Support & Help'), [
+        en('Message from Founder to you'), en('Message the team'), en('Help & Info'),
+      ]),
+      (section(9), en('About & Legal'), [
+        en('Guided tour'), en('Report a bug · Request a feature'), en('Terms of Service'),
+        en('Privacy Policy'), en('Copyright & Licenses'), en('Data, Permissions & Ads'),
+        en('Ad privacy choices'), en('Share usage analytics'), en('Account & data deletion'),
+      ]),
+      (KaalRoutes.rewards, en('Marketplace'), []),
+      if (ref.watch(blockerVisibleProvider)) (KaalRoutes.blocker, en('App blocker'), []),
+    ];
+
+    bool hit((String, String) name) =>
+        name.$1.toLowerCase().contains(q) || name.$2.toLowerCase().contains(q);
+    return [
+      for (final (route, group, rows) in groups) ...[
+        if (hit(group)) _Result(kind: 'Setting', title: group.$1, sub: l.settings, route: route),
+        // With nothing typed, only the groups are listed.
+        if (q.isNotEmpty)
+          for (final row in rows)
+            if (hit(row)) _Result(kind: 'Setting', title: row.$1, sub: group.$1, route: route),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors  = KaalTheme.of(context).colors;
@@ -145,9 +218,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final dbs     = ref.watch(databasesProvider).value ?? [];
     final dbRows  = ref.watch(allDbRowsProvider).value ?? [];
     final dbProps = ref.watch(allDbPropertiesProvider).value ?? [];
-    final results = _query.isNotEmpty
-        ? _buildResults(tasks, notes, habits, dbs, dbRows, dbProps)
-        : <_Result>[];
+    final results = [
+      if (_query.isNotEmpty) ..._buildResults(tasks, notes, habits, dbs, dbRows, dbProps),
+      // The Settings chip lists its groups before anything is typed.
+      if (_filter == 5 || (_filter == 0 && _query.isNotEmpty)) ..._settingResults(),
+    ];
 
     return TabSwipe(
       index: _filter,
@@ -186,7 +261,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           filters: _filters,
         ),
         const SizedBox(height: 12),
-        if (_query.isEmpty)
+        if (_query.isEmpty && _filter != 5)
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: Center(
@@ -257,11 +332,11 @@ class _SearchInput extends StatelessWidget {
               inputFormatters: maxLen(kMaxSearch),
               onChanged: onChange,
               style: TextStyle(
-                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink, height: 1),
+                  fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink, height: 1),
               decoration: InputDecoration(
                 hintText: AppL10n.of(context).search,
                 hintStyle: TextStyle(
-                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3, height: 1),
+                    fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3, height: 1),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
@@ -273,7 +348,7 @@ class _SearchInput extends StatelessWidget {
               onTap: onClear,
               child: Text('×',
                   style: TextStyle(
-                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 18, color: colors.ink3, height: 1)),
+                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 19, color: colors.ink3, height: 1)),
             )),
         ],
       ),
@@ -316,7 +391,7 @@ class _FilterRow extends StatelessWidget {
                         : Border.all(width: 0.5, color: colors.bdr0),
                   ),
                   child: Text(
-                    filters[i],
+                    context.tr(filters[i]),
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 11,
@@ -347,6 +422,7 @@ class _ResultTile extends StatelessWidget {
     'Note':  Color(0xFF9FCD44),
     'Habit': KaalColors.q4,
     'DB':    Color(0xFFBF5AF2),
+    'Setting': Color(0xFFFF9500),
   };
 
   @override
@@ -369,7 +445,7 @@ class _ResultTile extends StatelessWidget {
                 color: const Color(0x120A84FF),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: Text(result.kind,
+              child: Text(context.tr(result.kind),
                   style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9,
                       fontWeight: FontWeight.w700, color: colors.textOrPlain(kindColor), height: 1)),
             ),

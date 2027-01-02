@@ -380,10 +380,10 @@ class _DaySheet extends ConsumerWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         child: Row(children: [
-                          Text(h.emoji, style: const TextStyle(fontSize: 18, height: 1)),
+                          Text(h.emoji, style: const TextStyle(fontSize: 19, height: 1)),
                           const SizedBox(width: 10),
                           Expanded(child: Text(h.name, style: TextStyle(
-                              fontFamily: t.fontFamily, fontSize: 14, color: t.colors.ink))),
+                              fontFamily: t.fontFamily, fontSize: 15, color: t.colors.ink))),
                           Icon(done.contains(h.id) ? Icons.check_circle_rounded : Icons.circle_outlined,
                               size: 26, color: Color(h.accentColorValue)),
                         ]),
@@ -645,7 +645,7 @@ class _HabitCard extends ConsumerWidget {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(color: ac.withAlpha(0x1A), borderRadius: BorderRadius.circular(8)),
-                  child: Center(child: Text(habit.emoji, style: TextStyle(fontSize: 16, height: 1))),
+                  child: Center(child: Text(habit.emoji, style: TextStyle(fontSize: 15, height: 1))),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -869,7 +869,7 @@ void _showStreakProtectDialog(BuildContext ctx, KaalColors colors) {
             const SizedBox(height: 12),
             Text(
               AppL10n.of(ctx).streakProtect,
-              style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 17, fontWeight: FontWeight.w700,
+              style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 19, fontWeight: FontWeight.w700,
                   color: colors.plainText ? Colors.white : const Color(0xFFFFB900)),
             ),
             const SizedBox(height: 8),
@@ -891,7 +891,7 @@ void _showStreakProtectDialog(BuildContext ctx, KaalColors colors) {
                 alignment: Alignment.center,
                 child: Text(
                   AppL10n.of(ctx).enableStreakProtect,
-                  style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.black),
+                  style: TextStyle(fontFamily: KaalTheme.of(ctx).fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.black),
                 ),
               ),
             )),

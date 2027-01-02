@@ -355,7 +355,7 @@ class _ActiveCard extends StatelessWidget {
                       context.tr('Now focusing'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.3,
                         color: colors.ink3,
@@ -367,7 +367,7 @@ class _ActiveCard extends StatelessWidget {
                       activeTask.id == -1 ? context.tr(activeTask.title) : activeTask.title,
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: colors.ink,
                         height: 1.3,
@@ -399,7 +399,7 @@ class _ActiveCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: KaalTheme.of(context).type.numberFontFamily,
-              fontVariations: [FontVariation('wght', 300)],
+              fontVariations: [FontVariation('wght', 400)],
               fontSize: 58,
               color: colors.ink,
               height: 1,
@@ -457,7 +457,7 @@ class _ActiveCard extends StatelessWidget {
                       trNow(running ? 'PAUSE' : 'START FOCUS'),
                       style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: 0.2,
@@ -515,7 +515,7 @@ class _DurationPill extends StatelessWidget {
           label,
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: _active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
           ),
@@ -565,7 +565,7 @@ class _CustomDurationPill extends StatelessWidget {
           context.tr(_label),
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: _active ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
           ),
@@ -680,7 +680,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                   onChanged: _onTextChanged,
                   style: TextStyle(
                     fontFamily: KaalTheme.of(context).type.numberFontFamily,
-                    fontVariations: [FontVariation('wght', 300)],
+                    fontVariations: [FontVariation('wght', 400)],
                     fontSize: 52,
                     color: colors.ink,
                     height: 1,
@@ -696,7 +696,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                 trNow(" min"),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 14,
+                  fontSize: 15,
                   color: colors.ink3,
                 ),
               ),
@@ -729,7 +729,7 @@ class _CustomDurationSheetState extends State<_CustomDurationSheet> {
                 context.tr('Set Duration'),
                 style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                   letterSpacing: 0.2,
@@ -869,8 +869,7 @@ class _QueueSection extends StatelessWidget {
           context.tr('Ready for deep focus.'),
           style: TextStyle(
             fontFamily: KaalTheme.of(context).fontFamily,
-            fontSize: 12,
-            fontStyle: FontStyle.italic,
+            fontSize: 13,
             color: colors.ink3,
           ),
         ),
@@ -922,7 +921,7 @@ class _QueueRow extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
                       fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                       color: isActive ? colors.textOrPlain(task.color) : colors.ink,
                       height: 1.3,
                     ),

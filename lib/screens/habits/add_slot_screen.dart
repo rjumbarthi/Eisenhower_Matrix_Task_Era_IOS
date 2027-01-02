@@ -292,7 +292,7 @@ class _AddSlotScreenState extends ConsumerState<AddSlotScreen> {
                       border: Border.all(width: 0.5, color: const Color(0x33FF453A)),
                     ),
                     alignment: Alignment.center,
-                    child: Text(AppL10n.of(context).deleteEvent, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
+                    child: Text(AppL10n.of(context).deleteEvent, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(Color(0xFFFF453A)), height: 1)),
                   ),
                 )),
               ],
@@ -349,7 +349,7 @@ class _Chip extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(width: 0.5, color: selected ? KaalColors.acc : colors.bdr),
         ),
-        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500,
+        child: Text(label, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600,
           color: selected ? Colors.white : colors.ink2, height: 1)),
       ),
     ));

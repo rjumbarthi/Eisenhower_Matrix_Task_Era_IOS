@@ -65,7 +65,7 @@ class StatCard extends StatelessWidget {
               style: TextStyle(
                 fontFamily: KaalTheme.of(context).fontFamily,
                 fontSize: 11,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 letterSpacing: 0.3,
                 color: KaalTheme.of(context).colors.textOrPlain(lblColor),
                 height: 1.2,

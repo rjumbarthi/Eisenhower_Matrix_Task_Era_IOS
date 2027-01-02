@@ -119,7 +119,7 @@ class _AddExamCard extends StatelessWidget {
         painter: _DashedBorderPainter(color: colors.bdr2),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text('+',
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 20,
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 19,
                   color: colors.ink3, height: 1)),
           const SizedBox(height: 4),
           Text(context.tr('Add exam'),
@@ -186,7 +186,7 @@ class _StudyPlanCard extends StatelessWidget {
                 fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
         const SizedBox(height: 9),
         Text(context.tr('No study plan yet — add subjects and schedule tasks to build one.'),
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 color: colors.ink3, height: 1.4)),
       ]),
     );
@@ -213,7 +213,7 @@ class _SubjectGroups extends ConsumerWidget {
             border: Border.all(width: 0.5, color: colors.bdr),
           ),
           child: Text(context.tr('Create a list to track a subject.'),
-              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
+              style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4)),
         )
       else
         for (final l in lists) ...[
@@ -235,7 +235,7 @@ class _SubjectGroups extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 9),
             child: Text(trNow("+ Add subject"),
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     fontWeight: FontWeight.w600, color: colors.ink3, height: 1)),
           ),
         ),
@@ -307,16 +307,16 @@ class _SubjectRow extends StatelessWidget {
                 style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                     fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
             Text(sub,
-                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10,
+                style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11,
                     color: colors.ink3, height: 1.3)),
           ]),
         ),
         Text(quadLabel,
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(quadColor), height: 1)),
         const SizedBox(width: 6),
         Text('›',
-            style: TextStyle(fontSize: 18, color: colors.ink3, height: 1)),
+            style: TextStyle(fontSize: 19, color: colors.ink3, height: 1)),
       ]),
     );
   }
@@ -365,7 +365,7 @@ class _WeekStatsCard extends ConsumerWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(context.tr('This week'),
-            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12,
+            style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13,
                 fontWeight: FontWeight.w700, color: colors.ink, height: 1)),
         const SizedBox(height: 8),
         Row(children: [
@@ -399,7 +399,7 @@ class _WeekCell extends StatelessWidget {
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(9)),
         child: Column(children: [
           Text(value,
-              style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18,
+              style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 19,
                   fontVariations: const [FontVariation('wght', 700)],
                   color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1)),
           const SizedBox(height: 1),

@@ -124,7 +124,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(_connected ? 'Gmail' : trNow("Connect Gmail"),
-                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
+                                  style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink, height: 1.2)),
                               Text(_connected
                                       ? '● ${trNow('Connected · Syncs every 15 min · 5 min in-app')}'
                                       : (gmailEnabled ? '○ ${trNow('Not connected')}' : '○ ${trNow('Coming soon')}'),
@@ -193,7 +193,7 @@ class _GmailSyncScreenState extends ConsumerState<GmailSyncScreen> {
                     border: Border.all(width: 0.5, color: const Color(0x407FBA00)),
                   ),
                   child: Text(trNow("Extracted tasks will appear here after your next sync."),
-                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
+                      style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4)),
                 ),
                 const SizedBox(height: 14),
               ],
@@ -251,7 +251,7 @@ class _StatCell extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
+          Text(value, style: TextStyle(fontFamily: KaalTheme.of(context).type.numberFontFamily, fontSize: 19, fontWeight: FontWeight.w700, color: colors.textOrPlain(valueColor), height: 1)),
           const SizedBox(height: 2),
           Text(trNow(label), textAlign: TextAlign.center, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.labelMuted)),
         ],

@@ -43,7 +43,7 @@ class CreationSuggestions extends StatelessWidget {
                   side: BorderSide(color: colors.bdr),
                   labelStyle: TextStyle(
                     fontFamily: KaalTheme.of(context).fontFamily,
-                    fontSize: 12,
+                    fontSize: 13,
                     color: colors.ink,
                   ),
                 ),

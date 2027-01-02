@@ -34,7 +34,7 @@ class _ConnectAiScreenState extends ConsumerState<ConnectAiScreen> {
     final prefs = ref.watch(sharedPreferencesProvider);
     final agreed = prefs.getBool(_key) ?? false;
     final body = TextStyle(
-        fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, height: 1.5, color: colors.ink2);
+        fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, height: 1.5, color: colors.ink2);
 
     Widget button(String label, VoidCallback onTap) => Semantics(button: true, child: GestureDetector(
           onTap: onTap,

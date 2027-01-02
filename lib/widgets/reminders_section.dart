@@ -84,7 +84,7 @@ class RemindersSection extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(9),
                   ),
                   alignment: Alignment.center,
-                  child: const Text('⏰', style: TextStyle(fontSize: 16)),
+                  child: const Text('⏰', style: TextStyle(fontSize: 15)),
                 ),
                 const SizedBox(width: 11),
                 Expanded(
@@ -117,7 +117,7 @@ class RemindersSection extends ConsumerWidget {
                     child: Text(trNow("+ Add"),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 12,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: colors.ink2,
                             height: 1)),
@@ -164,7 +164,7 @@ class _InlineReminderRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Text(reminder.isAlarm ? '⏰' : '🔔', style: TextStyle(fontSize: 14)),
+          Text(reminder.isAlarm ? '⏰' : '🔔', style: TextStyle(fontSize: 15)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -311,7 +311,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                     style: TextStyle(
                         fontFamily: KaalTheme.of(context).fontFamily,
                         fontVariations: const [FontVariation('wght', 600)],
-                        fontSize: 18,
+                        fontSize: 19,
                         color: colors.ink,
                         height: 1.1)),
                 const SizedBox(height: 14),
@@ -340,10 +340,10 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                       border: Border.all(width: 0.5, color: colors.bdr0)),
                   child: TextField(
                     controller: _ctrl,
-                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink),
+                    style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink),
                     decoration: InputDecoration(
                       hintText: _isAlarm ? trNow("Alarm label (e.g. Wake up)") : trNow("Reminder (e.g. Call the bank)"),
-                      hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink3),
+                      hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink3),
                       contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                       border: InputBorder.none,
                       isDense: true,
@@ -402,7 +402,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                         valid ? trNow(_isAlarm ? 'Set alarm' : 'Set reminder') : trNow("Pick a future time"),
                         style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: valid ? Colors.white : colors.ink3,
                             height: 1)),
@@ -452,7 +452,7 @@ class _TypeBtn extends StatelessWidget {
           child: Text(trNow(label),
               style: TextStyle(
                   fontFamily: KaalTheme.of(context).fontFamily,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: selected ? colors.textOrPlain(KaalColors.acc2) : colors.ink3,
                   height: 1)),

@@ -162,7 +162,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           controller: ctrl,
           keyboardType: TextInputType.number,
           autofocus: true,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Colors.white),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: Colors.white),
           decoration: InputDecoration(
             hintText: AppL10n.of(context).minutesHint,
             hintStyle: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: Color(0xFF8E8E93)),
@@ -598,7 +598,7 @@ class _Badge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(5)),
-      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: fg, height: 1)),
+      child: Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: fg, height: 1)),
     );
   }
 }
@@ -626,7 +626,7 @@ class _StatCell extends StatelessWidget {
         children: [
           Text(trNow(label), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 9, color: colors.ink3, height: 1.2)),
           SizedBox(height: 1),
-          Text(trNow(value), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w500, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1.2)),
+          Text(trNow(value), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(valueColor), height: 1.2)),
         ],
       ),
     );

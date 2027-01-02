@@ -36,6 +36,8 @@ void main() {
     expect(prefs.getBool('connect_ai_agreed'), true);
     await tester.scrollUntilVisible(find.text('Copy prompt'), 100,
         scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Copy prompt'));
+    await tester.pump();
     await tester.tap(find.text('Copy prompt'));
     await tester.pump();
     expect(copied, contains('TaskEra connector'));

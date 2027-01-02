@@ -428,7 +428,7 @@ class _DayHeader extends StatelessWidget {
         label.toUpperCase(),
         style: TextStyle(
           fontFamily: KaalTheme.of(context).fontFamily,
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.7,
           color: colors.ink2,
@@ -579,8 +579,8 @@ class _TimelineRow extends StatelessWidget {
                             entry.title,
                             style: TextStyle(
                               fontFamily: font,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                               color: colors.ink,
                               height: 1.35,
                             ),
@@ -729,8 +729,8 @@ class _TaskRow extends ConsumerWidget {
                     task.title,
                     style: TextStyle(
                       fontFamily: KaalTheme.of(context).fontFamily,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                       color: task.isDone ? colors.ink3 : colors.ink,
                       decoration: task.isDone ? TextDecoration.lineThrough : null,
                       decorationColor: colors.ink3,

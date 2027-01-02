@@ -200,7 +200,7 @@ class _NotificationCenterScreenState
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                     child: Text(AppL10n.of(context).clearAll,
                         style: TextStyle(
-                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1)),
+                            fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1)),
                   ),
                 )),
             ],
@@ -294,7 +294,7 @@ class _NotifTile extends StatelessWidget {
               const SizedBox(height: 3),
               Text(_relTime(notif.time),
                   style: TextStyle(
-                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 10, color: colors.ink3, height: 1)),
+                      fontFamily: KaalTheme.of(context).fontFamily, fontSize: 11, color: colors.ink3, height: 1)),
             ]),
           ),
           Semantics(button: true, child: GestureDetector(
@@ -358,7 +358,7 @@ class _EmptyState extends StatelessWidget {
         const SizedBox(height: 4),
         Text(AppL10n.of(context).noNewNotifications,
             style: TextStyle(
-                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, color: colors.ink3, height: 1.4)),
+                fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, color: colors.ink3, height: 1.4)),
       ]),
     );
   }

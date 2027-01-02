@@ -108,7 +108,7 @@ Future<String?> _editTextValue(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: colors.surf,
-      title: Text(prop.name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 16, color: colors.ink)),
+      title: Text(prop.name, style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink)),
       content: TextField(
         controller: ctrl,
         autofocus: true,
@@ -227,7 +227,7 @@ Widget _addOptionRow(BuildContext context, WidgetRef ref, KaalColors colors,
       child: Row(children: [
         Icon(Icons.add_rounded, size: 18, color: colors.ink3),
         const SizedBox(width: 12),
-        Text(context.tr('Add option'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: colors.ink2)),
+        Text(context.tr('Add option'), style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: colors.ink2)),
       ]),
     ),
   );
@@ -272,7 +272,7 @@ class OptionChip extends StatelessWidget {
         border: Border.all(width: 0.5, color: c.withAlpha(0x66)),
       ),
       child: Text(option.name,
-          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: KaalTheme.of(context).colors.textOrPlain(c))),
+          style: TextStyle(fontFamily: KaalTheme.of(context).fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: KaalTheme.of(context).colors.textOrPlain(c))),
     );
   }
 }

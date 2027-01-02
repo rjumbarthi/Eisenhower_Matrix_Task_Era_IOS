@@ -315,7 +315,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                           trfNow('Sent to the TaskEra team with “{where}” · your email · app {version}', {'where': _where, 'version': ref.watch(appVersionProvider).valueOrNull ?? ''}),
                           style: TextStyle(
                             fontFamily: KaalTheme.of(context).fontFamily,
-                            fontSize: 10,
+                            fontSize: 11,
                             color: colors.ink3,
                             height: 1.4,
                           ),
@@ -346,7 +346,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
                                         : trNow("Send feature request"),
                                     style: TextStyle(
                                       fontFamily: KaalTheme.of(context).fontFamily,
-                                      fontSize: 14,
+                                      fontSize: 15,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,
                                     ),
@@ -371,7 +371,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
       t,
       style: TextStyle(
         fontFamily: KaalTheme.of(context).fontFamily,
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.5,
         color: colors.ink3,
@@ -426,7 +426,7 @@ class _ReportFeedbackScreenState extends ConsumerState<ReportFeedbackScreen> {
             label,
             style: TextStyle(
               fontFamily: KaalTheme.of(context).fontFamily,
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: on ? FontWeight.w600 : FontWeight.w400,
               color: on ? colors.textOrPlain(KaalColors.acc2) : colors.ink2,
               height: 1,

@@ -14,7 +14,7 @@ Future<bool> kaalConfirmDelete(BuildContext context, {String? message}) async {
               fontFamily: KaalTheme.of(context).fontFamily, fontWeight: FontWeight.w700, color: Colors.white)),
       content: Text(message ?? str.confirmDeleteMsg,
           style: TextStyle(
-              fontFamily: KaalTheme.of(context).fontFamily, fontSize: 14, color: Color(0xFFAAAAAA))),
+              fontFamily: KaalTheme.of(context).fontFamily, fontSize: 15, color: Color(0xFFAAAAAA))),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
