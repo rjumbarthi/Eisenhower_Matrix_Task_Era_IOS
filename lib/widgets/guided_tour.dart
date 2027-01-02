@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +10,9 @@ import '../l10n/app_l10n.dart';
 import '../l10n/onboarding_strings.dart';
 import '../routing/routes.dart';
 import '../services/analytics_service.dart';
+import '../settings/kaal_settings.dart';
+import '../settings/prefs_provider.dart';
+import 'appearance_controls.dart';
 import '../theme/kaal_colors.dart';
 import '../theme/kaal_theme.dart';
 import '../l10n/now.dart';
@@ -48,9 +52,11 @@ const _steps = [
   _Step(Icons.flag_outlined, 'Goals',
       'Bigger goals with milestones. Link tasks to see your progress.',
       KaalRoutes.focus),
+  // The questions and looks; its body is _YourStyle, not this text.
+  _Step(Icons.tune_rounded, 'Let TaskEra know who you are', '', KaalRoutes.tasks),
 ];
 
-const _focusStep = 4, _goalsStep = 5;
+const _focusStep = 4, _goalsStep = 5, _styleStep = 6;
 
 /// On the Focus screen's goals card, so the tour can point at it.
 final focusGoalsKey = GlobalKey();
@@ -298,7 +304,8 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
             ),
           ),
         Positioned(
-          left: 0, right: 0, bottom: 64,
+          // The last card is tall, so it sits lower.
+          left: 0, right: 0, bottom: _i == _styleStep ? 0 : 64,
           child: SafeArea(
             top: false,
             child: Container(
@@ -335,6 +342,12 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
                     ),
                   ]),
                   const SizedBox(height: 6),
+                  if (_i == _styleStep)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+                      child: const SingleChildScrollView(child: _YourStyle()),
+                    )
+                  else
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -390,6 +403,71 @@ class _TourState extends State<_Tour> with SingleTickerProviderStateMixin {
       ]),
       ),
     );
+  }
+}
+
+/// Who you are, focus style, peak hours, theme, font and hand. Each tap is
+/// saved at once; the Profile "Your style" card reads the first three.
+class _YourStyle extends ConsumerStatefulWidget {
+  const _YourStyle();
+  @override
+  ConsumerState<_YourStyle> createState() => _YourStyleState();
+}
+
+class _YourStyleState extends ConsumerState<_YourStyle> {
+  static const _fonts = ['System', 'Serif', 'Rounded', 'Mono', 'Caveat Brush', 'Finger Paint'];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    final font = KaalTheme.of(context).fontFamily;
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final s = ref.watch(kaalSettingsProvider);
+    final n = ref.read(kaalSettingsProvider.notifier);
+
+    Widget chips(String title, List<String> labels, int? selected, ValueChanged<int> onTap) =>
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title,
+                style: TextStyle(fontFamily: font, fontSize: 11, color: const Color(0x99FFFFFF))),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (var i = 0; i < labels.length; i++)
+                Semantics(button: true, selected: selected == i, child: GestureDetector(
+                  onTap: () => onTap(i),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: selected == i ? KaalColors.acc : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(width: 0.8,
+                          color: selected == i ? KaalColors.acc : const Color(0x4DFFFFFF)),
+                    ),
+                    child: Text(labels[i],
+                        style: TextStyle(fontFamily: font, fontSize: 13, color: Colors.white)),
+                  ),
+                )),
+            ]),
+          ]),
+        );
+
+    Widget answer(String title, List<String> labels, String key) =>
+        chips(title, labels, prefs.getInt(key), (i) async {
+          await prefs.setInt(key, i);
+          if (mounted) setState(() {});
+        });
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      answer(l.whoSub, [for (final o in l.roleOpts) o.$1], 'kaal.onboard.role'),
+      answer(l.focusStyleTitle, [for (final o in l.focusOpts) o.$1], 'kaal.onboard.focusStyle'),
+      answer(l.peakHoursTitle, l.peakOpts, 'kaal.onboard.peakHours'),
+      chips(l.themeAndAppearance, [for (final o in kThemeOptions) context.tr(o)], s.theme, n.setTheme),
+      chips(l.fontStyle, [for (final o in _fonts) context.tr(o)], s.font, n.setFont),
+      chips(context.tr('Which hand do you use?'),
+          [context.tr('Right-handed'), context.tr('Left-handed')],
+          s.sw('leftHanded') ? 1 : 0, (i) => n.toggle('leftHanded', i == 1)),
+    ]);
   }
 }
 
